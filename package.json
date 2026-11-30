@@ -74,7 +74,7 @@
     "dayjs": "^1.11.23",
     "dompurify": "^3.5.0",
     "html2canvas": "^1.4.1",
-    "i18next": "^26.7.1",
+    "i18next": "^27.2.10",
     "khroma": "^2.1.0",
     "lucide-react": "^1.84.0",
     "mermaid": "12.3.0",
