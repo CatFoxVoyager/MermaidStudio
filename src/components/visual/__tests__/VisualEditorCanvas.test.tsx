@@ -1846,21 +1846,23 @@ describe('subgraph hit-target band & collapsed drop guard (40-04 EDGE-05)', () =
     const panLayer = container.querySelector('[data-pan-layer]') as HTMLElement;
 
     // Drag UP and LEFT (negative X, negative Y)
+    // jsdom 31 serializes translate3d's z component as 0px (browser CSSOM
+    // behavior); the app still emits `0`, both are the same declaration.
     fireEvent.pointerDown(canvasArea, { pointerId: 1, pointerType: 'mouse', button: 0, clientX: 300, clientY: 300 });
     fireEvent.pointerMove(canvasArea, { pointerId: 1, pointerType: 'mouse', button: 0, clientX: 100, clientY: 50 });
     fireEvent.pointerUp(canvasArea, { pointerId: 1, pointerType: 'mouse', button: 0, clientX: 100, clientY: 50 });
-    expect(panLayer.style.transform).toBe('translate3d(-200px, -250px, 0) scale(1)');
+    expect(panLayer.style.transform).toBe('translate3d(-200px, -250px, 0px) scale(1)');
 
     // Drag DOWN and RIGHT past origin (positive X, positive Y)
     fireEvent.pointerDown(canvasArea, { pointerId: 2, pointerType: 'mouse', button: 0, clientX: 0, clientY: 0 });
     fireEvent.pointerMove(canvasArea, { pointerId: 2, pointerType: 'mouse', button: 0, clientX: 350, clientY: 400 });
     fireEvent.pointerUp(canvasArea, { pointerId: 2, pointerType: 'mouse', button: 0, clientX: 350, clientY: 400 });
-    expect(panLayer.style.transform).toBe('translate3d(150px, 150px, 0) scale(1)');
+    expect(panLayer.style.transform).toBe('translate3d(150px, 150px, 0px) scale(1)');
 
     // Reset zoom resets pan back to origin
     const resetBtn = container.querySelector('button[title="Reset zoom"]') as HTMLElement;
     fireEvent.click(resetBtn);
-    expect(panLayer.style.transform).toBe('translate3d(0px, 0px, 0) scale(1)');
+    expect(panLayer.style.transform).toBe('translate3d(0px, 0px, 0px) scale(1)');
   });
 });
 
