@@ -169,7 +169,7 @@ cd MermaidStudio
 docker build -f docker/Dockerfile -t mermaid-studio .
 
 # Run container
-docker run -d -p 3000:3000 --name mermaid-studio mermaid-studio
+docker run -d -p 3000:80 --name mermaid-studio mermaid-studio
 ```
 
 ### Production Build
@@ -261,7 +261,7 @@ The project uses an optimized multi-stage build:
 docker build -f docker/Dockerfile -t mermaid-studio .
 
 # Run container
-docker run -d -p 3000:3000 --name mermaid-studio mermaid-studio
+docker run -d -p 3000:80 --name mermaid-studio mermaid-studio
 
 # View logs
 docker logs -f mermaid-studio
