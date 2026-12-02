@@ -119,7 +119,7 @@ Application will be available at **http://localhost:5173**
 ```bash
 # Build and start container (port 3000)
 docker build -f docker/Dockerfile -t mermaid-studio .
-docker run -p 3000:3000 mermaid-studio
+docker run -p 3000:80 mermaid-studio
 ```
 
 Application will be available at **http://localhost:3000**
