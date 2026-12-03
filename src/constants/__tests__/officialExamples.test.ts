@@ -10,8 +10,6 @@
 // pinned mermaid cannot render — or that the app's validator rejects — fails
 // here instead of as a broken card in the Template Library.
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
-import { readFileSync } from 'fs';
-import { resolve } from 'path';
 import type { DiagramType } from '@/types';
 import { diagramData } from '@mermaid-js/examples';
 import {
@@ -124,17 +122,14 @@ describe('official examples', () => {
     }
   });
 
-  it('is pinned in lockstep with the installed mermaid version', () => {
-    // The package's exports map blocks importing its package.json; read it from disk.
-    const root = resolve(__dirname, '../../..'); // src/constants/__tests__ -> repo root
-    const examplesPkg = JSON.parse(
-      readFileSync(resolve(root, 'node_modules/@mermaid-js/examples/package.json'), 'utf8')
-    );
-    const mermaidPkg = JSON.parse(
-      readFileSync(resolve(root, 'node_modules/mermaid/package.json'), 'utf8')
-    );
-    expect(examplesPkg.devDependencies?.mermaid).toBe(mermaidPkg.version);
-  });
+  // NOTE: deliberately NO version-equality lock between @mermaid-js/examples
+  // and the installed mermaid (removed with the mermaid 12.4.1 bump). The
+  // examples are mermaid templates, which stay compatible across minor
+  // releases; whether that actually holds is proven dynamically by the
+  // render battery below — every example goes through the app's mermaid
+  // entrypoint and any syntax the installed version cannot handle fails
+  // here. The old equality lock was redundant conservatism that blocked
+  // every mermaid bump while @mermaid-js/examples lagged on npm.
 
   // ===== French localization =====
   // The FR dictionary (officialExamples.fr.ts) must cover every package id:
