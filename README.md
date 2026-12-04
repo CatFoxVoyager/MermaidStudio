@@ -2,10 +2,10 @@
 
 [![Version](https://img.shields.io/github/package-json/v/CatFoxVoyager/MermaidStudio?label=version&color=blue)](https://github.com/CatFoxVoyager/MermaidStudio/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/license/MIT)
-[![TypeScript](https://img.shields.io/badge/typescript-6.0.3-blue.svg)](https://www.typescriptlang.org/)
-[![Vite](https://img.shields.io/badge/vite-8.3.0-green.svg)](https://vitejs.dev/)
-[![Tailwind CSS](https://img.shields.io/badge/tailwind-4.3.3-cyan.svg)](https://tailwindcss.com/)
-[![Node](https://img.shields.io/badge/node-%3E%3D24.0.0-brightgreen.svg)](https://nodejs.org/)
+[![TypeScript](https://img.shields.io/badge/typescript-7.0.2-blue.svg)](https://www.typescriptlang.org/)
+[![Vite](https://img.shields.io/badge/vite-8.4.1-green.svg)](https://vitejs.dev/)
+[![Tailwind CSS](https://img.shields.io/badge/tailwind-4.3.5-cyan.svg)](https://tailwindcss.com/)
+[![Node](https://img.shields.io/badge/node-%3E%3D24.22.2-brightgreen.svg)](https://nodejs.org/)
 [![Liberapay](https://img.shields.io/badge/Liberapay-Donate-F6C915?logo=liberapay&logoColor=white)](https://liberapay.com/Jeremie/)
 
 **🚀 Try the demo: [https://www.mermaidstudio.net/](https://www.mermaidstudio.net/)**
@@ -46,14 +46,15 @@ MermaidStudio is available **on Google Play** — the full Mermaid diagram edito
 
 ## ✨ Features
 
-### 🎨 Main Editor
-- 📝 **Code Editor** - Advanced editor with syntax highlighting and real-time preview
-- 🖱️ **Visual Editor** - Drag-and-drop interface for visual diagram creation
-- 🔷 **26 Node Shapes** - Full shape palette in the visual editor (Box, Round, Stadium, Diamond, Hexagon, Cylinder, Subgraph, Cloud, and more) with a More menu on mobile
-- 🔄 **Live Preview** - Instant rendering while typing (300ms delay)
-- 📊 **Multi-tab Support** - Work on multiple diagrams simultaneously
-- 🌓 **Theme Support** - Dark/light mode with customizable themes
-- 🔍 **Auto-fit Zoom** - Diagrams automatically adjust to the window
+### 🎨 Main Editor & Mermaid 12.4 Parity
+- 📝 **CodeMirror 6 Editor** — Mermaid syntax highlighting, autocomplete, `agentflow` semantic diagnostics, diff view, and real-time preview
+- 🖱️ **Visual Flowchart Editor** — Drag-and-drop canvas for creating and styling nodes, edges, and collapsible subgraphs
+- 🔷 **54 Node Shapes + Icons & Images** — Full Mermaid v11/v12 shape palette plus bundled offline Iconify packs (FontAwesome 6, Logos, MDI) and local image upload/paste nodes
+- 🎭 **Themes, Looks & Layout Engines** — 11 built-in Mermaid themes, Neo/Classic/Hand-drawn looks (with optional `Recursive` font), custom color palettes, KaTeX math, step numbers, and 9 layout engines (Dagre, 7 ELK algorithms, Tidy Tree)
+- 🔄 **Live & Fullscreen Preview** — Instant rendering while typing, auto-fit zoom, pan/zoom controls, and fullscreen mode
+- 🔍 **UI Scale (10%–200% + Auto)** — Scale the entire interface from the top bar, command palette, or `Alt`/`Ctrl` shortcuts
+- 📊 **Multi-tab Workspace** — Work on multiple diagrams simultaneously in dark or light mode
+- 📱 **Mobile-First Shell** — Dedicated smartphone layout with Files/Code/Visual tabs, touch-optimized toolbars, and device-language detection
 
 ### 🤖 AI Integration
 
@@ -80,36 +81,33 @@ Models are downloaded once and cached. Works offline after initial load.
 - 🧠 **Reasoning Model Support** - Compatible with thinking/reasoning models (filters `<thinking>` blocks automatically)
 - 📊 **Download Progress** - Real-time model download percentage for WebGPU models
 
-- 📱 **Mobile-First Shell** - Dedicated smartphone layout: Files/Code/Visual tabs, touch-optimized toolbars, device-language detection
-
 ### 📄 Data Management
-- 💾 **Local Storage** - Persistent storage with browser IndexedDB (legacy localStorage data is migrated automatically)
-- 📜 **Version History** - Track changes with 50 versions per diagram
-- 🗂️ **Folder Organization** - Organize diagrams into folders
-- 🏷️ **Tag System** - Categorize and search with tags
-- 📤 **Import/Export** - Export to SVG or PNG, copy as Markdown, embed code, or share link
+- 💾 **Local Storage** — Persistent in-browser IndexedDB storage with zero backend (legacy localStorage data migrates automatically)
+- 🗂️ **Folders & Drag-and-Drop** — Organize diagrams into folders and subfolders; drag and drop single or multi-selected diagrams into folders or back to root on desktop
+- 🏷️ **Tag System & Search** — Categorize with color tags and search across both diagram titles and Mermaid source
+- 📜 **Version History** — Track up to 50 snapshots per diagram with optional auto-checkpoints and diff comparison
+- 📤 **Backup & Export** — Full JSON backup/import; export SVG or PNG (transparent background & step-number options), or copy Markdown, CDN embed code, and share links
 
 ### 🚀 Productivity Features
-- 🎯 **Template Library** - Pre-built templates for common diagram types
-- 🎨 **Export Options** - Multiple formats for different use cases
-- 📱 **Responsive Design** - Works on desktop and tablet
-- 🌐 **Internationalization** - English and French support
-- 🔍 **Search & Filter** - Quickly find your diagrams
+- 🎯 **Template Library & Official Examples** — Built-in templates, official Mermaid examples (`@mermaid-js/examples`), and user-saved custom templates
+- ⌨️ **Command Palette & Focus Mode** — Fast keyboard navigation (`Ctrl+K`), keyboard shortcuts, and distraction-free focus mode
+- 📝 **Explicit Naming Dialog** — Name new diagrams at creation time with a one-click default title
+- 🌐 **Internationalization** — Full English and French (`en` / `fr`) interface
 
 ## 🚀 Quick Start
 
-### Option 1: npm (Recommended for Development)
+### Option 1: pnpm / npm (Recommended for Development)
 
 ```bash
 # Clone the repository
 git clone https://github.com/CatFoxVoyager/MermaidStudio.git
 cd MermaidStudio
 
-# Install dependencies
-npm install
+# Install dependencies (pnpm 10 is the canonical package manager; npm >= 10 also works)
+pnpm install
 
 # Start development server (port 5173)
-npm run dev
+pnpm run dev
 ```
 
 Application will be available at **http://localhost:5173**
@@ -117,7 +115,7 @@ Application will be available at **http://localhost:5173**
 ### Option 2: Docker (Recommended for Production)
 
 ```bash
-# Build and start container (port 3000)
+# Build and start container (maps host port 3000 to nginx port 80)
 docker build -f docker/Dockerfile -t mermaid-studio .
 docker run -p 3000:80 mermaid-studio
 ```
@@ -128,7 +126,7 @@ Application will be available at **http://localhost:3000**
 
 ```bash
 # Start with Docker Compose
-docker-compose up -d
+docker compose -f docker/docker-compose.yml up -d
 ```
 
 Application will be available at **http://localhost:3000**
@@ -138,10 +136,11 @@ Application will be available at **http://localhost:3000**
 ## 📦 Installation
 
 ### Prerequisites
-- **Node.js**: 24.0 or higher (npm: 10.0 or higher)
+- **Node.js**: 24.22.2 or higher
+- **Package manager**: pnpm 10 (canonical, `pnpm-lock.yaml` committed) or npm 10.9.9+
 - **Docker** (optional): Docker Desktop or Docker Engine
 
-### npm Method
+### pnpm / npm Method
 
 ```bash
 # Clone the repository
@@ -149,13 +148,13 @@ git clone https://github.com/CatFoxVoyager/MermaidStudio.git
 cd MermaidStudio
 
 # Install dependencies
-npm install
+pnpm install
 
 # (Optional) Copy environment file
 cp .env.example .env.local
 
 # Start development server
-npm run dev
+pnpm run dev
 ```
 
 ### Docker Method
@@ -175,9 +174,9 @@ docker run -d -p 3000:80 --name mermaid-studio mermaid-studio
 ### Production Build
 
 ```bash
-# npm
-npm run build
-npm run preview
+# pnpm
+pnpm run build
+pnpm run preview
 
 # Docker
 docker build -f docker/Dockerfile -t mermaid-studio:prod .
@@ -245,14 +244,14 @@ The AI will automatically generate the corresponding Mermaid diagram.
 
 ### Ports
 
-- **npm Development**: `5173` (Vite dev server)
-- **Docker Production**: `3000` (nginx container)
+- **Development (`pnpm run dev`)**: `5173` (Vite dev server)
+- **Docker Production**: `3000` on host → `80` inside the nginx container
 
-### Multi-stage Dockerfile
+### Multi-stage Dockerfile (`docker/Dockerfile`)
 
 The project uses an optimized multi-stage build:
-1. **Build stage**: Compiles the application with Vite
-2. **Production stage**: Serves static files with nginx
+1. **Build stage**: Installs dependencies with `pnpm@10` and compiles the application with Vite
+2. **Production stage**: Serves static files with nginx (`docker/nginx.conf`) on port `80`
 
 ### Useful Commands
 
@@ -279,59 +278,68 @@ docker rm mermaid-studio
 
 ```
 src/
-├── components/          # React components
-│   ├── ai/            # AI-related components
-│   ├── editor/        # Code editor
-│   ├── modals/        # Modals (export, templates)
-│   ├── preview/       # Preview panel
-│   ├── shared/        # Shared UI components
-│   └── sidebar/       # Sidebar
-├── lib/               # Utilities
-│   └── mermaid/       # Mermaid integration
-├── services/          # Business services
-│   ├── ai/            # AI provider (in-browser WebGPU/MLC)
-│   └── storage/       # IndexedDB persistence
-├── hooks/             # Custom React hooks
-├── types/             # TypeScript types
-└── utils/             # Utility functions
+├── components/          # React components organized by feature
+│   ├── ai/              # In-browser AI assistant panel
+│   ├── editor/          # CodeMirror 6 editor, tabs, workspace, diff view
+│   ├── layout/          # Desktop & mobile shell layouts, modal provider
+│   ├── mobile/          # Mobile top bar and menu sheet
+│   ├── modals/          # Modals (diagram, settings/themes, tools)
+│   ├── preview/         # Live preview, fullscreen, node/edge/subgraph style panels
+│   ├── shared/          # Reusable UI (Modal, Toast, ContextMenu, Shape/Icon pickers, UI Scale)
+│   ├── sidebar/         # File browser sidebar with desktop drag-and-drop
+│   └── visual/          # Drag-and-drop visual flowchart editor
+├── constants/           # Themes, templates, official examples, fonts
+├── hooks/               # Custom React hooks (app state, AI, tabs, scale, mobile shell)
+├── i18n/                # i18next translations (en, fr)
+├── lib/
+│   ├── editor/          # CodeMirror view registry & history actions
+│   └── mermaid/         # Mermaid 12.4 rendering, shapes, layouts, icon packs, diagnostics
+├── services/
+│   ├── ai/              # AI provider (in-browser WebGPU/MLC)
+│   └── storage/         # IndexedDB persistence
+├── types/               # TypeScript types
+└── utils/               # Sanitization, export media, UI scale, encryption, helpers
 ```
 
 ### Available Scripts
 
 ```bash
 # Development (port 5173)
-npm run dev
+pnpm run dev
 
-# Production build
-npm run build
+# Production build (sitemap + type-check + vite build)
+pnpm run build
 
-# Preview
-npm run preview
+# Preview production build
+pnpm run preview
 
 # Quality
-npm run lint           # ESLint
-npm run lint:fix       # Auto-fix
-npm run type-check     # TypeScript check
-npm run format         # Prettier formatting
+pnpm run lint           # OxLint (oxlint src)
+pnpm run lint:fix       # OxLint auto-fix
+pnpm run type-check     # TypeScript check
+pnpm run format         # Prettier write
+pnpm run format:check   # Prettier check
 
 # Tests
-npm test               # Unit tests
-npm run test:coverage  # Code coverage
-npm run test:e2e       # Playwright E2E tests
+pnpm test               # Unit tests (Vitest)
+pnpm run test:coverage  # Code coverage
+pnpm run test:e2e       # Playwright E2E tests
 ```
 
 ### Tech Stack
 
 | Dependency | Version | Description |
 |-------------|---------|-------------|
-| **React** | 19.3.0 | UI framework with concurrent features |
-| **TypeScript** | 6.0.3 | Static typing |
-| **Vite** | 8.3.0 | Ultra-fast build and dev server |
-| **Tailwind CSS** | 4.3.3 | Utility-first CSS framework |
-| **Mermaid** | 12.0.0 | Diagram rendering |
+| **React** | 19.3.1 | UI framework |
+| **TypeScript** | 7.0.2 | Static typing |
+| **Vite** | 8.4.1 | Build and dev server |
+| **Tailwind CSS** | 4.3.5 | Utility-first CSS framework |
+| **Mermaid** | 12.4.1 | Diagram rendering (+ ELK & Tidy Tree layouts) |
+| **CodeMirror** | 6 | Code editor |
 | **@mlc-ai/web-llm** | 0.2.83 (vendored) | In-browser WebGPU inference |
-| **@huggingface/transformers** | 4.2.0 | ONNX/Transformer models in browser |
-| **Node.js** | ≥24.0.0 | Required runtime |
+| **@huggingface/transformers** | 4.3.2 | ONNX/Transformer models in browser |
+| **OxLint** | 1.97.0 | Fast JS/TS linter |
+| **Node.js / pnpm** | ≥24.22.2 / 10 | Required runtime and package manager |
 
 ---
 
@@ -354,8 +362,8 @@ No AI keys are needed — the only AI provider is in-browser WebGPU/MLC.
 
 | Context | Port | Description |
 |-----------|------|-------------|
-| **npm Development** | 5173 | Vite dev server |
-| **Docker Production** | 3000 | nginx container |
+| **Development (`pnpm run dev`)** | 5173 | Vite dev server |
+| **Docker Production** | 3000 → 80 | Host port 3000 mapped to nginx port 80 |
 
 ---
 
@@ -424,13 +432,13 @@ MermaidStudio is an active open-source project. Whether you're a developer, desi
 
 ```bash
 # Unit tests (Vitest)
-npm test
+pnpm test
 
 # E2E tests (Playwright)
-npm run test:e2e
+pnpm run test:e2e
 
 # Coverage
-npm run test:coverage
+pnpm run test:coverage
 ```
 
 ---
@@ -473,8 +481,8 @@ npm run test:coverage
 ### Port already in use
 
 ```bash
-# npm (port 5173)
-npm run dev
+# Development (port 5173)
+pnpm run dev
 
 # If 5173 is busy, Vite will automatically use an available port
 
@@ -493,9 +501,9 @@ lsof -i :3000                 # macOS/Linux
 
 ### Build errors
 
-- **Node.js version**: Ensure you have Node.js ≥24.0
-- **Clean**: `rm -rf node_modules && npm install`
-- **Check**: `npm run type-check`
+- **Node.js version**: Ensure you have Node.js ≥ 24.22.2 and pnpm 10
+- **Clean**: `rm -rf node_modules && pnpm install`
+- **Check**: `pnpm run type-check`
 
 ---
 
