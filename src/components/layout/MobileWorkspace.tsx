@@ -291,7 +291,7 @@ export function MobileWorkspace({
           onNewDiagramInFolder={onNewDiagramInFolder}
           onDiagramDeleted={onDiagramDeleted}
           onDiagramRenamed={onDiagramRenamed}
-          key={filesRefreshKey}
+          refreshKey={filesRefreshKey}
         />
       </div>
 

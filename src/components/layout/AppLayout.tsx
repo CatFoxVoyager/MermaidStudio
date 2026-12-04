@@ -218,7 +218,7 @@ export function AppLayout({
               onDiagramDeleted={onDiagramDeleted}
               onDiagramRenamed={onDiagramRenamed}
               onNewDiagramInFolder={onNewDiagramInFolder}
-              key={refreshKey}
+              refreshKey={refreshKey}
             />
           )}
         </div>

@@ -26,6 +26,8 @@ interface Props {
   onNewDiagramInFolder: (folderId: string | null) => void;
   /** Render as the full-screen mobile Files destination. */
   mobileScreen?: boolean;
+  /** Increment to reload IndexedDB data without unmounting (preserves expanded folders). */
+  refreshKey?: number;
 }
 
 interface CtxState { x: number; y: number; items: ContextMenuItem[] }
@@ -33,7 +35,7 @@ interface CtxState { x: number; y: number; items: ContextMenuItem[] }
 const TAG_COLORS = ['#3b82f6', '#22c55e', '#f59e0b', '#ef4444', '#06b6d4', '#ec4899', '#8b5cf6', '#f97316'];
 const ROOT_FOLDER_FILTER_ID = '__root__';
 
-export function Sidebar({ onOpenDiagram, activeDiagramId, onRefresh, onDiagramDeleted, onDiagramRenamed, onNewDiagramInFolder, mobileScreen = false }: Props) {
+export function Sidebar({ onOpenDiagram, activeDiagramId, onRefresh, onDiagramDeleted, onDiagramRenamed, onNewDiagramInFolder, mobileScreen = false, refreshKey = 0 }: Props) {
   const { t } = useTranslation();
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
   const [search, setSearch] = useState('');
@@ -63,26 +65,42 @@ export function Sidebar({ onOpenDiagram, activeDiagramId, onRefresh, onDiagramDe
   // chips used to light up without changing the list — silent no-op, iter-3).
   const [allDiagramTags, setAllDiagramTags] = useState<{ diagram_id: string; tag_id: string }[]>([]);
 
+  const loadSeqRef = useRef(0);
+  const mountedRef = useRef(false);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
+
+  const loadData = useCallback(async () => {
+    const seq = ++loadSeqRef.current;
+    const [folders, diagrams, tagsData, diagramTags] = await Promise.all([
+      getFolders(),
+      getDiagrams(),
+      getTags(),
+      getAllDiagramTags(),
+    ]);
+    if (!mountedRef.current || seq !== loadSeqRef.current) {
+      return;
+    }
+    setAllFolders(folders);
+    setAllDiagrams(diagrams);
+    setTags(tagsData);
+    setAllDiagramTags(diagramTags);
+  }, []);
+
   const refresh = useCallback(() => {
     onRefresh();
-    // Reload data
-    Promise.all([getFolders(), getDiagrams(), getTags(), getAllDiagramTags()]).then(([folders, diagrams, tagsData, diagramTags]) => {
-      setAllFolders(folders);
-      setAllDiagrams(diagrams);
-      setTags(tagsData);
-      setAllDiagramTags(diagramTags);
-    });
-  }, [onRefresh]);
+    void loadData();
+  }, [onRefresh, loadData]);
 
-  // Initial load
+  // Load initial data and reload whenever refreshKey increments without unmounting
   useEffect(() => {
-    Promise.all([getFolders(), getDiagrams(), getTags(), getAllDiagramTags()]).then(([folders, diagrams, tagsData, diagramTags]) => {
-      setAllFolders(folders);
-      setAllDiagrams(diagrams);
-      setTags(tagsData);
-      setAllDiagramTags(diagramTags);
-    });
-  }, []);
+    void loadData();
+  }, [refreshKey, loadData]);
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
