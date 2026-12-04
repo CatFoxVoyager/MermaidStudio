@@ -465,7 +465,8 @@
     "optionsFor": "Options for {{name}}",
     "addTag": "Add tag",
     "clearSearch": "Clear search",
-    "clearFilters": "Clear search & filters"
+    "clearFilters": "Clear search & filters",
+    "dropToRoot": "Move out of folder (Root)"
   },
   "toast": {
     "saved": "Saved",

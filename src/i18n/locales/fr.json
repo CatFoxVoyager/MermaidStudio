@@ -465,7 +465,8 @@
     "optionsFor": "Options de {{name}}",
     "addTag": "Ajouter un tag",
     "clearSearch": "Effacer la recherche",
-    "clearFilters": "Effacer la recherche et les filtres"
+    "clearFilters": "Effacer la recherche et les filtres",
+    "dropToRoot": "Sortir du dossier (Racine)"
   },
   "toast": {
     "saved": "Enregistré",
