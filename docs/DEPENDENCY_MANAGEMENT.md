@@ -180,6 +180,10 @@ npx vite-bundle-visualizer
 ### Renovate
 `renovate.json` automates routine updates (schedule: before 7am on Mondays):
 - npm non-major updates and GitHub Actions updates are **grouped and auto-merged when CI is green**
+- mermaid circulates in the non-major group (no exclusion anymore): the
+  official-examples render battery (`officialExamples.test.ts`) is the
+  compatibility guard — see
+  [developer-guide/mermaid-revert-and-tracking.md](./developer-guide/mermaid-revert-and-tracking.md)
 - Major updates open **separate PRs for manual review**
 - Weekly lockfile maintenance (auto-merge on green)
 - Vulnerability alerts are labeled `security`
@@ -227,9 +231,7 @@ Already wired into the pipeline:
 
 ## Emergency Contacts
 
-- **Security Team:** @security-team
-- **Maintainer:** @maintainer
-- **Dependency Expert:** @expert
+- **Maintainer:** @CatFoxVoyager
 
 ## Resources
 
@@ -241,4 +243,4 @@ Already wired into the pipeline:
 
 ---
 
-*Updated: 2026-11-03*
+*Updated: 2026-12-07*

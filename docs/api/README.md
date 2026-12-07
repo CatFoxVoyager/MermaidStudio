@@ -117,6 +117,21 @@ This document provides a comprehensive overview of the MermaidStudio API and int
 
 ---
 
+### useUseUIScaleShortcuts
+
+* Global keyboard shortcuts for interface scale.
+*
+* Registers a capture-phase `keydown` listener on `window` with no
+* editable-target filter so shortcuts stay reachable while typing inside
+* inputs or CodeMirror. Uses `Alt` (Windows/Linux) or `Ctrl` (macOS, keeping
+* `Option+-` free for en-dash), plus `Ctrl`/`Cmd` when running as an
+* installed PWA outside the native shell.
+
+**Functions:**
+- useUIScaleShortcuts(): void
+
+---
+
 ## Services
 
 ### Ai Service
@@ -156,8 +171,13 @@ This document provides a comprehensive overview of the MermaidStudio API and int
 
 - export type DiagramType
 - export interface Template
+- export type ElkLayoutAlgorithm
 - export type LayoutEngine
+- export type ElkNodePlacementStrategy
+- export type ElkNodePlacementAlignment
+- export type ElkPreset
 - export type DiagramDirection
+- export type DiagramLook
 - export interface BaseStyleOptions
 - export interface FlowchartStyleOptions
 - export interface SequenceStyleOptions
@@ -179,6 +199,7 @@ This document provides a comprehensive overview of the MermaidStudio API and int
 ### theme
 
 - export interface ThemeCoreColors
+- export type MermaidBuiltinTheme
 - export interface MermaidTheme
 - export interface ThemeSlotGroup
 - export interface ThemeSlotDef
@@ -190,4 +211,4 @@ This document provides a comprehensive overview of the MermaidStudio API and int
 - export interface UserTemplate
 - export interface BackupData
 
-*Updated: 2026-11-03*
+*Updated: 2026-12-07*

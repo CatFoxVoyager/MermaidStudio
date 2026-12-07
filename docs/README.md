@@ -23,4 +23,4 @@ Welcome to the MermaidStudio documentation!
 - [GitHub Repository](https://github.com/CatFoxVoyager/MermaidStudio)
 - [Issues](https://github.com/CatFoxVoyager/MermaidStudio/issues)
 
-*Updated: 2026-11-03*
+*Updated: 2026-12-07*

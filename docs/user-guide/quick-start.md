@@ -14,14 +14,15 @@ Get up and running with MermaidStudio in minutes!
 - **Workspace**: Editor tabs (Code + live Preview side by side, or the drag-and-drop **Visual** editor)
 - **Status Bar**: Current status and info
 
-> **What's new**: preview **zoom controls** (v1.7), **French UI** (switch EN/FR in the menu, v1.6), and **12 new node shapes** in the visual editor — including `double-circle`, written `((( Node )))` or `@{ shape: double-circle }` (v1.5).
+> **What's new**: **interface scale** menu with auto-fit and 10–200% presets (v3.2/v3.3), a **naming dialog** when creating a diagram (v3.2), preview **zoom controls** (v1.7), and **French UI** (switch EN/FR in the menu, v1.6).
 
 ## 2. Create Your First Diagram
 
 ### Option A: From Scratch
 1. Click **"New Diagram"** in the toolbar
-2. Type your Mermaid code in the editor
-3. See live preview update automatically
+2. Name the diagram in the dialog and confirm (a default name is pre-filled)
+3. Type your Mermaid code in the editor
+4. See live preview update automatically
 
 ```mermaid
 flowchart TD
@@ -206,4 +207,4 @@ classDiagram
 
 Happy diagramming! 🎨
 
-*Updated: 2026-11-03*
+*Updated: 2026-12-07*
