@@ -3,6 +3,11 @@ import { render, screen, fireEvent, waitFor, act } from '@testing-library/react'
 import en from '../../../../i18n/locales/en.json';
 import fr from '../../../../i18n/locales/fr.json';
 import { ExportModal } from '../ExportModal';
+import {
+  MAX_CANVAS_AREA,
+  MAX_CANVAS_SIDE,
+  PNG_EXPORT_SCALE_STORAGE_KEY,
+} from '../pngExportScale';
 import { renderDiagram } from '@/lib/mermaid/core';
 
 // 39-03 copy pins: byte-verbatim from the UI-SPEC copywriting table
@@ -86,6 +91,7 @@ interface FetchDouble {
 let fetchBehavior: (url: string) => Promise<FetchDouble>;
 let createObjectURLMock: ReturnType<typeof vi.fn>;
 let revokeObjectURLMock: ReturnType<typeof vi.fn>;
+let capturedCanvasSizes: Array<{ width: number; height: number }> = [];
 
 function pngBlob(): Blob {
   return new Blob([PNG_BYTES], { type: 'image/png' });
@@ -125,11 +131,13 @@ function setupDomStubs() {
     createObjectURLMock;
   (URL as unknown as Record<string, unknown>).revokeObjectURL =
     revokeObjectURLMock;
+  capturedCanvasSizes = [];
   // jsdom has no canvas.toBlob — synchronous callback stub.
   const originalToBlob = HTMLCanvasElement.prototype.toBlob;
   HTMLCanvasElement.prototype.toBlob = function (
     callback: (blob: Blob | null) => void
   ) {
+    capturedCanvasSizes.push({ width: this.width, height: this.height });
     callback(new Blob(['png'], { type: 'image/png' }));
   };
   return () => {
@@ -164,6 +172,7 @@ describe('ExportModal PNG CORS inlining (ICON-04, 39-03)', () => {
 
   beforeEach(() => {
     FakeImage.instances.length = 0;
+    localStorage.removeItem(PNG_EXPORT_SCALE_STORAGE_KEY);
   });
 
   afterEach(() => {
@@ -276,6 +285,7 @@ describe('stepNumbers PNG badge toggle (40-03 EDGE-04)', () => {
 
   beforeEach(() => {
     FakeImage.instances.length = 0;
+    localStorage.removeItem(PNG_EXPORT_SCALE_STORAGE_KEY);
   });
 
   afterEach(() => {
@@ -415,5 +425,248 @@ describe('stepNumbers PNG badge toggle (40-03 EDGE-04)', () => {
     expect(lastRenderArg()).not.toContain('stepNumbers');
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+});
+
+describe('desktop PNG resolution scale slider', () => {
+  let cleanupStubs: (() => void) | undefined;
+
+  function mockMatchMedia(matchesMobile: boolean) {
+    vi.stubGlobal(
+      'matchMedia',
+      vi.fn((query: string) => ({
+        matches: matchesMobile && query.includes('max-width: 768px'),
+        media: query,
+        onchange: null,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+        addListener: vi.fn(),
+        removeListener: vi.fn(),
+        dispatchEvent: vi.fn(),
+      }))
+    );
+  }
+
+  beforeEach(() => {
+    FakeImage.instances.length = 0;
+    localStorage.removeItem(PNG_EXPORT_SCALE_STORAGE_KEY);
+    fetchBehavior = async () => pngResponse();
+    cleanupStubs = setupDomStubs();
+    mockMatchMedia(false);
+  });
+
+  afterEach(() => {
+    cleanupStubs?.();
+    cleanupStubs = undefined;
+    localStorage.removeItem(PNG_EXPORT_SCALE_STORAGE_KEY);
+  });
+
+  it('renders on desktop after Step numbers with 2x default, accessible attributes, badge, and 1x-4x ticks', () => {
+    renderModal();
+
+    expect(screen.getByText('PNG resolution')).toBeInTheDocument();
+    expect(
+      screen.getByText('Scale factor for sharper raster exports')
+    ).toBeInTheDocument();
+
+    const slider = screen.getByRole('slider', {
+      name: 'PNG resolution',
+    }) as HTMLInputElement;
+    expect(slider).toHaveAttribute('min', '1');
+    expect(slider).toHaveAttribute('max', '4');
+    expect(slider).toHaveAttribute('step', '0.5');
+    expect(slider.value).toBe('2');
+    expect(slider).toHaveAttribute('aria-valuetext', '2×');
+
+    const badge = screen.getByTestId('png-scale-value');
+    expect(badge).toHaveTextContent('2×');
+    // Badge must NOT expose implicit role="status" (would collide with CORS warning channel).
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+
+    for (const tick of ['1×', '3×', '4×']) {
+      expect(screen.getByText(tick)).toBeInTheDocument();
+    }
+    expect(screen.getAllByText('2×').length).toBeGreaterThanOrEqual(2);
+
+    // DOM order: transparentBackground < stepNumbers < pngScale inside the same container.
+    const snRow = screen.getByText('Step numbers').closest('label');
+    const rows = Array.from(snRow?.parentElement?.children ?? []);
+    const tbIndex = rows.findIndex(r =>
+      r.textContent?.includes('Transparent background')
+    );
+    const snIndex = rows.findIndex(r => r.textContent?.includes('Step numbers'));
+    const scaleIndex = rows.findIndex(r =>
+      r.textContent?.includes('PNG resolution')
+    );
+    expect(tbIndex).toBeGreaterThan(-1);
+    expect(snIndex).toBeGreaterThan(tbIndex);
+    expect(scaleIndex).toBe(snIndex + 1);
+  });
+
+  it('hides the slider on mobile and exports PNG at 1x regardless of stored scale', async () => {
+    localStorage.setItem(PNG_EXPORT_SCALE_STORAGE_KEY, '3');
+    mockMatchMedia(true);
+
+    renderModal();
+
+    expect(
+      screen.queryByRole('slider', { name: 'PNG resolution' })
+    ).not.toBeInTheDocument();
+    expect(screen.queryByTestId('png-scale-value')).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByText('Export PNG'));
+
+    await waitFor(() => {
+      expect(FakeImage.instances.length).toBe(1);
+    });
+    const payload = decodedRasterPayload(FakeImage.instances[0]);
+    expect(payload).toMatch(/<svg\b[^>]*\bwidth="100"/);
+    expect(payload).toMatch(/<svg\b[^>]*\bheight="50"/);
+
+    act(() => {
+      FakeImage.instances[0].onload?.();
+    });
+
+    expect(capturedCanvasSizes).toEqual([{ width: 100, height: 50 }]);
+  });
+
+  it('persists slider changes to storage, restores on remount, and falls back to 2 on invalid stored values', () => {
+    const first = renderModal();
+    const slider = screen.getByRole('slider', {
+      name: 'PNG resolution',
+    }) as HTMLInputElement;
+
+    fireEvent.change(slider, { target: { value: '3.5' } });
+    expect(slider.value).toBe('3.5');
+    expect(slider).toHaveAttribute('aria-valuetext', '3.5×');
+    expect(screen.getByTestId('png-scale-value')).toHaveTextContent('3.5×');
+    expect(localStorage.getItem(PNG_EXPORT_SCALE_STORAGE_KEY)).toBe('3.5');
+    first.unmount();
+
+    const second = renderModal();
+    const restoredSlider = screen.getByRole('slider', {
+      name: 'PNG resolution',
+    }) as HTMLInputElement;
+    expect(restoredSlider.value).toBe('3.5');
+    expect(screen.getByTestId('png-scale-value')).toHaveTextContent('3.5×');
+    second.unmount();
+
+    for (const invalidValue of ['10', '0.25', 'NaN', '1.25']) {
+      localStorage.setItem(PNG_EXPORT_SCALE_STORAGE_KEY, invalidValue);
+      const rendered = renderModal();
+      const fallbackSlider = screen.getByRole('slider', {
+        name: 'PNG resolution',
+      }) as HTMLInputElement;
+      expect(fallbackSlider.value).toBe('2');
+      expect(screen.getByTestId('png-scale-value')).toHaveTextContent('2×');
+      rendered.unmount();
+    }
+  });
+
+  it('scales viewBox-only and explicit width/height SVGs and canvas dimensions at 1x and 3x', async () => {
+    renderModal();
+    const slider = screen.getByRole('slider', { name: 'PNG resolution' });
+
+    // 1x on viewBox-only TEST_SVG (100x50)
+    fireEvent.change(slider, { target: { value: '1' } });
+    fireEvent.click(screen.getByText('Export PNG'));
+
+    await waitFor(() => {
+      expect(FakeImage.instances.length).toBe(1);
+    });
+    const payload1x = decodedRasterPayload(FakeImage.instances[0]);
+    expect(payload1x).toMatch(/<svg\b[^>]*\bwidth="100"/);
+    expect(payload1x).toMatch(/<svg\b[^>]*\bheight="50"/);
+    expect(payload1x).toContain('viewBox="0 0 100 50"');
+
+    act(() => {
+      FakeImage.instances[0].onload?.();
+    });
+    expect(capturedCanvasSizes[0]).toEqual({ width: 100, height: 50 });
+
+    // 3x on explicit width/height + max-width SVG (100x50 -> 300x150)
+    vi.mocked(renderDiagram).mockResolvedValueOnce({
+      svg: '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="50" viewBox="0 0 100 50" style="max-width: 100px;"><rect width="10" height="10"/></svg>',
+      error: null,
+    });
+
+    fireEvent.change(slider, { target: { value: '3' } });
+    fireEvent.click(screen.getByText('Export PNG'));
+
+    await waitFor(() => {
+      expect(FakeImage.instances.length).toBe(2);
+    });
+    const payload3x = decodedRasterPayload(FakeImage.instances[1]);
+    expect(payload3x).toMatch(/<svg\b[^>]*\bwidth="300"/);
+    expect(payload3x).toMatch(/<svg\b[^>]*\bheight="150"/);
+    expect(payload3x).toContain('viewBox="0 0 100 50"');
+    expect(payload3x).not.toMatch(/<svg\b[^>]*max-width/i);
+
+    act(() => {
+      FakeImage.instances[1].onload?.();
+    });
+    expect(capturedCanvasSizes[1]).toEqual({ width: 300, height: 150 });
+  });
+
+  it('clamps massive diagrams at 3x to MAX_CANVAS_SIDE and MAX_CANVAS_AREA preserving aspect ratio', async () => {
+    vi.mocked(renderDiagram).mockResolvedValueOnce({
+      svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10000 8000"><rect width="10" height="10"/></svg>',
+      error: null,
+    });
+
+    renderModal();
+    const slider = screen.getByRole('slider', { name: 'PNG resolution' });
+    fireEvent.change(slider, { target: { value: '3' } });
+    fireEvent.click(screen.getByText('Export PNG'));
+
+    await waitFor(() => {
+      expect(FakeImage.instances.length).toBe(1);
+    });
+
+    const payload = decodedRasterPayload(FakeImage.instances[0]);
+    const widthMatch = payload.match(/<svg\b[^>]*\bwidth="(\d+)"/);
+    const heightMatch = payload.match(/<svg\b[^>]*\bheight="(\d+)"/);
+    expect(widthMatch).not.toBeNull();
+    expect(heightMatch).not.toBeNull();
+
+    const svgW = Number(widthMatch![1]);
+    const svgH = Number(heightMatch![1]);
+    expect(svgW).toBeLessThanOrEqual(MAX_CANVAS_SIDE);
+    expect(svgH).toBeLessThanOrEqual(MAX_CANVAS_SIDE);
+    expect(svgW * svgH).toBeLessThanOrEqual(MAX_CANVAS_AREA);
+    expect(svgW / svgH).toBeCloseTo(10000 / 8000, 2);
+
+    act(() => {
+      FakeImage.instances[0].onload?.();
+    });
+
+    expect(capturedCanvasSizes[0]).toEqual({ width: svgW, height: svgH });
+  });
+
+  it('SVG export ignores the PNG resolution slider completely', async () => {
+    renderModal();
+    const slider = screen.getByRole('slider', { name: 'PNG resolution' });
+    fireEvent.change(slider, { target: { value: '4' } });
+    fireEvent.click(screen.getByText('Export SVG'));
+
+    await waitFor(() => {
+      expect(createObjectURLMock).toHaveBeenCalled();
+    });
+
+    const svgBlob = createObjectURLMock.mock.calls[0][0] as Blob;
+    const svgText = await svgBlob.text();
+    expect(svgText).not.toContain('width="400"');
+    expect(svgText).not.toContain('height="200"');
+  });
+
+  it('defines matching non-empty EN and FR i18n keys for pngScale and pngScaleDesc', () => {
+    const enExport = en.export as Record<string, string>;
+    const frExport = fr.export as Record<string, string>;
+    expect(enExport.pngScale).toBe('PNG resolution');
+    expect(enExport.pngScaleDesc).toBe('Scale factor for sharper raster exports');
+    expect(frExport.pngScale).toBe('Résolution PNG');
+    expect(frExport.pngScaleDesc).toBe(
+      "Facteur d'échelle pour un export PNG plus net"
+    );
   });
 });

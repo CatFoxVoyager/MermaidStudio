@@ -239,7 +239,9 @@
     "copyShareLink": "Copy Share Link",
     "copyShareLinkDesc": "URL-encoded shareable link",
     "stepNumbers": "Step numbers",
-    "stepNumbersDesc": "Freeze step-number badges into the exported PNG"
+    "stepNumbersDesc": "Freeze step-number badges into the exported PNG",
+    "pngScale": "PNG resolution",
+    "pngScaleDesc": "Scale factor for sharper raster exports"
   },
   "backup": {
     "title": "Backup & Import",

@@ -239,7 +239,9 @@
     "copyShareLink": "Copier le lien de partage",
     "copyShareLinkDesc": "Lien partageable encodé en URL",
     "stepNumbers": "Numéros d'étapes",
-    "stepNumbersDesc": "Graver les badges de numéros d'étapes dans le PNG exporté"
+    "stepNumbersDesc": "Graver les badges de numéros d'étapes dans le PNG exporté",
+    "pngScale": "Résolution PNG",
+    "pngScaleDesc": "Facteur d'échelle pour un export PNG plus net"
   },
   "backup": {
     "title": "Sauvegarde et importation",

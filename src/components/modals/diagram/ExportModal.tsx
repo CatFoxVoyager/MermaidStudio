@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useId, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   Image as ImageIcon,
@@ -22,6 +22,18 @@ import {
 import { buildMermaidEmbedSnippet } from '@/constants/cdnEmbed';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { Modal } from '@/components/shared/Modal';
+import {
+  PNG_EXPORT_SCALE_MIN,
+  PNG_EXPORT_SCALE_MAX,
+  PNG_EXPORT_SCALE_STEP,
+  PNG_EXPORT_SCALE_TICKS,
+  readStoredPngExportScale,
+  writeStoredPngExportScale,
+  formatPngScale,
+  extractSvgViewBoxDimensions,
+  computeScaledPngDimensions,
+  applyScaledSvgDimensions,
+} from './pngExportScale';
 
 /** Extract font family from diagram frontmatter config */
 function extractFontFamilyFromContent(content: string): string | null {
@@ -168,8 +180,15 @@ export function ExportModal({ isOpen = true, diagramTitle, diagramContent, onClo
   // PNG-only stepNumbers badge toggle (EDGE-04, Surface 5): export-scoped —
   // defaults off and never mutates the saved global config (Grey Area 6).
   const [stepNumbers, setStepNumbers] = useState(false);
+  const isMobile = useMediaQuery('(max-width: 768px)');
+  const pngScaleId = useId();
+  const [pngScale, setPngScale] = useState<number>(() => readStoredPngExportScale());
   // Same parse as the preview, passed to the shared post-processing pipeline.
   const parsedDiagram = useMemo(() => parseDiagram(diagramContent), [diagramContent]);
+
+  function handlePngScaleChange(nextScale: number) {
+    setPngScale(writeStoredPngExportScale(nextScale));
+  }
 
   function markDone(id: string) {
     setDone(id);
@@ -300,21 +319,13 @@ export function ExportModal({ isOpen = true, diagramTitle, diagramContent, onClo
       }
       setInlineFailedCount(inlineFailed);
 
-      // Extract dimensions
-      const vbMatch = cleanSvg.match(/viewBox="([^"]+)"/);
-      let width = 800, height = 600;
-      if (vbMatch) {
-        const parts = vbMatch[1].split(/[\s,]+/).map(Number);
-        if (parts.length >= 4 && parts[2] > 0 && parts[3] > 0) {
-          width = parts[2];
-          height = parts[3];
-        }
-      }
-
-      // Fix width/height attributes
-      cleanSvg = cleanSvg
-        .replace(/<svg([^>]*?)width="[^"]*"/, `<svg$1width="${width}"`)
-        .replace(/<svg([^>]*?)height="[^"]*"/, `<svg$1height="${height}"`);
+      // Extract viewBox dimensions, apply desktop scale factor with hardware
+      // canvas ceilings, and set target dimensions on the root <svg> so
+      // vector rasterization stays crisp at >1x.
+      const { width: baseWidth, height: baseHeight } = extractSvgViewBoxDimensions(cleanSvg);
+      const effectiveScale = isMobile ? 1 : pngScale;
+      const { targetW, targetH } = computeScaledPngDimensions(baseWidth, baseHeight, effectiveScale);
+      cleanSvg = applyScaledSvgDimensions(cleanSvg, targetW, targetH);
 
       // Prefer the diagram's authored themeVariables.background (e.g. #111111 on dark topology diagrams),
       // falling back to the current UI surface background when not transparent.
@@ -343,19 +354,6 @@ export function ExportModal({ isOpen = true, diagramTitle, diagramContent, onClo
 
       img.onload = () => {
         try {
-          // Guard against browser hardware canvas limits on massive diagrams (e.g. 8000+ px topologies)
-          const MAX_CANVAS_SIDE = 16384;
-          const MAX_CANVAS_AREA = 67_108_864; // 64 MP safe cross-browser ceiling
-          let targetW = img.naturalWidth || width;
-          let targetH = img.naturalHeight || height;
-          const sideScale = Math.min(1, MAX_CANVAS_SIDE / targetW, MAX_CANVAS_SIDE / targetH);
-          const areaScale = targetW * targetH > MAX_CANVAS_AREA
-            ? Math.sqrt(MAX_CANVAS_AREA / (targetW * targetH))
-            : 1;
-          const safeScale = Math.min(sideScale, areaScale);
-          targetW = Math.max(1, Math.round(targetW * safeScale));
-          targetH = Math.max(1, Math.round(targetH * safeScale));
-
           const canvas = document.createElement('canvas');
           canvas.width = targetW;
           canvas.height = targetH;
@@ -430,7 +428,6 @@ export function ExportModal({ isOpen = true, diagramTitle, diagramContent, onClo
     { id: 'link', icon: <Share2 size={18} />, label: t('export.copyShareLink'), desc: t('export.copyShareLinkDesc'), action: handleCopyLink },
   ];
 
-  const isMobile = useMediaQuery('(max-width: 768px)');
   // Mobile keeps ALL options (critique iter-8 P0): the previous filter hid
   // SVG/PNG below 768px while the top bar showed a Download icon — the app's
   // most-wanted tap dead-ended into clipboard-only actions. The canvas
@@ -536,6 +533,58 @@ export function ExportModal({ isOpen = true, diagramTitle, diagramContent, onClo
             </p>
           </div>
         </label>
+
+        {/* Desktop-only PNG resolution scale slider (1x-4x, step 0.5x, default 2x).
+            Hidden on mobile where PNG export stays at 1x. */}
+        {!isMobile && (
+          <div
+            className="px-3 py-2.5 rounded-lg border space-y-2"
+            style={{ background: 'var(--surface-floating)', borderColor: 'var(--border-subtle)' }}
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <label
+                  htmlFor={pngScaleId}
+                  className="block text-sm font-medium"
+                  style={{ color: 'var(--text-primary)' }}
+                >
+                  {t('export.pngScale')}
+                </label>
+                <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>
+                  {t('export.pngScaleDesc')}
+                </p>
+              </div>
+              <span
+                data-testid="png-scale-value"
+                className="shrink-0 px-2 py-0.5 rounded-md text-xs font-semibold font-mono tabular-nums"
+                style={{ background: 'var(--accent-dim)', color: 'var(--accent)' }}
+              >
+                {formatPngScale(pngScale)}
+              </span>
+            </div>
+            <input
+              id={pngScaleId}
+              type="range"
+              min={PNG_EXPORT_SCALE_MIN}
+              max={PNG_EXPORT_SCALE_MAX}
+              step={PNG_EXPORT_SCALE_STEP}
+              value={pngScale}
+              onChange={e => handlePngScaleChange(Number(e.target.value))}
+              aria-label={t('export.pngScale')}
+              aria-valuetext={formatPngScale(pngScale)}
+              className="w-full cursor-pointer accent-[var(--accent)] focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 rounded"
+            />
+            <div
+              aria-hidden="true"
+              className="flex items-center justify-between text-[11px] font-mono tabular-nums select-none"
+              style={{ color: 'var(--text-tertiary)' }}
+            >
+              {PNG_EXPORT_SCALE_TICKS.map(tick => (
+                <span key={tick}>{formatPngScale(tick)}</span>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
     </Modal>
   );
