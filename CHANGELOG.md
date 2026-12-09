@@ -1,5 +1,15 @@
 # Changelog
 
+## [3.5.0](https://github.com/CatFoxVoyager/MermaidStudio/compare/mermaid-studio-v3.4.0...mermaid-studio-v3.5.0) (2026-12-09)
+
+
+### Features
+
+* **editor:** add CodeSearchBar and integrate with CodeEditor ([10401e7](https://github.com/CatFoxVoyager/MermaidStudio/commit/10401e7c843c2e12071f589fefdfd05eea8b5337))
+* **editor:** add lazy-safe search registry and CM6 search helper ([028845d](https://github.com/CatFoxVoyager/MermaidStudio/commit/028845d977be4613aa7ffe9e0eb9f4a8b6b4a240))
+* **editor:** wire code search triggers and context-aware shortcuts ([6f5a43a](https://github.com/CatFoxVoyager/MermaidStudio/commit/6f5a43af8986e7deb516b397a7b3e0dfd9682502))
+* **export:** raise PNG resolution slider range to 1x-10x (step 1x) ([060c2b8](https://github.com/CatFoxVoyager/MermaidStudio/commit/060c2b87665f96b65d217d6b4abaa7b4bab9bdb7))
+
 ## [3.4.0](https://github.com/CatFoxVoyager/MermaidStudio/compare/mermaid-studio-v3.3.0...mermaid-studio-v3.4.0) (2026-12-09)
 
 
