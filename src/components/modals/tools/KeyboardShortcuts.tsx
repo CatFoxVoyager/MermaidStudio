@@ -29,7 +29,8 @@ export function KeyboardShortcuts({ onClose }: Props) {
     {
       title: t('shortcuts.editor'),
       shortcuts: [
-        { keys: 'Ctrl+F', desc: t('shortcuts.focusSearch') },
+        { keys: 'Ctrl+F', desc: t('shortcuts.findInCode') },
+        { keys: 'Ctrl+H', desc: t('shortcuts.findAndReplace') },
         { keys: 'Tab', desc: t('shortcuts.indentLine') },
         { keys: 'Shift+Tab', desc: t('shortcuts.unindentLine') },
         { keys: 'Ctrl+Z', desc: t('shortcuts.undo') },

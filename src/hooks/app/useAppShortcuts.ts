@@ -1,6 +1,8 @@
 import { useMemo } from 'react';
 import type { Shortcut } from '../useKeyboardShortcuts';
 import type { ModalName } from '../useModalManager';
+import { openCodeSearch } from '@/lib/editor/searchActions';
+import { getSearchOpener } from '@/lib/editor/codeViewRegistry';
 
 interface UseAppShortcutsParams {
   openModal: (name: ModalName) => void;
@@ -33,6 +35,25 @@ export function useAppShortcuts({
     { key: 'e', ctrl: true, action: () => activeTab && openModal('showExport'), condition: () => !!activeTab },
     { key: 's', ctrl: true, action: () => activeTab && handleSave(activeTab.id), condition: () => !!activeTab },
     { key: 'b', ctrl: true, action: () => setSidebarOpen(v => !v) },
+    {
+      key: 'f',
+      ctrl: true,
+      shift: false,
+      action: () => {
+        openCodeSearch({ replace: false });
+      },
+      condition: () =>
+        Boolean(getSearchOpener()) && !document.activeElement?.closest('[data-sidebar-root]'),
+    },
+    {
+      key: 'h',
+      ctrl: true,
+      shift: false,
+      action: () => {
+        openCodeSearch({ replace: true });
+      },
+      condition: () => Boolean(getSearchOpener()),
+    },
     { key: 'F', ctrl: true, shift: true, action: () => toggleFocusMode() },
     { key: 'F11', action: () => activeTab && toggleModal('showFullscreen'), condition: () => !!activeTab },
   ], [openModal, toggleModal, newDiagram, activeTab, handleSave, toggleFocusMode, setSidebarOpen]);

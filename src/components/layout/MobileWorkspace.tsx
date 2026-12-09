@@ -1,8 +1,9 @@
 import { useState, useRef, useEffect, useCallback, lazy, Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown, Search } from 'lucide-react';
 import type { CodeEditorRef } from '@/components/editor/CodeEditor';
 import { registerCodePaneActivator, unregisterCodePaneActivator } from '@/lib/editor/codeViewRegistry';
+import { openCodeSearch } from '@/lib/editor/searchActions';
 import { Sidebar } from '@/components/sidebar/Sidebar';
 import { ErrorBoundary } from '@/components/layout/ErrorBoundary';
 import { LoadSkeleton } from '@/components/shared/LoadSkeleton';
@@ -354,30 +355,45 @@ export function MobileWorkspace({
               paddingBottom: 'var(--ms-ad-banner-height, 0px)',
             }}
           >
-            <button
-              type="button"
-              data-testid="code-chrome-collapse-toggle"
-              aria-expanded={!chromeCollapsed}
-              aria-controls="code-chrome-collapsible"
-              aria-label={t('workspace.chromeShortcuts')}
-              onClick={toggleChromeCollapsed}
-              className={`group relative flex w-full items-center justify-between px-4 min-h-[52px] min-w-[48px] text-[13px] font-medium ${FOCUS_RING_CLASSES}`}
-            >
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 opacity-0 group-active:opacity-100 transition-opacity duration-100"
-                style={{ background: 'var(--state-pressed)' }}
-              />
-              <span className="relative" style={{ color: 'var(--text-tertiary)' }}>
-                {t('workspace.chromeShortcuts')}
-              </span>
-              <ChevronDown
-                size={20}
-                aria-hidden="true"
-                className={`shrink-0 transition-transform duration-150 ${chromeCollapsed ? '' : 'rotate-180'}`}
-                style={{ color: 'var(--text-tertiary)' }}
-              />
-            </button>
+            <div className="flex items-stretch">
+              <button
+                type="button"
+                data-testid="code-chrome-collapse-toggle"
+                aria-expanded={!chromeCollapsed}
+                aria-controls="code-chrome-collapsible"
+                aria-label={t('workspace.chromeShortcuts')}
+                onClick={toggleChromeCollapsed}
+                className={`group relative flex flex-1 min-w-0 items-center justify-between px-4 min-h-[52px] min-w-[48px] text-[13px] font-medium ${FOCUS_RING_CLASSES}`}
+              >
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 opacity-0 group-active:opacity-100 transition-opacity duration-100"
+                  style={{ background: 'var(--state-pressed)' }}
+                />
+                <span className="relative" style={{ color: 'var(--text-tertiary)' }}>
+                  {t('workspace.chromeShortcuts')}
+                </span>
+                <ChevronDown
+                  size={20}
+                  aria-hidden="true"
+                  className={`shrink-0 transition-transform duration-150 ${chromeCollapsed ? '' : 'rotate-180'}`}
+                  style={{ color: 'var(--text-tertiary)' }}
+                />
+              </button>
+              <button
+                type="button"
+                data-testid="mobile-code-search-toggle"
+                aria-label={t('editor.findAndReplace')}
+                title={t('editor.findAndReplace')}
+                onClick={() => {
+                  openCodeSearch({ replace: false });
+                }}
+                className={`w-12 min-w-[48px] min-h-[48px] shrink-0 flex items-center justify-center border-l ${FOCUS_RING_CLASSES}`}
+                style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-secondary)' }}
+              >
+                <Search size={18} aria-hidden="true" />
+              </button>
+            </div>
             <div
               id="code-chrome-collapsible"
               data-testid="code-chrome-collapsible"

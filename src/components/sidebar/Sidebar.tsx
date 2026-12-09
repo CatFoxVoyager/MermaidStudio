@@ -12,6 +12,7 @@ import type { ContextMenuItem } from '../shared/ContextMenu';
 import { Modal } from '../shared/Modal';
 import { FOCUS_RING_CLASSES } from '@/components/shared/touchTargets';
 import { detectDiagramType } from '@/lib/mermaid/diagramType';
+import { openCodeSearch } from '@/lib/editor/searchActions';
 import { ROOT_DROP_TARGET, useSidebarDragDrop } from './useSidebarDragDrop';
 
 interface Props {
@@ -49,6 +50,7 @@ export function Sidebar({ onOpenDiagram, activeDiagramId, onRefresh, onDiagramDe
   const [showNewTag, setShowNewTag] = useState(false);
   const [newTagName, setNewTagName] = useState('');
   const [newTagColor, setNewTagColor] = useState(TAG_COLORS[0]);
+  const sidebarRef = useRef<HTMLDivElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
 
   // Multi-selection states
@@ -105,7 +107,17 @@ export function Sidebar({ onOpenDiagram, activeDiagramId, onRefresh, onDiagramDe
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
-      if ((e.ctrlKey || e.metaKey) && e.key === 'f') {
+      if (e.defaultPrevented || e.shiftKey || e.altKey) {
+        return;
+      }
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'f') {
+        const focusInSidebar = Boolean(
+          document.activeElement && sidebarRef.current?.contains(document.activeElement)
+        );
+        if (!focusInSidebar && openCodeSearch({ replace: false })) {
+          e.preventDefault();
+          return;
+        }
         e.preventDefault();
         searchRef.current?.focus();
       }
@@ -458,7 +470,7 @@ export function Sidebar({ onOpenDiagram, activeDiagramId, onRefresh, onDiagramDe
   const rootDiagrams = filtered.filter(d => d.folder_id === null);
 
   return (
-    <div className={`relative flex flex-col h-full ${mobileScreen ? 'bg-[var(--surface-base)]' : 'border-r'}`} style={{ background: mobileScreen ? 'var(--surface-base)' : 'var(--surface-raised)', borderColor: 'var(--border-subtle)' }}>
+    <div ref={sidebarRef} data-sidebar-root="true" className={`relative flex flex-col h-full ${mobileScreen ? 'bg-[var(--surface-base)]' : 'border-r'}`} style={{ background: mobileScreen ? 'var(--surface-base)' : 'var(--surface-raised)', borderColor: 'var(--border-subtle)' }}>
       {!mobileScreen && <div className="flex items-center justify-between px-3 py-2.5 border-b shrink-0"
         style={{ borderColor: 'var(--border-subtle)' }}>
         <span className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: 'var(--text-tertiary)' }}>{t('sidebar.explorer')}</span>
