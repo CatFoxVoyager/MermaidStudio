@@ -1,5 +1,15 @@
 # Changelog
 
+## [3.4.0](https://github.com/CatFoxVoyager/MermaidStudio/compare/mermaid-studio-v3.3.0...mermaid-studio-v3.4.0) (2026-12-09)
+
+
+### Features
+
+* **export:** add desktop PNG resolution scale slider to ExportModal ([79e349b](https://github.com/CatFoxVoyager/MermaidStudio/commit/79e349bdaf92c545ae007a6cf68d1187ddb1b5d0))
+* **export:** add PNG export scale helper and unit tests ([19d8a11](https://github.com/CatFoxVoyager/MermaidStudio/commit/19d8a1191600d09fcb16e163262f3a69009b7aff))
+* **sidebar:** add useSidebarDragDrop hook for desktop drag-and-drop ([fa25c40](https://github.com/CatFoxVoyager/MermaidStudio/commit/fa25c402931e29a0f5a542451d892b364f7863b4))
+* **sidebar:** support desktop drag-and-drop into and out of folders ([7100dfe](https://github.com/CatFoxVoyager/MermaidStudio/commit/7100dfe123a422649cd116989936ded2bc48f06e))
+
 ## [3.3.0](https://github.com/CatFoxVoyager/MermaidStudio/compare/mermaid-studio-v3.2.0...mermaid-studio-v3.3.0) (2026-11-30)
 
 
