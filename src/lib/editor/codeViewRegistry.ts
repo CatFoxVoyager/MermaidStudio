@@ -82,3 +82,32 @@ export function unregisterHistoryCommands(cmds?: HistoryCommands): void {
 export function getHistoryCommands(): HistoryCommands | null {
   return historyCommands;
 }
+
+/**
+ * Lazy-safe search opener seam: host surfaces (Sidebar, WorkspacePanel,
+ * MobileWorkspace, CommandPalette, useAppShortcuts) open CodeSearchBar without
+ * value-importing @codemirror/search into the eager entry chunk.
+ * Ownership-checked teardown mirrors unregisterCodeViewAccessor so a late
+ * unmount during a mobile↔desktop layout switch cannot clear the live host.
+ */
+export interface SearchOpenOptions {
+  replace?: boolean;
+}
+
+export type SearchOpener = (options?: SearchOpenOptions) => void;
+
+let searchOpener: SearchOpener | null = null;
+
+export function registerSearchOpener(opener: SearchOpener): void {
+  searchOpener = opener;
+}
+
+export function unregisterSearchOpener(opener?: SearchOpener): void {
+  if (!opener || searchOpener === opener) {
+    searchOpener = null;
+  }
+}
+
+export function getSearchOpener(): SearchOpener | null {
+  return searchOpener;
+}
