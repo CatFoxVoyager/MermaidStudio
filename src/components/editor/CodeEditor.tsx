@@ -1,7 +1,7 @@
-import { useEffect, useRef, forwardRef, useImperativeHandle } from 'react';
+import { useEffect, useRef, useState, useCallback, forwardRef, useImperativeHandle } from 'react';
 import { EditorView, basicSetup } from 'codemirror';
 import { Decoration, keymap, type DecorationSet } from '@codemirror/view';
-import { EditorState, StateEffect, StateField } from '@codemirror/state';
+import { EditorState, Prec, StateEffect, StateField } from '@codemirror/state';
 import { oneDark } from '@codemirror/theme-one-dark';
 import { undo, defaultKeymap, indentWithTab, redo } from '@codemirror/commands';
 import { bracketMatching } from '@codemirror/language';
@@ -9,7 +9,30 @@ import { linter, lintGutter, type Diagnostic } from '@codemirror/lint';
 import { mermaidLanguage } from '@/lib/mermaid/language';
 import { mermaidAutocomplete } from '@/lib/mermaid/autocomplete';
 import { detectDiagramType } from '@/lib/mermaid/diagramType';
-import { registerCodeViewAccessor, unregisterCodeViewAccessor, registerHistoryCommands, unregisterHistoryCommands } from '@/lib/editor/codeViewRegistry';
+import {
+  registerCodeViewAccessor,
+  unregisterCodeViewAccessor,
+  registerHistoryCommands,
+  unregisterHistoryCommands,
+  registerSearchOpener,
+  unregisterSearchOpener,
+  type SearchOpenOptions,
+  type SearchOpener,
+} from '@/lib/editor/codeViewRegistry';
+import { CodeSearchBar } from './CodeSearchBar';
+import {
+  createHiddenSearchExtension,
+  extractSelectionPrefill,
+  syncSearchQuery,
+  computeMatchStats,
+  clearSearchState,
+  goToNextMatch,
+  goToPreviousMatch,
+  replaceCurrentMatch,
+  replaceAllMatches,
+  type CodeSearchOptions,
+  type MatchStats,
+} from './codeSearch';
 
 interface Props {
   value: string;
@@ -22,6 +45,7 @@ export interface CodeEditorRef {
   getView: () => EditorView | null;
   highlightLine: (line: number) => void;
   scrollToLine: (line: number) => void;
+  openSearch: (options?: SearchOpenOptions) => void;
 }
 
 // StateEffects for adding/removing line highlight
@@ -90,8 +114,179 @@ export const CodeEditor = forwardRef<CodeEditorRef, Props>(function CodeEditor({
   onChangeRef.current = onChange; // oxlint-disable-line react/refs
   onSaveRef.current = onSave; // oxlint-disable-line react/refs
 
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [showReplace, setShowReplace] = useState(false);
+  const [searchOptions, setSearchOptions] = useState<CodeSearchOptions>({
+    search: '',
+    replace: '',
+    caseSensitive: false,
+    wholeWord: false,
+    regexp: false,
+  });
+  const [matchStats, setMatchStats] = useState<MatchStats>({
+    total: 0,
+    capped: false,
+    activeIndex: 0,
+    invalidRegex: false,
+  });
+  const [focusTarget, setFocusTarget] = useState<'search' | 'replace'>('search');
+  const [focusSeq, setFocusSeq] = useState(0);
+
+  const searchOpenRef = useRef(false);
+  const showReplaceRef = useRef(false);
+  const searchOptionsRef = useRef<CodeSearchOptions>({
+    search: '',
+    replace: '',
+    caseSensitive: false,
+    wholeWord: false,
+    regexp: false,
+  });
+  const openSearchRef = useRef<SearchOpener>(() => {});
+  const closeSearchRef = useRef<() => void>(() => {});
+
+  const updateMatchStats = useCallback((next: MatchStats) => {
+    setMatchStats(prev =>
+      prev.total === next.total &&
+      prev.capped === next.capped &&
+      prev.activeIndex === next.activeIndex &&
+      prev.invalidRegex === next.invalidRegex
+        ? prev
+        : next
+    );
+  }, []);
+
+  const openSearch = useCallback(
+    (options?: SearchOpenOptions) => {
+      const view = viewRef.current;
+      const prefill = view ? extractSelectionPrefill(view.state) : null;
+      const prevOpts = searchOptionsRef.current;
+      const nextSearch = prefill !== null ? prefill : prevOpts.search;
+      const nextOpts: CodeSearchOptions = { ...prevOpts, search: nextSearch };
+      const nextShowReplace = options?.replace
+        ? true
+        : searchOpenRef.current
+          ? showReplaceRef.current
+          : false;
+
+      searchOptionsRef.current = nextOpts;
+      searchOpenRef.current = true;
+      showReplaceRef.current = nextShowReplace;
+
+      setSearchOptions(nextOpts);
+      setShowReplace(nextShowReplace);
+      setSearchOpen(true);
+      setFocusTarget(options?.replace && nextSearch.length > 0 ? 'replace' : 'search');
+      setFocusSeq(seq => seq + 1);
+
+      if (view) {
+        const stats = syncSearchQuery(view, nextOpts, false);
+        updateMatchStats(stats);
+      }
+    },
+    [updateMatchStats]
+  );
+
+  const closeSearch = useCallback(() => {
+    searchOpenRef.current = false;
+    setSearchOpen(false);
+    const view = viewRef.current;
+    if (view) {
+      clearSearchState(view);
+      view.focus();
+    }
+  }, []);
+
+  useEffect(() => {
+    openSearchRef.current = openSearch;
+    closeSearchRef.current = closeSearch;
+  }, [openSearch, closeSearch]);
+
+  const applySearchOptions = useCallback(
+    (nextOpts: CodeSearchOptions, jumpToMatch: boolean) => {
+      searchOptionsRef.current = nextOpts;
+      setSearchOptions(nextOpts);
+      const view = viewRef.current;
+      if (view) {
+        const stats = syncSearchQuery(view, nextOpts, jumpToMatch);
+        updateMatchStats(stats);
+      }
+    },
+    [updateMatchStats]
+  );
+
+  const handleSearchChange = useCallback(
+    (nextSearch: string) => {
+      applySearchOptions({ ...searchOptionsRef.current, search: nextSearch }, true);
+    },
+    [applySearchOptions]
+  );
+
+  const handleReplaceChange = useCallback(
+    (nextReplace: string) => {
+      applySearchOptions({ ...searchOptionsRef.current, replace: nextReplace }, false);
+    },
+    [applySearchOptions]
+  );
+
+  const handleToggleCaseSensitive = useCallback(() => {
+    const prev = searchOptionsRef.current;
+    applySearchOptions({ ...prev, caseSensitive: !prev.caseSensitive }, true);
+  }, [applySearchOptions]);
+
+  const handleToggleWholeWord = useCallback(() => {
+    const prev = searchOptionsRef.current;
+    applySearchOptions({ ...prev, wholeWord: !prev.wholeWord }, true);
+  }, [applySearchOptions]);
+
+  const handleToggleRegexp = useCallback(() => {
+    const prev = searchOptionsRef.current;
+    applySearchOptions({ ...prev, regexp: !prev.regexp }, true);
+  }, [applySearchOptions]);
+
+  const handleToggleShowReplace = useCallback(() => {
+    const next = !showReplaceRef.current;
+    showReplaceRef.current = next;
+    setShowReplace(next);
+  }, []);
+
+  const handleOpenReplace = useCallback(() => {
+    showReplaceRef.current = true;
+    setShowReplace(true);
+    setFocusTarget('replace');
+    setFocusSeq(seq => seq + 1);
+  }, []);
+
+  const handleFindNext = useCallback(() => {
+    const view = viewRef.current;
+    if (!view) {return;}
+    goToNextMatch(view);
+    updateMatchStats(computeMatchStats(view.state, searchOptionsRef.current));
+  }, [updateMatchStats]);
+
+  const handleFindPrevious = useCallback(() => {
+    const view = viewRef.current;
+    if (!view) {return;}
+    goToPreviousMatch(view);
+    updateMatchStats(computeMatchStats(view.state, searchOptionsRef.current));
+  }, [updateMatchStats]);
+
+  const handleReplace = useCallback(() => {
+    const view = viewRef.current;
+    if (!view) {return;}
+    replaceCurrentMatch(view, searchOptionsRef.current);
+    updateMatchStats(computeMatchStats(view.state, searchOptionsRef.current));
+  }, [updateMatchStats]);
+
+  const handleReplaceAll = useCallback(() => {
+    const view = viewRef.current;
+    if (!view) {return;}
+    replaceAllMatches(view, searchOptionsRef.current);
+    updateMatchStats(computeMatchStats(view.state, searchOptionsRef.current));
+  }, [updateMatchStats]);
+
   useImperativeHandle(ref, () => ({
     getView: () => viewRef.current,
+    openSearch: (options?: SearchOpenOptions) => openSearchRef.current(options),
     highlightLine(line: number) {
       const view = viewRef.current;
       if (!view) return;
@@ -129,6 +324,7 @@ export const CodeEditor = forwardRef<CodeEditorRef, Props>(function CodeEditor({
       doc: value,
       extensions: [
         basicSetup,
+        createHiddenSearchExtension(),
         mermaidLanguage,
         mermaidAutocomplete,
         agentflowLinter,
@@ -136,6 +332,36 @@ export const CodeEditor = forwardRef<CodeEditorRef, Props>(function CodeEditor({
         bracketMatching(),
         highlightField,
         ...(theme === 'dark' ? [oneDark] : []),
+        Prec.high(
+          keymap.of([
+            {
+              key: 'Mod-f',
+              run: () => {
+                openSearchRef.current({ replace: false });
+                return true;
+              },
+              preventDefault: true,
+            },
+            {
+              key: 'Mod-h',
+              run: () => {
+                openSearchRef.current({ replace: true });
+                return true;
+              },
+              preventDefault: true,
+            },
+            {
+              key: 'Escape',
+              run: () => {
+                if (!searchOpenRef.current) {
+                  return false;
+                }
+                closeSearchRef.current();
+                return true;
+              },
+            },
+          ])
+        ),
         keymap.of([
           { key: 'Mod-s', run: () => { onSaveRef.current?.(); return true; } },
           // Escape releases the editor back to the page (iter-24 P1: CM6
@@ -156,6 +382,9 @@ export const CodeEditor = forwardRef<CodeEditorRef, Props>(function CodeEditor({
         ]),
         EditorView.updateListener.of(u => {
           if (u.docChanged) {onChangeRef.current(u.state.doc.toString());}
+          if (searchOpenRef.current && (u.docChanged || u.selectionSet)) {
+            updateMatchStats(computeMatchStats(u.state, searchOptionsRef.current));
+          }
         }),
         EditorView.theme({ '&': { height: '100%' } }),
       ],
@@ -179,6 +408,12 @@ export const CodeEditor = forwardRef<CodeEditorRef, Props>(function CodeEditor({
     // down with this instance's pair.
     const historyCmds = { undo, redo };
     registerHistoryCommands(historyCmds);
+    const searchOpener: SearchOpener = options => openSearchRef.current(options);
+    registerSearchOpener(searchOpener);
+    if (searchOpenRef.current) {
+      const stats = syncSearchQuery(view, searchOptionsRef.current, false);
+      updateMatchStats(stats);
+    }
     // Store EditorView instance on DOM element for E2E test access
     const dom = containerRef.current.querySelector('.cm-editor');
     if (dom) {
@@ -188,6 +423,7 @@ export const CodeEditor = forwardRef<CodeEditorRef, Props>(function CodeEditor({
     return () => {
       unregisterCodeViewAccessor(viewAccessor);
       unregisterHistoryCommands(historyCmds);
+      unregisterSearchOpener(searchOpener);
       view.destroy();
       viewRef.current = null;
     };
@@ -202,5 +438,34 @@ export const CodeEditor = forwardRef<CodeEditorRef, Props>(function CodeEditor({
     }
   }, [value]);
 
-  return <div data-testid="code-editor" ref={containerRef} className="h-full overflow-hidden" />;
+  return (
+    <div data-testid="code-editor" className="flex flex-col h-full overflow-hidden">
+      {searchOpen && (
+        <CodeSearchBar
+          search={searchOptions.search}
+          replace={searchOptions.replace}
+          caseSensitive={searchOptions.caseSensitive}
+          wholeWord={searchOptions.wholeWord}
+          regexp={searchOptions.regexp}
+          showReplace={showReplace}
+          stats={matchStats}
+          focusTarget={focusTarget}
+          focusSeq={focusSeq}
+          onSearchChange={handleSearchChange}
+          onReplaceChange={handleReplaceChange}
+          onToggleCaseSensitive={handleToggleCaseSensitive}
+          onToggleWholeWord={handleToggleWholeWord}
+          onToggleRegexp={handleToggleRegexp}
+          onToggleShowReplace={handleToggleShowReplace}
+          onOpenReplace={handleOpenReplace}
+          onFindNext={handleFindNext}
+          onFindPrevious={handleFindPrevious}
+          onReplace={handleReplace}
+          onReplaceAll={handleReplaceAll}
+          onClose={closeSearch}
+        />
+      )}
+      <div ref={containerRef} className="flex-1 min-h-0 overflow-hidden" />
+    </div>
+  );
 });
