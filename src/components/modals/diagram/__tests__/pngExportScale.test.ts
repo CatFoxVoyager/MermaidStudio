@@ -27,8 +27,8 @@ describe('pngExportScale', () => {
     it('exports expected scale bounds, storage key, and canvas limits', () => {
       expect(PNG_EXPORT_SCALE_STORAGE_KEY).toBe('mermaid-studio-png-export-scale');
       expect(PNG_EXPORT_SCALE_MIN).toBe(1);
-      expect(PNG_EXPORT_SCALE_MAX).toBe(4);
-      expect(PNG_EXPORT_SCALE_STEP).toBe(0.5);
+      expect(PNG_EXPORT_SCALE_MAX).toBe(10);
+      expect(PNG_EXPORT_SCALE_STEP).toBe(1);
       expect(PNG_EXPORT_SCALE_DEFAULT).toBe(2);
       expect(MAX_CANVAS_SIDE).toBe(16384);
       expect(MAX_CANVAS_AREA).toBe(67_108_864);
@@ -38,14 +38,13 @@ describe('pngExportScale', () => {
   describe('parsePngExportScale', () => {
     it.each([
       ['1', 1],
-      ['1.5', 1.5],
       ['2', 2],
-      ['2.5', 2.5],
       ['3', 3],
-      ['3.5', 3.5],
-      ['4', 4],
+      ['5', 5],
+      ['8', 8],
+      ['10', 10],
       [' 3 ', 3],
-      ['  2.5\t', 2.5],
+      ['  10\t', 10],
     ])('accepts valid step value %j -> %d', (raw, expected) => {
       expect(parsePngExportScale(raw)).toBe(expected);
     });
@@ -64,11 +63,12 @@ describe('pngExportScale', () => {
       '0.5',
       '0',
       '-2',
+      '1.5',
+      '2.5',
       '4.5',
-      '10',
+      '11',
       '1.25',
       '2.3',
-      '3.75',
     ])('falls back to default (2) for invalid value %j', raw => {
       expect(parsePngExportScale(raw)).toBe(PNG_EXPORT_SCALE_DEFAULT);
     });
@@ -80,22 +80,25 @@ describe('pngExportScale', () => {
       expect(readStoredPngExportScale()).toBe(2);
       expect(getSpy).toHaveBeenCalledWith(PNG_EXPORT_SCALE_STORAGE_KEY);
 
-      localStorage.setItem(PNG_EXPORT_SCALE_STORAGE_KEY, '3.5');
-      expect(readStoredPngExportScale()).toBe(3.5);
+      localStorage.setItem(PNG_EXPORT_SCALE_STORAGE_KEY, '8');
+      expect(readStoredPngExportScale()).toBe(8);
 
-      localStorage.setItem(PNG_EXPORT_SCALE_STORAGE_KEY, '1.25');
+      localStorage.setItem(PNG_EXPORT_SCALE_STORAGE_KEY, '1.5');
       expect(readStoredPngExportScale()).toBe(2);
     });
 
     it('writes valid scale via storage.setItem and normalizes invalid inputs to 2', () => {
       const setSpy = vi.spyOn(storage, 'setItem');
 
-      expect(writeStoredPngExportScale(3)).toBe(3);
-      expect(setSpy).toHaveBeenCalledWith(PNG_EXPORT_SCALE_STORAGE_KEY, '3');
-      expect(localStorage.getItem(PNG_EXPORT_SCALE_STORAGE_KEY)).toBe('3');
+      expect(writeStoredPngExportScale(10)).toBe(10);
+      expect(setSpy).toHaveBeenCalledWith(PNG_EXPORT_SCALE_STORAGE_KEY, '10');
+      expect(localStorage.getItem(PNG_EXPORT_SCALE_STORAGE_KEY)).toBe('10');
 
-      expect(writeStoredPngExportScale(10)).toBe(2);
+      expect(writeStoredPngExportScale(11)).toBe(2);
       expect(setSpy).toHaveBeenCalledWith(PNG_EXPORT_SCALE_STORAGE_KEY, '2');
+      expect(localStorage.getItem(PNG_EXPORT_SCALE_STORAGE_KEY)).toBe('2');
+
+      expect(writeStoredPngExportScale(2.5)).toBe(2);
       expect(localStorage.getItem(PNG_EXPORT_SCALE_STORAGE_KEY)).toBe('2');
 
       expect(writeStoredPngExportScale(Number.NaN)).toBe(2);
@@ -106,9 +109,8 @@ describe('pngExportScale', () => {
   describe('formatPngScale', () => {
     it('formats numeric scales with the Unicode multiplication sign', () => {
       expect(formatPngScale(1)).toBe('1×');
-      expect(formatPngScale(1.5)).toBe('1.5×');
       expect(formatPngScale(2)).toBe('2×');
-      expect(formatPngScale(4)).toBe('4×');
+      expect(formatPngScale(10)).toBe('10×');
     });
   });
 
@@ -142,7 +144,7 @@ describe('pngExportScale', () => {
     it('scales normal diagrams directly without clamping', () => {
       expect(computeScaledPngDimensions(100, 50, 1)).toEqual({ targetW: 100, targetH: 50 });
       expect(computeScaledPngDimensions(100, 50, 3)).toEqual({ targetW: 300, targetH: 150 });
-      expect(computeScaledPngDimensions(100, 50, 2.5)).toEqual({ targetW: 250, targetH: 125 });
+      expect(computeScaledPngDimensions(100, 50, 10)).toEqual({ targetW: 1000, targetH: 500 });
     });
 
     it('clamps massive diagrams to MAX_CANVAS_AREA preserving aspect ratio', () => {

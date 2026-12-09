@@ -534,7 +534,7 @@ export function ExportModal({ isOpen = true, diagramTitle, diagramContent, onClo
           </div>
         </label>
 
-        {/* Desktop-only PNG resolution scale slider (1x-4x, step 0.5x, default 2x).
+        {/* Desktop-only PNG resolution scale slider (1x-10x, step 1x, default 2x).
             Hidden on mobile where PNG export stays at 1x. */}
         {!isMobile && (
           <div

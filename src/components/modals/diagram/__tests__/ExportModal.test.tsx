@@ -461,7 +461,7 @@ describe('desktop PNG resolution scale slider', () => {
     localStorage.removeItem(PNG_EXPORT_SCALE_STORAGE_KEY);
   });
 
-  it('renders on desktop after Step numbers with 2x default, accessible attributes, badge, and 1x-4x ticks', () => {
+  it('renders on desktop after Step numbers with 2x default, accessible attributes, badge, and 1x-10x ticks', () => {
     renderModal();
 
     expect(screen.getByText('PNG resolution')).toBeInTheDocument();
@@ -473,8 +473,8 @@ describe('desktop PNG resolution scale slider', () => {
       name: 'PNG resolution',
     }) as HTMLInputElement;
     expect(slider).toHaveAttribute('min', '1');
-    expect(slider).toHaveAttribute('max', '4');
-    expect(slider).toHaveAttribute('step', '0.5');
+    expect(slider).toHaveAttribute('max', '10');
+    expect(slider).toHaveAttribute('step', '1');
     expect(slider.value).toBe('2');
     expect(slider).toHaveAttribute('aria-valuetext', '2×');
 
@@ -483,10 +483,9 @@ describe('desktop PNG resolution scale slider', () => {
     // Badge must NOT expose implicit role="status" (would collide with CORS warning channel).
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
 
-    for (const tick of ['1×', '3×', '4×']) {
+    for (const tick of ['1×', '4×', '7×', '10×']) {
       expect(screen.getByText(tick)).toBeInTheDocument();
     }
-    expect(screen.getAllByText('2×').length).toBeGreaterThanOrEqual(2);
 
     // DOM order: transparentBackground < stepNumbers < pngScale inside the same container.
     const snRow = screen.getByText('Step numbers').closest('label');
@@ -536,22 +535,22 @@ describe('desktop PNG resolution scale slider', () => {
       name: 'PNG resolution',
     }) as HTMLInputElement;
 
-    fireEvent.change(slider, { target: { value: '3.5' } });
-    expect(slider.value).toBe('3.5');
-    expect(slider).toHaveAttribute('aria-valuetext', '3.5×');
-    expect(screen.getByTestId('png-scale-value')).toHaveTextContent('3.5×');
-    expect(localStorage.getItem(PNG_EXPORT_SCALE_STORAGE_KEY)).toBe('3.5');
+    fireEvent.change(slider, { target: { value: '8' } });
+    expect(slider.value).toBe('8');
+    expect(slider).toHaveAttribute('aria-valuetext', '8×');
+    expect(screen.getByTestId('png-scale-value')).toHaveTextContent('8×');
+    expect(localStorage.getItem(PNG_EXPORT_SCALE_STORAGE_KEY)).toBe('8');
     first.unmount();
 
     const second = renderModal();
     const restoredSlider = screen.getByRole('slider', {
       name: 'PNG resolution',
     }) as HTMLInputElement;
-    expect(restoredSlider.value).toBe('3.5');
-    expect(screen.getByTestId('png-scale-value')).toHaveTextContent('3.5×');
+    expect(restoredSlider.value).toBe('8');
+    expect(screen.getByTestId('png-scale-value')).toHaveTextContent('8×');
     second.unmount();
 
-    for (const invalidValue of ['10', '0.25', 'NaN', '1.25']) {
+    for (const invalidValue of ['11', '0.5', 'NaN', '1.5', '2.5']) {
       localStorage.setItem(PNG_EXPORT_SCALE_STORAGE_KEY, invalidValue);
       const rendered = renderModal();
       const fallbackSlider = screen.getByRole('slider', {
@@ -563,7 +562,7 @@ describe('desktop PNG resolution scale slider', () => {
     }
   });
 
-  it('scales viewBox-only and explicit width/height SVGs and canvas dimensions at 1x and 3x', async () => {
+  it('scales viewBox-only and explicit width/height SVGs and canvas dimensions at 1x and 10x', async () => {
     renderModal();
     const slider = screen.getByRole('slider', { name: 'PNG resolution' });
 
@@ -584,28 +583,28 @@ describe('desktop PNG resolution scale slider', () => {
     });
     expect(capturedCanvasSizes[0]).toEqual({ width: 100, height: 50 });
 
-    // 3x on explicit width/height + max-width SVG (100x50 -> 300x150)
+    // 10x on explicit width/height + max-width SVG (100x50 -> 1000x500)
     vi.mocked(renderDiagram).mockResolvedValueOnce({
       svg: '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="50" viewBox="0 0 100 50" style="max-width: 100px;"><rect width="10" height="10"/></svg>',
       error: null,
     });
 
-    fireEvent.change(slider, { target: { value: '3' } });
+    fireEvent.change(slider, { target: { value: '10' } });
     fireEvent.click(screen.getByText('Export PNG'));
 
     await waitFor(() => {
       expect(FakeImage.instances.length).toBe(2);
     });
-    const payload3x = decodedRasterPayload(FakeImage.instances[1]);
-    expect(payload3x).toMatch(/<svg\b[^>]*\bwidth="300"/);
-    expect(payload3x).toMatch(/<svg\b[^>]*\bheight="150"/);
-    expect(payload3x).toContain('viewBox="0 0 100 50"');
-    expect(payload3x).not.toMatch(/<svg\b[^>]*max-width/i);
+    const payload10x = decodedRasterPayload(FakeImage.instances[1]);
+    expect(payload10x).toMatch(/<svg\b[^>]*\bwidth="1000"/);
+    expect(payload10x).toMatch(/<svg\b[^>]*\bheight="500"/);
+    expect(payload10x).toContain('viewBox="0 0 100 50"');
+    expect(payload10x).not.toMatch(/<svg\b[^>]*max-width/i);
 
     act(() => {
       FakeImage.instances[1].onload?.();
     });
-    expect(capturedCanvasSizes[1]).toEqual({ width: 300, height: 150 });
+    expect(capturedCanvasSizes[1]).toEqual({ width: 1000, height: 500 });
   });
 
   it('clamps massive diagrams at 3x to MAX_CANVAS_SIDE and MAX_CANVAS_AREA preserving aspect ratio', async () => {

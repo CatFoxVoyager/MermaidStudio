@@ -2,10 +2,10 @@ import { storage } from '@/utils/logger';
 
 export const PNG_EXPORT_SCALE_STORAGE_KEY = 'mermaid-studio-png-export-scale';
 export const PNG_EXPORT_SCALE_MIN = 1;
-export const PNG_EXPORT_SCALE_MAX = 4;
-export const PNG_EXPORT_SCALE_STEP = 0.5;
+export const PNG_EXPORT_SCALE_MAX = 10;
+export const PNG_EXPORT_SCALE_STEP = 1;
 export const PNG_EXPORT_SCALE_DEFAULT = 2;
-export const PNG_EXPORT_SCALE_TICKS = [1, 2, 3, 4] as const;
+export const PNG_EXPORT_SCALE_TICKS = [1, 4, 7, 10] as const;
 
 export const DEFAULT_SVG_WIDTH = 800;
 export const DEFAULT_SVG_HEIGHT = 600;
@@ -13,9 +13,9 @@ export const MAX_CANVAS_SIDE = 16384;
 export const MAX_CANVAS_AREA = 67_108_864;
 
 /**
- * Parse and validate a PNG export scale value against [1, 4] in exact 0.5 steps.
+ * Parse and validate a PNG export scale value against [1, 10] in exact 1x integer steps.
  * Returns PNG_EXPORT_SCALE_DEFAULT (2) for missing, non-numeric, out-of-range,
- * or off-step inputs.
+ * or non-integer inputs.
  */
 export function parsePngExportScale(raw: string | null | undefined): number {
   if (raw === null || raw === undefined) return PNG_EXPORT_SCALE_DEFAULT;
@@ -27,7 +27,7 @@ export function parsePngExportScale(raw: string | null | undefined): number {
     !Number.isFinite(parsed) ||
     parsed < PNG_EXPORT_SCALE_MIN ||
     parsed > PNG_EXPORT_SCALE_MAX ||
-    !Number.isInteger(parsed * 2)
+    !Number.isInteger(parsed)
   ) {
     return PNG_EXPORT_SCALE_DEFAULT;
   }
