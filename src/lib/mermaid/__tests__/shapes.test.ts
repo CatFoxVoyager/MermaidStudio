@@ -8,14 +8,17 @@
  * catalog). This is the test that goes red the day mermaid is bumped —
  * the registry must be re-extracted, never hand-patched.
  *
- * Oracle: node_modules/mermaid/dist/chunks/mermaid.core/chunk-AXFCVDMN.mjs
- * (mermaid 12.3.0 shapesDefs — the parse/render engine's own shape table).
+ * Oracle: the mermaid dist chunk exposing shapesDefs (the parse/render
+ * engine's own shape table), discovered dynamically at runtime — chunk
+ * filenames are content-hashed per release (chunk-AXFCVDMN.mjs in 12.3.0,
+ * chunk-GZTWQ64R.mjs in 12.4.1) with no data change, so only the table
+ * itself is tracked, never the hash.
  */
 import { describe, it, expect } from 'vitest';
 // Bare 'fs'/'path' + __dirname: the repo's ambient node shims
 // (src/types/node-builtin-shims.d.ts) declare exactly these — the same
 // convention as bundlePerf.test.ts / crawlableShell.test.ts (Phase 28).
-import { readFileSync } from 'fs';
+import { readFileSync, readdirSync } from 'fs';
 import { resolve } from 'path';
 import {
   CANONICAL_SHAPES,
@@ -28,11 +31,41 @@ import {
   type CategoryKey,
 } from '../shapes';
 
-const MERMAID_CHUNK = resolve(
+// The chunk filename is content-hashed and changes on every mermaid release
+// even when the shapes table is untouched — discover the oracle dynamically
+// instead of pinning a hash that every bump would invalidate.
+const MERMAID_CHUNKS_ROOT = resolve(
   __dirname,
   '../../../..',
-  'node_modules/mermaid/dist/chunks/mermaid.core/chunk-AXFCVDMN.mjs',
+  'node_modules/mermaid/dist/chunks',
 );
+
+function findShapesChunk(): string {
+  const candidates: Array<{ path: string; hits: number }> = [];
+  const walk = (dir: string): void => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const full = resolve(dir, entry.name);
+      if (entry.isDirectory()) {
+        walk(full);
+        continue;
+      }
+      if (!/^chunk-.*\.mjs$/.test(entry.name)) continue;
+      const hits = (readFileSync(full, 'utf8').match(/shortName:\s*['"]/g) ?? []).length;
+      if (hits > 0) candidates.push({ path: full, hits });
+    }
+  };
+  walk(MERMAID_CHUNKS_ROOT);
+  candidates.sort((a, b) => b.hits - a.hits || a.path.localeCompare(b.path));
+  const [best] = candidates;
+  if (!best) {
+    throw new Error(
+      `no mermaid dist chunk exposes shapesDefs (shortName:) under ${MERMAID_CHUNKS_ROOT}`,
+    );
+  }
+  return best.path;
+}
+
+const MERMAID_CHUNK = findShapesChunk();
 
 interface ExtractedDef {
   shortName: string;

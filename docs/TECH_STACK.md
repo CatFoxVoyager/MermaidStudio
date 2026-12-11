@@ -10,25 +10,26 @@ Ce document détaille les versions des dépendances principales utilisées dans 
 |-------------|---------|-------------|
 | **React** | ^19.3.1 | Bibliothèque UI avec fonctionnalités concurrentes, Server Components, et hooks améliorés |
 | **TypeScript** | ^7.0.2 | Superset typé de JavaScript avec vérification statique |
-| **Vite** | ^8.3.5 | Outil de build ultra-rapide basé sur esbuild avec HMR optimisé |
-| **Tailwind CSS** | ^4.3.3 | Framework CSS utilitaire-first (plugin PostCSS `@tailwindcss/postcss`, pas de fichier de config) |
+| **Vite** | ^8.4.1 | Outil de build ultra-rapide basé sur esbuild avec HMR optimisé |
+| **Tailwind CSS** | ^4.3.5 | Framework CSS utilitaire-first (plugin PostCSS `@tailwindcss/postcss`, pas de fichier de config) |
 
 ### Diagramme & Rendu
 
 | Dépendance | Version | Description |
 |-------------|---------|-------------|
-| **Mermaid** | 12.2.0 (pin exact, sans caret) | Bibliothèque de rendu de diagrammes |
+| **Mermaid** | 12.4.1 (pin exact, sans caret) | Bibliothèque de rendu de diagrammes |
+| **@mermaid-js/examples** | 2.1.0 | Batterie de rendu des exemples officiels (garde de compatibilité mermaid exécutée dans les tests) |
 | **html2canvas** | ^1.4.1 | Présente dans les dépendances (export image) — non importée par le code `src/` actuel, l'export PNG passe par un rendu SVG→canvas maison |
 
 ### Tests
 
 | Dépendance | Version | Description |
 |-------------|---------|-------------|
-| **Vitest** | ^5.0.5 | Framework de tests unitaires ultra-rapide intégré à Vite |
-| **Playwright** | ^1.64.1 | Framework de tests E2E pour navigateurs modernes |
+| **Vitest** | ^5.1.2 | Framework de tests unitaires ultra-rapide intégré à Vite |
+| **Playwright** | ^1.65.2 | Framework de tests E2E pour navigateurs modernes |
 | **@testing-library/react** | ^16.3.3 | Utilitaires de tests React pour DOM |
-| **jsdom** | ^30.1.3 | Environnement DOM pour tests unitaires |
-| **fake-indexeddb** | ^6.2.7 | IndexedDB en mémoire pour les tests de stockage |
+| **jsdom** | ^31.0.1 | Environnement DOM pour tests unitaires |
+| **fake-indexeddb** | ^6.2.9 | IndexedDB en mémoire pour les tests de stockage |
 
 ### Éditeur de Code
 
@@ -42,22 +43,22 @@ Ce document détaille les versions des dépendances principales utilisées dans 
 
 | Dépendance | Version | Description |
 |-------------|---------|-------------|
-| **Radix UI** (@radix-ui/react-context-menu, react-toast) | ^2.4.1 / ^1.3.1 | Composants UI accessibles et headless |
-| **Lucide React** | ^1.66.0 | Bibliothèque d'icônes modernes et cohérentes |
+| **Radix UI** (@radix-ui/react-context-menu, react-toast) | ^2.4.3 / ^1.3.3 | Composants UI accessibles et headless |
+| **Lucide React** | ^1.88.0 | Bibliothèque d'icônes modernes et cohérentes |
 
 ### Internationalisation
 
 | Dépendance | Version | Description |
 |-------------|---------|-------------|
-| **i18next** | ^26.7.1 | Framework d'internationalisation React |
-| **react-i18next** | ^17.1.11 | Hooks React pour i18next |
+| **i18next** | ^27.2.11 | Framework d'internationalisation React |
+| **react-i18next** | ^18.0.3 | Hooks React pour i18next |
 
 ### Stockage & Utilitaires
 
 | Dépendance | Version | Description |
 |-------------|---------|-------------|
 | **IndexedDB** (wrapper maison) | — | `src/services/storage/database.ts` : wrapper IndexedDB écrit à la main (base `MermaidStudio`), pas de lib tierce |
-| **DOMPurify** | ^3.4.17 | Nettoyage HTML pour protection XSS |
+| **DOMPurify** | ^3.5.1 | Nettoyage HTML pour protection XSS |
 | **dayjs** | ^1.11.23 | Manipulation et formatage de dates |
 | **khroma** | ^2.1.0 | Manipulation de couleurs |
 | **react-markdown** | ^10.1.0 | Rendu Markdown (panneau IA) |
@@ -74,17 +75,17 @@ Ce document détaille les versions des dépendances principales utilisées dans 
 
 | Dépendance | Version | Description |
 |-------------|---------|-------------|
-| **OxLint** | ^1.90.0 | Linter JavaScript/TypeScript (a remplacé ESLint + typescript-eslint) |
-| **Prettier** | ^3.9.10 | Formateur de code automatique |
+| **OxLint** | ^1.96.0 | Linter JavaScript/TypeScript (a remplacé ESLint + typescript-eslint) |
+| **Prettier** | ^3.10.2 | Formateur de code automatique |
 
 ### Git & Quality
 
 | Dépendance | Version | Description |
 |-------------|---------|-------------|
 | **Husky** | ^9.1.7 | Git hooks pour exécuter des scripts avant commit/push |
-| **lint-staged** | ^17.6.0 | Exécute des commandes sur fichiers git stagés |
-| **@commitlint/cli** | ^21.2.4 | Lint de messages de commit conventionnels |
-| **@commitlint/config-conventional** | ^21.2.4 | Configuration conventionnelle pour commitlint |
+| **lint-staged** | ^17.7.0 | Exécute des commandes sur fichiers git stagés |
+| **@commitlint/cli** | ^21.3.0 | Lint de messages de commit conventionnels |
+| **@commitlint/config-conventional** | ^21.3.0 | Configuration conventionnelle pour commitlint |
 
 ## Scripts NPM Disponibles
 
@@ -174,6 +175,12 @@ Le fichier `vite.config.ts` configure :
 - Amélioration des performances de build
 - Meilleure gestion du HMR (Hot Module Replacement)
 
+### Mermaid 12.4 + garde par batteries d'exemples
+- Pin exact déplacé vers **mermaid 12.4.1** (re-pin CDN + SRI sha384 recalculé)
+- Fin du verrou d'égalité de version avec `@mermaid-js/examples` : la batterie
+  de rendu des 81 exemples officiels (`officialExamples.test.ts`) est la garde
+  de compatibilité — un bump incompatible la fait rougir
+
 ### ESLint → OxLint
 - ESLint et l'écosystème typescript-eslint retirés (leur peer range plafonnait TypeScript < 7)
 - Remplacés par **OxLint** (`.oxlintrc.json`), exécuté via `npm run lint`
@@ -220,4 +227,4 @@ Certains packages sont des dépendances de développement uniquement :
 
 Ces packages ne sont pas inclus dans le build de production.
 
-*Updated: 2026-11-03*
+*Updated: 2026-12-07*

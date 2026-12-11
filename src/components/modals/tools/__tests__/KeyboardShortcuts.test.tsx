@@ -43,4 +43,13 @@ describe('KeyboardShortcuts', () => {
     expect(screen.getByText('Ctrl+−')).toBeInTheDocument();
     expect(screen.getByText('Ctrl+0')).toBeInTheDocument();
   });
+
+  it('documents Ctrl+F find in code and Ctrl+H find and replace in the Editor group', () => {
+    render(<KeyboardShortcuts onClose={vi.fn()} />);
+
+    expect(screen.getByText('shortcuts.findInCode')).toBeInTheDocument();
+    expect(screen.getByText('Ctrl+F')).toBeInTheDocument();
+    expect(screen.getByText('shortcuts.findAndReplace')).toBeInTheDocument();
+    expect(screen.getByText('Ctrl+H')).toBeInTheDocument();
+  });
 });

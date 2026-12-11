@@ -1,6 +1,6 @@
 import { useState, useCallback, useRef, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FolderPlus, FilePlus, Search, ChevronRight, Folder, FolderOpen, FileText, MoreHorizontal, Trash2, CreditCard as Edit3, X, Tag as TagIcon, Plus, CheckSquare, Square, FolderOpen as FolderOpenIcon, Check } from 'lucide-react';
+import { FolderPlus, FilePlus, Search, ChevronRight, Folder, FolderOpen, FileText, MoreHorizontal, Trash2, CreditCard as Edit3, X, Tag as TagIcon, Plus, CheckSquare, Square, FolderOpen as FolderOpenIcon, Check, CornerLeftUp } from 'lucide-react';
 import type { Diagram, Folder as FolderType, Tag } from '@/types';
 import {
   getFolders, getDiagrams, createFolder,
@@ -12,6 +12,8 @@ import type { ContextMenuItem } from '../shared/ContextMenu';
 import { Modal } from '../shared/Modal';
 import { FOCUS_RING_CLASSES } from '@/components/shared/touchTargets';
 import { detectDiagramType } from '@/lib/mermaid/diagramType';
+import { openCodeSearch } from '@/lib/editor/searchActions';
+import { ROOT_DROP_TARGET, useSidebarDragDrop } from './useSidebarDragDrop';
 
 interface Props {
   onOpenDiagram: (id: string) => void;
@@ -26,6 +28,8 @@ interface Props {
   onNewDiagramInFolder: (folderId: string | null) => void;
   /** Render as the full-screen mobile Files destination. */
   mobileScreen?: boolean;
+  /** Increment to reload IndexedDB data without unmounting (preserves expanded folders). */
+  refreshKey?: number;
 }
 
 interface CtxState { x: number; y: number; items: ContextMenuItem[] }
@@ -33,7 +37,7 @@ interface CtxState { x: number; y: number; items: ContextMenuItem[] }
 const TAG_COLORS = ['#3b82f6', '#22c55e', '#f59e0b', '#ef4444', '#06b6d4', '#ec4899', '#8b5cf6', '#f97316'];
 const ROOT_FOLDER_FILTER_ID = '__root__';
 
-export function Sidebar({ onOpenDiagram, activeDiagramId, onRefresh, onDiagramDeleted, onDiagramRenamed, onNewDiagramInFolder, mobileScreen = false }: Props) {
+export function Sidebar({ onOpenDiagram, activeDiagramId, onRefresh, onDiagramDeleted, onDiagramRenamed, onNewDiagramInFolder, mobileScreen = false, refreshKey = 0 }: Props) {
   const { t } = useTranslation();
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
   const [search, setSearch] = useState('');
@@ -46,6 +50,7 @@ export function Sidebar({ onOpenDiagram, activeDiagramId, onRefresh, onDiagramDe
   const [showNewTag, setShowNewTag] = useState(false);
   const [newTagName, setNewTagName] = useState('');
   const [newTagColor, setNewTagColor] = useState(TAG_COLORS[0]);
+  const sidebarRef = useRef<HTMLDivElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
 
   // Multi-selection states
@@ -63,30 +68,56 @@ export function Sidebar({ onOpenDiagram, activeDiagramId, onRefresh, onDiagramDe
   // chips used to light up without changing the list — silent no-op, iter-3).
   const [allDiagramTags, setAllDiagramTags] = useState<{ diagram_id: string; tag_id: string }[]>([]);
 
+  const loadSeqRef = useRef(0);
+  const mountedRef = useRef(false);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
+
+  const loadData = useCallback(async () => {
+    const seq = ++loadSeqRef.current;
+    const [folders, diagrams, tagsData, diagramTags] = await Promise.all([
+      getFolders(),
+      getDiagrams(),
+      getTags(),
+      getAllDiagramTags(),
+    ]);
+    if (!mountedRef.current || seq !== loadSeqRef.current) {
+      return;
+    }
+    setAllFolders(folders);
+    setAllDiagrams(diagrams);
+    setTags(tagsData);
+    setAllDiagramTags(diagramTags);
+  }, []);
+
   const refresh = useCallback(() => {
     onRefresh();
-    // Reload data
-    Promise.all([getFolders(), getDiagrams(), getTags(), getAllDiagramTags()]).then(([folders, diagrams, tagsData, diagramTags]) => {
-      setAllFolders(folders);
-      setAllDiagrams(diagrams);
-      setTags(tagsData);
-      setAllDiagramTags(diagramTags);
-    });
-  }, [onRefresh]);
+    void loadData();
+  }, [onRefresh, loadData]);
 
-  // Initial load
+  // Load initial data and reload whenever refreshKey increments without unmounting
   useEffect(() => {
-    Promise.all([getFolders(), getDiagrams(), getTags(), getAllDiagramTags()]).then(([folders, diagrams, tagsData, diagramTags]) => {
-      setAllFolders(folders);
-      setAllDiagrams(diagrams);
-      setTags(tagsData);
-      setAllDiagramTags(diagramTags);
-    });
-  }, []);
+    void loadData();
+  }, [refreshKey, loadData]);
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
-      if ((e.ctrlKey || e.metaKey) && e.key === 'f') {
+      if (e.defaultPrevented || e.shiftKey || e.altKey) {
+        return;
+      }
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'f') {
+        const focusInSidebar = Boolean(
+          document.activeElement && sidebarRef.current?.contains(document.activeElement)
+        );
+        if (!focusInSidebar && openCodeSearch({ replace: false })) {
+          e.preventDefault();
+          return;
+        }
         e.preventDefault();
         searchRef.current?.focus();
       }
@@ -253,10 +284,48 @@ export function Sidebar({ onOpenDiagram, activeDiagramId, onRefresh, onDiagramDe
     return t('sidebar.daysAgo', { count: Math.floor(hours / 24) });
   }
 
+  const isFiltering = Boolean(search || activeTagId || activeFolderId);
+
+  const handleDropMoveToFolder = useCallback(
+    async (diagramIds: string[], folderId: string | null) => {
+      await moveDiagramsToFolder(diagramIds, folderId);
+      if (folderId !== null) {
+        setExpanded(prev => {
+          const next = new Set(prev);
+          next.add(folderId);
+          return next;
+        });
+      }
+      if (diagramIds.some(id => selectedIds.has(id))) {
+        setSelectedIds(new Set());
+      }
+      refresh();
+    },
+    [selectedIds, refresh]
+  );
+
+  const handleAutoExpandFolder = useCallback((folderId: string) => {
+    setExpanded(prev => {
+      const next = new Set(prev);
+      next.add(folderId);
+      return next;
+    });
+  }, []);
+
+  const dnd = useSidebarDragDrop({
+    diagrams: allDiagrams,
+    selectedIds,
+    enabled: !mobileScreen && !isFiltering,
+    onMoveToFolder: handleDropMoveToFolder,
+    onAutoExpandFolder: handleAutoExpandFolder,
+  });
+
   function renderDiagramItem(d: Diagram, depth = 0, dTags: typeof tags = []) {
     const isActive = d.id === activeDiagramId;
     const snippet = getMatchSnippet(d);
     const isSelected = selectedIds.has(d.id);
+    const canDrag = !mobileScreen && !isFiltering && editingId !== d.id;
+    const isDragged = dnd.draggedIds.includes(d.id);
 
     // SyntheticEvent: reached from both the row's click and its Enter/Space
     // keyboard handler (iter-9 keyboard parity).
@@ -271,6 +340,7 @@ export function Sidebar({ onOpenDiagram, activeDiagramId, onRefresh, onDiagramDe
 
     return (
       <div key={d.id}
+        {...dnd.getDiagramDragProps(d, canDrag)}
         role={mobileScreen ? 'button' : undefined}
         tabIndex={mobileScreen ? 0 : undefined}
         aria-label={mobileScreen ? d.title : undefined}
@@ -283,7 +353,7 @@ export function Sidebar({ onOpenDiagram, activeDiagramId, onRefresh, onDiagramDe
             if (isSelectMode) { handleSelect(e); } else { onOpenDiagram(d.id); }
           }
         } : undefined}
-        className={`group flex items-center ${mobileScreen ? `gap-3 min-h-14 px-3 py-1.5 rounded-2xl active:bg-[var(--state-pressed)] ${FOCUS_RING_CLASSES}` : 'gap-1.5 py-[5px] rounded-md'} cursor-pointer select-none transition-colors duration-100 relative`}
+        className={`group flex items-center ${mobileScreen ? `gap-3 min-h-14 px-3 py-1.5 rounded-2xl active:bg-[var(--state-pressed)] ${FOCUS_RING_CLASSES}` : 'gap-1.5 py-[5px] rounded-md'} ${canDrag ? 'cursor-grab active:cursor-grabbing' : 'cursor-pointer'} ${isDragged ? 'opacity-50' : ''} select-none transition-colors duration-100 relative`}
         style={{
           paddingLeft: mobileScreen ? undefined : `${8 + depth * 16}px`, paddingRight: mobileScreen ? undefined : '6px',
           background: isSelected || isActive ? 'var(--accent-dim)' : undefined,
@@ -353,10 +423,20 @@ export function Sidebar({ onOpenDiagram, activeDiagramId, onRefresh, onDiagramDe
     const isOpen = expanded.has(f.id);
     const children = allFolders.filter(c => c.parent_id === f.id);
     const fDiagrams = filtered.filter(d => d.folder_id === f.id);
+    const isDropActive = !mobileScreen && !isFiltering && dnd.dropTarget === f.id;
     return (
-      <div key={f.id}>
-        <div className="group flex items-center gap-1 py-[5px] rounded-md cursor-pointer select-none transition-colors duration-100"
-          style={{ paddingLeft: `${8 + depth * 16}px`, paddingRight: '6px', color: 'var(--text-secondary)' }}
+      <div key={f.id} {...(!mobileScreen && !isFiltering ? dnd.getFolderDropProps(f.id, isOpen) : {})}>
+        <div
+          data-drop-active={isDropActive ? 'true' : undefined}
+          className="group flex items-center gap-1 py-[5px] rounded-md cursor-pointer select-none transition-colors duration-100"
+          style={{
+            paddingLeft: `${8 + depth * 16}px`,
+            paddingRight: '6px',
+            color: 'var(--text-secondary)',
+            background: isDropActive ? 'var(--accent-dim)' : undefined,
+            outline: isDropActive ? '1.5px solid var(--accent)' : undefined,
+            outlineOffset: isDropActive ? '-1.5px' : undefined,
+          }}
           onClick={() => toggleExpand(f.id)} onContextMenu={e => showFolderCtx(e, f)}>
           <ChevronRight size={12} className={`shrink-0 transition-transform duration-150 ${isOpen ? 'rotate-90' : ''}`} />
           <span className="shrink-0 opacity-70">{isOpen ? <FolderOpen size={13} /> : <Folder size={13} />}</span>
@@ -388,10 +468,9 @@ export function Sidebar({ onOpenDiagram, activeDiagramId, onRefresh, onDiagramDe
 
   const rootFolders = allFolders.filter(f => f.parent_id === null);
   const rootDiagrams = filtered.filter(d => d.folder_id === null);
-  const isFiltering = search || activeTagId || activeFolderId;
 
   return (
-    <div className={`relative flex flex-col h-full ${mobileScreen ? 'bg-[var(--surface-base)]' : 'border-r'}`} style={{ background: mobileScreen ? 'var(--surface-base)' : 'var(--surface-raised)', borderColor: 'var(--border-subtle)' }}>
+    <div ref={sidebarRef} data-sidebar-root="true" className={`relative flex flex-col h-full ${mobileScreen ? 'bg-[var(--surface-base)]' : 'border-r'}`} style={{ background: mobileScreen ? 'var(--surface-base)' : 'var(--surface-raised)', borderColor: 'var(--border-subtle)' }}>
       {!mobileScreen && <div className="flex items-center justify-between px-3 py-2.5 border-b shrink-0"
         style={{ borderColor: 'var(--border-subtle)' }}>
         <span className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: 'var(--text-tertiary)' }}>{t('sidebar.explorer')}</span>
@@ -555,7 +634,31 @@ export function Sidebar({ onOpenDiagram, activeDiagramId, onRefresh, onDiagramDe
         </div>
       )}
 
-      <div className={`flex-1 overflow-y-auto ${mobileScreen ? 'px-2 pt-2 pb-24 space-y-2' : 'p-2 space-y-0.5'}`}>
+      {!mobileScreen && !isFiltering && dnd.showRootDropZone && (
+        <div
+          {...dnd.getRootDropProps()}
+          data-drop-active={dnd.dropTarget === ROOT_DROP_TARGET ? 'true' : undefined}
+          className="mx-2 mt-2 px-2.5 py-1.5 rounded-md border border-dashed flex items-center gap-1.5 text-xs transition-colors shrink-0 select-none"
+          style={{
+            background: dnd.dropTarget === ROOT_DROP_TARGET ? 'var(--accent-dim)' : 'var(--surface-base)',
+            borderColor: dnd.dropTarget === ROOT_DROP_TARGET ? 'var(--accent)' : 'var(--border-subtle)',
+            color: dnd.dropTarget === ROOT_DROP_TARGET ? 'var(--accent)' : 'var(--text-secondary)',
+          }}
+        >
+          <CornerLeftUp size={13} className="shrink-0" />
+          <span className="truncate">{t('sidebar.dropToRoot')}</span>
+        </div>
+      )}
+
+      <div
+        {...(!mobileScreen && !isFiltering ? dnd.getRootDropProps() : {})}
+        data-testid="sidebar-tree-list"
+        data-drop-active={!mobileScreen && !isFiltering && dnd.dropTarget === ROOT_DROP_TARGET ? 'true' : undefined}
+        className={`flex-1 overflow-y-auto ${mobileScreen ? 'px-2 pt-2 pb-24 space-y-2' : 'p-2 space-y-0.5'}`}
+        style={!mobileScreen && !isFiltering && dnd.dropTarget === ROOT_DROP_TARGET
+          ? { outline: '1.5px dashed var(--accent)', outlineOffset: '-3px' }
+          : undefined}
+      >
         {!mobileScreen && !isFiltering && rootFolders.map(f => renderFolder(f))}
         {mobileScreen ? visibleDiagrams.map(d => renderDiagramItem(d, 0, tags.filter(tag => allDiagramTags.some(relation => relation.diagram_id === d.id && relation.tag_id === tag.id)))) : isFiltering ? filtered.map(d => renderDiagramItem(d, 0, [])) : rootDiagrams.map(d => renderDiagramItem(d, 0, []))}
         {(mobileScreen ? visibleDiagrams.length : filtered.length) === 0 && isFiltering && (

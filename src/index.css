@@ -362,6 +362,14 @@ body {
 .dark .cm-activeLineGutter { background: rgba(255,255,255,0.03) !important; }
 .dark .cm-cursor { border-left-color: #2dd4bf !important; }
 .dark .cm-selectionBackground { background: rgba(45,212,191,0.15) !important; }
+.dark .cm-searchMatch {
+  background: rgba(251, 191, 36, 0.24) !important;
+  border-radius: 2px;
+}
+.dark .cm-searchMatch.cm-searchMatch-selected {
+  background: rgba(45, 212, 191, 0.34) !important;
+  outline: 1px solid #2dd4bf;
+}
 
 /* Light CM overrides */
 .cm-editor { background: #fff !important; }
@@ -375,6 +383,14 @@ body {
 .cm-activeLineGutter { background: rgba(0,0,0,0.025) !important; }
 .cm-cursor { border-left-color: #0d7377 !important; }
 .cm-selectionBackground { background: rgba(13,115,119,0.1) !important; }
+.cm-searchMatch {
+  background: rgba(245, 158, 11, 0.26) !important;
+  border-radius: 2px;
+}
+.cm-searchMatch.cm-searchMatch-selected {
+  background: rgba(13, 115, 119, 0.24) !important;
+  outline: 1px solid #0d7377;
+}
 
 /* ─── Resize handle ──────────────────────────────────────────── */
 .resize-handle {

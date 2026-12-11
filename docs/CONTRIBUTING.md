@@ -100,4 +100,4 @@ When reporting bugs, please include:
 - Browser version
 - Screenshots if helpful
 
-*Updated: 2026-11-03*
+*Updated: 2026-12-07*

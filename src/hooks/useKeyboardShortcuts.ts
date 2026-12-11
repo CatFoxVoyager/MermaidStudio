@@ -97,6 +97,9 @@ function matchesShortcut(event: KeyboardEvent, shortcut: Shortcut): boolean {
 export function useKeyboardShortcuts(shortcuts: Shortcut[]): void {
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
+      if (event.defaultPrevented) {
+        return;
+      }
       // Ignore key presses in input-like elements
       if (isInputLikeElement(event.target)) {
         return;

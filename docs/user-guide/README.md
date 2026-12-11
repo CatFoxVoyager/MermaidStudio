@@ -7,13 +7,14 @@ Welcome to MermaidStudio! This guide will help you get started with creating, ed
 1. [Getting Started](#getting-started)
 2. [Creating Your First Diagram](#creating-your-first-diagram)
 3. [Working with the Editor](#working-with-the-editor)
-4. [Using the Visual Editor](#using-the-visual-editor)
-5. [AI Assistance](#ai-assistance)
-6. [Managing Your Diagrams](#managing-your-diagrams)
-7. [Templates and Libraries](#templates-and-libraries)
-8. [Exporting and Sharing](#exporting-and-sharing)
-9. [Keyboard Shortcuts](#keyboard-shortcuts)
-10. [Troubleshooting](#troubleshooting)
+4. [Interface Scale](#interface-scale)
+5. [Using the Visual Editor](#using-the-visual-editor)
+6. [AI Assistance](#ai-assistance)
+7. [Managing Your Diagrams](#managing-your-diagrams)
+8. [Templates and Libraries](#templates-and-libraries)
+9. [Exporting and Sharing](#exporting-and-sharing)
+10. [Keyboard Shortcuts](#keyboard-shortcuts)
+11. [Troubleshooting](#troubleshooting)
 
 ## Getting Started
 
@@ -46,8 +47,10 @@ MermaidStudio is a modern web-based editor for creating and editing Mermaid diag
 ### Starting a New Diagram
 
 1. Click the **"New Diagram"** button in the top toolbar
-2. A new tab will open with an empty diagram
-3. You can now start typing your Mermaid syntax
+2. A dialog asks for the diagram name (a default is pre-filled) — confirm to
+   create it, cancel to abort (added in v3.2)
+3. A new tab will open with an empty diagram
+4. You can now start typing your Mermaid syntax
 
 ### Choosing a Diagram Type
 
@@ -148,6 +151,25 @@ Use the split view to see both code and preview:
 - **Drag the divider** to resize panels
 - **Click the fullscreen icon** for full preview
 - **Toggle AI panel** on the right for assistance
+
+## Interface Scale
+
+The interface scale controls how large the whole app renders — editor,
+preview, menus and dialogs together (added in v3.2, refined in v3.3). Open
+**Interface scale…** from the top bar, or search for "scale" in the command
+palette (`Ctrl/Cmd + K`).
+
+- **Auto (default)**: before you pick a value, the app chooses a scale for
+  your screen — displays between 768 and 1440 px wide get a fitted scale
+  (down to 67%); anything wider or narrower stays at 100%. A one-time notice
+  announces the applied scale, with a **Change** action to adjust it.
+- **Presets**: a grid of 12 presets from 10% to 200% (10, 25, 50, 67, 75,
+  80, 90, 100, 110, 125, 150, 200).
+- **Shortcuts** (`Alt` on Windows/Linux, `Ctrl` on macOS): `+` to scale up,
+  `−` to scale down, `0` to return to 100%. They stay active while typing in
+  the editor and take over the browser's own zoom keys.
+- Your choice persists per browser (localStorage); it is not synced between
+  devices.
 
 ## Using the Visual Editor
 
@@ -380,6 +402,15 @@ Embed diagrams in other websites:
 
 In the fullscreen preview, plain `+` / `-` / `0` also work, drag pans the
 diagram, and scroll zooms without modifiers.
+
+### Interface Scale Shortcuts
+
+| Shortcut | Action |
+|----------|--------|
+| `Alt + +` / `Alt + −` (Ctrl on macOS) | Increase / decrease interface scale |
+| `Alt + 0` (Ctrl on macOS) | Reset interface scale (100%) |
+
+These stay active while you type in the editor.
 
 ### UI Shortcuts
 

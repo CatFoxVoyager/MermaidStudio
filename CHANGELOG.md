@@ -1,5 +1,25 @@
 # Changelog
 
+## [3.5.0](https://github.com/CatFoxVoyager/MermaidStudio/compare/mermaid-studio-v3.4.0...mermaid-studio-v3.5.0) (2026-12-09)
+
+
+### Features
+
+* **editor:** add CodeSearchBar and integrate with CodeEditor ([10401e7](https://github.com/CatFoxVoyager/MermaidStudio/commit/10401e7c843c2e12071f589fefdfd05eea8b5337))
+* **editor:** add lazy-safe search registry and CM6 search helper ([028845d](https://github.com/CatFoxVoyager/MermaidStudio/commit/028845d977be4613aa7ffe9e0eb9f4a8b6b4a240))
+* **editor:** wire code search triggers and context-aware shortcuts ([6f5a43a](https://github.com/CatFoxVoyager/MermaidStudio/commit/6f5a43af8986e7deb516b397a7b3e0dfd9682502))
+* **export:** raise PNG resolution slider range to 1x-10x (step 1x) ([060c2b8](https://github.com/CatFoxVoyager/MermaidStudio/commit/060c2b87665f96b65d217d6b4abaa7b4bab9bdb7))
+
+## [3.4.0](https://github.com/CatFoxVoyager/MermaidStudio/compare/mermaid-studio-v3.3.0...mermaid-studio-v3.4.0) (2026-12-09)
+
+
+### Features
+
+* **export:** add desktop PNG resolution scale slider to ExportModal ([79e349b](https://github.com/CatFoxVoyager/MermaidStudio/commit/79e349bdaf92c545ae007a6cf68d1187ddb1b5d0))
+* **export:** add PNG export scale helper and unit tests ([19d8a11](https://github.com/CatFoxVoyager/MermaidStudio/commit/19d8a1191600d09fcb16e163262f3a69009b7aff))
+* **sidebar:** add useSidebarDragDrop hook for desktop drag-and-drop ([fa25c40](https://github.com/CatFoxVoyager/MermaidStudio/commit/fa25c402931e29a0f5a542451d892b364f7863b4))
+* **sidebar:** support desktop drag-and-drop into and out of folders ([7100dfe](https://github.com/CatFoxVoyager/MermaidStudio/commit/7100dfe123a422649cd116989936ded2bc48f06e))
+
 ## [3.3.0](https://github.com/CatFoxVoyager/MermaidStudio/compare/mermaid-studio-v3.2.0...mermaid-studio-v3.3.0) (2026-11-30)
 
 

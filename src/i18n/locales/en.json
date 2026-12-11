@@ -181,7 +181,9 @@
     "about": "About MermaidStudio",
     "releaseNotes": "Release Notes",
     "uiScale": "Interface scale…",
-    "uiScaleDesc": "Shrink or enlarge the whole interface"
+    "uiScaleDesc": "Shrink or enlarge the whole interface",
+    "findReplace": "Find & Replace",
+    "findReplaceDesc": "Search and replace in diagram code"
   },
   "shortcuts": {
     "title": "Keyboard Shortcuts",
@@ -193,6 +195,8 @@
     "exportShare": "Export / share",
     "showShortcuts": "Show keyboard shortcuts",
     "focusSearch": "Focus search",
+    "findInCode": "Find in code",
+    "findAndReplace": "Find and replace",
     "indentLine": "Indent line",
     "unindentLine": "Unindent line",
     "templates": "Templates",
@@ -239,7 +243,9 @@
     "copyShareLink": "Copy Share Link",
     "copyShareLinkDesc": "URL-encoded shareable link",
     "stepNumbers": "Step numbers",
-    "stepNumbersDesc": "Freeze step-number badges into the exported PNG"
+    "stepNumbersDesc": "Freeze step-number badges into the exported PNG",
+    "pngScale": "PNG resolution",
+    "pngScaleDesc": "Scale factor for sharper raster exports"
   },
   "backup": {
     "title": "Backup & Import",
@@ -392,6 +398,24 @@
     "hideLabels": "Hide labels",
     "collapse": "Collapse",
     "copyCode": "Copy code",
+    "findAndReplace": "Find & replace",
+    "search": {
+      "barLabel": "Search and replace in code",
+      "findPlaceholder": "Find…",
+      "replacePlaceholder": "Replace with…",
+      "toggleReplace": "Toggle replace",
+      "caseSensitive": "Match case",
+      "wholeWord": "Match whole word",
+      "regex": "Use regular expression",
+      "invalidRegex": "Invalid regular expression",
+      "noResults": "No results",
+      "matchCount": "{{current}} of {{total}}",
+      "previousMatch": "Previous match",
+      "nextMatch": "Next match",
+      "replace": "Replace",
+      "replaceAll": "Replace all",
+      "close": "Close search"
+    },
     "autoSnapshot": "Auto-checkpoint",
     "autoSnapshotEvery": "Auto-checkpoint every {{interval}}",
     "autoSnapshotOff": "Auto-checkpoint: Off",
@@ -465,7 +489,8 @@
     "optionsFor": "Options for {{name}}",
     "addTag": "Add tag",
     "clearSearch": "Clear search",
-    "clearFilters": "Clear search & filters"
+    "clearFilters": "Clear search & filters",
+    "dropToRoot": "Move out of folder (Root)"
   },
   "toast": {
     "saved": "Saved",

@@ -4,6 +4,7 @@ import { Search, FilePlus, FolderPlus, LayoutGrid as Layout, Clock, Download, Su
 import { Modal } from '@/components/shared/Modal';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { useUIScaleContext } from '@/hooks/useUIScale';
+import { openCodeSearch } from '@/lib/editor/searchActions';
 
 interface Cmd {
   id: string; label: string; description?: string;
@@ -45,6 +46,7 @@ export function CommandPalette({
 
   const commands: Cmd[] = [
     { id: 'new-d', label: t('commands.newDiagram'), description: 'Create a blank diagram', icon: <FilePlus size={14} />, category: t('commands.categoryActions'), action: () => { onNewDiagram(); onClose(); } },
+    { id: 'find-replace', label: t('commands.findReplace'), description: t('commands.findReplaceDesc'), icon: <Search size={14} />, category: t('commands.categoryActions'), action: () => { onClose(); openCodeSearch({ replace: true }); } },
     ...(onNewFolder ? [{ id: 'new-f', label: t('commands.newFolder'), description: 'Create a folder', icon: <FolderPlus size={14} />, category: t('commands.categoryActions'), action: () => { onNewFolder(); onClose(); } }] : []),
     ...(onOpenTemplates ? [{ id: 'tmpl', label: t('commands.templateLibrary'), description: 'Browse diagram templates', icon: <Layout size={14} />, category: t('commands.categoryActions'), action: () => { onOpenTemplates(); onClose(); } }] : []),
     { id: 'hist', label: t('commands.versionHistory'), description: 'View and restore versions', icon: <Clock size={14} />, category: t('commands.categoryActions'), action: () => { onToggleHistory(); onClose(); } },

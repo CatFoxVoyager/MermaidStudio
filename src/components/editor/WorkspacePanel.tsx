@@ -19,12 +19,14 @@ import {
   Redo2,
   Copy,
   Check,
+  Search,
   RotateCw,
   Wrench,
   Shapes,
   MoreHorizontal,
 } from 'lucide-react';
 import { undoInView, redoInView } from '@/lib/editor/historyActions';
+import { openCodeSearch } from '@/lib/editor/searchActions';
 import type { CodeEditorRef } from './CodeEditor';
 import { StatusBar } from './StatusBar';
 import { DiffView } from './DiffView';
@@ -400,6 +402,20 @@ export function WorkspacePanel({
             style={{ color: 'var(--text-tertiary)' }}
           >
             {copiedCode ? <Check size={11} className="text-green-400" /> : <Copy size={11} />}
+          </button>
+          <button
+            type="button"
+            data-testid="workspace-code-search-button"
+            onClick={() => {
+              openCodeSearch({ replace: false });
+            }}
+            disabled={viewMode === 'visual' || showDiff}
+            title={t('editor.findAndReplace')}
+            aria-label={t('editor.findAndReplace')}
+            className="flex items-center gap-1.5 px-2.5 py-1 rounded-sm text-xs font-medium transition-all hover:bg-[var(--hover)] disabled:opacity-30 disabled:cursor-not-allowed"
+            style={{ color: 'var(--text-tertiary)' }}
+          >
+            <Search size={11} />
           </button>
           <div className="relative" ref={autoSaveMenuRef}>
             <button
