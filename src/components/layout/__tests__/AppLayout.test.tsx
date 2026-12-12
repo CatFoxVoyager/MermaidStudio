@@ -123,7 +123,6 @@ describe('AppLayout Component', () => {
     renderTimeMs: null,
     onRenderTime: vi.fn(),
     refreshKey: 0,
-    aiSettingsKey: 0,
   };
 
   beforeEach(() => {

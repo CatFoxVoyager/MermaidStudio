@@ -80,7 +80,6 @@ describe('Database API Key Encryption', () => {
           theme: 'light', // Different from default to ensure migration
           language: 'en',
           ai_api_key: testApiKey,
-          ai_machine_size: 'low',
           ai_base_url: 'https://api.openai.com',
           ai_model: 'gpt-5.3-instant',
         },
@@ -209,14 +208,12 @@ describe('Database API Key Encryption', () => {
 
     it('should update multiple settings', async () => {
       await updateSettings({
-        ai_machine_size: 'low',
         ai_base_url: 'http://localhost:11434',
         ai_model: 'llama3',
       });
 
       const settings = await getSettings();
 
-      expect(settings.ai_machine_size).toBe('low');
       expect(settings.ai_base_url).toBe('http://localhost:11434');
       expect(settings.ai_model).toBe('llama3');
     });
@@ -224,7 +221,6 @@ describe('Database API Key Encryption', () => {
     it('should preserve other settings when updating API key', async () => {
       // Set initial settings
       await updateSettings({
-        ai_machine_size: 'low',
         ai_base_url: 'https://api.openai.com',
         ai_model: 'gpt-5.3-instant',
         theme: 'dark',
@@ -236,7 +232,6 @@ describe('Database API Key Encryption', () => {
       const settings = await getSettings();
 
       expect(settings.ai_api_key).toBe('sk-new-key');
-      expect(settings.ai_machine_size).toBe('low');
       expect(settings.ai_base_url).toBe('https://api.openai.com');
       expect(settings.ai_model).toBe('gpt-5.3-instant');
       expect(settings.theme).toBe('dark');
@@ -581,7 +576,6 @@ describe('Database API Key Encryption', () => {
       await updateSettings({
         theme: 'dark',
         language: 'en',
-        ai_machine_size: 'low',
       });
 
       // Create backup with different settings
@@ -777,7 +771,7 @@ describe('Database API Key Encryption', () => {
       const settings = await getSettings();
       expect(settings.theme).toBe('dark');
       expect(settings.language).toBe('en'); // Default
-      expect(settings.ai_machine_size).toBe('low'); // Default
+      expect(settings.ai_base_url).toBe(''); // Default
     });
   });
 

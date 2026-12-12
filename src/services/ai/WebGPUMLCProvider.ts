@@ -1,78 +1,40 @@
 import { logger } from '@/utils/logger';
-import type { MachineSize } from '@/types';
 
 const log = logger.scope('WebGPU MLC');
-
-const MLC_MODEL_LIB_PREFIX =
-  'https://raw.githubusercontent.com/mlc-ai/binary-mlc-llm-libs/main/web-llm-models/v0_2_83/base';
 
 interface ModelConfig {
   id: string;
   label: string;
   description: string;
-  weightsUrl: string;
-  wasmUrl: string;
   maxTokens: number;
 }
 
-const MODELS: Record<MachineSize, ModelConfig> = {
-  low: {
-    id: 'qwen3.5-0.8b-mermaid',
-    label: 'Low memory GPU (Qwen3.5 0.8B)',
-    description: 'Qwen3.5-0.8B fine-tuned for Mermaid. ~400MB download. Best for most diagrams.',
-    weightsUrl:
-      'https://huggingface.co/SpongeBOB9684/qwen3.5-0.8b-mermaid-generator-mlc/resolve/main/q4f16-v2/',
-    wasmUrl: `${MLC_MODEL_LIB_PREFIX}/Qwen3.5-0.8B-q4f16_1_cs1k-webgpu.wasm`,
-    maxTokens: 512,
-  },
-  high: {
-    id: 'qwen3.5-2b-mermaid',
-    label: 'High memory GPU (Qwen3.5 2B)',
-    description: 'Qwen3.5-2B fine-tuned for Mermaid. ~700MB download. Better for complex diagrams.',
-    weightsUrl:
-      'https://huggingface.co/SpongeBOB9684/qwen3.5-2b-mermaid-generator-mlc/resolve/main/q4f16-v2/',
-    wasmUrl: `${MLC_MODEL_LIB_PREFIX}/Qwen3.5-2B-q4f16_1_cs1k-webgpu.wasm`,
-    maxTokens: 1024,
-  },
+// The single in-browser model: Google Gemma 4 E2B (instruction-tuned), MLC
+// q4f16_1 build. `id` is the built-in web-llm record (0.2.86+), which carries
+// the weights URL, the WebGPU library and the GPU requirements (~2.7GB
+// download, ~3.4GB of GPU memory).
+const MODEL: ModelConfig = {
+  id: 'gemma-4-E2B-it-q4f16_1-MLC',
+  label: 'Gemma 4 E2B',
+  description: 'Gemma 4 E2B running locally via WebGPU. ~2.7GB download, ~3.4GB of GPU memory.',
+  maxTokens: 1024,
 };
 
-function getAppConfig(model: ModelConfig) {
-  return {
-    model_list: [
-      {
-        model: model.weightsUrl,
-        model_id: model.id,
-        model_lib: model.wasmUrl,
-        required_features: ['shader-f16'],
-        overrides: {
-          context_window_size: 4096,
-          max_history_size: 1,
-        },
-      },
-    ],
-  };
-}
-
-export function getMachineConfig(size: MachineSize): ModelConfig {
-  return MODELS[size];
-}
-
-export function isMachineAvailable(size: MachineSize): boolean {
-  const model = MODELS[size];
-  return model.weightsUrl !== '' && model.wasmUrl !== '';
+export function getModelConfig(): ModelConfig {
+  return MODEL;
 }
 
 export type WebGPUProgressCallback = (progress: { progress: number; text: string }) => void;
 
 let engine: any = null;
-let currentSize: MachineSize | null = null;
 let isLoading = false;
 
 export async function checkWebGPUSupport(): Promise<{ supported: boolean; reason?: string }> {
   if (!navigator.gpu) {
     return {
       supported: false,
-      reason: 'WebGPU is not available in this browser. Try Chrome 113+, Edge 113+, or Firefox 150+.',
+      reason:
+        'WebGPU is not available in this browser. Try Chrome 113+, Edge 113+, or Firefox 150+.',
     };
   }
 
@@ -114,7 +76,7 @@ export async function checkWebGPUSupport(): Promise<{ supported: boolean; reason
   // expose 8 (the WebGPU guaranteed minimum), which crashes runtime init
   // with: "Cannot initialize runtime because of requested
   // maxStorageBuffersPerShaderStage exceeds limit. requested=10, limit=8."
-  // (web-llm issue #662). Detect it up front so we don't download 400-700MB
+  // (web-llm issue #662). Detect it up front so we don't download ~2.7GB
   // only to fail cryptically at init.
   const limits = adapter.limits;
   const MIN_STORAGE_BUFFERS_PER_STAGE = 10;
@@ -139,10 +101,6 @@ export function isModelLoading(): boolean {
   return isLoading;
 }
 
-export function getLoadedMachineSize(): MachineSize | null {
-  return currentSize;
-}
-
 export async function unloadModel(): Promise<void> {
   if (engine) {
     try {
@@ -151,31 +109,15 @@ export async function unloadModel(): Promise<void> {
       /* engine may already be unloaded */
     }
     engine = null;
-    currentSize = null;
     log.info('Model unloaded, waiting for GPU cleanup...');
     await new Promise(resolve => setTimeout(resolve, 500));
   }
 }
 
-export async function loadModel(
-  size: MachineSize,
-  onProgress?: WebGPUProgressCallback
-): Promise<void> {
-  const model = MODELS[size];
-
-  if (!isMachineAvailable(size)) {
-    throw new Error(
-      `The ${model.label} model is not yet available. Please use Low Memory for now.`
-    );
-  }
-
-  if (engine && currentSize === size) {
-    log.info('Model already loaded:', model.id);
+export async function loadModel(onProgress?: WebGPUProgressCallback): Promise<void> {
+  if (engine) {
+    log.info('Model already loaded:', MODEL.id);
     return;
-  }
-
-  if (engine && currentSize !== size) {
-    await unloadModel();
   }
 
   if (isLoading) {
@@ -193,10 +135,9 @@ export async function loadModel(
   try {
     const webllm = await import('@mlc-ai/web-llm');
 
-    log.info('Loading model', model.id);
+    log.info('Loading model', MODEL.id);
 
-    engine = await webllm.CreateMLCEngine(model.id, {
-      appConfig: getAppConfig(model),
+    engine = await webllm.CreateMLCEngine(MODEL.id, {
       initProgressCallback: (progress: { progress?: number; text?: string }) => {
         if (onProgress) {
           onProgress({
@@ -207,11 +148,9 @@ export async function loadModel(
       },
     });
 
-    currentSize = size;
-    log.info('Model loaded successfully:', model.id);
+    log.info('Model loaded successfully:', MODEL.id);
   } catch (error) {
     engine = null;
-    currentSize = null;
     log.error('Failed to load model:', error);
     const msg = error instanceof Error ? error.message : String(error);
     if (msg.includes('exceeds limit') || msg.includes('Cannot initialize runtime')) {
@@ -270,12 +209,11 @@ export interface ChatMessage {
 }
 
 export async function generate(
-  size: MachineSize,
   messages: ChatMessage[],
   onProgress?: (progress: number) => void
 ): Promise<string> {
-  if (!engine || currentSize !== size) {
-    await loadModel(size, p => {
+  if (!engine) {
+    await loadModel(p => {
       if (onProgress) {
         onProgress(Math.round(p.progress * 100));
       }
@@ -286,15 +224,13 @@ export async function generate(
     throw new Error('WebGPU engine not initialized');
   }
 
-  const model = MODELS[size];
-
-  log.debug('Generating with WebGPU MLC', { model: model.id, messageCount: messages.length });
+  log.debug('Generating with WebGPU MLC', { model: MODEL.id, messageCount: messages.length });
 
   try {
     const reply = await engine.chat.completions.create({
       messages,
       temperature: 0.6,
-      max_tokens: model.maxTokens,
+      max_tokens: MODEL.maxTokens,
       frequency_penalty: 0.5,
       presence_penalty: 0.3,
       stream: true,
@@ -307,7 +243,10 @@ export async function generate(
     }
 
     const cleaned = stripMermaidFences(fullText);
-    log.debug('WebGPU MLC response', { length: cleaned.length, preview: cleaned.substring(0, 100) });
+    log.debug('WebGPU MLC response', {
+      length: cleaned.length,
+      preview: cleaned.substring(0, 100),
+    });
 
     return cleaned;
   } catch (error) {
@@ -323,7 +262,7 @@ export async function generate(
       await unloadModel();
 
       if (!engine) {
-        await loadModel(size, p => {
+        await loadModel(p => {
           if (onProgress) {
             onProgress(Math.round(p.progress * 100));
           }
@@ -337,7 +276,7 @@ export async function generate(
       const reply = await engine.chat.completions.create({
         messages,
         temperature: 0.6,
-        max_tokens: model.maxTokens,
+        max_tokens: MODEL.maxTokens,
         frequency_penalty: 0.5,
         presence_penalty: 0.3,
         stream: true,
@@ -350,7 +289,10 @@ export async function generate(
       }
 
       const cleaned = stripMermaidFences(fullText);
-      log.debug('WebGPU MLC retry response', { length: cleaned.length, preview: cleaned.substring(0, 100) });
+      log.debug('WebGPU MLC retry response', {
+        length: cleaned.length,
+        preview: cleaned.substring(0, 100),
+      });
 
       return cleaned;
     }
@@ -360,6 +302,5 @@ export async function generate(
 
 export function __resetInstance(): void {
   engine = null;
-  currentSize = null;
   isLoading = false;
 }

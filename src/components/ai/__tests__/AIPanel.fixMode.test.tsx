@@ -4,7 +4,7 @@ import { AIPanel } from '../AIPanel';
 
 // Mock i18next. The mocked `t` MUST be referentially stable across renders —
 // real react-i18next memoizes it, and AIPanel's fix-mode effect lists `t` in
-// its dependency array (AIPanel.tsx, deps [fixTrigger, isConfigured, t]). A
+// its dependency array (AIPanel.tsx, deps [fixTrigger, t]). A
 // per-call closure re-fired that effect on EVERY render; the effect's
 // sendFixRequest updates state, which re-renders, which re-fires the effect…
 // an unbounded synchronous loop that neither testTimeout nor React can

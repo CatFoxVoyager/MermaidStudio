@@ -280,19 +280,14 @@ dynamically imports the vendored `@mlc-ai/web-llm` tarball):
 
 ```typescript
 // src/services/ai/providers.ts
-export interface MachineOption {
-  /* machine size: 'low' | 'high' */
-}
-
-export function getMachineOptions(): MachineOption[];          // selectable model sizes
+export function getModelConfig(): ModelConfig; // the single model (Gemma 4 E2B)
 
 export async function callAI(
-  machineSize: 'low' | 'high',
   messages: ChatMessage[],
-  onProgress?: (progress: string) => void
-): Promise<AsyncIterable<string>>;                             // streaming inference
+  onProgress?: (progress: number) => void
+): Promise<string>; // streaming inference
 
-export async function testConnection(machineSize: 'low' | 'high'): Promise<boolean>;
+export async function testConnection(): Promise<{ ok: boolean; message: string }>;
 ```
 
 Inference runs on the user's GPU via WebGPU, which requires cross-origin
@@ -311,9 +306,9 @@ those SDKs are not wired into the current code.
 ### Using AI in Components
 
 `src/components/ai/AIPanel.tsx` hosts the chat UI and drives `callAI` with the
-selected machine size (`low`/`high` configured in `AISettingsModal.tsx`),
-streaming tokens into the message list and applying suggestions to the active
-diagram tab.
+single built-in model (loaded/unloaded from `AISettingsModal.tsx`), streaming
+tokens into the message list and applying suggestions to the active diagram
+tab.
 
 ## Testing
 

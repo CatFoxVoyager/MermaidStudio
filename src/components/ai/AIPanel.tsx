@@ -15,10 +15,9 @@ import {
 } from 'lucide-react';
 import Markdown from 'react-markdown';
 import type { AIMessage } from '@/types';
-import { isModelLoaded } from '@/services/ai/providers';
+import { getModelConfig, isModelLoaded } from '@/services/ai/providers';
 import { useAIChat } from '@/hooks/ai/useAIChat';
 import { useAISend, extractMermaidCode } from '@/hooks/ai/useAISend';
-import { useAISettings } from '@/hooks/ai/useAISettings';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { detectDiagramType } from '@/lib/mermaid/diagramType';
 
@@ -27,7 +26,6 @@ interface Props {
   onApply: (content: string) => void;
   onClose: () => void;
   onOpenSettings: () => void;
-  settingsKey?: number;
   fixMode?: boolean;
   fixTrigger?: number;
   onEnterFixMode?: () => void;
@@ -263,7 +261,6 @@ export function AIPanel({
   onApply,
   onClose,
   onOpenSettings,
-  settingsKey,
   fixMode,
   fixTrigger,
   previewError,
@@ -273,25 +270,24 @@ export function AIPanel({
   const [input, setInput] = useState('');
 
   const { messages, addMessage, resetChat, bottomRef } = useAIChat();
-  const { machineSize, isConfigured, config } = useAISettings(settingsKey);
+  const config = getModelConfig();
   const { send, sendFixRequest, loading, downloadProgress } = useAISend({
     currentContent,
     messages,
     addMessage,
-    isConfigured,
     previewError,
   });
 
   useEffect(() => {
-    if (fixMode && isConfigured) {
+    if (fixMode) {
       resetChat();
       sendFixRequest(t);
     }
-  }, [fixTrigger, isConfigured, t]);
+  }, [fixTrigger, t]);
 
   const shouldShowSuggestions = messages.length === 0 && !fixMode;
 
-  // Audit M5: a first message triggers a ~400–700 MB one-off model download
+  // Audit M5: a first message triggers a ~2.7 GB one-off model download
   // (cached by the browser, offline afterwards). The empty state must frame
   // that cost before the user commits to it — not after the progress bar.
   const modelLoaded = isModelLoaded();
@@ -344,8 +340,8 @@ export function AIPanel({
               </span>
             )}
             {/* Model chip on its OWN line (iter-13: side-by-side truncated
-                both "AI Assi…" and "Low memory GPU (Qwe…" — the model name
-                is the one thing to verify before a 400–700MB download). */}
+                both "AI Assi…" and the model name — the model name is the
+                one thing to verify before a ~2.7GB download). */}
             <span
               className="inline-flex items-center text-xs font-semibold px-2 py-1 rounded-full border max-w-full overflow-hidden mt-0.5"
               title={config.label}
@@ -417,33 +413,6 @@ export function AIPanel({
           → refusal inside one navigation (iter-13 P1). The upsell stays on
           surfaces that genuinely can't run AI (TemplateLibrary). */}
       <>
-      {!isConfigured && (
-        <div
-          className="mx-3 mt-3 px-3 py-2.5 rounded-xl flex items-start gap-2.5 shrink-0"
-          style={{ background: 'rgba(245,158,11,0.1)', border: '1px solid rgba(245,158,11,0.25)' }}
-        >
-          <AlertCircle size={13} className="shrink-0 mt-0.5" style={{ color: '#f59e0b' }} />
-          <div>
-            <p className="text-[11px] font-medium" style={{ color: '#f59e0b' }}>
-              {t('ai.modelNotAvailable', 'AI model not available')}
-            </p>
-            <p
-              className="text-[11px] mt-0.5 leading-relaxed"
-              style={{ color: 'var(--text-secondary)' }}
-            >
-              {config.description}{' '}
-              <button
-                onClick={onOpenSettings}
-                className="underline hover:no-underline"
-                style={{ color: '#f59e0b' }}
-              >
-                {t('ai.openSettings')}
-              </button>
-            </p>
-          </div>
-        </div>
-      )}
-
       <div className="flex-1 overflow-y-auto px-3 py-4 space-y-4">
         {messages.length === 0 && (
           <div className="flex flex-col items-center justify-center h-full text-center py-8">

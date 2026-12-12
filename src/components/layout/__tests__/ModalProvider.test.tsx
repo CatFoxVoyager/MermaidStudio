@@ -149,7 +149,6 @@ describe('ModalProvider Component', () => {
     toggleAI: vi.fn(),
     toggleTheme: vi.fn(),
     theme: 'light' as const,
-    aiSettingsKey: 0,
     setAiSettingsKey: vi.fn(),
     refresh: vi.fn(),
     showToast: vi.fn(),
@@ -353,20 +352,13 @@ describe('ModalProvider Component', () => {
       expect(screen.getByTestId('ai-settings')).toBeInTheDocument();
     });
 
-    it('should call onCloseAISettings and increment settings key when close button clicked', async () => {
+    it('should call onCloseAISettings when close button clicked', async () => {
       const onCloseAISettings = vi.fn();
-      const setAiSettingsKey = vi.fn();
-      renderModalProvider({
-        ...mockProps,
-        showAISettings: true,
-        onCloseAISettings,
-        setAiSettingsKey,
-      });
+      renderModalProvider({ ...mockProps, showAISettings: true, onCloseAISettings });
       const closeButton = screen.getByText('Close');
       closeButton.click();
       await waitFor(() => {
         expect(onCloseAISettings).toHaveBeenCalled();
-        expect(setAiSettingsKey).toHaveBeenCalled();
       });
     });
 

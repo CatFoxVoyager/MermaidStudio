@@ -68,7 +68,7 @@ Ce document détaille les versions des dépendances principales utilisées dans 
 
 | Dépendance | Version | Description |
 |-------------|---------|-------------|
-| **@mlc-ai/web-llm** | vendored `file:vendor/mlc-ai-web-llm-0.2.83.tgz` | LLM in-browser via WebGPU (aucun appel cloud, aucune clé API) |
+| **@mlc-ai/web-llm** | vendored `file:vendor/mlc-ai-web-llm-0.2.86.tgz` | LLM in-browser via WebGPU (aucun appel cloud, aucune clé API) |
 | **@huggingface/transformers** | ^4.3.2 | Runtime ONNX/transformers pour fonctionnalités IA locales |
 
 ### Linting & Formatage

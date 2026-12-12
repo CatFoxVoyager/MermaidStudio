@@ -63,8 +63,8 @@ importers:
         specifier: ^1.0.1
         version: 1.0.1(mermaid@12.4.1)
       '@mlc-ai/web-llm':
-        specifier: file:vendor/mlc-ai-web-llm-0.2.83.tgz
-        version: file:vendor/mlc-ai-web-llm-0.2.83.tgz
+        specifier: file:vendor/mlc-ai-web-llm-0.2.86.tgz
+        version: file:vendor/mlc-ai-web-llm-0.2.86.tgz
       '@radix-ui/react-context-menu':
         specifier: ^2.4.4
         version: 2.4.4(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -660,9 +660,9 @@ packages:
     resolution: {integrity: sha512-j37dj/h6p6pots1L7pLPPNuABEEu9WP4OYg9pW1g+nYG331j0+3canE9OagtYdytYvdSAMG+2fKU5cxep6LgjA==}
     engines: {node: '>=22.12.0'}
 
-  '@mlc-ai/web-llm@file:vendor/mlc-ai-web-llm-0.2.83.tgz':
-    resolution: {integrity: sha512-l1E3BfD1Em40Seq0BYWEL10bSoDyyabAp6FEJIAawAQQ67ZkwvStSCjDAO18I0tkUidRkaCbZ2KeLsR18Rh1Bw==, tarball: file:vendor/mlc-ai-web-llm-0.2.83.tgz}
-    version: 0.2.83
+  '@mlc-ai/web-llm@file:vendor/mlc-ai-web-llm-0.2.86.tgz':
+    resolution: {integrity: sha512-plciXBCYtY7iTKHzEcsqOfSO+s5u8NqMYFPnHmRbsN8CEdKcolgXIoGLPbzO6FtJHV43m7YP00x6qQ6Kb8CJJw==, tarball: file:vendor/mlc-ai-web-llm-0.2.86.tgz}
+    version: 0.2.86
 
   '@opentelemetry/api@1.9.1':
     resolution: {integrity: sha512-gLyJlPHPZYdAk1JENA9LeHejZe1Ti77/pTeFm/nMXmQH/HFZlcS/O2XJB+L8fkbrNSqhdtlvjBVjxwUYanNH5Q==}
@@ -4485,7 +4485,7 @@ snapshots:
     dependencies:
       '@chevrotain/types': 13.2.0
 
-  '@mlc-ai/web-llm@file:vendor/mlc-ai-web-llm-0.2.83.tgz':
+  '@mlc-ai/web-llm@file:vendor/mlc-ai-web-llm-0.2.86.tgz':
     dependencies:
       loglevel: 1.9.2
 

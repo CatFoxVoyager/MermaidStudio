@@ -160,9 +160,8 @@ function migrateSettings(parsed: Partial<DBData>): DBData['settings'] {
     theme: parsed.settings?.theme ?? 'light',
     language: parsed.settings?.language ?? 'en',
     ai_api_key: parsed.settings?.ai_api_key ?? '',
-    ai_machine_size: parsed.settings?.ai_machine_size ?? 'low',
     ai_base_url: parsed.settings?.ai_base_url ?? '',
-    ai_model: parsed.settings?.ai_model ?? 'qwen3.5-0.8b-mermaid',
+    ai_model: parsed.settings?.ai_model ?? 'gemma-4-E2B-it-q4f16_1-MLC',
     _encryptedKey: parsed.settings?._encryptedKey,
     seenReleaseNotesVersion: parsed.settings?.seenReleaseNotesVersion,
     lastOpenDiagramId: parsed.settings?.lastOpenDiagramId,
@@ -278,9 +277,8 @@ function createFreshData(): DBData {
       theme: 'light',
       language: 'en',
       ai_api_key: '',
-      ai_machine_size: 'low',
       ai_base_url: '',
-      ai_model: 'qwen3.5-0.8b-mermaid',
+      ai_model: 'gemma-4-E2B-it-q4f16_1-MLC',
       seenReleaseNotesVersion: undefined,
     },
     userTemplates: [],
@@ -514,11 +512,11 @@ export async function getSettings(): Promise<AppSettings> {
   const db = await load();
   const settings = { ...db.settings };
 
-  // Migrate legacy ai_provider to ai_machine_size
+  // Drop the legacy ai_provider field (pre-WebGPU cloud providers)
   if ((settings as any).ai_provider !== undefined) {
-    log.info('Migrating legacy ai_provider to ai_machine_size');
-    db.settings.ai_machine_size = 'low';
+    log.info('Removing legacy ai_provider from settings');
     delete (settings as any).ai_provider;
+    Reflect.deleteProperty(db.settings, 'ai_provider');
     await save(db);
   }
 
@@ -646,7 +644,6 @@ export async function importBackup(
     // Import other settings
     db.settings.theme = data.settings.theme;
     db.settings.language = data.settings.language;
-    db.settings.ai_machine_size = data.settings.ai_machine_size ?? 'low';
     db.settings.ai_base_url = data.settings.ai_base_url ?? '';
     db.settings.ai_model = data.settings.ai_model ?? '';
   }

@@ -164,17 +164,6 @@ describe('useAppState', () => {
     expect(result.current.renderTimeMs).toBe(150);
   });
 
-  it('should set aiSettingsKey state', () => {
-    const { result } = renderHook(() => useAppState());
-
-    expect(result.current.aiSettingsKey).toBe(0);
-
-    act(() => {
-      result.current.setAiSettingsKey(1);
-    });
-    expect(result.current.aiSettingsKey).toBe(1);
-  });
-
   it('should reload diagrams when refresh is called', async () => {
     const { getDiagrams } = await import('@/services/storage/database');
     const testDiagrams = [{ id: '1', title: 'Test' }];

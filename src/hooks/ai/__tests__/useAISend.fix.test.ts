@@ -9,17 +9,6 @@ import { useAISend } from '../useAISend';
 const identityT = ((key: string) => key) as unknown as TFunction<'translation', undefined>;
 
 const mockCallAI = vi.fn();
-vi.mock('@/services/storage/database', () => ({
-  getSettings: vi.fn(() =>
-    Promise.resolve({
-      ai_machine_size: 'low',
-      ai_api_key: '',
-      ai_base_url: '',
-      ai_model: '',
-    })
-  ),
-}));
-
 vi.mock('@/services/ai/providers', () => ({
   callAI: vi.fn((...args: unknown[]) => mockCallAI(...args)),
 }));
@@ -40,7 +29,6 @@ describe('useAISend - Fix Mode', () => {
         currentContent: 'flowchart TD\n  A[broken',
         messages: [],
         addMessage: mockAddMessage,
-        isConfigured: true,
       })
     );
 
@@ -65,7 +53,6 @@ describe('useAISend - Fix Mode', () => {
         currentContent: 'flowchart TD\n  A[broken',
         messages: [],
         addMessage: mockAddMessage,
-        isConfigured: true,
       })
     );
 
@@ -93,7 +80,6 @@ describe('useAISend - Fix Mode', () => {
         currentContent: 'flowchart TD\n  A --> B',
         messages: [],
         addMessage: mockAddMessage,
-        isConfigured: true,
       })
     );
 
@@ -115,7 +101,6 @@ describe('useAISend - Fix Mode', () => {
         currentContent: 'broken',
         messages: [],
         addMessage: mockAddMessage,
-        isConfigured: true,
       })
     );
 

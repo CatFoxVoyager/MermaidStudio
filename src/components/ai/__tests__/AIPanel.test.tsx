@@ -43,23 +43,6 @@ vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: mockT }),
 }));
 
-vi.mock('@/services/storage/database', async importOriginal => {
-  const actual = await importOriginal<typeof import('@/services/storage/database')>();
-  return {
-    ...actual,
-    getSettings: vi.fn(() =>
-      Promise.resolve({
-        ai_machine_size: 'low',
-        ai_api_key: '',
-        ai_model: '',
-        ai_base_url: '',
-        theme: 'dark',
-        language: 'en',
-      })
-    ),
-  };
-});
-
 const mockCallAI = vi.fn(() => Promise.resolve('flowchart LR\n  A-->B'));
 
 vi.mock('@/services/ai/providers', async importOriginal => {
@@ -67,11 +50,10 @@ vi.mock('@/services/ai/providers', async importOriginal => {
   return {
     ...actual,
     callAI: () => mockCallAI(),
-    getMachineConfig: vi.fn(() => ({
-      id: 'qwen3.5-0.8b-mermaid',
-      label: 'Low Memory',
+    getModelConfig: vi.fn(() => ({
+      id: 'gemma-4-E2B-it-q4f16_1-MLC',
+      label: 'Gemma 4 E2B',
     })),
-    isMachineAvailable: vi.fn(() => true),
   };
 });
 
@@ -145,22 +127,22 @@ describe('AIPanel - Characterization Tests', () => {
     });
   });
 
-  describe('2. Settings Loading on Mount', () => {
-    it('should load settings on mount and display machine label', async () => {
+  describe('2. Model Label on Mount', () => {
+    it('should display the model label on mount', async () => {
       render(<AIPanel {...mockProps} />);
 
       await waitFor(() => {
-        expect(screen.getByText('Low Memory')).toBeInTheDocument();
+        expect(screen.getByText('Gemma 4 E2B')).toBeInTheDocument();
       });
     });
   });
 
-  describe('3. Machine Badge Display', () => {
-    it('should display Low Memory badge', async () => {
+  describe('3. Model Badge Display', () => {
+    it('should display the model badge', async () => {
       render(<AIPanel {...mockProps} />);
 
       await waitFor(() => {
-        expect(screen.getByText('Low Memory')).toBeInTheDocument();
+        expect(screen.getByText('Gemma 4 E2B')).toBeInTheDocument();
       });
     });
   });

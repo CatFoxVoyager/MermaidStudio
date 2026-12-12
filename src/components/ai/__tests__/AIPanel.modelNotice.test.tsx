@@ -25,34 +25,16 @@ vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: mockT }),
 }));
 
-vi.mock('@/services/storage/database', async importOriginal => {
-  const actual = await importOriginal<typeof import('@/services/storage/database')>();
-  return {
-    ...actual,
-    getSettings: vi.fn(() =>
-      Promise.resolve({
-        ai_machine_size: 'low',
-        ai_api_key: '',
-        ai_model: '',
-        ai_base_url: '',
-        theme: 'dark',
-        language: 'en',
-      })
-    ),
-  };
-});
-
 vi.mock('@/services/ai/providers', async importOriginal => {
   const actual = await importOriginal<typeof import('@/services/ai/providers')>();
   return {
     ...actual,
     isModelLoaded: mockIsModelLoaded,
     callAI: vi.fn(() => Promise.resolve('flowchart LR\n  A-->B')),
-    getMachineConfig: vi.fn(() => ({
-      id: 'qwen3.5-0.8b-mermaid',
-      label: 'Low Memory',
+    getModelConfig: vi.fn(() => ({
+      id: 'gemma-4-E2B-it-q4f16_1-MLC',
+      label: 'Gemma 4 E2B',
     })),
-    isMachineAvailable: vi.fn(() => true),
   };
 });
 

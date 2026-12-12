@@ -250,7 +250,6 @@ export default function App() {
             renderTimeMs={appState.renderTimeMs}
             onRenderTime={appState.setRenderTimeMs}
             refreshKey={appState.refreshKey}
-            aiSettingsKey={appState.aiSettingsKey}
           />
           <ModalProvider
             {...modals}
@@ -279,8 +278,6 @@ export default function App() {
             toggleAI={modalToggle('showAI')}
             toggleTheme={appState.toggleTheme}
             theme={appState.theme}
-            aiSettingsKey={appState.aiSettingsKey}
-            setAiSettingsKey={appState.setAiSettingsKey}
             refresh={appState.refresh}
             showToast={showToast}
             toasts={toasts}

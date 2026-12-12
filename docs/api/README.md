@@ -160,8 +160,6 @@ This document provides a comprehensive overview of the MermaidStudio API and int
 
 ### ai
 
-- export type MachineSize
-- export interface AIProviderConfig
 - export interface AIMessage
 
 ### index

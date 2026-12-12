@@ -74,7 +74,7 @@ describe('Database Migration (localStorage to IndexedDB)', () => {
 
       localStorage.setItem('mermaid_studio_v1', JSON.stringify(legacyData));
       const settings = await getSettings();
-      expect(settings.ai_machine_size).toBe('low');
+      expect(settings.ai_base_url).toBe('');
     });
 
     it('should preserve existing settings values', async () => {
@@ -87,7 +87,6 @@ describe('Database Migration (localStorage to IndexedDB)', () => {
         settings: {
           theme: 'dark',
           language: 'en',
-          ai_machine_size: 'low',
           ai_base_url: 'https://existing.url',
           ai_model: 'existing-model',
         },
@@ -96,7 +95,6 @@ describe('Database Migration (localStorage to IndexedDB)', () => {
 
       localStorage.setItem('mermaid_studio_v1', JSON.stringify(legacyData));
       const settings = await getSettings();
-      expect(settings.ai_machine_size).toBe('low');
       expect(settings.ai_base_url).toBe('https://existing.url');
       expect(settings.ai_model).toBe('existing-model');
     });

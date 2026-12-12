@@ -97,7 +97,6 @@ const baseProps = {
   currentContent: '',
   onApply: vi.fn(),
   onOpenSettings: vi.fn(),
-  settingsKey: 0,
   value: '',
   onContentChange: vi.fn(),
   onSaveTab: vi.fn(),

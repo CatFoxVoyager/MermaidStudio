@@ -14,7 +14,6 @@ export interface AppState {
   focusMode: boolean;
   renderTimeMs: number | null;
   refreshKey: number;
-  aiSettingsKey: number;
   diagrams: Diagram[];
 }
 
@@ -26,7 +25,6 @@ export interface AppActions {
   setFocusMode: (value: boolean | ((prev: boolean) => boolean)) => void;
   setRenderTimeMs: (time: number | null) => void;
   refresh: () => void;
-  setAiSettingsKey: (key: number | ((prev: number) => number)) => void;
 }
 
 export interface UseAppStateOptions {
@@ -45,7 +43,6 @@ export function useAppState(
   const [focusMode, setFocusMode] = useState(false);
   const [renderTimeMs, setRenderTimeMs] = useState<number | null>(null);
   const [refreshKey, setRefreshKey] = useState(0);
-  const [aiSettingsKey, setAiSettingsKey] = useState(0);
   const [diagrams, setDiagrams] = useState<Diagram[]>([]);
 
   // Initialize Mermaid with theme — dynamically imported (29-02, PERF-01) so
@@ -91,12 +88,10 @@ export function useAppState(
     focusMode,
     renderTimeMs,
     refreshKey,
-    aiSettingsKey,
     diagrams,
     setSidebarOpen,
     setFocusMode,
     setRenderTimeMs,
     refresh,
-    setAiSettingsKey,
   };
 }

@@ -64,14 +64,14 @@ MermaidStudio is available **on Google Play** — the full Mermaid diagram edito
 
 Run AI models directly in your browser via WebGPU — no API keys, no server, complete privacy.
 
-- 🧠 **Qwen3.5-0.8B** (~400MB) — Fine-tuned for Mermaid diagram generation. Best for most diagrams.
-- 🧠 **Qwen3.5-2B** (~700MB) — Larger model for complex diagrams.
+- 🧠 **Gemma 4 E2B** (~2.7GB download) — One instruction-tuned model for diagram generation, modification, explanation and syntax fixing, in English and French.
 
-Models are downloaded once and cached. Works offline after initial load.
+The model is downloaded once and cached. Works offline after initial load.
 
 #### Requirements
 
 - 🖥️ **A WebGPU-capable browser** — Chrome or Edge 113+ recommended (Firefox/Safari support still experimental)
+- 🎮 **A GPU with ~3.4GB of available memory** — the model runs entirely on your GPU
 - 🎛️ **No API keys, no server** — inference runs entirely on your GPU; nothing ever leaves your machine
 
 #### AI Features
@@ -206,10 +206,8 @@ Developers: see [docs/developer-guide/browser-support.md](./docs/developer-guide
 AI runs entirely in your browser via WebGPU — there is no server and no API key to configure.
 
 1. Open the AI panel (⚡ button in the toolbar)
-2. Pick a model based on your hardware:
-   - **Low-end machine** → `qwen3.5-0.8b-mermaid` (~400MB download)
-   - **High-end machine** → `qwen3.5-2b-mermaid` (~700MB download)
-3. Wait for the one-time model download, then generate, fix, and refine diagrams — works offline afterwards
+2. Send a message — the first request downloads the model (`gemma-4-E2B-it-q4f16_1-MLC`, ~2.7GB, once)
+3. Generate, fix, and refine diagrams — works offline afterwards
 
 > **Requirements**: a WebGPU-capable browser (Chrome/Edge 113+ recommended). The bundled dev and production servers ship the `COOP`/`COEP` headers required for SharedArrayBuffer, so no extra setup is needed when deploying as documented.
 
@@ -336,7 +334,7 @@ pnpm run test:e2e       # Playwright E2E tests
 | **Tailwind CSS** | 4.3.5 | Utility-first CSS framework |
 | **Mermaid** | 12.4.1 | Diagram rendering (+ ELK & Tidy Tree layouts) |
 | **CodeMirror** | 6 | Code editor |
-| **@mlc-ai/web-llm** | 0.2.83 (vendored) | In-browser WebGPU inference |
+| **@mlc-ai/web-llm** | 0.2.86 (vendored) | In-browser WebGPU inference |
 | **@huggingface/transformers** | 4.3.2 | ONNX/Transformer models in browser |
 | **OxLint** | 1.97.0 | Fast JS/TS linter |
 | **Node.js / pnpm** | ≥24.22.2 / 10 | Required runtime and package manager |
@@ -520,7 +518,7 @@ This project is licensed under MIT - see the [LICENSE](LICENSE) file for details
 - [Radix UI](https://www.radix-ui.com/) - Headless UI components
 - [Tailwind CSS](https://tailwindcss.com/) - CSS framework
 - [MLC Web-LLM](https://github.com/mlc-ai/mlc-llm) - In-browser WebGPU inference
-- [Qwen3.5 Fine-Tuned Models](https://huggingface.co/SpongeBOB9684) - Custom Mermaid models
+- [Gemma 4 E2B](https://huggingface.co/google/gemma-4-E2B-it) - In-browser AI model (instruction-tuned)
 - [Mermaid Text-to-Diagram Dataset](https://huggingface.co/datasets/SpongeBOB9684/mermaid-text-to-diagram)
 
 ---

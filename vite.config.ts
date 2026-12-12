@@ -18,22 +18,6 @@ const appVersionHtmlPlugin = {
   },
 };
 
-const ignoreModulesPlugin = {
-  name: 'ignore-modules',
-  setup(build: any) {
-    ['ws', 'perf_hooks'].forEach((mod) => {
-      build.onResolve({ filter: new RegExp(`^${mod}$`) }, () => ({
-        path: mod,
-        namespace: 'ignore',
-      }));
-      build.onLoad({ filter: /.*/, namespace: 'ignore' }, () => ({
-        contents: 'export default {}',
-        loader: 'js',
-      }));
-    });
-  },
-};
-
 // https://vitejs.dev/config/
 export default defineConfig({
   plugins: [
@@ -55,12 +39,8 @@ export default defineConfig({
     __APP_VERSION__: JSON.stringify(APP_VERSION),
   },
   optimizeDeps: {
-    rolldownOptions: {
-      plugins: [ignoreModulesPlugin],
-    },
     exclude: ['lucide-react', '@huggingface/transformers'],
     include: ['@mlc-ai/web-llm'],
-
   },
   server: {
     host: true,
@@ -78,7 +58,7 @@ export default defineConfig({
     } : undefined,
     strictPort: false,
     fs: {
-      allow: ['..', 'D:/code/web-llm'],
+      allow: ['..'],
     },
     headers: {
       'Cross-Origin-Opener-Policy': 'same-origin',

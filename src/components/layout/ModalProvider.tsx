@@ -83,8 +83,6 @@ interface ModalProviderProps {
   toggleAI: () => void;
   toggleTheme?: () => void;
   theme: 'light' | 'dark';
-  aiSettingsKey?: number;
-  setAiSettingsKey?: (k: number | ((prev: number) => number)) => void;
   refresh?: () => void;
   showToast?: (msg: string) => void;
   toasts?: ToastItem[];
@@ -128,7 +126,6 @@ export function ModalProvider({
   toggleAI,
   toggleTheme,
   theme,
-  setAiSettingsKey,
   refresh,
   showToast,
   toasts,
@@ -211,13 +208,8 @@ export function ModalProvider({
           </ErrorBoundary>
         </Suspense>
       )}
-      {showAISettings && setAiSettingsKey && (
-        <AISettingsModal
-          onClose={() => {
-            onCloseAISettings();
-            setAiSettingsKey(k => k + 1);
-          }}
-        />
+      {showAISettings && (
+        <AISettingsModal onClose={onCloseAISettings} />
       )}
       {showHelp && <KeyboardShortcuts onClose={onCloseHelp} />}
       {showWelcome && <WelcomeModal onClose={onCloseWelcome} />}

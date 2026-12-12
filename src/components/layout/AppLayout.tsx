@@ -77,7 +77,6 @@ interface AppLayoutProps {
   renderTimeMs: number | null;
   onRenderTime: (ms: number) => void;
   refreshKey: number;
-  aiSettingsKey: number;
   onPreviewError?: (error: string | null) => void;
   previewError?: string | null;
 }
@@ -134,7 +133,6 @@ export function AppLayout({
   renderTimeMs,
   onRenderTime,
   refreshKey,
-  aiSettingsKey,
   onPreviewError,
   previewError,
 }: AppLayoutProps) {
@@ -166,7 +164,6 @@ export function AppLayout({
         currentContent={activeTab?.content ?? ''}
         onApply={onAIApply}
         onOpenSettings={onAIOpenSettings}
-        settingsKey={aiSettingsKey}
         fixMode={aiFixMode}
         fixTrigger={aiFixTrigger}
         previewError={previewError}
@@ -300,7 +297,6 @@ export function AppLayout({
                   onApply={onAIApply}
                   onClose={onAIClose}
                   onOpenSettings={onAIOpenSettings}
-                  settingsKey={aiSettingsKey}
                   fixMode={aiFixMode}
                   fixTrigger={aiFixTrigger}
                   onEnterFixMode={() => {}}

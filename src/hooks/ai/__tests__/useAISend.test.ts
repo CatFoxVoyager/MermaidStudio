@@ -4,21 +4,6 @@ import type { TFunction } from 'i18next';
 import { useAISend } from '../useAISend';
 import type { AIMessage } from '@/types';
 
-vi.mock('@/services/storage/database', async importOriginal => {
-  const actual = await importOriginal<typeof import('@/services/storage/database')>();
-  return {
-    ...actual,
-    getSettings: vi.fn(() =>
-      Promise.resolve({
-        ai_machine_size: 'low' as const,
-        ai_api_key: '',
-        ai_base_url: '',
-        ai_model: '',
-      })
-    ),
-  };
-});
-
 vi.mock('@/services/ai/providers', async importOriginal => {
   const actual = await importOriginal<typeof import('@/services/ai/providers')>();
   return {
@@ -74,14 +59,13 @@ describe('useAISend', () => {
     vi.clearAllMocks();
   });
 
-  describe('Sending messages when configured', () => {
+  describe('Sending messages', () => {
     it('should send message and add assistant response', async () => {
       const { result } = renderHook(() =>
         useAISend({
           currentContent: 'graph TD\n  A-->B',
           messages: mockMessages,
           addMessage: mockAddMessage,
-          isConfigured: true,
         })
       );
 
@@ -94,14 +78,15 @@ describe('useAISend', () => {
 
     it('should wrap unfenced mermaid code in fences', async () => {
       const { callAI } = await import('@/services/ai/providers');
-      vi.mocked(callAI).mockResolvedValueOnce('sequenceDiagram\n    participant A\n    participant B\n    A->>B: Hello');
+      vi.mocked(callAI).mockResolvedValueOnce(
+        'sequenceDiagram\n    participant A\n    participant B\n    A->>B: Hello'
+      );
 
       const { result } = renderHook(() =>
         useAISend({
           currentContent: 'graph TD\n  A-->B',
           messages: mockMessages,
           addMessage: mockAddMessage,
-          isConfigured: true,
         })
       );
 
@@ -117,14 +102,15 @@ describe('useAISend', () => {
 
     it('should wrap mermaid code with preceding text in fences', async () => {
       const { callAI } = await import('@/services/ai/providers');
-      vi.mocked(callAI).mockResolvedValueOnce('Convert to sequence diagram\n\nsequenceDiagram\n    participant A\n    A->>B: Hi');
+      vi.mocked(callAI).mockResolvedValueOnce(
+        'Convert to sequence diagram\n\nsequenceDiagram\n    participant A\n    A->>B: Hi'
+      );
 
       const { result } = renderHook(() =>
         useAISend({
           currentContent: 'graph TD\n  A-->B',
           messages: mockMessages,
           addMessage: mockAddMessage,
-          isConfigured: true,
         })
       );
 
@@ -147,7 +133,6 @@ describe('useAISend', () => {
           currentContent: 'graph TD\n  A-->B',
           messages: mockMessages,
           addMessage: mockAddMessage,
-          isConfigured: true,
         })
       );
 
@@ -163,14 +148,15 @@ describe('useAISend', () => {
 
     it('should pass through non-mermaid text unchanged', async () => {
       const { callAI } = await import('@/services/ai/providers');
-      vi.mocked(callAI).mockResolvedValueOnce('This is just a plain text response without any diagram code.');
+      vi.mocked(callAI).mockResolvedValueOnce(
+        'This is just a plain text response without any diagram code.'
+      );
 
       const { result } = renderHook(() =>
         useAISend({
           currentContent: 'graph TD\n  A-->B',
           messages: mockMessages,
           addMessage: mockAddMessage,
-          isConfigured: true,
         })
       );
 
@@ -190,7 +176,6 @@ describe('useAISend', () => {
           currentContent: 'graph TD\n  A-->B',
           messages: mockMessages,
           addMessage: mockAddMessage,
-          isConfigured: true,
         })
       );
 
@@ -212,7 +197,6 @@ describe('useAISend', () => {
           currentContent: 'graph TD\n  A-->B',
           messages: mockMessages,
           addMessage: mockAddMessage,
-          isConfigured: true,
         })
       );
 
@@ -235,7 +219,6 @@ describe('useAISend', () => {
           currentContent: 'graph TD\n  A-->B',
           messages: mockMessages,
           addMessage: mockAddMessage,
-          isConfigured: true,
         })
       );
 
@@ -260,7 +243,6 @@ describe('useAISend', () => {
           currentContent: 'graph TD\n  A-->B',
           messages: mockMessages,
           addMessage: mockAddMessage,
-          isConfigured: true,
         })
       );
 
@@ -283,7 +265,6 @@ describe('useAISend', () => {
           currentContent: 'graph TD\n  A-->B',
           messages: mockMessages,
           addMessage: mockAddMessage,
-          isConfigured: true,
         })
       );
 
@@ -308,7 +289,6 @@ describe('useAISend', () => {
           currentContent: 'graph TD\n  A-->B',
           messages: mockMessages,
           addMessage: mockAddMessage,
-          isConfigured: true,
         })
       );
 
@@ -328,7 +308,6 @@ describe('useAISend', () => {
           currentContent: 'graph TD\n  A-->B',
           messages: mockMessages,
           addMessage: mockAddMessage,
-          isConfigured: true,
         })
       );
 
@@ -340,69 +319,6 @@ describe('useAISend', () => {
     });
   });
 
-  describe('Demo mode when not configured', () => {
-    it('should show demo response when not configured', async () => {
-      const { result } = renderHook(() =>
-        useAISend({
-          currentContent: 'graph TD\n  A-->B',
-          messages: mockMessages,
-          addMessage: mockAddMessage,
-          isConfigured: false,
-        })
-      );
-
-      await act(async () => {
-        await result.current.send('Test', mockT);
-      });
-
-      expect(mockAddMessage).toHaveBeenCalledWith(
-        'assistant',
-        expect.stringContaining('flowchart')
-      );
-    });
-
-    it('should show explanatory demo response for "explain" queries', async () => {
-      const { result } = renderHook(() =>
-        useAISend({
-          currentContent: 'sequenceDiagram\n  Alice->>Bob: Hello',
-          messages: mockMessages,
-          addMessage: mockAddMessage,
-          isConfigured: false,
-        })
-      );
-
-      await act(async () => {
-        await result.current.send('Explain this diagram', mockT);
-      });
-
-      expect(mockAddMessage).toHaveBeenCalledWith(
-        'assistant',
-        expect.stringContaining('sequence diagram')
-      );
-      expect(mockAddMessage).toHaveBeenCalledWith(
-        'assistant',
-        expect.stringContaining('visualizes')
-      );
-    });
-
-    it('should show generic demo response for non-explain queries', async () => {
-      const { result } = renderHook(() =>
-        useAISend({
-          currentContent: 'graph TD\n  A-->B',
-          messages: mockMessages,
-          addMessage: mockAddMessage,
-          isConfigured: false,
-        })
-      );
-
-      await act(async () => {
-        await result.current.send('Create something', mockT);
-      });
-
-      expect(mockAddMessage).toHaveBeenCalledWith('assistant', expect.stringContaining('help'));
-    });
-  });
-
   describe('Preventing duplicate sends', () => {
     it('should return early if text is empty', async () => {
       const { result } = renderHook(() =>
@@ -410,7 +326,6 @@ describe('useAISend', () => {
           currentContent: 'graph TD\n  A-->B',
           messages: mockMessages,
           addMessage: mockAddMessage,
-          isConfigured: true,
         })
       );
 
@@ -427,7 +342,6 @@ describe('useAISend', () => {
           currentContent: 'graph TD\n  A-->B',
           messages: mockMessages,
           addMessage: mockAddMessage,
-          isConfigured: true,
         })
       );
 
@@ -449,7 +363,6 @@ describe('useAISend', () => {
           currentContent: 'graph TD\n  A-->B',
           messages: mockMessages,
           addMessage: mockAddMessage,
-          isConfigured: true,
         })
       );
 
@@ -472,7 +385,6 @@ describe('useAISend', () => {
           currentContent: 'graph TD\n  A-->B',
           messages: mockMessages,
           addMessage: mockAddMessage,
-          isConfigured: true,
         })
       );
 
@@ -502,7 +414,6 @@ describe('useAISend', () => {
           currentContent: 'graph TD\n  A-->B',
           messages: mockMessages,
           addMessage: mockAddMessage,
-          isConfigured: true,
         })
       );
 
@@ -534,7 +445,6 @@ describe('useAISend', () => {
           currentContent: 'graph TD\n  A-->B',
           messages: mockMessages,
           addMessage: mockAddMessage,
-          isConfigured: true,
         })
       );
 
@@ -566,7 +476,6 @@ describe('useAISend', () => {
           currentContent: '',
           messages: mockMessages,
           addMessage: mockAddMessage,
-          isConfigured: true,
         })
       );
       await act(async () => {
@@ -578,7 +487,6 @@ describe('useAISend', () => {
           currentContent: 'flowchart TD\n  A --> B',
           messages: mockMessages,
           addMessage: mockAddMessage,
-          isConfigured: true,
         })
       );
       await act(async () => {
@@ -590,7 +498,7 @@ describe('useAISend', () => {
 
       expect(vi.mocked(callAI)).toHaveBeenCalledTimes(3);
       for (const call of vi.mocked(callAI).mock.calls) {
-        const systemMsg = call[1].find(m => m.role === 'system')?.content ?? '';
+        const systemMsg = call[0].find(m => m.role === 'system')?.content ?? '';
         expect(systemMsg).not.toContain('NO @{shape:');
         expect(systemMsg).toContain('@{ shape');
       }
@@ -605,7 +513,6 @@ describe('useAISend', () => {
           currentContent: '',
           messages: mockMessages,
           addMessage: mockAddMessage,
-          isConfigured: true,
         })
       );
 
@@ -619,25 +526,40 @@ describe('useAISend', () => {
       );
     });
 
-    it('reports human-readable labels for new diagram types in demo mode', async () => {
-      const { result } = renderHook(() =>
+    it('routes French requests to the same prompts as English ones', async () => {
+      const { callAI } = await import('@/services/ai/providers');
+
+      const { result: createHook } = renderHook(() =>
         useAISend({
-          currentContent: 'wardley-beta\n  title Demo',
+          currentContent: '',
           messages: mockMessages,
           addMessage: mockAddMessage,
-          isConfigured: false,
         })
       );
-
       await act(async () => {
-        await result.current.send('Explain this map', mockT);
+        await createHook.current.send('Crée un organigramme de connexion', mockT);
       });
 
-      expect(mockAddMessage).toHaveBeenCalledWith(
-        'assistant',
-        expect.stringContaining('wardley map')
+      const { result: modifyHook } = renderHook(() =>
+        useAISend({
+          currentContent: 'flowchart TD\n  A --> B',
+          messages: mockMessages,
+          addMessage: mockAddMessage,
+        })
       );
+      await act(async () => {
+        await modifyHook.current.send('Ajoute une étape de validation', mockT);
+      });
+      await act(async () => {
+        await modifyHook.current.send('Explique ce diagramme', mockT);
+      });
+
+      const systemPrompts = vi
+        .mocked(callAI)
+        .mock.calls.map(call => call[0].find(m => m.role === 'system')?.content ?? '');
+      expect(systemPrompts[0]).toContain('Mermaid.js diagram generator');
+      expect(systemPrompts[1]).toContain('Mermaid.js diagram editor');
+      expect(systemPrompts[2]).toContain('diagram assistant');
     });
   });
 });
-

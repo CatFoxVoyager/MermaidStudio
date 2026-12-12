@@ -46,7 +46,6 @@ interface MobileLayoutProps {
   currentContent: string;
   onApply: (content: string) => void;
   onOpenSettings: () => void;
-  settingsKey: number;
   fixMode?: boolean;
   fixTrigger?: number;
   previewError?: string | null;
@@ -86,7 +85,6 @@ export function MobileLayout({
   currentContent,
   onApply,
   onOpenSettings,
-  settingsKey,
   fixMode,
   fixTrigger,
   previewError,
@@ -187,7 +185,6 @@ export function MobileLayout({
               onApply={onApply}
               onClose={closeDrawer}
               onOpenSettings={onOpenSettings}
-              settingsKey={settingsKey}
               fixMode={fixMode}
               fixTrigger={fixTrigger}
               previewError={previewError}

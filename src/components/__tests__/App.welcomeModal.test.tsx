@@ -100,7 +100,6 @@ const baseSettings: StoredSettings = {
   theme: 'dark',
   language: 'en',
   lastOpenDiagramId: null,
-  ai_machine_size: 'low',
   ai_api_key: '',
   ai_model: '',
   ai_base_url: '',
