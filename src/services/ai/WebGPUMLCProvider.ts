@@ -17,7 +17,7 @@ const MODEL: ModelConfig = {
   id: 'gemma-4-E2B-it-q4f16_1-MLC',
   label: 'Gemma 4 E2B',
   description: 'Gemma 4 E2B running locally via WebGPU. ~2.7GB download, ~3.4GB of GPU memory.',
-  maxTokens: 1024,
+  maxTokens: 2048,
 };
 
 export function getModelConfig(): ModelConfig {
