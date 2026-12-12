@@ -3,6 +3,7 @@ import type { TFunction } from 'i18next';
 import { callAI } from '@/services/ai/providers';
 import { detectDiagramType } from '@/lib/mermaid/diagramType';
 import { logger } from '@/utils/logger';
+import { renderAIPrompt } from '@/constants/aiPrompts';
 import type { AIMessage, DiagramType } from '@/types';
 
 const log = logger.scope('AI Send');
@@ -224,36 +225,15 @@ export function useAISend({ currentContent, messages, addMessage, previewError }
         let systemPrompt: string;
 
         if (wantsExplanation) {
-          systemPrompt = `You are a diagram assistant. The user wants to understand their diagram. Explain what the diagram shows in plain language. Be concise and helpful.
-${hasDiagram ? `\nThe user's diagram:\n${currentContent}\n\nExplain this ${diagramType} clearly. Describe the flow, relationships, and key elements.` : ''}`;
+          systemPrompt = renderAIPrompt('explain')
+            + (hasDiagram
+              ? renderAIPrompt('explain_with_diagram', { diagram: currentContent, diagram_type: diagramType })
+              : '');
         } else if (wantsCreation && !wantsModification) {
-          systemPrompt = `You are a Mermaid.js diagram generator. Output ONLY valid Mermaid code in a \`\`\`mermaid code block. No explanations, no markdown outside the code block.
-
-RULES:
-- Use valid Mermaid v12 syntax across all diagram families (flowchart, sequenceDiagram, classDiagram, stateDiagram-v2, erDiagram, gantt, ishikawa-beta, radar-beta, treemap-beta, eventmodeling, venn-beta, treeView-beta, wardley-beta, cynefin-beta, railroad-beta, swimlane-beta, etc.).
-- Use bracket shapes ([box], {diamond}, ([stadium]), ((circle)), [[subroutine]], [(cylinder)], >flag]) or canonical v12 directives (@{ shape: cyl }, @{ icon: "fa:star" }, @{ img: "..." }, "\`Markdown\`").
-- Use valid Flowchart edges (-->, ---, -.->, ==>, x--x, o--o, <-->, ~~~) and optional edge/subgraph directives (e1@--> + e1@{ animate: true, curve: basis }, sg1@{ view: collapsed }).
-- Keep diagrams SMALL and CONCISE. Maximum 12 nodes.
-- Do NOT repeat nodes or edges.
-- Use the exact data the user requests. Do NOT invent content.
-
-EXAMPLE:
-\`\`\`mermaid
-flowchart LR
-    A[Start] --> B{Decision}
-    B -->|Yes| C[Result]
-    B -->|No| D[Retry]
-\`\`\``;
+          systemPrompt = renderAIPrompt('create');
         } else {
-          systemPrompt = `You are a Mermaid.js diagram editor. The user wants to modify their existing diagram. Output ONLY the modified Mermaid code in a \`\`\`mermaid code block.
-
-RULES:
-- Use valid Mermaid v12 syntax (supports bracket shapes, @{ shape/icon/img/... }, e1@{ animate/step/curve }, sg1@{ view: collapsed }, "\`Markdown\`", and all 32 diagram families).
-- Use valid Flowchart edges (-->, ---, -.->, ==>, x--x, o--o, <-->, ~~~, -->|label|).
-- Preserve ALL original formatting, shapes, styles, colors, classes, config blocks, and direction.
-- ONLY change what the user explicitly requests.
-- Keep diagrams SMALL. Maximum 12 nodes.
-${hasDiagram ? `\nCurrent diagram:\n${currentContent}` : ''}`;
+          systemPrompt = renderAIPrompt('modify')
+            + (hasDiagram ? renderAIPrompt('modify_with_diagram', { diagram: currentContent }) : '');
         }
 
         const chatHistory = messages.slice(-6).map(m => ({
@@ -332,18 +312,12 @@ ${hasDiagram ? `\nCurrent diagram:\n${currentContent}` : ''}`;
         const hasDiagram = currentContent.trim().length > 0;
         const diagramType = detectDiagramTypeFromContent(currentContent);
 
-        const systemPrompt = `You are a Mermaid.js syntax fixer. Output ONLY the fixed Mermaid code in a \`\`\`mermaid code block. No explanations.
-
-RULES:
-- Use valid Mermaid v12 syntax (preserving bracket shapes, @{ shape/icon/img/... }, e1@{ animate/step/curve }, sg1@{ view: collapsed }, "\`Markdown\`", YAML frontmatter, and all 32 diagram families).
-- Valid Flowchart edges: -->, ---, -.->, ==>, x--x, o--o, <-->, ~~~, -->|label|
-- Do NOT change node shapes, edge styles, colors, classes, styles, config, direction, or labels.
-- ONLY fix the syntax error. Keep everything else identical.
-${hasDiagram ? `\nDiagram to fix:\n${currentContent}` : ''}`;
+        const systemPrompt = renderAIPrompt('fix')
+          + (hasDiagram ? renderAIPrompt('fix_with_diagram', { diagram: currentContent }) : '');
 
         const userPrompt = previewError
-          ? `Fix the syntax error that prevents rendering.\n\nERROR MESSAGE:\n${previewError}\n\nFix ONLY the error. Output the full diagram with the fix applied, keeping all formatting, shapes, styles, colors, and labels exactly as they are.`
-          : 'Check for syntax errors only. If found, fix them while keeping all formatting identical. If no errors, respond with the original code unchanged.';
+          ? renderAIPrompt('fix_user_with_error', { error: previewError })
+          : renderAIPrompt('fix_user_no_error');
 
         const allMessages = [
           { role: 'system' as const, content: systemPrompt },
