@@ -100,7 +100,7 @@
     "chrome-launcher": "^1.2.3",
     "fake-indexeddb": "^6.2.9",
     "husky": "^9.1.7",
-    "jsdom": "^31.3.0",
+    "jsdom": "^31.2.0",
     "lighthouse": "^13.8.0",
     "lint-staged": "^17.7.0",
     "oxlint": "^1.97.0",
