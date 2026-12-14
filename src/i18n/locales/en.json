@@ -344,7 +344,7 @@
     "openSettings": "Open settings",
     "switchProviderHint": "to add one, or switch to a local provider like Ollama.",
     "describeDefault": "Ask me to explain, improve, or transform your diagram",
-    "modelDownloadNotice": "First request downloads the AI model (about 2.7 GB, once) — then everything runs offline on your GPU. Requires about 3.4 GB of available GPU memory.",
+    "modelDownloadNotice": "First request downloads the AI model (about 2.8 GB, once) — then everything runs offline on your GPU. Requires about 3.4 GB of available GPU memory.",
     "configureProvider": "Click the settings icon above to configure an AI provider (OpenAI, Claude, Gemini, Ollama, LM Studio, or any OpenAI-compatible endpoint).",
     "providerSettings": "AI model settings",
     "errorPrefix": "Failed to get a response: {{msg}}\n\nCheck your provider settings and try again.",

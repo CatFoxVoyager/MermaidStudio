@@ -9,14 +9,22 @@ interface ModelConfig {
   maxTokens: number;
 }
 
-// The single in-browser model: Google Gemma 4 E2B (instruction-tuned), MLC
-// q4f16_1 build. `id` is the built-in web-llm record (0.2.86+), which carries
-// the weights URL, the WebGPU library and the GPU requirements (~2.7GB
-// download, ~3.4GB of GPU memory).
+// The single in-browser model: a LoRA fine-tune of Google Gemma 4 E2B for
+// Mermaid 12, converted to MLC q4f16_1 and hosted on the HF Hub. The WebGPU
+// library is architecture code rather than weights, so the official MLC build
+// for this model and quantization is reused; its embedded parameter schema id
+// matches the manifest published with the weights (~2.8GB download, ~3.4GB of
+// GPU memory).
+const MODEL_ID = 'gemma-4-E2B-it-mermaid-q4f16_1-MLC';
+const MODEL_BASE =
+  'https://huggingface.co/SpongeBOB9684/gemma-4-E2B-it-mermaid-q4f16_1-MLC/resolve/main/';
+const MODEL_LIB = MODEL_BASE + 'gemma4-q4f16_1-cs512-webgpu.wasm';
+
 const MODEL: ModelConfig = {
-  id: 'gemma-4-E2B-it-q4f16_1-MLC',
-  label: 'Gemma 4 E2B',
-  description: 'Gemma 4 E2B running locally via WebGPU. ~2.7GB download, ~3.4GB of GPU memory.',
+  id: MODEL_ID,
+  label: 'Gemma 4 E2B (MermaidStudio)',
+  description:
+    'Fine-tuned Gemma 4 E2B for Mermaid 12, running locally via WebGPU. ~2.8GB download, ~3.4GB of GPU memory.',
   maxTokens: 2048,
 };
 
@@ -137,7 +145,18 @@ export async function loadModel(onProgress?: WebGPUProgressCallback): Promise<vo
 
     log.info('Loading model', MODEL.id);
 
-    engine = await webllm.CreateMLCEngine(MODEL.id, {
+    engine = await webllm.CreateMLCEngine(MODEL_ID, {
+      appConfig: {
+        ...webllm.prebuiltAppConfig,
+        model_list: [
+          {
+            model: MODEL_BASE,
+            model_id: MODEL_ID,
+            model_lib: MODEL_LIB,
+            model_manifest: 'mlc-model-manifest.json',
+          },
+        ],
+      },
       initProgressCallback: (progress: { progress?: number; text?: string }) => {
         if (onProgress) {
           onProgress({
