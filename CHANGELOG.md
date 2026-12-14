@@ -1,5 +1,14 @@
 # Changelog
 
+## [3.6.0](https://github.com/CatFoxVoyager/MermaidStudio/compare/mermaid-studio-v3.5.0...mermaid-studio-v3.6.0) (2026-12-14)
+
+
+### Features
+
+* **ai:** one Gemma 4 E2B model on web-llm 0.2.86 ([6c246c9](https://github.com/CatFoxVoyager/MermaidStudio/commit/6c246c9a058301f503aaed6537b62582a53b4f86))
+* **ai:** raise the output budget to 2048 tokens ([8e9003e](https://github.com/CatFoxVoyager/MermaidStudio/commit/8e9003ea6023f2c76b44d21e2821d5f477bafdc4))
+* **build:** inject optional analytics script from env ([e40ca4a](https://github.com/CatFoxVoyager/MermaidStudio/commit/e40ca4ad73bf45fca003b33804938f234c427ff8))
+
 ## [3.5.0](https://github.com/CatFoxVoyager/MermaidStudio/compare/mermaid-studio-v3.4.0...mermaid-studio-v3.5.0) (2026-12-09)
 
 
