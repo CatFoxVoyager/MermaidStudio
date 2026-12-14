@@ -1,5 +1,17 @@
 # Changelog
 
+## [3.6.0](https://github.com/CatFoxVoyager/MermaidStudio/compare/mermaid-studio-v3.5.0...mermaid-studio-v3.6.0) (2026-12-14)
+
+
+### Features
+
+* **ai:** run the fine-tuned Gemma 4 E2B Mermaid model from the HF Hub ([af2e660](https://github.com/CatFoxVoyager/MermaidStudio/commit/af2e660d8b))
+
+### Bug Fixes
+
+* **storage:** default the stored `ai_model` to the fine-tuned model id
+* **i18n:** state the 2.8 GB model download in English and French
+
 ## [3.5.0](https://github.com/CatFoxVoyager/MermaidStudio/compare/mermaid-studio-v3.4.0...mermaid-studio-v3.5.0) (2026-12-09)
 
 
