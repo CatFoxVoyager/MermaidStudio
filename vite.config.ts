@@ -18,10 +18,24 @@ const appVersionHtmlPlugin = {
   },
 };
 
+// Optional first-party analytics: injected at build time only when
+// ANALYTICS_SCRIPT_SRC is set in the deploy environment (e.g. Vercel project
+// settings). Unset in the repo and in local/CI builds, so nothing ships.
+const analyticsHtmlPlugin = {
+  name: 'analytics-html',
+  transformIndexHtml(html: string) {
+    const src = process.env.ANALYTICS_SCRIPT_SRC;
+    if (!src) return html;
+    const tag = `<script src="${src}" defer crossorigin="anonymous"></script>`;
+    return html.replace('</head>', `    ${tag}\n  </head>`);
+  },
+};
+
 // https://vitejs.dev/config/
 export default defineConfig({
   plugins: [
     appVersionHtmlPlugin,
+    analyticsHtmlPlugin,
     react(),
     visualizer({
       filename: 'dist/stats.html',
