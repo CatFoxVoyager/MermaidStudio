@@ -47,17 +47,14 @@ describe('VisualEditorCanvas - Pointer Events', () => {
   let mockElementRect: DOMRect;
 
   beforeEach(() => {
-    // jsdom does not implement Pointer Capture API; polyfill as no-ops so the
-    // production code's setPointerCapture/releasePointerCapture calls don't throw.
-    if (!Element.prototype.setPointerCapture) {
-      Element.prototype.setPointerCapture = vi.fn();
-    }
-    if (!Element.prototype.releasePointerCapture) {
-      Element.prototype.releasePointerCapture = vi.fn();
-    }
-    if (!Element.prototype.hasPointerCapture) {
-      Element.prototype.hasPointerCapture = vi.fn(() => false);
-    }
+    // jsdom 31 ships a real Pointer Capture implementation that throws
+    // NotFoundError when no pointer is active ("No active pointer with the
+    // given id"), which no synthetic fireEvent sequence can satisfy. Stub the
+    // three methods unconditionally (as the dragconnect/readonly canvas suites
+    // already do) so the production code's calls stay inert in tests.
+    Element.prototype.setPointerCapture = vi.fn();
+    Element.prototype.releasePointerCapture = vi.fn();
+    Element.prototype.hasPointerCapture = vi.fn(() => false);
 
     // Mock getBoundingClientRect for the container
     mockContainerRect = mockGetBoundingClientRect(0, 0, 800, 600) as unknown as DOMRect;
