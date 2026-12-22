@@ -46,6 +46,8 @@ const TEMPLATE_MARKERS: Record<string, string> = {
   'cynefin-incident': 'Restart service',
   'railroad-grammar': 'expression',
   'swimlane-support': 'Request service',
+  'mindmap-tidy-tree': 'System Design',
+  'agentflow-support-triage': 'Incoming Ticket',
 };
 
 function escapeRegExp(s: string) {
@@ -66,9 +68,17 @@ async function getShadowSvgInfo(page: Page) {
     const svg = host?.shadowRoot?.querySelector('svg');
     if (!svg) return null;
     const rect = svg.getBoundingClientRect();
+    // Intrinsic geometry: the preview auto-fits wide diagrams into the
+    // viewport, so the on-screen rect shrinks with the diagram aspect ratio.
+    // Assertions about the diagram itself must read the viewBox, not the rect.
+    const vb = (svg.getAttribute('viewBox') || '').trim().split(/[\s,]+/).map(Number);
+    const vbWidth = Number.isFinite(vb[2]) ? vb[2] : 0;
+    const vbHeight = Number.isFinite(vb[3]) ? vb[3] : 0;
     return {
       width: rect.width,
       height: rect.height,
+      vbWidth,
+      vbHeight,
       nodeCount: svg.querySelectorAll('g.node').length,
       iconNodes: svg.querySelectorAll('.icon-shape').length,
       imageNodes: svg.querySelectorAll('.image-shape').length,
@@ -107,8 +117,11 @@ test.describe('v1.8 Shapes & Templates Live Verification', () => {
     await expect(page.locator('[data-testid="error-message"]')).toHaveCount(0);
 
     const svgInfo53 = await getShadowSvgInfo(page);
-    expect(svgInfo53!.width).toBeGreaterThan(100);
-    expect(svgInfo53!.height).toBeGreaterThan(50);
+    // Le preview applique un auto-fit : pour une chaine de 53 noeuds en LR, le
+    // rect a l'ecran tombe a ~11 px de haut alors que le diagramme fait 10600x197.
+    // On verifie donc la geometrie intrinseque (viewBox), pas la taille affichee.
+    expect(svgInfo53!.vbWidth).toBeGreaterThan(100);
+    expect(svgInfo53!.vbHeight).toBeGreaterThan(50);
 
     // 2. Verify ShapeToolbar "More" -> ShapePicker lists all 53 cells and supports alias search ('pill' -> 'stadium')
     const moreBtn = page.locator('button[aria-label="More"]').first();
@@ -199,7 +212,7 @@ test.describe('v1.8 Shapes & Templates Live Verification', () => {
     expect(pageErrors).toEqual([]);
   });
 
-  test('loads and renders ALL 39 templates via TemplateLibrary without errors', async ({ page }) => {
+  test('loads and renders ALL 41 templates via TemplateLibrary without errors', async ({ page }) => {
     test.setTimeout(180_000);
     const pageErrors: string[] = [];
     page.on('pageerror', (err) => pageErrors.push(err.message));
@@ -249,7 +262,9 @@ test.describe('v1.8 Shapes & Templates Live Verification', () => {
         .poll(
           async () => {
             const info = await getShadowSvgInfo(page);
-            if (!info || info.width <= 30 || info.height <= 30) return false;
+            // Meme raison que plus haut : l'auto-fit peut reduire le rect a
+            // ~11 px de haut ; la geometrie du viewBox prouve le rendu.
+            if (!info || info.vbWidth <= 30 || info.vbHeight <= 30) return false;
             if (!info.text.replace(/\s+/g, '').includes(normalizedMarker)) return false;
             if (tpl.id === 'flowchart-v12-icons') {
               return info.iconNodes > 0 && info.imageNodes > 0;
