@@ -6,6 +6,7 @@ import {
   DEFAULT_STYLE_OPTIONS,
   isElkLayoutEngine,
   supportsElkLayout,
+  supportsGridLayout,
   supportsTidyTreeLayout,
   type DiagramStyleOptions,
   type DiagramDirection,
@@ -158,7 +159,7 @@ export function AdvancedStylePanel({ isOpen, onClose, currentContent, onContentC
       label: t(opt.labelKey),
     }));
 
-  const LAYOUT_OPTIONS: { value: LayoutEngine; label: string; description: string }[] = [
+  const ALL_LAYOUT_OPTIONS: { value: LayoutEngine; label: string; description: string }[] = [
     { value: 'dagre', label: t('advancedStyle.layoutDagre'), description: t('advancedStyle.layoutDagreDesc') },
     { value: 'elk', label: t('advancedStyle.layoutElk'), description: t('advancedStyle.layoutElkDesc') },
     { value: 'elk.stress', label: t('advancedStyle.layoutElkStress'), description: t('advancedStyle.layoutElkStressDesc') },
@@ -167,6 +168,7 @@ export function AdvancedStylePanel({ isOpen, onClose, currentContent, onContentC
     { value: 'elk.sporeOverlap', label: t('advancedStyle.layoutElkSporeOverlap'), description: t('advancedStyle.layoutElkSporeOverlapDesc') },
     { value: 'elk.box', label: t('advancedStyle.layoutElkBox'), description: t('advancedStyle.layoutElkBoxDesc') },
     { value: 'elk.rectpacking', label: t('advancedStyle.layoutElkRectpacking'), description: t('advancedStyle.layoutElkRectpackingDesc') },
+    { value: 'grid', label: t('advancedStyle.layoutGrid'), description: t('advancedStyle.layoutGridDesc') },
   ];
 
   const DIRECTION_OPTIONS: { value: DiagramDirection; label: string }[] = [
@@ -294,6 +296,11 @@ export function AdvancedStylePanel({ isOpen, onClose, currentContent, onContentC
   }, [onClose]);
 
   if (!isOpen) {return null;}
+
+  // Grid only where Mermaid 13 honours it (declared after diagramType state).
+  const LAYOUT_OPTIONS = ALL_LAYOUT_OPTIONS.filter(
+    opt => opt.value !== 'grid' || supportsGridLayout(diagramType)
+  );
 
   const stylingCapabilities = getStylingCapabilities(diagramType);
   const isFlowchart = stylingCapabilities.supportsFlowchartConfig;
@@ -730,7 +737,7 @@ end`}
           </div>
         )}
 
-        {/* Mindmap layout picker (LAY-03: COSE-Bilkent vs lazy Tidy Tree) */}
+        {/* Mindmap layout picker: default (the app's dagre pin), tree, lazy tidy tree, grid */}
         {canUseTidyTree && (
           <div className="space-y-1.5">
             <div className="flex items-center gap-1.5">
@@ -739,15 +746,17 @@ end`}
             </div>
             <div className="grid grid-cols-2 gap-1">
               {([
-                { value: 'cose-bilkent' as LayoutEngine, label: t('advancedStyle.layoutCoseBilkent') },
+                { value: undefined, label: t('advancedStyle.layoutMindmapDefault') },
+                { value: 'tree' as LayoutEngine, label: t('advancedStyle.layoutTree') },
                 { value: 'tidy-tree' as LayoutEngine, label: t('advancedStyle.layoutTidyTree') },
-              ]).map(opt => {
-                const active = opt.value === 'tidy-tree'
-                  ? styleOptions.layoutEngine === 'tidy-tree'
-                  : styleOptions.layoutEngine !== 'tidy-tree';
+                { value: 'grid' as LayoutEngine, label: t('advancedStyle.layoutGrid') },
+              ] as { value: LayoutEngine | undefined; label: string }[]).map(opt => {
+                const current = styleOptions.layoutEngine;
+                const isKnown = current === 'tree' || current === 'tidy-tree' || current === 'grid';
+                const active = opt.value === undefined ? !isKnown : current === opt.value;
                 return (
                   <button
-                    key={opt.value}
+                    key={opt.value ?? 'default'}
                     type="button"
                     aria-pressed={active}
                     onClick={() => update({ layoutEngine: opt.value })}

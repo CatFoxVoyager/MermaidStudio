@@ -66,15 +66,9 @@ export const ELK_LAYOUT_ALGORITHMS: readonly ElkLayoutAlgorithm[] = [
   'elk.rectpacking',
 ] as const;
 
-// 'cose-bilkent' stays in the union only as a legacy mindmap value read from old
-// files; normalizeLayoutEngine maps it to 'tree' and the UI no longer offers it.
-export type LayoutEngine =
-  | 'dagre'
-  | ElkLayoutAlgorithm
-  | 'tidy-tree'
-  | 'grid'
-  | 'tree'
-  | 'cose-bilkent';
+// Old mindmap files may carry layout: cose-bilkent; normalizeLayoutEngine reads it as
+// 'tree' (Mermaid 13 alias). It is no longer a value the app can select or write.
+export type LayoutEngine = 'dagre' | ElkLayoutAlgorithm | 'tidy-tree' | 'grid' | 'tree';
 export type ElkNodePlacementStrategy = 'SIMPLE' | 'NETWORK_SIMPLEX' | 'LINEAR_SEGMENTS' | 'BRANDES_KOEPF';
 export type ElkNodePlacementAlignment = 'NONE' | 'LEFTUP' | 'LEFTDOWN' | 'RIGHTUP' | 'RIGHTDOWN' | 'BALANCED';
 export type ElkPreset = 'default' | 'legacy' | 'modelOrder' | 'depthFirst';

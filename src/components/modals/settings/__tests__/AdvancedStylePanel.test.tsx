@@ -360,7 +360,12 @@ describe('AdvancedStylePanel Phase 45 LAY-01/02/03 layout controls', () => {
       'elk.sporeOverlap',
       'elk.box',
       'elk.rectpacking',
+      'grid',
     ]);
+
+    fireEvent.change(layoutSelect, { target: { value: 'grid' } });
+    expect(lastAppliedContent(onContentChange)).toContain("layout: 'grid'");
+    expect(screen.queryByLabelText('advancedStyle.elkMergeEdges')).toBeNull();
 
     fireEvent.change(layoutSelect, { target: { value: 'elk.rectpacking' } });
     expect(lastAppliedContent(onContentChange)).toContain("layout: 'elk.rectpacking'");
@@ -391,6 +396,41 @@ describe('AdvancedStylePanel Phase 45 LAY-01/02/03 layout controls', () => {
     const { onContentChange } = renderPanel(`mindmap\n  root((Root))\n    Child A`);
     fireEvent.click(screen.getByRole('button', { name: 'advancedStyle.layoutTidyTree' }));
     expect(lastAppliedContent(onContentChange)).toContain("layout: 'tidy-tree'");
+  });
+
+  it('offers no grid choice on journey diagrams (no effect there)', () => {
+    renderPanel(`journey\n  title T\n  section S\n    Task: 5: Me`);
+    const select = screen.getByLabelText('advancedStyle.layoutEngine') as HTMLSelectElement;
+    const values = Array.from(select.options).map(o => o.value);
+    expect(values).toContain('dagre');
+    expect(values).not.toContain('grid');
+  });
+
+  it('shows four mindmap layout buttons with default pressed when no layout key', () => {
+    renderPanel(`mindmap\n  root((Root))\n    Child A`);
+    for (const key of ['layoutMindmapDefault', 'layoutTree', 'layoutTidyTree', 'layoutGrid']) {
+      expect(screen.getByRole('button', { name: 'advancedStyle.' + key })).toBeTruthy();
+    }
+    expect(
+      screen.getByRole('button', { name: 'advancedStyle.layoutMindmapDefault' }).getAttribute('aria-pressed')
+    ).toBe('true');
+  });
+
+  it('writes tree and grid for a mindmap and clears the key with the default button', () => {
+    const { onContentChange } = renderPanel(`mindmap\n  root((Root))\n    Child A`);
+    fireEvent.click(screen.getByRole('button', { name: 'advancedStyle.layoutTree' }));
+    expect(lastAppliedContent(onContentChange)).toContain("layout: 'tree'");
+    fireEvent.click(screen.getByRole('button', { name: 'advancedStyle.layoutGrid' }));
+    expect(lastAppliedContent(onContentChange)).toContain("layout: 'grid'");
+    fireEvent.click(screen.getByRole('button', { name: 'advancedStyle.layoutMindmapDefault' }));
+    expect(lastAppliedContent(onContentChange)).not.toContain('layout:');
+  });
+
+  it('shows tree pressed for a legacy cose-bilkent mindmap', () => {
+    renderPanel("---\nconfig:\n  layout: 'cose-bilkent'\n---\nmindmap\n  root((Root))\n    A");
+    expect(
+      screen.getByRole('button', { name: 'advancedStyle.layoutTree' }).getAttribute('aria-pressed')
+    ).toBe('true');
   });
 });
 
