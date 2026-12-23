@@ -8,7 +8,7 @@ import {
   getSettings,
   updateSettings,
 } from '@/services/storage/database';
-import { extractThemeIdFromContent } from '@/constants/themeDerivation';
+import { extractThemeIdFromContent } from '@/constants/themeDefaults';
 
 // Auto-save fires once the user pauses typing. Persisting on every keystroke
 // re-serialized the whole IndexedDB record for each character typed

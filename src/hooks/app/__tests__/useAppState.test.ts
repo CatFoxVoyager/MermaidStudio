@@ -39,7 +39,7 @@ vi.mock('@/constants/themes', () => ({
   getThemeById: vi.fn(() => null),
 }));
 
-vi.mock('@/constants/themeDerivation', () => ({
+vi.mock('@/constants/themeDefaults', () => ({
   DEFAULT_LIGHT_THEME: { id: 'default-light', name: 'Default Light' },
   DEFAULT_DARK_THEME: { id: 'default-dark', name: 'Default Dark' },
   extractThemeIdFromContent: vi.fn(() => null),

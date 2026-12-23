@@ -12,7 +12,15 @@ import {
   type DiagramType,
   type DiagramStyleOptions,
 } from '@/types';
-import { builtinThemes, NATIVE_MERMAID_THEMES } from '@/constants/themes';
+import {
+  DEFAULT_LIGHT_THEME,
+  DEFAULT_DARK_THEME,
+  THEME_COMMENT_RE,
+  extractThemeIdFromContent,
+} from '@/constants/themeDefaults';
+
+// Public symbols moved to themeDefaults (boot path); re-exported unchanged.
+export { DEFAULT_LIGHT_THEME, DEFAULT_DARK_THEME, extractThemeIdFromContent };
 import { detectDiagramType } from '@/lib/mermaid/diagramType';
 import { updateLinkStyle, parseLinkStyles } from '@/lib/mermaid/codeUtils';
 import {
@@ -799,11 +807,6 @@ const DIAGRAM_TYPE_VARIABLES: Record<DiagramType, string[]> = {
   ],
 };
 
-export const DEFAULT_LIGHT_THEME =
-  NATIVE_MERMAID_THEMES.find(t => t.id === 'mermaid-redux-color') ?? builtinThemes[0];
-export const DEFAULT_DARK_THEME =
-  NATIVE_MERMAID_THEMES.find(t => t.id === 'mermaid-redux-dark-color') ?? builtinThemes[0];
-
 export function mkBorder(col: string, darkMode: boolean): string {
   return darkMode ? adjustToHex(col, { s: -40, l: 10 }) : adjustToHex(col, { s: -40, l: -10 });
 }
@@ -1233,8 +1236,6 @@ export function deriveThemeVariables(
   return result;
 }
 
-const THEME_COMMENT_RE = /%% @theme (\S+)\n?/m;
-
 // Variables applyThemeToFrontmatter derives from a theme's coreColors and
 // exempts from its clean-YAML strip (they exist so manual edits survive a
 // re-apply). That same exemption means a theme SWITCH must drop them
@@ -1252,11 +1253,6 @@ const THEME_DERIVED_KEYS = new Set([
   'clusterBkg',
   'clusterBorder',
 ]);
-
-export function extractThemeIdFromContent(content: string): string | null {
-  const match = content.match(THEME_COMMENT_RE);
-  return match ? match[1] : null;
-}
 
 export function injectThemeComment(content: string, themeId: string | null): string {
   const cleaned = content.replace(THEME_COMMENT_RE, '');

@@ -4,7 +4,7 @@ import { Sidebar } from '@/sidebar/Sidebar';
 import { WorkspacePanel } from '@/editor/WorkspacePanel';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { MobileLayout } from './MobileLayout';
-import { DEFAULT_LIGHT_THEME, DEFAULT_DARK_THEME } from '@/constants/themeDerivation';
+import { DEFAULT_LIGHT_THEME, DEFAULT_DARK_THEME } from '@/constants/themeDefaults';
 import type { Tab, MermaidTheme } from '@/types';
 
 // Lazy load heavy panel components

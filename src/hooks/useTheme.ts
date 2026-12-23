@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { getSettings, updateSettings } from '@/services/storage/database';
 import { getThemeById } from '@/constants/themes';
-import { DEFAULT_LIGHT_THEME, DEFAULT_DARK_THEME } from '@/constants/themeDerivation';
+import { DEFAULT_LIGHT_THEME, DEFAULT_DARK_THEME } from '@/constants/themeDefaults';
 import type { MermaidTheme } from '@/types';
 import { logger, storage } from '@/utils/logger';
 
