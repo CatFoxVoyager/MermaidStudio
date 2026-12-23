@@ -110,4 +110,21 @@ describe('renderDiagram: HTML labels are mounted, then sanitised', () => {
     expect(plugins.mountRenderedHtmlLabels).toHaveBeenCalledTimes(1);
     expect(svg).toBe(sanitizeMermaidSVG(ENGINE_SVG));
   });
+
+  it('renders without plugins and retries when registration rejects', async () => {
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    plugins.ensureMermaidPlugins.mockRejectedValueOnce(new Error('offline'));
+
+    const first = await renderDiagram(DIAGRAM, 'd1');
+
+    expect(first.error).toBeNull();
+    expect(first.svg).toContain('<svg');
+    expect(plugins.ensureMermaidPlugins).toHaveBeenCalledTimes(1);
+    expect(errorSpy).toHaveBeenCalled();
+
+    const second = await renderDiagram(DIAGRAM, 'd2');
+
+    expect(second.error).toBeNull();
+    expect(plugins.ensureMermaidPlugins).toHaveBeenCalledTimes(2);
+  });
 });

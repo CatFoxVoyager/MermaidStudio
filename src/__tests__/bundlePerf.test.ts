@@ -322,7 +322,7 @@ describe('PERF-01 tidy-tree layout lazy boundary (45-01 LAY-03)', () => {
       for (const pattern of STATIC_TIDY_TREE_IMPORT_PATTERNS) {
         expect(
           flat,
-          `PERF-01 (45-01): ${rel} contains a static tidy-tree import (${pattern}) — must only use dynamic import() in layoutLoaders.ts`,
+          `PERF-01 (45-01): ${rel} contains a static tidy-tree import (${pattern}) — must only use dynamic import() in plugins.ts`,
         ).not.toMatch(pattern);
       }
     }

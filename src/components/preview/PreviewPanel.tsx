@@ -897,13 +897,16 @@ function PreviewPanelInner({ content, diagramKey, theme, themeId, onChange, onEx
       // post-processing pipeline only mutates attributes via DOM APIs — it
       // cannot introduce markup. shadowCSS values are escaped above.
       shadowRoot.innerHTML = `<style>${shadowCSS}</style><style id="mermaid-centering-fix">${SHADOW_CENTERING_CSS}</style><div class="mermaid">${processedSvg}</div>`;
-      // v13 html-labels/interaction plugins materialize their bindings only
-      // after the sanitized SVG is in the DOM (RenderResult.bindFunctions).
-      bindRenderedSvgIn(shadowRoot);
       // innerHTML was just set with a `.mermaid` div, so the container exists.
       svgContainer = shadowRoot.querySelector('.mermaid')!;
       svgElement = svgContainer.querySelector('svg');
     }
+
+    // v13 html-labels/interaction plugins materialize their bindings only after
+    // the sanitized SVG is in the DOM (RenderResult.bindFunctions). Labels are
+    // already mounted inside renderDiagram; this call binds interactions for
+    // whichever insertion branch just ran.
+    bindRenderedSvgIn(shadowRoot);
 
     // Store reference for size calculations (pointing to SVG container in Shadow DOM)
     svgContainerRef.current = svgContainer as unknown as HTMLDivElement;

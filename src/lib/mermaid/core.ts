@@ -9,8 +9,8 @@ import { getThemeById } from '@/constants/themes';
 import { sanitizeCssValue, sanitizeMermaidSVG } from '@/utils/sanitization';
 import { ensureGoogleFontsForFamily } from '@/utils/fontInjection';
 import { detectDiagramType } from './diagramType';
-import { registerTidyTreeLayout } from './layoutLoaders';
 import { ensureMermaidPlugins, mountRenderedHtmlLabels } from './plugins';
+import { log } from '@/utils/logger';
 import type { DiagramLook, DiagramType, MermaidBuiltinTheme, MermaidTheme } from '@/types';
 
 // The html-labels plugin aliases v12's `htmlLabels` key at runtime (its config
@@ -45,12 +45,8 @@ let defaultTheme: MermaidTheme | null = null;
 let diagramTheme: MermaidTheme | null = null;
 let lastInitSignature: string | null = null;
 
-// v13 optional plugins/layouts are registered asynchronously (dynamic imports).
-// renderDiagram awaits both promises before the first render.
-let pluginsReady: Promise<void> | null = null;
-let tidyLayoutReady: Promise<void> | null = null;
-// The first post-registration initialize must bypass the signature cache so the
-// plugin config fragments (htmlLabels alias, layouts) actually apply.
+// The first post-successful-registration initialize must bypass the signature
+// cache so the plugin config fragments (htmlLabels alias, layouts) actually apply.
 let pluginConfigApplied = false;
 
 // bindFunctions returned by mermaid.render must run after the sanitized SVG is
@@ -286,11 +282,6 @@ function doInit(
   maxTextSize?: number,
   force = false
 ) {
-  // v13 optional plugins, lazy icon packs and tidy-tree register asynchronously
-  // behind dynamic imports (PERF-01: 0 B eager boot impact; run-once guarded).
-  // renderDiagram awaits both promises before the first render.
-  pluginsReady ??= ensureMermaidPlugins(mermaid);
-  tidyLayoutReady ??= registerTidyTreeLayout(mermaid);
   const isDark = theme === 'dark';
 
   const activeTheme = diagramTheme ?? defaultTheme;
@@ -524,22 +515,30 @@ export async function renderDiagram(
     ensureGoogleFontsForFamily(customFontFamily);
   }
   const requiredMaxTextSize = Math.max(LIMITS.MAX_DIAGRAM_SIZE, trimmed.length + 1024);
-  // v13 plugin registration must precede initialize(): plugin config fragments
+  // v13 plugin registration precedes initialize(): plugin config fragments
   // (the htmlLabels alias, layouts) only merge into a config set after the
-  // plugin is registered.
-  pluginsReady ??= ensureMermaidPlugins(mermaid);
-  tidyLayoutReady ??= registerTidyTreeLayout(mermaid);
-  await pluginsReady;
-  await tidyLayoutReady;
+  // plugin is registered. A rejected registration must not lose the diagram:
+  // render without the optional plugins, log once, and let the next render
+  // retry (ensureMermaidPlugins clears its cache on failure).
+  let pluginsAvailable = false;
+  try {
+    await ensureMermaidPlugins(mermaid);
+    pluginsAvailable = true;
+  } catch (error) {
+    log.error(
+      '[Mermaid Core] Optional plugin registration failed; rendering without plugins',
+      error instanceof Error ? error : undefined
+    );
+  }
   doInit(
     currentTheme,
     hasCustomTheme,
     currentMermaidTheme,
     diagramType,
     requiredMaxTextSize,
-    !pluginConfigApplied
+    pluginsAvailable && !pluginConfigApplied
   );
-  pluginConfigApplied = true;
+  if (pluginsAvailable) pluginConfigApplied = true;
 
   const safeId = id.replace(/[^a-zA-Z0-9_]/g, '_');
   const sandbox =

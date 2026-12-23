@@ -68,7 +68,13 @@ export function ensureMermaidPlugins(mermaidLike: MermaidLike): Promise<void> {
       await mermaidLike.registerPlugins(plugins);
       registerFaIconPacks(mermaidLike);
       if (!isJsdom) mountHtmlLabelsFn = mountHtmlLabels;
-    })();
+    })().catch(error => {
+      // A rejected registration must be retried by the next render: drop the
+      // cached promise and the mount helper so nothing looks registered.
+      registration = null;
+      mountHtmlLabelsFn = null;
+      throw error;
+    });
   }
   return registration;
 }

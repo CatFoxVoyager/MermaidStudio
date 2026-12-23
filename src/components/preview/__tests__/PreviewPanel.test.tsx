@@ -80,8 +80,17 @@ vi.mock('@/utils/sanitization', () => ({
 // Pass-through post-processing: jsdom's DOMParser creates SVG elements
 // without CSSOM (.style), which the real pipeline writes to. These tests
 // target the overlay hit-target architecture, not SVG transformation.
+const postProcessingState = vi.hoisted(() => ({
+  // 50-01 Task 3: null keeps the string branch (all pre-existing tests); a
+  // function switches the component to its element-insertion branch.
+  toElement: undefined as undefined | ((svg: string, parsed: unknown) => Element),
+}));
+
 vi.mock('@/utils/svgPostProcessing', () => ({
   postProcessDiagramSvg: (svg: string) => svg,
+  get postProcessDiagramSvgToElement() {
+    return postProcessingState.toElement;
+  },
 }));
 
 // Mock codeUtils — spread the REAL module so the D6 fence helper
@@ -231,6 +240,48 @@ describe('PreviewPanel Component', () => {
         },
         { timeout: 3000 }
       );
+    });
+
+    it('should bind plugin interactions after the element-branch insertion', async () => {
+      const { renderDiagram, bindRenderedSvgIn } = await import('@/lib/mermaid/core');
+      vi.mocked(renderDiagram).mockResolvedValue({ svg: '<svg>test</svg>', error: null });
+      vi.mocked(bindRenderedSvgIn).mockClear();
+
+      const svgEl = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svgEl.setAttribute('viewBox', '0 0 10 10');
+      svgEl.appendChild(document.createElementNS('http://www.w3.org/2000/svg', 'g'));
+      postProcessingState.toElement = () => svgEl;
+
+      try {
+        render(<PreviewPanel content="graph TD\nA-->B" theme="light" />);
+
+        await waitFor(() => expect(vi.mocked(bindRenderedSvgIn)).toHaveBeenCalled(), {
+          timeout: 3000,
+        });
+
+        const shadowRoot = vi
+          .mocked(bindRenderedSvgIn)
+          .mock.calls.map(call => call[0])
+          .find(root => root instanceof ShadowRoot);
+        expect(shadowRoot).toBeInstanceOf(ShadowRoot);
+        expect(shadowRoot!.contains(svgEl)).toBe(true);
+      } finally {
+        postProcessingState.toElement = undefined;
+      }
+    });
+
+    it('should bind plugin interactions once after the string-branch insertion', async () => {
+      const { renderDiagram, bindRenderedSvgIn } = await import('@/lib/mermaid/core');
+      vi.mocked(renderDiagram).mockResolvedValue({ svg: '<svg>test</svg>', error: null });
+      vi.mocked(bindRenderedSvgIn).mockClear();
+      postProcessingState.toElement = undefined;
+
+      render(<PreviewPanel content="graph TD\nA-->B" theme="light" />);
+
+      await waitFor(() => expect(vi.mocked(bindRenderedSvgIn)).toHaveBeenCalled(), {
+        timeout: 3000,
+      });
+      expect(vi.mocked(bindRenderedSvgIn)).toHaveBeenCalledTimes(1);
     });
 
     it('should render error state on parse error', async () => {

@@ -259,7 +259,7 @@ describe('Phase 45 LAY-01/02/03 — 7 ELK algorithms, ELK options & lazy tidy-tr
     expect(styledSwim).not.toContain('mergeEdges');
   });
 
-  it('LAY-03: renders Mindmap with lazy tidy-tree layout registered via registerTidyTreeLayout', async () => {
+  it('LAY-03: renders Mindmap with lazy tidy-tree layout registered via ensureMermaidPlugins', async () => {
     const mindmapTidy = `---
 config:
   layout: tidy-tree
