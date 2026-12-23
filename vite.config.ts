@@ -124,11 +124,6 @@ export default defineConfig({
               test: (id: string) =>
                 id.includes('node_modules') && (id.includes('/react/') || id.includes('/react-dom/')),
             },
-            // Mermaid parser chunk
-            {
-              name: 'mermaid-parser',
-              test: (id: string) => id.includes('node_modules') && id.includes('@mermaid-js/parser'),
-            },
             // App-shared runtime libs (29-03): dayjs + khroma are imported by
             // BOTH the eager entry (diagram cards, color derivation) and
             // mermaid. Rolldown's advancedChunks recursively pulls a captured
@@ -158,30 +153,50 @@ export default defineConfig({
               name: 'mermaid-examples',
               test: (id: string) => id.includes('node_modules') && id.includes('@mermaid-js/examples'),
             },
-            // Mermaid core. Deliberately NOT matching mermaid's internal ELK
-            // async chunk (dist/chunks/*/elk-*.mjs) nor elkjs: they must fall
-            // through to automatic chunking so mermaid's own dynamic-import
-            // boundary (lazy elk-*.js chunks) survives.
-            // The 'mermaid' test is a PATH-SEGMENT match, not a substring:
-            // the project root itself ends in "mermaidstudio" (and CI checks
-            // out to .../work/mermaidstudio/mermaidstudio), so a bare
-            // `id.includes('mermaid')` swept EVERY non-named-group package
-            // (khroma, lucide-react, react-markdown, cytoscape, ...) into
-            // this chunk — invisible while the entry eagerly imported
-            // mermaid (through 29-02), fatal once 29-03 severed the last
-            // static edge: the entry then imported mermaid-core for its
-            // stolen lucide icons, modulepreloading all of mermaid again.
-            // Mermaid's OWN deps (cytoscape, d3, katex, marked, ...) stay in
-            // this chunk via the recursive capture — they are mermaid-only,
-            // so keeping them here keeps them lazy and out of the eager
-            // vendor catch-all.
+            // Mermaid 13 core engine + diagram implementations. Order
+            // decides ownership: Rolldown hands a module to the first matching
+            // group AND pulls that module's static dependencies into the same
+            // chunk, so this group must come before the plugin/layout groups.
             {
               name: 'mermaid-core',
               test: (id: string) =>
                 id.includes('node_modules') &&
-                /[\\/]mermaid[\\/]/.test(id) &&
-                !/mermaid[/\\]dist[/\\]chunks[/\\].*elk-.+\.mjs(\?|$)/.test(id) &&
-                !id.includes('elkjs'),
+                (/[\\/]mermaid[\\/]/.test(id) ||
+                  /[\\/]@mermaid-js[\\/](core|mermaid-base|shared|diagram-[^\\/]+)[\\/]/.test(id)),
+            },
+            // ELK engine (LAZY): only the package adapter is matched; elkjs is
+            // pulled by the layout package's own dynamic import.
+            {
+              name: 'elk',
+              test: (id: string) =>
+                id.includes('node_modules') &&
+                (/[\\/]elkjs[\\/]/.test(id) ||
+                  /[\\/]@mermaid-js[\\/]layout-elk[\\/]dist[\\/]adapter\.js/.test(id)),
+            },
+            // MathJax engine (LAZY): the plugin shim stays with mermaid-plugins;
+            // this group owns only the ~1.8 MB engine file.
+            {
+              name: 'mermaid-math',
+              test: (id: string) =>
+                id.includes('node_modules') &&
+                /[\\/]@mermaid-js[\\/]plugin-math[\\/]dist[\\/]engine\.js/.test(id),
+            },
+            {
+              name: 'layout-tidy-tree',
+              test: (id: string) =>
+                id.includes('node_modules') && /[\\/]@mermaid-js[\\/]layout-tidy-tree[\\/]/.test(id),
+            },
+            {
+              name: 'layout-grid',
+              test: (id: string) =>
+                id.includes('node_modules') && /[\\/]@mermaid-js[\\/]layout-grid[\\/]/.test(id),
+            },
+            // Plugin shims + hand-drawn engine (LAZY, registered on demand).
+            {
+              name: 'mermaid-plugins',
+              test: (id: string) =>
+                id.includes('node_modules') &&
+                (/[\\/]@mermaid-js[\\/](plugin-|layout-elk)/.test(id) || /[\\/]roughjs[\\/]/.test(id)),
             },
             // CodeMirror - features first, then core
             {
@@ -203,14 +218,6 @@ export default defineConfig({
             // Other major libraries
             { name: 'lucide', test: (id: string) => id.includes('node_modules') && id.includes('lucide-react') },
             { name: 'i18n', test: (id: string) => id.includes('node_modules') && id.includes('i18next') },
-            {
-              name: 'chart-libs',
-              test: (id: string) => id.includes('node_modules') && (id.includes('d3-') || id.includes('dagre')),
-            },
-            {
-              name: 'parsing-libs',
-              test: (id: string) => id.includes('node_modules') && (id.includes('langium') || id.includes('chevrotain')),
-            },
             // Iconify JSON icon packs (LAZY: 39-02 + 45-02, ICON-02 / LAY-04 / PERF-01).
             // Split logos and mdi ahead of FA6 (`icon-packs`) so each pack downloads
             // strictly on-demand when its prefix is used, never pulling 13 MB at once.
@@ -226,14 +233,11 @@ export default defineConfig({
               name: 'icon-packs',
               test: (id: string) => id.includes('node_modules') && id.includes('@iconify-json'),
             },
-            // Tidy-tree layout engine (LAZY: 45-01, LAY-03 + PERF-01). Only
-            // reached through the dynamic import() inside layoutLoaders.ts
-            // when a Mindmap selects `layout: tidy-tree`.
+            // Vercel analytics injector: eager but tiny; keeping it out of
+            // vendor lets vendor stay lazy (the react-markdown stack).
             {
-              name: 'layout-tidy-tree',
-              test: (id: string) =>
-                id.includes('node_modules') &&
-                (id.includes('@mermaid-js/layout-tidy-tree') || id.includes('non-layered-tidy-tree-layout')),
+              name: 'analytics',
+              test: (id: string) => id.includes('node_modules') && id.includes('@vercel/analytics'),
             },
             // vendor catch-all. Deliberately NOT capturing elkjs (nor
             // mermaid's elk-*.mjs above): under manualChunks these returned
@@ -250,12 +254,9 @@ export default defineConfig({
               name: 'vendor',
               test: (id: string) =>
                 id.includes('node_modules') &&
-                !id.includes('elkjs') &&
-                !id.includes('katex') &&
                 !id.includes('@iconify-json') &&
-                !id.includes('@mermaid-js/layout-tidy-tree') &&
-                !id.includes('non-layered-tidy-tree-layout') &&
-                !/elk-.+\.mjs(\?|$)/.test(id),
+                !id.includes('@mermaid-js') &&
+                !id.includes('elkjs'),
             },
           ],
         },
@@ -266,11 +267,8 @@ export default defineConfig({
     },
     sourcemap: false,
     reportCompressedSize: true,
-    // 7000: the only chunks over the default 2500 kB limit are ai-webgpu (~6 MB,
-    // LAZY — dynamic-imported by WebGPUMLCProvider, not in the initial bundle)
-    // and mermaid-core (~2.9 MB v11 baseline, Mermaid core — its bundled ELK
-    // loads separately via mermaid's own lazy elk-* chunk). Neither is a real
-    // initial-load problem, so raise the limit instead of over-splitting.
+    // ai-webgpu (~6 MB) and mermaid-core (~2.5 MB) are LAZY chunks reached
+    // through dynamic imports; neither is part of the entry closure.
     chunkSizeWarningLimit: 7000,
   },
 });

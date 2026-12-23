@@ -1,14 +1,15 @@
 #!/usr/bin/env node
 /**
- * Post-build guard (WR-03): mermaid's bundled ELK layout engine must stay in
- * its own lazily-imported chunk.
+ * Post-build guard (WR-03 / PKG-04): the Mermaid 13 ELK layout engine
+ * (`@mermaid-js/layout-elk` + `elkjs`) must stay in its own lazily-imported
+ * chunk.
  *
- * vite.config.ts's manualChunks guard pins ELK laziness to mermaid's internal
- * chunk layout (the `dist/chunks/.../elk-*.mjs` naming of mermaid 12.0.0). When
- * mermaid is eventually bumped and that layout changes, the guard stops
- * matching and ELK silently re-inlines into the eagerly-loaded mermaid-core
- * chunk (~+1.4 MB on initial load) with no error and no warning. This script
- * turns that silent regression into a red build.
+ * vite.config.ts assigns ELK to its own `elk` group, matched by the engine
+ * files rather than the whole package (the package entry is a small shim that
+ * registration needs). If the group moves after `mermaid-plugins` or `vendor`,
+ * is reduced to `elkjs`, or the chunk is renamed, ELK silently re-inlines into
+ * an eagerly-loaded chunk (~+1.4 MB on first paint). This script turns that
+ * silent regression into a red build.
  *
  * Run after `pnpm run build` (wired into the CI `build` job as
  * `pnpm run check:elk`; run it locally the same way).
@@ -17,7 +18,10 @@
  *  (a) dist/assets/elk-*.js exists (ELK kept its own chunk),
  *  (b) it is above ~1 MB (the full ELK engine, ~1.4 MB minified today —
  *      guards against a partial/truncated split),
- *  (c) dist/index.html contains no script/modulepreload reference to it
+ *  (c) the `org.eclipse.elk` engine marker lives in elk-*.js and in no other
+ *      dist/assets JavaScript file (catches a content split that keeps the
+ *      chunk name but moves the engine),
+ *  (d) dist/index.html contains no script/modulepreload reference to it
  *      (ELK must only be reachable via mermaid's lazy dynamic import).
  */
 import fs from 'node:fs';
@@ -30,9 +34,9 @@ const assetsDir = path.join(distDir, 'assets');
 
 function fail(message) {
   console.error(`\n[check-elk] FAILED: ${message}`);
-  console.error('[check-elk] Fix: keep mermaid\'s ELK modules out of the eager');
-  console.error('[check-elk] mermaid-core chunk (see the manualChunks guard in vite.config.ts)');
-  console.error('[check-elk] and update its regex for the new mermaid chunk layout.\n');
+  console.error('[check-elk] Fix: keep the `elk` group first and ahead of');
+  console.error('[check-elk] `mermaid-plugins` and `vendor` in vite.config.ts, and keep');
+  console.error('[check-elk] its engine-file patterns (layout-elk/dist/adapter.js, elkjs).\n');
   process.exit(1);
 }
 
@@ -43,7 +47,7 @@ if (!fs.existsSync(assetsDir)) {
 const elkChunks = fs.readdirSync(assetsDir).filter((name) => /^elk-.+\.js$/.test(name));
 if (elkChunks.length === 0) {
   fail(
-    'no elk-*.js chunk in dist/assets — ELK was re-inlined into the eagerly-loaded mermaid-core chunk'
+    'no elk-*.js chunk in dist/assets — ELK was re-inlined into mermaid-plugins or vendor (or the elk group is missing/misordered)'
   );
 }
 
@@ -54,6 +58,26 @@ if (totalBytes < MIN_ELK_BYTES) {
     `elk chunk(s) [${elkChunks.join(', ')}] total ${totalBytes} bytes, below the ` +
       `${MIN_ELK_BYTES}-byte sanity floor (full ELK engine is ~1.4 MB minified) — ` +
       'the ELK split looks partial or the chunk no longer contains the engine'
+  );
+}
+
+// (c) Engine-content ownership: the ELK marker must live in elk-*.js only.
+const MARKER = 'org.eclipse.elk';
+const jsFiles = fs.readdirSync(assetsDir).filter((name) => name.endsWith('.js'));
+const markerChunks = jsFiles.filter((name) =>
+  fs.readFileSync(path.join(assetsDir, name), 'utf8').includes(MARKER)
+);
+const elkMarkerChunks = markerChunks.filter((name) => /^elk-.+\.js$/.test(name));
+const foreignMarkerChunks = markerChunks.filter((name) => !/^elk-.+\.js$/.test(name));
+if (elkMarkerChunks.length === 0) {
+  fail(
+    `no elk-*.js chunk contains the engine marker ${MARKER} — the ELK content moved out of the elk group`
+  );
+}
+if (foreignMarkerChunks.length > 0) {
+  fail(
+    `ELK engine marker ${MARKER} found in non-ELK chunk(s): ${foreignMarkerChunks.join(', ')} — ` +
+      'the `elk` group no longer owns the engine (check its order and patterns)'
   );
 }
 
@@ -70,5 +94,5 @@ if (eagerReference) {
 
 console.log(
   `[check-elk] OK: ${elkChunks.length} ELK chunk(s), ${(totalBytes / 1024).toFixed(0)} kB, ` +
-    'not referenced from dist/index.html (stays lazy)'
+    `engine marker owned by ${elkMarkerChunks.join(', ')}, not referenced from dist/index.html (stays lazy)`
 );

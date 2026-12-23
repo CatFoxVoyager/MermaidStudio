@@ -295,37 +295,63 @@ describe('PERF-01 icon pack lazy boundary (39-02)', () => {
   });
 });
 
-const STATIC_TIDY_TREE_IMPORT_PATTERNS = [
-  /from['"]@mermaid-js\/layout-tidy-tree/,
-  /import['"]@mermaid-js\/layout-tidy-tree/,
+const MERMAID_V13_GROUPS = [
+  'mermaid-core',
+  'elk',
+  'mermaid-math',
+  'layout-tidy-tree',
+  'layout-grid',
+  'mermaid-plugins',
+  'analytics',
 ] as const;
 
-describe('PERF-01 tidy-tree layout lazy boundary (45-01 LAY-03)', () => {
-  it('the vite vendor catch-all excludes @mermaid-js/layout-tidy-tree and non-layered-tidy-tree-layout', () => {
-    expect(viteConfigSrc).toContain("!id.includes('@mermaid-js/layout-tidy-tree')");
-    expect(viteConfigSrc).toContain("!id.includes('non-layered-tidy-tree-layout')");
+describe('PERF-01 Mermaid 13 chunk groups (50-02)', () => {
+  it('declares the v13 groups in order, all before the vendor catch-all', () => {
+    let previous = -1;
+    for (const name of MERMAID_V13_GROUPS) {
+      const index = viteConfigSrc.indexOf(`name:'${name}'`);
+      expect(
+        index,
+        `PERF-01 (50-02): the ${name} group is missing from vite.config.ts`,
+      ).toBeGreaterThan(-1);
+      expect(
+        index,
+        `PERF-01 (50-02): ${name} must be declared after the previous group — order decides chunk ownership`,
+      ).toBeGreaterThan(previous);
+      previous = index;
+    }
+    const vendorIndex = viteConfigSrc.indexOf("name:'vendor'");
+    expect(
+      previous,
+      'PERF-01 (50-02): every Mermaid 13 group must precede the vendor catch-all',
+    ).toBeLessThan(vendorIndex);
   });
 
-  it('a layout-tidy-tree lazy group exists BEFORE the vendor catch-all', () => {
-    const tidyIdx = viteConfigSrc.indexOf("name:'layout-tidy-tree'");
-    const vendorIdx = viteConfigSrc.indexOf("name:'vendor'");
-    expect(tidyIdx).toBeGreaterThan(-1);
-    expect(tidyIdx < vendorIdx).toBe(true);
+  it('the vendor catch-all excludes @mermaid-js and elkjs', () => {
+    expect(
+      viteConfigSrc,
+      'PERF-01 (50-02): the vendor catch-all must exclude @mermaid-js (lazy plugin/core chunks) and elkjs (lazy ELK engine)',
+    ).toContain("!id.includes('@mermaid-js')");
+    expect(viteConfigSrc).toContain("!id.includes('elkjs')");
   });
 
-  it('src carries zero STATIC @mermaid-js/layout-tidy-tree import specifiers', () => {
+  it('src carries zero STATIC @mermaid-js plugin/layout imports', () => {
+    const patterns = [
+      /from['"]@mermaid-js\/(?:plugin-|layout-)/,
+      /import['"]@mermaid-js\/(?:plugin-|layout-)/,
+    ] as const;
     const files = srcSourceFiles();
+    expect(files.length).toBeGreaterThan(50);
     for (const rel of files) {
       const flat = stripCommentLines(
         readFileSync(resolve(__dirname, '../../src', rel), 'utf8'),
       ).replace(/\s+/g, '');
-      for (const pattern of STATIC_TIDY_TREE_IMPORT_PATTERNS) {
+      for (const pattern of patterns) {
         expect(
           flat,
-          `PERF-01 (45-01): ${rel} contains a static tidy-tree import (${pattern}) — must only use dynamic import() in plugins.ts`,
+          `PERF-01 (50-02): ${rel} contains a static plugin/layout import (${pattern}) — these packages may only enter through the dynamic import() closures in src/lib/mermaid/plugins.ts`,
         ).not.toMatch(pattern);
       }
     }
   });
 });
-
