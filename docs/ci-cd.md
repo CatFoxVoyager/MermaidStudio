@@ -32,7 +32,7 @@ This project has a comprehensive CI/CD pipeline set up using GitHub Actions that
 - **Triggered on**: After linting, testing, security, and docs pass
 - **Actions**:
   - Build the application
-  - Run the post-build guards: `check:elk` (ELK stays lazy), `check:ai-lazy` (AI chunks stay lazy), `check:editor-lazy` (editor chunk boundaries), `check:cdn-embed` (CDN version/SRI constants), `check:version-tag` (package.json matches latest `v*` tag), `check:readme-app-section` + its self-test
+  - Run the post-build guards: `check:elk` (ELK stays in its own lazy chunk), `check:ai-lazy` (AI chunks stay lazy), `check:editor-lazy` (Mermaid, plugin, layout, ELK, MathJax and editor chunks stay lazy; the entry chunk stays under 342 kB), `check:cdn-embed` (CDN version/SRI constants), `check:version-tag` (package.json matches latest `v*` tag), `check:readme-app-section` + its self-test
   - Upload build artifacts
 - **Purpose**: Create production-ready build
 

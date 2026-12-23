@@ -226,9 +226,10 @@ jobs:
       - name: Build application
         run: pnpm run build
 
-      # Post-build guard (WR-03): a future mermaid bump that changes mermaid's
-      # internal chunk layout would let ELK silently re-inline ~1.4 MB into the
-      # eager mermaid-core chunk. Red build instead of a silent regression.
+      # Post-build guard (WR-03): ELK comes from @mermaid-js/layout-elk and must
+      # keep its own chunk. A bump or a changed chunk layout that re-inlines
+      # ~1.4 MB into the eager mermaid-core chunk is a red build, not a silent
+      # regression.
       - name: Verify ELK stays lazy
         run: pnpm run check:elk
 
@@ -239,11 +240,10 @@ jobs:
       - name: Verify AI chunks stay lazy
         run: pnpm run check:ai-lazy
 
-      # Post-build guard (29-03, PERF-01/02): the entry's static-import
-      # closure must reach no mermaid-*/codemirror-* chunk. Landed committed
-      # RED in plan 02 (its build named mermaid-parser in the modulepreload
-      # list); the 29-03 lazy boundaries + registry-sourced historyActions
-      # flipped it green. Red build instead of a silent re-eager.
+      # Post-build guard (PERF-01/02): the entry's static-import closure must
+      # reach no Mermaid, plugin, layout, ELK, MathJax or CodeMirror chunk, and
+      # the entry chunk must stay within its 342 kB budget. Red build instead
+      # of a silent re-eager or a growing boot payload.
       - name: Editor chunks laziness guard
         run: pnpm run check:editor-lazy
 

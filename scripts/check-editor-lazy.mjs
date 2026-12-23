@@ -26,7 +26,8 @@
  *  (c) none is reachable from the entry chunk by following static ESM imports
  *      only (dynamic import("./x") edges are fine),
  *  (d) the ELK and MathJax engines are not statically reachable from
- *      mermaid-core or mermaid-plugins (on-demand only).
+ *      mermaid-core or mermaid-plugins (on-demand only),
+ *  (e) the entry chunk is at most ENTRY_BUDGET_KB (342 kB).
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -42,6 +43,9 @@ const LAZY_CHUNK_NAMES = [
   'codemirror-core',
   'codemirror-features',
 ];
+
+/** Entry chunk budget in kB (Phase 50 success criterion), measured as bytes / 1024. */
+const ENTRY_BUDGET_KB = 342;
 
 const escapeRe = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const LAZY_CHUNK_RE = new RegExp(`^(${LAZY_CHUNK_NAMES.map(escapeRe).join('|')})-.*\\.js$`);
@@ -150,7 +154,14 @@ for (const engine of ['elk', 'mermaid-math']) {
   }
 }
 
+// (e) entry budget: the boot chunk stays under ENTRY_BUDGET_KB. Compared
+// unrounded, in the same unit the summary line prints (bytes / 1024).
 const entryBytes = fs.statSync(path.join(assetsDir, entryName)).size;
+if (entryBytes / 1024 > ENTRY_BUDGET_KB) {
+  fail(
+    `entry chunk ${entryName} is ${(entryBytes / 1024).toFixed(1)} kB, over the ${ENTRY_BUDGET_KB} kB budget — check for a new static import on the boot path`,
+  );
+}
 console.log(
   `[check-editor-lazy] OK: ${LAZY_CHUNK_NAMES.join(', ')} — no static-import path from the entry, nothing eager in index.html; engines on demand`,
 );

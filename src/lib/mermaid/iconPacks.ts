@@ -2,8 +2,9 @@
  * Lazy FontAwesome 6 icon packs for mermaid's `@{ icon: ... }` directive
  * (39-02, ICON-02 + PERF-01).
  *
- * mermaid 12.3 registers zero icon packs by default: an icon value with an
- * unregistered prefix renders the `unknownIcon` fallback (the blue `?` box).
+ * mermaid registers zero icon packs by default: an icon value with an
+ * unregistered prefix draws no icon (v13 has no fallback box) and the render
+ * returns a warning (`ICON_NOT_RENDERED` or `ICON_UNAVAILABLE`).
  * This module registers the three offline FA6 Iconify JSON packs under the
  * four prefixes mermaid's flowchart icon support documents (`fa`/`fas` ->
  * fa6-solid, `far` -> fa6-regular, `fab` -> fa6-brands) through
