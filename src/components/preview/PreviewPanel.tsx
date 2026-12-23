@@ -63,13 +63,6 @@ const SHADOW_CENTERING_CSS = `
   }
 
   foreignObject > div {
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: center !important;
-    justify-content: center !important;
-    height: 100% !important;
-    width: 100% !important;
-    text-align: center !important;
     pointer-events: auto !important;
   }
 

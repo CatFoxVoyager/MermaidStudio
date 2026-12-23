@@ -10,7 +10,7 @@ import { sanitizeCssValue, sanitizeMermaidSVG } from '@/utils/sanitization';
 import { ensureGoogleFontsForFamily } from '@/utils/fontInjection';
 import { detectDiagramType } from './diagramType';
 import { registerTidyTreeLayout } from './layoutLoaders';
-import { ensureMermaidPlugins } from './plugins';
+import { ensureMermaidPlugins, mountRenderedHtmlLabels } from './plugins';
 import type { DiagramLook, DiagramType, MermaidBuiltinTheme, MermaidTheme } from '@/types';
 
 // The html-labels plugin aliases v12's `htmlLabels` key at runtime (its config
@@ -473,6 +473,28 @@ function fixEdgeLabelTextColor(svgStr: string, textColor: string): string {
   return mutated ? svgEl.outerHTML : svgStr;
 }
 
+/** Class of the placeholder that plugin-html-labels leaves in the svg string. */
+const HTML_LABEL_PLACEHOLDER_CLASS = 'mermaid-html-label';
+
+/**
+ * v13's html-labels plugin returns each label as escaped text in a placeholder,
+ * which shows as an empty box until it is mounted in a document. Mount the
+ * labels here, once, so that every consumer of the svg string (preview, visual
+ * editor, exports, thumbnails) gets visible labels.
+ *
+ * `svg` must already be sanitised: it is inserted into the live document. The
+ * mounted labels are new markup, so the result is sanitised again. That pass
+ * writes HTML (`<br>`, not `<br/>`), like every string returned here: the
+ * exports get valid XML from postProcessDiagramSvg.
+ */
+function mountHtmlLabelsInSvg(svg: string, sandbox: HTMLElement): string {
+  if (!svg.includes(HTML_LABEL_PLACEHOLDER_CLASS)) return svg;
+  sandbox.innerHTML = svg;
+  if (mountRenderedHtmlLabels(sandbox) === 0) return svg;
+  const mounted = sandbox.querySelector('svg');
+  return mounted ? sanitizeMermaidSVG(new XMLSerializer().serializeToString(mounted)) : svg;
+}
+
 export async function renderDiagram(
   content: string,
   id: string,
@@ -546,6 +568,9 @@ export async function renderDiagram(
     }
 
     svg = sanitizeMermaidSVG(svg);
+    if (sandbox) {
+      svg = mountHtmlLabelsInSvg(svg, sandbox);
+    }
 
     if (customFontFamily) {
       svg = injectCustomFontIntoSvg(svg, customFontFamily);

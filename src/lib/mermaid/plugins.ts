@@ -17,13 +17,17 @@ import { registerFaIconPacks } from './iconPacks';
 type MermaidLike = Pick<typeof mermaid, 'registerPlugins' | 'registerIconPacks'>;
 type PluginEntries = Parameters<MermaidLike['registerPlugins']>[0];
 
+type MountHtmlLabels = (typeof import('@mermaid-js/plugin-html-labels'))['mountHtmlLabels'];
+
 let registration: Promise<void> | null = null;
+// Set once the html-labels plugin is registered; stays null under jsdom.
+let mountHtmlLabelsFn: MountHtmlLabels | null = null;
 
 export function ensureMermaidPlugins(mermaidLike: MermaidLike): Promise<void> {
   if (!registration) {
     registration = (async () => {
       const [
-        { htmlLabels },
+        { htmlLabels, mountHtmlLabels },
         { math },
         { icons },
         { handDrawn },
@@ -63,12 +67,25 @@ export function ensureMermaidPlugins(mermaidLike: MermaidLike): Promise<void> {
 
       await mermaidLike.registerPlugins(plugins);
       registerFaIconPacks(mermaidLike);
+      if (!isJsdom) mountHtmlLabelsFn = mountHtmlLabels;
     })();
   }
   return registration;
 }
 
+/**
+ * Swap the html-labels placeholders under `root` for the label HTML and return
+ * how many were swapped (0 when the plugin is not registered).
+ *
+ * `root` must be in the live document: the plugin reads the computed fill of
+ * each placeholder. The result is new markup, so the caller sanitises it.
+ */
+export function mountRenderedHtmlLabels(root: Element): number {
+  return mountHtmlLabelsFn ? mountHtmlLabelsFn(root) : 0;
+}
+
 /** Test-only: reset the session registration cache. */
 export function __resetMermaidPluginsForTests(): void {
   registration = null;
+  mountHtmlLabelsFn = null;
 }
