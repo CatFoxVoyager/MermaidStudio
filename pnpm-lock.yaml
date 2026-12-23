@@ -66,7 +66,7 @@ importers:
         specifier: 13.0.0
         version: 13.0.0(@mermaid-js/core@13.0.0)
       '@mermaid-js/layout-tidy-tree':
-        specifier: ^13.0.0
+        specifier: 13.0.0
         version: 13.0.0(@mermaid-js/core@13.0.0)
       '@mermaid-js/plugin-hand-drawn':
         specifier: 13.0.0

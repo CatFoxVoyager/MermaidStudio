@@ -66,7 +66,7 @@
     "@mermaid-js/examples": "13.0.0",
     "@mermaid-js/layout-elk": "13.0.0",
     "@mermaid-js/layout-grid": "13.0.0",
-    "@mermaid-js/layout-tidy-tree": "^13.0.0",
+    "@mermaid-js/layout-tidy-tree": "13.0.0",
     "@mermaid-js/plugin-hand-drawn": "13.0.0",
     "@mermaid-js/plugin-html-labels": "13.0.0",
     "@mermaid-js/plugin-icons": "13.0.0",
