@@ -16,7 +16,10 @@ import type { DiagramLook, DiagramType, MermaidBuiltinTheme, MermaidTheme } from
 // The html-labels plugin aliases v12's `htmlLabels` key at runtime (its config
 // fragment owns `html.labels`), but the published InitializeConfig type does not
 // surface it. Keep the alias typed locally instead of casting at the call site.
-type MermaidInitConfig = Parameters<typeof mermaid.initialize>[0] & { htmlLabels?: boolean };
+type MermaidInitConfig = Parameters<typeof mermaid.initialize>[0] & {
+  htmlLabels?: boolean;
+  imageLabels?: boolean;
+};
 
 export type { MermaidBuiltinTheme };
 
@@ -56,7 +59,7 @@ let pluginConfigApplied = false;
 const bindFunctionsBySvgId = new Map<string, (element: Element) => void>();
 
 export function bindRenderedSvgIn(root: ParentNode): void {
-  root.querySelectorAll<SVGSVGElement>('svg[id]').forEach((svg) => {
+  root.querySelectorAll<SVGSVGElement>('svg[id]').forEach(svg => {
     const bind = bindFunctionsBySvgId.get(svg.id);
     if (!bind) return;
     bindFunctionsBySvgId.delete(svg.id);
@@ -159,9 +162,15 @@ function contentRequestsStepNumbers(trimmed: string): boolean {
   return fm ? YAML_STEP_NUMBERS_TRUE_RE.test(fm[1]) : false;
 }
 
-function samplePointAlongSvgPath(pathEl: SVGPathElement, fraction: number): { x: number; y: number } | null {
+function samplePointAlongSvgPath(
+  pathEl: SVGPathElement,
+  fraction: number
+): { x: number; y: number } | null {
   try {
-    if (typeof pathEl.getTotalLength === 'function' && typeof pathEl.getPointAtLength === 'function') {
+    if (
+      typeof pathEl.getTotalLength === 'function' &&
+      typeof pathEl.getPointAtLength === 'function'
+    ) {
       const len = pathEl.getTotalLength();
       if (Number.isFinite(len) && len > 0) {
         const pt = pathEl.getPointAtLength(len * fraction);
@@ -207,7 +216,9 @@ function injectAutoStepBadges(svgStr: string, isDark: boolean): string {
     return svgStr;
   }
 
-  const paths = Array.from(svgEl.querySelectorAll<SVGPathElement>('.edgePaths path.flowchart-link'));
+  const paths = Array.from(
+    svgEl.querySelectorAll<SVGPathElement>('.edgePaths path.flowchart-link')
+  );
   if (paths.length === 0) return svgStr;
 
   // Detect which edges carry a non-empty label so badges avoid midpoint label collisions
@@ -327,6 +338,9 @@ function doInit(
     layout: 'dagre', // v11-default pin — kept valid in v13 (probe: no warning)
     darkMode: isDark,
     htmlLabels: true,
+    // The app supports image shapes (`img` nodes, media oracles); v13 gates
+    // <img> labels behind this flag and sanitises the SVG after render.
+    imageLabels: true,
     limits: { maxSourceLength: resolvedMaxTextSize },
     fontFamily: 'Inter, system-ui, -apple-system, BlinkMacSystemFont, sans-serif',
     fontSize: 14,
@@ -397,9 +411,7 @@ function extractEdgeLabelTextColor(content: string): string | null {
 
   // Try YAML frontmatter format first, then fall back to old init directive format
   const yamlMatch = content.match(YAML_EDGE_LABEL_BG_RE);
-  const bg = yamlMatch
-    ? yamlMatch[1].trim()
-    : (content.match(INIT_EDGE_LABEL_BG_RE)?.[1] ?? null);
+  const bg = yamlMatch ? yamlMatch[1].trim() : (content.match(INIT_EDGE_LABEL_BG_RE)?.[1] ?? null);
   if (!bg) {
     return null;
   }
@@ -509,9 +521,7 @@ export async function renderDiagram(
 
   const safeId = id.replace(/[^a-zA-Z0-9_]/g, '_');
   const sandbox =
-    typeof document !== 'undefined' && document.body
-      ? document.createElement('div')
-      : undefined;
+    typeof document !== 'undefined' && document.body ? document.createElement('div') : undefined;
   if (sandbox) {
     sandbox.className = 'mermaid-render-sandbox';
     sandbox.setAttribute('aria-hidden', 'true');
@@ -590,7 +600,7 @@ export async function renderDiagram(
       errorLine !== null && !/(?:line|Line)\s*:?\s*\d+/.test(conciseError)
         ? `${conciseError} ${errorLineSuffix}`
         : conciseError;
-    
+
     // Adjust line numbers if frontmatter is present
     // Mermaid often starts counting lines after the frontmatter block
     // v13 structured `line` values are already absolute (1-based in the source);
@@ -599,7 +609,7 @@ export async function renderDiagram(
       const lines = content.split('\n');
       let frontmatterEndLine = -1;
       let dashCount = 0;
-      
+
       for (let i = 0; i < lines.length; i++) {
         if (lines[i].trim() === '---') {
           dashCount++;
@@ -614,12 +624,19 @@ export async function renderDiagram(
         // Find "line X" or "line:X" patterns and adjust them
         // Mermaid reports line numbers relative to the start of the diagram body (after frontmatter)
         // We add the frontmatter line count to get the absolute line in the editor
-        const adjustedError = originalError.replace(/(?:line|Line)\s*:?\s*(\d+)/g, (match, lineNum) => {
-          const absoluteLine = parseInt(lineNum, 10) + frontmatterEndLine;
-          return `line ${absoluteLine} (absolute)`;
+        const adjustedError = originalError.replace(
+          /(?:line|Line)\s*:?\s*(\d+)/g,
+          (match, lineNum) => {
+            const absoluteLine = parseInt(lineNum, 10) + frontmatterEndLine;
+            return `line ${absoluteLine} (absolute)`;
+          }
+        );
+
+        console.debug('[Mermaid Core] Adjusted error lines:', {
+          original: originalError,
+          adjusted: adjustedError,
+          offset: frontmatterEndLine,
         });
-        
-        console.debug('[Mermaid Core] Adjusted error lines:', { original: originalError, adjusted: adjustedError, offset: frontmatterEndLine });
         return { svg: '', error: adjustedError };
       }
     }

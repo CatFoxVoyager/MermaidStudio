@@ -40,23 +40,20 @@ describe('FA6 icon pack render oracle (39-02 ICON-02)', { timeout: 60000 }, () =
     try {
       const { svg, error } = await renderDiagram(
         'flowchart TD\nA@{ icon: "fa:user", form: "square" }',
-        'p39_fa_user',
+        'p39_fa_user'
       );
 
       expect(error).toBeNull();
       expect(svg).not.toBe('');
       host = mountSvg(svg);
 
-      // The icon node carries the .icon-shape class-bearer group...
-      const shape = document.querySelector('.icon-shape');
-      expect(shape).not.toBeNull();
-      // ...with REAL glyph path data (the FA6 solid user path), proving the
-      // loader unwrapped the ESM JSON namespace and mermaid spread the pack
-      // (not the fallback box) into its icons store...
-      const glyphPath = shape!.querySelector('path');
+      // v13 drops the .icon-shape class-bearer and inlines the glyph under the
+      // node; assert the REAL FA path data under the node (proves the loader
+      // unwrapped the ESM JSON namespace and the pack reached the icons store).
+      const glyphPath = document.querySelector('[data-id="A"] path');
       expect(glyphPath).not.toBeNull();
       expect((glyphPath as SVGPathElement).getAttribute('d') ?? '').not.toBe('');
-      // ...and the unknownIcon fallback (the blue ? box fill) is ABSENT.
+      // ...and the v12 unknownIcon fallback (the blue ? box fill) is ABSENT.
       expect(host.innerHTML).not.toContain('#087ebf');
     } finally {
       host?.remove();
@@ -97,11 +94,11 @@ describe('registration idempotency (39-02)', { timeout: 60000 }, () => {
     try {
       const { svg, error } = await renderDiagram(
         'flowchart TD\nA@{ icon: "fa:user", form: "square" }',
-        'p39_idem_double',
+        'p39_idem_double'
       );
       expect(error).toBeNull();
       host = mountSvg(svg);
-      const glyphPath = document.querySelector('.icon-shape path');
+      const glyphPath = document.querySelector('[data-id="A"] path');
       expect(glyphPath).not.toBeNull();
       expect((glyphPath as SVGPathElement).getAttribute('d') ?? '').not.toBe('');
       expect(host.innerHTML).not.toContain('#087ebf');
@@ -121,11 +118,11 @@ describe('registration idempotency (39-02)', { timeout: 60000 }, () => {
       try {
         const { svg, error } = await renderDiagram(
           `flowchart TD\nA@{ icon: "spy-once:user", form: "square" }`,
-          id,
+          id
         );
         expect(error).toBeNull();
         host = mountSvg(svg);
-        expect(document.querySelector('.icon-shape path')).not.toBeNull();
+        expect(document.querySelector('[data-id="A"] path')).not.toBeNull();
       } finally {
         host?.remove();
         document.getElementById(id)?.remove();
@@ -144,12 +141,12 @@ describe('LAY-04 extra offline lazy packs: logos & mdi', { timeout: 60000 }, () 
     try {
       const { svg, error } = await renderDiagram(
         'flowchart TD\nA@{ icon: "logos:react" }',
-        'p45_logos_react',
+        'p45_logos_react'
       );
       expect(error).toBeNull();
       expect(svg).not.toBe('');
       host = mountSvg(svg);
-      expect(document.querySelector('.icon-shape')).not.toBeNull();
+      expect(document.querySelector('[data-id="A"] path')).not.toBeNull();
       expect(host.innerHTML).not.toContain('#087ebf');
     } finally {
       host?.remove();
@@ -163,12 +160,12 @@ describe('LAY-04 extra offline lazy packs: logos & mdi', { timeout: 60000 }, () 
     try {
       const { svg, error } = await renderDiagram(
         'flowchart TD\nA@{ icon: "mdi:home" }',
-        'p45_mdi_home',
+        'p45_mdi_home'
       );
       expect(error).toBeNull();
       expect(svg).not.toBe('');
       host = mountSvg(svg);
-      const glyphPath = document.querySelector('.icon-shape path');
+      const glyphPath = document.querySelector('[data-id="A"] path');
       expect(glyphPath).not.toBeNull();
       expect((glyphPath as SVGPathElement).getAttribute('d') ?? '').not.toBe('');
       expect(host.innerHTML).not.toContain('#087ebf');
@@ -186,14 +183,16 @@ describe('unregistered-prefix fallback (39-02)', { timeout: 60000 }, () => {
     try {
       const { svg, error } = await renderDiagram(
         'flowchart TD\nA@{ icon: "unknownpack:react" }',
-        'p39_unknown_fallback',
+        'p39_unknown_fallback'
       );
 
       expect(error).toBeNull();
       expect(svg).not.toBe('');
       host = mountSvg(svg);
-      expect(document.querySelector('.icon-shape')).not.toBeNull();
-      expect(host.innerHTML).toContain('#087ebf');
+      // v13 removed the v12 unknownIcon ?-box: an unregistered prefix renders
+      // the node without a glyph and surfaces ICON_UNAVAILABLE/ICON_NOT_RENDERED.
+      expect(document.querySelector('[data-id="A"] path')).toBeNull();
+      expect(host.innerHTML).not.toContain('#087ebf');
     } finally {
       host?.remove();
       document.getElementById('p39_unknown_fallback')?.remove();
@@ -211,12 +210,14 @@ describe('lazy-load failure contract (39-02)', { timeout: 60000 }, () => {
     try {
       const { svg, error } = await renderDiagram(
         'flowchart TD\nA@{ icon: "failpack:user", form: "square" }',
-        'p39_failpack',
+        'p39_failpack'
       );
       expect(error).toBeNull();
       expect(svg).not.toBe('');
       host = mountSvg(svg);
-      expect(host.innerHTML).toContain('#087ebf');
+      // v13: no fallback box; the failed load leaves the node glyph-less.
+      expect(document.querySelector('[data-id="A"] path')).toBeNull();
+      expect(host.innerHTML).not.toContain('#087ebf');
       expect(boom).toHaveBeenCalledTimes(1);
     } finally {
       host?.remove();
@@ -230,11 +231,11 @@ describe('lazy-load failure contract (39-02)', { timeout: 60000 }, () => {
     try {
       const { svg, error } = await renderDiagram(
         'flowchart TD\nA@{ icon: "failpack:user", form: "square" }',
-        'p39_failpack_healed',
+        'p39_failpack_healed'
       );
       expect(error).toBeNull();
       healedHost = mountSvg(svg);
-      const glyphPath = document.querySelector('.icon-shape path');
+      const glyphPath = document.querySelector('[data-id="A"] path');
       expect(glyphPath).not.toBeNull();
       expect((glyphPath as SVGPathElement).getAttribute('d') ?? '').not.toBe('');
       expect(healedHost.innerHTML).not.toContain('#087ebf');
@@ -260,8 +261,8 @@ describe('run-once registration guard (39-02 + 45-01)', () => {
     fresh.registerFaIconPacks(mermaidLike);
 
     expect(registerIconPacks).toHaveBeenCalledTimes(1);
-    expect(
-      registerIconPacks.mock.calls[0][0].map((entry: { name: string }) => entry.name),
-    ).toEqual(['fa', 'fas', 'far', 'fab', 'logos', 'mdi']);
+    expect(registerIconPacks.mock.calls[0][0].map((entry: { name: string }) => entry.name)).toEqual(
+      ['fa', 'fas', 'far', 'fab', 'logos', 'mdi']
+    );
   });
 });

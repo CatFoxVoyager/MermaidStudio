@@ -7,6 +7,10 @@ export default defineConfig({
   ],
   resolve: {
     tsconfigPaths: true,
+    // Mirror vite.config.ts: pnpm peer symlinks can resolve React through a
+    // differently-cased project path (MermaidStudio vs mermaidstudio), which
+    // makes Vitest load two React instances and fails every hook call.
+    dedupe: ['react', 'react-dom'],
   },
   test: {
     globals: true,

@@ -26,16 +26,22 @@ vi.mock('@/services/storage/database', () => ({
   getDiagrams: vi.fn(() => Promise.resolve([])),
   getFolders: vi.fn(() => Promise.resolve([])),
   getTags: vi.fn(() => Promise.resolve([])),
-  createDiagram: vi.fn(() => Promise.resolve({ id: 'diagram-1', title: 'Test Diagram', content: 'graph TD\nA-->B' })),
+  createDiagram: vi.fn(() =>
+    Promise.resolve({ id: 'diagram-1', title: 'Test Diagram', content: 'graph TD\nA-->B' })
+  ),
   createFolder: vi.fn(() => Promise.resolve({ id: 'folder-1', title: 'New Folder' })),
-  getDiagram: vi.fn(() => Promise.resolve({ id: 'diagram-1', title: 'Test Diagram', content: 'graph TD\nA-->B' })),
+  getDiagram: vi.fn(() =>
+    Promise.resolve({ id: 'diagram-1', title: 'Test Diagram', content: 'graph TD\nA-->B' })
+  ),
   updateDiagram: vi.fn(() => Promise.resolve()),
   saveVersion: vi.fn(() => Promise.resolve()),
-  getSettings: vi.fn(() => Promise.resolve({
-    theme: 'light',
-    language: 'en',
-    lastOpenDiagramId: null,
-  })),
+  getSettings: vi.fn(() =>
+    Promise.resolve({
+      theme: 'light',
+      language: 'en',
+      lastOpenDiagramId: null,
+    })
+  ),
   updateSettings: vi.fn(() => Promise.resolve()),
 }));
 
@@ -44,12 +50,16 @@ vi.mock('@/lib/mermaid/core', () => ({
   initMermaid: vi.fn(),
   renderDiagram: vi.fn(() => Promise.resolve({ svg: '<svg></svg>', error: null })),
   detectDiagramType: vi.fn(() => 'flowchart'),
+  bindRenderedSvgIn: vi.fn(),
 }));
 
 // Mock AppLayout and ModalProvider components
 vi.mock('@/components/layout/AppLayout', () => ({
   AppLayout: ({ theme, children, showAI, showDiagramColors, showAdvancedStyle, ...props }: any) => (
-    <div className={`flex flex-col h-screen overflow-hidden ${theme === 'dark' ? 'dark' : ''}`} data-testid="app-layout">
+    <div
+      className={`flex flex-col h-screen overflow-hidden ${theme === 'dark' ? 'dark' : ''}`}
+      data-testid="app-layout"
+    >
       <header data-testid="topbar">
         <button>Toggle Theme</button>
         <button>Command Palette</button>
@@ -72,7 +82,9 @@ vi.mock('@/components/layout/ModalProvider', () => ({
       <div data-testid="modal-provider">Modals</div>
       {toasts && toasts.length > 0 && (
         <div data-testid="toast">
-          {toasts.map((t: any) => <div key={t.id}>{t.message}</div>)}
+          {toasts.map((t: any) => (
+            <div key={t.id}>{t.message}</div>
+          ))}
         </div>
       )}
     </>
@@ -229,7 +241,9 @@ describe('App Component', () => {
       const consoleSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
 
       delete (window as unknown as Record<string, unknown>).location;
-      (window as unknown as Record<string, unknown>).location = new URL('http://localhost:3000/#d=invalid-base64!!');
+      (window as unknown as Record<string, unknown>).location = new URL(
+        'http://localhost:3000/#d=invalid-base64!!'
+      );
 
       const { container } = render(<App />);
 
@@ -244,7 +258,9 @@ describe('App Component', () => {
 
     it('should not open diagram when hash is invalid', async () => {
       delete (window as unknown as Record<string, unknown>).location;
-      (window as unknown as Record<string, unknown>).location = new URL('http://localhost:3000/#d=invalid');
+      (window as unknown as Record<string, unknown>).location = new URL(
+        'http://localhost:3000/#d=invalid'
+      );
 
       const { container } = render(<App />);
 
@@ -413,7 +429,10 @@ describe('App Component', () => {
 
       // Mock event target to avoid closest() error
       const mockEvent = new KeyboardEvent('keydown', { key: '?' });
-      Object.defineProperty(mockEvent, 'target', { value: { closest: vi.fn(() => null) }, writable: false });
+      Object.defineProperty(mockEvent, 'target', {
+        value: { closest: vi.fn(() => null) },
+        writable: false,
+      });
       window.dispatchEvent(mockEvent);
 
       addEventListenerSpy.mockRestore();

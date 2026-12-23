@@ -12,6 +12,10 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import type { DiagramType } from '@/types';
 import { diagramData } from '@mermaid-js/examples';
+
+// v13 ships json/yaml example sets that the app cannot detect/render yet
+// (FEAT-03, Phase 53); lock the supported 34-type package surface only.
+const SUPPORTED_DIAGRAM_DATA = diagramData.filter(d => !['json', 'yaml'].includes(d.id));
 import {
   loadOfficialExamples,
   localizeOfficialExamples,
@@ -34,12 +38,12 @@ const JSDOM_TEXT_MEASUREMENT_LIMITATION =
   /\b(getBBox|getComputedTextLength)\b[^\n]*\bnot a function\b/;
 
 describe('official examples', () => {
-  const templates = toOfficialTemplates(diagramData);
-  const exampleCount = diagramData.reduce((n, d) => n + d.examples.length, 0);
+  const templates = toOfficialTemplates(SUPPORTED_DIAGRAM_DATA);
+  const exampleCount = SUPPORTED_DIAGRAM_DATA.reduce((n, d) => n + d.examples.length, 0);
 
   it('maps every package example to one template', () => {
     // Non-vacuity guard: examples 2.1.0 ships 33 diagram types / 81 examples.
-    expect(diagramData.length).toBeGreaterThanOrEqual(33);
+    expect(SUPPORTED_DIAGRAM_DATA.length).toBeGreaterThanOrEqual(33);
     expect(templates.length).toBe(exampleCount);
     expect(templates.length).toBeGreaterThanOrEqual(70);
   });
@@ -107,12 +111,13 @@ describe('official examples', () => {
     railroadEbnf: 'railroad',
     railroadAbnf: 'railroad',
     railroadPeg: 'railroad',
-    swimlane: 'swimlane',
   };
 
   it('maps every official diagram to its pinned app-side type', () => {
-    expect(Object.keys(EXPECTED_TYPES).sort()).toEqual(diagramData.map(d => d.id).sort());
-    for (const diagram of diagramData) {
+    expect(Object.keys(EXPECTED_TYPES).sort()).toEqual(
+      SUPPORTED_DIAGRAM_DATA.map(d => d.id).sort()
+    );
+    for (const diagram of SUPPORTED_DIAGRAM_DATA) {
       diagram.examples.forEach((_example, index) => {
         const template = templates.find(
           t => t.id === `${OFFICIAL_EXAMPLE_ID_PREFIX}${diagram.id}-${index}`
@@ -139,9 +144,9 @@ describe('official examples', () => {
     const missingTitles = templates
       .filter(t => !(t.id in OFFICIAL_EXAMPLE_FR_TITLES))
       .map(t => t.id);
-    const missingDescriptions = diagramData
-      .map(d => d.id)
-      .filter(id => !(id in OFFICIAL_DIAGRAM_FR_DESCRIPTIONS));
+    const missingDescriptions = SUPPORTED_DIAGRAM_DATA.map(d => d.id).filter(
+      id => !(id in OFFICIAL_DIAGRAM_FR_DESCRIPTIONS)
+    );
     expect(missingTitles, `untranslated titles: ${missingTitles.join(', ')}`).toEqual([]);
     expect(
       missingDescriptions,

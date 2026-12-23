@@ -36,8 +36,12 @@ vi.mock('react-i18next', () => ({
 // in stored records (legacy rows persist null) though AppSettings types it as
 // an optional string only. Omit + re-add: a bare intersection would narrow
 // the two optional declarations to `string`.
-type StoredSettings = Omit<Partial<AppSettings>, 'lastOpenDiagramId'> & { lastOpenDiagramId?: string | null };
-const mockGetSettings = vi.fn((): Promise<StoredSettings> => Promise.resolve({ theme: 'light', language: 'en' }));
+type StoredSettings = Omit<Partial<AppSettings>, 'lastOpenDiagramId'> & {
+  lastOpenDiagramId?: string | null;
+};
+const mockGetSettings = vi.fn((): Promise<StoredSettings> =>
+  Promise.resolve({ theme: 'light', language: 'en' })
+);
 
 vi.mock('@/services/storage/database', () => ({
   getDiagrams: vi.fn(() => Promise.resolve([])),
@@ -56,11 +60,14 @@ vi.mock('@/lib/mermaid/core', () => ({
   initMermaid: vi.fn(),
   renderDiagram: vi.fn(() => Promise.resolve({ svg: '<svg></svg>', error: null })),
   detectDiagramType: vi.fn(() => 'flowchart'),
+  bindRenderedSvgIn: vi.fn(),
 }));
 
 vi.mock('@/components/layout/AppLayout', () => ({
   AppLayout: ({ theme }: any) => (
-    <div data-testid="app-layout" className={theme === 'dark' ? 'dark' : ''}>layout</div>
+    <div data-testid="app-layout" className={theme === 'dark' ? 'dark' : ''}>
+      layout
+    </div>
   ),
 }));
 

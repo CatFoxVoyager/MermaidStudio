@@ -22,38 +22,43 @@ vi.mock('react-i18next', async () => {
   const enMod = await import('../../../i18n/locales/en.json');
   const en = (enMod.default ?? enMod) as { visual: { shapes: Record<string, string> } };
   const shapeLabels: Record<string, string> = Object.fromEntries(
-    CANONICAL_SHAPES.map((s) => [`visual.shapes.${s.shortName}`, en.visual.shapes[s.shortName] ?? s.shortName]),
+    CANONICAL_SHAPES.map(s => [
+      `visual.shapes.${s.shortName}`,
+      en.visual.shapes[s.shortName] ?? s.shortName,
+    ])
   );
   return {
     useTranslation: () => ({
       t: (key: string, args?: Record<string, unknown>) => {
         const map: Record<string, string> = {
-        'preview.title': 'Preview',
-        'preview.parseError': 'Parse Error',
-        'preview.startTyping': 'Start typing to see a live preview',
-        'preview.subgraph': 'Subgraph',
-        'preview.clickToEdit': 'Click to edit {{id}}',
-        'preview.clickToEditSubgraph': 'Click to edit subgraph',
-        'preview.zoomOut': 'Zoom out',
-        'preview.zoomIn': 'Zoom in',
-        'preview.resetZoom': 'Reset zoom',
-        'preview.fitToScreen': 'Fit to screen',
-        'preview.fullscreenPreview': 'Fullscreen preview',
-        'preview.addSubgraph': 'Add subgraph',
-        'preview.copySvg': 'Copy SVG',
-        'preview.export': 'Export',
-        // ShapeToolbar (i18n-ified iter-9): the toolbar resolves its labels
-        // through visual.*, so the mock must cover them or getByText('Box')
-        // finds nothing.
-        'visual.selectTool': 'Select',
-        'visual.connectTool': 'Connect',
-        'visual.connectToolHint': 'Connect tool (C) - click two nodes to connect',
-        'visual.deleteSelected': 'Delete',
-        'visual.shapesTitle': 'SHAPES',
-        'visual.shapeAddHint': 'Add {{shape}} (tap to add, drag to canvas)',
-        ...shapeLabels,
-      };
-      return (map[key] ?? key).replace(/\{\{(\w+)\}\}/g, (_, k: string) => String(args?.[k] ?? `{{${k}}}`));
+          'preview.title': 'Preview',
+          'preview.parseError': 'Parse Error',
+          'preview.startTyping': 'Start typing to see a live preview',
+          'preview.subgraph': 'Subgraph',
+          'preview.clickToEdit': 'Click to edit {{id}}',
+          'preview.clickToEditSubgraph': 'Click to edit subgraph',
+          'preview.zoomOut': 'Zoom out',
+          'preview.zoomIn': 'Zoom in',
+          'preview.resetZoom': 'Reset zoom',
+          'preview.fitToScreen': 'Fit to screen',
+          'preview.fullscreenPreview': 'Fullscreen preview',
+          'preview.addSubgraph': 'Add subgraph',
+          'preview.copySvg': 'Copy SVG',
+          'preview.export': 'Export',
+          // ShapeToolbar (i18n-ified iter-9): the toolbar resolves its labels
+          // through visual.*, so the mock must cover them or getByText('Box')
+          // finds nothing.
+          'visual.selectTool': 'Select',
+          'visual.connectTool': 'Connect',
+          'visual.connectToolHint': 'Connect tool (C) - click two nodes to connect',
+          'visual.deleteSelected': 'Delete',
+          'visual.shapesTitle': 'SHAPES',
+          'visual.shapeAddHint': 'Add {{shape}} (tap to add, drag to canvas)',
+          ...shapeLabels,
+        };
+        return (map[key] ?? key).replace(/\{\{(\w+)\}\}/g, (_, k: string) =>
+          String(args?.[k] ?? `{{${k}}}`)
+        );
       },
     }),
   };
@@ -63,6 +68,7 @@ vi.mock('react-i18next', async () => {
 vi.mock('@/lib/mermaid/core', () => ({
   renderDiagram: vi.fn(() => Promise.resolve({ svg: '<svg>test</svg>', error: null })),
   detectDiagramType: vi.fn(() => 'flowchart'),
+  bindRenderedSvgIn: vi.fn(),
 }));
 
 // Mock sanitization
@@ -81,7 +87,7 @@ vi.mock('@/utils/svgPostProcessing', () => ({
 // Mock codeUtils — spread the REAL module so the D6 fence helper
 // (bodyHasUnparsedAtDirective) runs its genuine implementation, and override the
 // parsers/mutators the tests control.
-vi.mock('@/lib/mermaid/codeUtils', async (importOriginal) => {
+vi.mock('@/lib/mermaid/codeUtils', async importOriginal => {
   const actual = await importOriginal<typeof import('@/lib/mermaid/codeUtils')>();
   return {
     ...actual,
@@ -99,7 +105,9 @@ vi.mock('@/lib/mermaid/codeUtils', async (importOriginal) => {
     parseFrontmatter: vi.fn(() => ({ frontmatter: {}, body: '' })),
     addNode: vi.fn((source: string, id: string, label: string) => source + `\n  ${id}[${label}]`),
     generateNodeId: vi.fn(() => 'nodeNew1'),
-    removeNode: vi.fn((source: string, nodeId: string) => source.replace(new RegExp(`.*${nodeId}.*`, 'g'), '').trim()),
+    removeNode: vi.fn((source: string, nodeId: string) =>
+      source.replace(new RegExp(`.*${nodeId}.*`, 'g'), '').trim()
+    ),
     updateLinkStyle: vi.fn((s: string) => s),
     removeLinkStyles: vi.fn((s: string) => s),
     updateEdgeArrowType: vi.fn((s: string) => s),
@@ -155,10 +163,18 @@ vi.mock('@/components/preview/SubgraphStylePanel', () => ({
       SubgraphStylePanel
       {props.onViewChange && (
         <>
-          <button type="button" data-testid="mock-sg-expand" onClick={() => props.onViewChange!('expanded')}>
+          <button
+            type="button"
+            data-testid="mock-sg-expand"
+            onClick={() => props.onViewChange!('expanded')}
+          >
             Expand
           </button>
-          <button type="button" data-testid="mock-sg-collapse" onClick={() => props.onViewChange!('collapsed')}>
+          <button
+            type="button"
+            data-testid="mock-sg-collapse"
+            onClick={() => props.onViewChange!('collapsed')}
+          >
             Collapse
           </button>
         </>
@@ -196,19 +212,25 @@ describe('PreviewPanel Component', () => {
 
       const { container } = render(<PreviewPanel content="graph TD\nA-->B" theme="light" />);
 
-      await waitFor(() => {
-        const refreshIcon = container.querySelector('.animate-spin');
-        expect(refreshIcon).toBeInTheDocument();
-      }, { timeout: 1000 });
+      await waitFor(
+        () => {
+          const refreshIcon = container.querySelector('.animate-spin');
+          expect(refreshIcon).toBeInTheDocument();
+        },
+        { timeout: 1000 }
+      );
     });
 
     it('should render SVG when rendering complete', async () => {
       const { container } = render(<PreviewPanel content="graph TD\nA-->B" theme="light" />);
 
-      await waitFor(() => {
-        const svg = container.querySelector('svg');
-        expect(svg).toBeInTheDocument();
-      }, { timeout: 3000 });
+      await waitFor(
+        () => {
+          const svg = container.querySelector('svg');
+          expect(svg).toBeInTheDocument();
+        },
+        { timeout: 3000 }
+      );
     });
 
     it('should render error state on parse error', async () => {
@@ -218,7 +240,9 @@ describe('PreviewPanel Component', () => {
       const { container } = render(<PreviewPanel content="invalid graph" theme="light" />);
 
       await waitFor(() => {
-        const errorContainer = container.querySelector('.flex.flex-col.items-center.justify-center.h-full.p-8');
+        const errorContainer = container.querySelector(
+          '.flex.flex-col.items-center.justify-center.h-full.p-8'
+        );
         expect(errorContainer).toBeInTheDocument();
         const errorText = container.querySelector('.text-sm.font-medium');
         expect(errorText?.textContent).toBe('Parse Error');
@@ -399,32 +423,43 @@ describe('PreviewPanel Component', () => {
       const onRenderTime = vi.fn();
       render(<PreviewPanel content="graph TD\nA-->B" theme="light" onRenderTime={onRenderTime} />);
 
-      await waitFor(() => {
-        expect(onRenderTime).toHaveBeenCalled();
-        const renderTime = onRenderTime.mock.calls[0][0];
-        expect(typeof renderTime).toBe('number');
-        // Render time can be 0 in tests due to fast execution
-        expect(renderTime).toBeGreaterThanOrEqual(0);
-      }, { timeout: 3000 });
+      await waitFor(
+        () => {
+          expect(onRenderTime).toHaveBeenCalled();
+          const renderTime = onRenderTime.mock.calls[0][0];
+          expect(typeof renderTime).toBe('number');
+          // Render time can be 0 in tests due to fast execution
+          expect(renderTime).toBeGreaterThanOrEqual(0);
+        },
+        { timeout: 3000 }
+      );
     });
   });
 
   describe('Debouncing', () => {
     it('should handle content changes', async () => {
-      const { container, rerender } = render(<PreviewPanel content="graph TD\nA-->B" theme="light" />);
+      const { container, rerender } = render(
+        <PreviewPanel content="graph TD\nA-->B" theme="light" />
+      );
 
-      await waitFor(() => {
-        const svg = container.querySelector('svg');
-        expect(svg).toBeInTheDocument();
-      }, { timeout: 5000 });
+      await waitFor(
+        () => {
+          const svg = container.querySelector('svg');
+          expect(svg).toBeInTheDocument();
+        },
+        { timeout: 5000 }
+      );
 
       // Change content
       rerender(<PreviewPanel content="graph LR\nA->B" theme="light" />);
 
-      await waitFor(() => {
-        const svg = container.querySelector('svg');
-        expect(svg).toBeInTheDocument();
-      }, { timeout: 5000 });
+      await waitFor(
+        () => {
+          const svg = container.querySelector('svg');
+          expect(svg).toBeInTheDocument();
+        },
+        { timeout: 5000 }
+      );
     });
   });
 
@@ -442,7 +477,9 @@ describe('PreviewPanel Component', () => {
       });
 
       // ShapeToolbar should be rendered because detectDiagramType returns 'flowchart' by default
-      const boxButton = container.querySelector('button[title="Add Rectangle (tap to add, drag to canvas)"]');
+      const boxButton = container.querySelector(
+        'button[title="Add Rectangle (tap to add, drag to canvas)"]'
+      );
       expect(boxButton).toBeInTheDocument();
     });
 
@@ -460,7 +497,9 @@ describe('PreviewPanel Component', () => {
         expect(svg).toBeInTheDocument();
       });
 
-      const boxButton = container.querySelector('button[title="Add Rectangle (tap to add, drag to canvas)"]');
+      const boxButton = container.querySelector(
+        'button[title="Add Rectangle (tap to add, drag to canvas)"]'
+      );
       expect(boxButton).toBeInTheDocument();
       fireEvent.click(boxButton!);
 
@@ -483,7 +522,9 @@ describe('PreviewPanel Component', () => {
         expect(svg).toBeInTheDocument();
       });
 
-      const boxButton = container.querySelector('button[title="Add Rectangle (tap to add, drag to canvas)"]');
+      const boxButton = container.querySelector(
+        'button[title="Add Rectangle (tap to add, drag to canvas)"]'
+      );
       fireEvent.click(boxButton!);
 
       expect(onChange).toHaveBeenCalledWith(expect.stringContaining('nodeNew1'));
@@ -493,16 +534,16 @@ describe('PreviewPanel Component', () => {
       const { detectDiagramType } = await import('@/lib/mermaid/core');
       vi.mocked(detectDiagramType).mockReturnValue('flowchart');
 
-      const { container } = render(
-        <PreviewPanel content="graph TD\nA-->B" theme="light" />
-      );
+      const { container } = render(<PreviewPanel content="graph TD\nA-->B" theme="light" />);
 
       await waitFor(() => {
         const svg = container.querySelector('svg');
         expect(svg).toBeInTheDocument();
       });
 
-      const boxButton = container.querySelector('button[title="Add Rectangle (tap to add, drag to canvas)"]');
+      const boxButton = container.querySelector(
+        'button[title="Add Rectangle (tap to add, drag to canvas)"]'
+      );
       fireEvent.click(boxButton!);
 
       const { addNode } = await import('@/lib/mermaid/codeUtils');
@@ -549,7 +590,9 @@ describe('PreviewPanel Component', () => {
 
       // Verify the component rendered successfully with delete capability
       // (delete button is not visible until a node is selected via SVG overlay click)
-      const boxButton = container.querySelector('button[title="Add Rectangle (tap to add, drag to canvas)"]');
+      const boxButton = container.querySelector(
+        'button[title="Add Rectangle (tap to add, drag to canvas)"]'
+      );
       expect(boxButton).toBeInTheDocument();
     });
   });
@@ -559,15 +602,22 @@ describe('PreviewPanel Component', () => {
       const { detectDiagramType } = await import('@/lib/mermaid/core');
       vi.mocked(detectDiagramType).mockReturnValue('pie');
 
-      const { container } = render(<PreviewPanel content={'pie title Test\n"A":40\n"B":60'} theme="light" />);
+      const { container } = render(
+        <PreviewPanel content={'pie title Test\n"A":40\n"B":60'} theme="light" />
+      );
 
-      await waitFor(() => {
-        const svg = container.querySelector('svg');
-        expect(svg).toBeInTheDocument();
-      }, { timeout: 3000 });
+      await waitFor(
+        () => {
+          const svg = container.querySelector('svg');
+          expect(svg).toBeInTheDocument();
+        },
+        { timeout: 3000 }
+      );
 
       // ShapeToolbar should NOT be rendered for pie charts (no classDef support)
-      const boxButton = container.querySelector('button[title="Add Rectangle (tap to add, drag to canvas)"]');
+      const boxButton = container.querySelector(
+        'button[title="Add Rectangle (tap to add, drag to canvas)"]'
+      );
       expect(boxButton).not.toBeInTheDocument();
 
       // Restore default mock
@@ -748,9 +798,7 @@ describe('PreviewPanel Component', () => {
     });
 
     it('should render without themeId', async () => {
-      const { container } = render(
-        <PreviewPanel content="graph TD\nA-->B" theme="light" />
-      );
+      const { container } = render(<PreviewPanel content="graph TD\nA-->B" theme="light" />);
 
       await waitFor(() => {
         const svg = container.querySelector('svg');
@@ -767,9 +815,12 @@ describe('PreviewPanel Component', () => {
       const { container } = render(<PreviewPanel content="graph TD\nA-->B" theme="light" />);
 
       // Component should still render without crashing even with empty SVG
-      await waitFor(() => {
-        expect(container.firstChild).toBeInTheDocument();
-      }, { timeout: 3000 });
+      await waitFor(
+        () => {
+          expect(container.firstChild).toBeInTheDocument();
+        },
+        { timeout: 3000 }
+      );
 
       // Restore default mock for subsequent tests
       vi.mocked(renderDiagram).mockResolvedValue({ svg: '<svg>test</svg>', error: null });
@@ -791,7 +842,9 @@ describe('PreviewPanel Component', () => {
         expect(svg).toBeInTheDocument();
       });
 
-      const addSubgraphButton = container.querySelector('button[data-testid="add-subgraph-button"]');
+      const addSubgraphButton = container.querySelector(
+        'button[data-testid="add-subgraph-button"]'
+      );
       expect(addSubgraphButton).toBeInTheDocument();
 
       if (addSubgraphButton) {
@@ -807,16 +860,16 @@ describe('PreviewPanel Component', () => {
       const { detectDiagramType } = await import('@/lib/mermaid/core');
       vi.mocked(detectDiagramType).mockReturnValue('flowchart');
 
-      const { container } = render(
-        <PreviewPanel content="graph TD\nA-->B" theme="light" />
-      );
+      const { container } = render(<PreviewPanel content="graph TD\nA-->B" theme="light" />);
 
       await waitFor(() => {
         const svg = container.querySelector('svg');
         expect(svg).toBeInTheDocument();
       });
 
-      const addSubgraphButton = container.querySelector('button[data-testid="add-subgraph-button"]');
+      const addSubgraphButton = container.querySelector(
+        'button[data-testid="add-subgraph-button"]'
+      );
       expect(addSubgraphButton).not.toBeInTheDocument();
     });
 
@@ -834,7 +887,9 @@ describe('PreviewPanel Component', () => {
         expect(svg).toBeInTheDocument();
       });
 
-      const addSubgraphButton = container.querySelector('button[data-testid="add-subgraph-button"]');
+      const addSubgraphButton = container.querySelector(
+        'button[data-testid="add-subgraph-button"]'
+      );
       expect(addSubgraphButton).not.toBeInTheDocument();
 
       // Restore default mock
@@ -859,7 +914,10 @@ describe('PreviewPanel Component', () => {
     it('should handle mouse down on canvas for panning and allow unlimited drag in all directions (up, left, down, right)', async () => {
       const { renderDiagram } = await import('@/lib/mermaid/core');
       vi.mocked(renderDiagram).mockReset();
-      vi.mocked(renderDiagram).mockResolvedValue({ svg: '<svg width="200" height="100"></svg>', error: null });
+      vi.mocked(renderDiagram).mockResolvedValue({
+        svg: '<svg width="200" height="100"></svg>',
+        error: null,
+      });
 
       const { container } = render(<PreviewPanel content="graph TD\nA-->B" theme="light" />);
 
@@ -938,7 +996,9 @@ describe('PreviewPanel Component', () => {
 
   describe('Debouncing Behavior', () => {
     it('should handle content changes without errors', async () => {
-      const { container, rerender } = render(<PreviewPanel content="graph TD\nA-->B" theme="light" />);
+      const { container, rerender } = render(
+        <PreviewPanel content="graph TD\nA-->B" theme="light" />
+      );
 
       await waitFor(() => {
         const svg = container.querySelector('svg');
@@ -951,10 +1011,13 @@ describe('PreviewPanel Component', () => {
       rerender(<PreviewPanel content="graph TD\nA-->B\nB-->C\nC-->D" theme="light" />);
 
       // Wait for debounce to complete
-      await waitFor(() => {
-        const svg = container.querySelector('svg');
-        expect(svg).toBeInTheDocument();
-      }, { timeout: 5000 });
+      await waitFor(
+        () => {
+          const svg = container.querySelector('svg');
+          expect(svg).toBeInTheDocument();
+        },
+        { timeout: 5000 }
+      );
 
       // Component should handle rapid changes without errors
       expect(container.firstChild).toBeInTheDocument();
@@ -1042,15 +1105,18 @@ describe('PreviewPanel Component', () => {
       const { renderDiagram } = await import('@/lib/mermaid/core');
       vi.mocked(renderDiagram).mockResolvedValueOnce({
         svg: '',
-        error: 'Parse error: Invalid syntax at line 2'
+        error: 'Parse error: Invalid syntax at line 2',
       });
 
       const { container } = render(<PreviewPanel content="invalid graph syntax" theme="light" />);
 
       // Component should render without crashing
-      await waitFor(() => {
-        expect(container.firstChild).toBeInTheDocument();
-      }, { timeout: 3000 });
+      await waitFor(
+        () => {
+          expect(container.firstChild).toBeInTheDocument();
+        },
+        { timeout: 3000 }
+      );
 
       // Restore default mock for subsequent tests
       vi.mocked(renderDiagram).mockResolvedValue({ svg: '<svg>test</svg>', error: null });
@@ -1060,15 +1126,18 @@ describe('PreviewPanel Component', () => {
       const { renderDiagram } = await import('@/lib/mermaid/core');
       vi.mocked(renderDiagram).mockResolvedValueOnce({
         svg: '',
-        error: 'Parse error'
+        error: 'Parse error',
       });
 
       const { container } = render(<PreviewPanel content="invalid" theme="light" />);
 
       // Component should still render without crashing
-      await waitFor(() => {
-        expect(container.firstChild).toBeInTheDocument();
-      }, { timeout: 3000 });
+      await waitFor(
+        () => {
+          expect(container.firstChild).toBeInTheDocument();
+        },
+        { timeout: 3000 }
+      );
 
       // Restore default mock for subsequent tests
       vi.mocked(renderDiagram).mockResolvedValue({ svg: '<svg>test</svg>', error: null });
@@ -1119,9 +1188,12 @@ describe('PreviewPanel Component', () => {
       const { container } = render(<PreviewPanel content="graph TD\nA-->B" theme="light" />);
 
       // Component should render without crashing during loading
-      await waitFor(() => {
-        expect(container.firstChild).toBeInTheDocument();
-      }, { timeout: 1000 });
+      await waitFor(
+        () => {
+          expect(container.firstChild).toBeInTheDocument();
+        },
+        { timeout: 1000 }
+      );
 
       // Restore default mock for subsequent tests
       vi.mocked(renderDiagram).mockResolvedValue({ svg: '<svg>test</svg>', error: null });
@@ -1171,7 +1243,9 @@ describe('PreviewPanel Component', () => {
         expect(svg).toBeInTheDocument();
       });
 
-      const boxButton = container.querySelector('button[title="Add Rectangle (tap to add, drag to canvas)"]');
+      const boxButton = container.querySelector(
+        'button[title="Add Rectangle (tap to add, drag to canvas)"]'
+      );
       expect(boxButton).toBeInTheDocument();
       fireEvent.click(boxButton!);
 
@@ -1219,7 +1293,9 @@ describe('PreviewPanel Component', () => {
         expect(svg).toBeInTheDocument();
       });
 
-      const boxButton = container.querySelector('button[title="Add Rectangle (tap to add, drag to canvas)"]');
+      const boxButton = container.querySelector(
+        'button[title="Add Rectangle (tap to add, drag to canvas)"]'
+      );
       expect(boxButton).toBeInTheDocument();
       fireEvent.click(boxButton!);
 
@@ -1242,7 +1318,9 @@ describe('PreviewPanel Component', () => {
         expect(svg).toBeInTheDocument();
       });
 
-      const boxButton = container.querySelector('button[title="Add Rectangle (tap to add, drag to canvas)"]');
+      const boxButton = container.querySelector(
+        'button[title="Add Rectangle (tap to add, drag to canvas)"]'
+      );
       expect(boxButton).toBeInTheDocument();
       fireEvent.click(boxButton!);
 
@@ -1285,11 +1363,37 @@ describe('PreviewPanel Component', () => {
 
     const mockParsedDiagram = {
       nodes: [
-        { id: 'TSC', label: 'Tool Server Connectivity', shape: 'rect', raw: 'TSC[Tool Server Connectivity]', parentSubgraphId: 'phase0' },
-        { id: 'AB1', label: 'Abort', shape: 'rounded', raw: 'AB1(Abort)', parentSubgraphId: 'phase0' },
-        { id: 'TNR', label: 'Target Network Reachability', shape: 'rect', raw: 'TNR[Target Network Reachability]', parentSubgraphId: null },
+        {
+          id: 'TSC',
+          label: 'Tool Server Connectivity',
+          shape: 'rect',
+          raw: 'TSC[Tool Server Connectivity]',
+          parentSubgraphId: 'phase0',
+        },
+        {
+          id: 'AB1',
+          label: 'Abort',
+          shape: 'rounded',
+          raw: 'AB1(Abort)',
+          parentSubgraphId: 'phase0',
+        },
+        {
+          id: 'TNR',
+          label: 'Target Network Reachability',
+          shape: 'rect',
+          raw: 'TNR[Target Network Reachability]',
+          parentSubgraphId: null,
+        },
       ],
-      edges: [{ source: 'TSC', target: 'AB1', label: 'Failure', arrowType: '-->', raw: 'TSC -->|Failure| AB1' }],
+      edges: [
+        {
+          source: 'TSC',
+          target: 'AB1',
+          label: 'Failure',
+          arrowType: '-->',
+          raw: 'TSC -->|Failure| AB1',
+        },
+      ],
       styles: new Map(),
       classDefs: new Map(),
       nodeClasses: new Map(),
@@ -1309,14 +1413,21 @@ describe('PreviewPanel Component', () => {
       vi.mocked(renderDiagram).mockReset();
       vi.mocked(renderDiagram).mockResolvedValue({ svg: SUBGRAPH_SVG, error: null });
       vi.mocked(parseDiagram).mockReset();
-      vi.mocked(parseDiagram).mockReturnValue(mockParsedDiagram as Awaited<ReturnType<typeof parseDiagram>>);
+      vi.mocked(parseDiagram).mockReturnValue(
+        mockParsedDiagram as Awaited<ReturnType<typeof parseDiagram>>
+      );
       vi.mocked(detectDiagramType).mockReset();
       vi.mocked(detectDiagramType).mockReturnValue('flowchart');
 
-      const utils = render(<PreviewPanel content={SUBGRAPH_CONTENT} theme="light" onChange={onChange} />);
-      await waitFor(() => {
-        expect(utils.container.querySelector('.subgraph-overlay')).toBeInTheDocument();
-      }, { timeout: 3000 });
+      const utils = render(
+        <PreviewPanel content={SUBGRAPH_CONTENT} theme="light" onChange={onChange} />
+      );
+      await waitFor(
+        () => {
+          expect(utils.container.querySelector('.subgraph-overlay')).toBeInTheDocument();
+        },
+        { timeout: 3000 }
+      );
       return utils;
     }
 
@@ -1448,7 +1559,8 @@ describe('PreviewPanel Component', () => {
         // getBoundingClientRect mock, so there is no shared-mock conflict.
         Element.prototype.getBoundingClientRect = function (this: Element) {
           if (this.hasAttribute('data-shadow-host')) return rect(0, 0, 1000, 800);
-          if (this instanceof SVGElement && this.tagName.toLowerCase() === 'svg') return svgRectState;
+          if (this instanceof SVGElement && this.tagName.toLowerCase() === 'svg')
+            return svgRectState;
           if (this.id.startsWith('flowchart-')) return rect(100, 100, 100, 50);
           return rect(0, 0, 1000, 800);
         } as typeof Element.prototype.getBoundingClientRect;
@@ -1487,14 +1599,17 @@ describe('PreviewPanel Component', () => {
         svgRectState = rect(60, 30, 1200, 900);
         fireEvent.click(screen.getByTitle('Zoom in'));
 
-        await waitFor(() => {
-          expect(edgeOverlayGeometry(container)).toEqual({
-            left: '60px',
-            top: '30px',
-            width: '1200px',
-            height: '900px',
-          });
-        }, { timeout: 3000 });
+        await waitFor(
+          () => {
+            expect(edgeOverlayGeometry(container)).toEqual({
+              left: '60px',
+              top: '30px',
+              width: '1200px',
+              height: '900px',
+            });
+          },
+          { timeout: 3000 }
+        );
 
         // The re-measure replaces the overlay instead of leaking a second one.
         expect(container.querySelectorAll('[data-edge-overlay]').length).toBe(1);
@@ -1511,11 +1626,16 @@ describe('PreviewPanel Component', () => {
         // list, after the 400ms debounce). The previous cleanup must run —
         // otherwise the old overlay stays in the DOM and every re-render
         // stacks another stale hit layer on top of the diagram.
-        utils.rerender(<PreviewPanel content={SUBGRAPH_CONTENT + '\n'} theme="light" onChange={onChange} />);
+        utils.rerender(
+          <PreviewPanel content={SUBGRAPH_CONTENT + '\n'} theme="light" onChange={onChange} />
+        );
 
-        await waitFor(() => {
-          expect(firstOverlay!.isConnected).toBe(false);
-        }, { timeout: 3000 });
+        await waitFor(
+          () => {
+            expect(firstOverlay!.isConnected).toBe(false);
+          },
+          { timeout: 3000 }
+        );
 
         expect(utils.container.querySelectorAll('[data-edge-overlay]').length).toBe(1);
       });
@@ -1525,9 +1645,12 @@ describe('PreviewPanel Component', () => {
 
         svgRectState = rect(60, 30, 1200, 900);
         fireEvent.click(screen.getByTitle('Zoom in'));
-        await waitFor(() => {
-          expect(edgeOverlayGeometry(container).left).toBe('60px');
-        }, { timeout: 3000 });
+        await waitFor(
+          () => {
+            expect(edgeOverlayGeometry(container).left).toBe('60px');
+          },
+          { timeout: 3000 }
+        );
 
         fireEvent.click(container.querySelector('[data-edge-overlay] path')!);
         await waitFor(() => {
@@ -1540,10 +1663,22 @@ describe('PreviewPanel Component', () => {
         try {
           const { container } = await renderWithSubgraphOverlays();
           await waitFor(() => expect(container.querySelector('.node-overlay')).not.toBeNull());
-          expect(edgeOverlayGeometry(container)).toEqual({ left: '50px', top: '25px', width: '1000px', height: '750px' });
+          expect(edgeOverlayGeometry(container)).toEqual({
+            left: '50px',
+            top: '25px',
+            width: '1000px',
+            height: '750px',
+          });
           const node = container.querySelector('.node-overlay') as HTMLElement;
-          expect([node.style.left, node.style.top, node.style.width, node.style.height]).toEqual(['125px', '125px', '125px', '62.5px']);
-        } finally { applyScale(1); }
+          expect([node.style.left, node.style.top, node.style.width, node.style.height]).toEqual([
+            '125px',
+            '125px',
+            '125px',
+            '62.5px',
+          ]);
+        } finally {
+          applyScale(1);
+        }
       });
 
       it('converts subgraph overlays, fit-to-screen, and pointer/wheel pan under UI scale 0.8', async () => {
@@ -1572,7 +1707,9 @@ describe('PreviewPanel Component', () => {
           // Wheel pan: 16x32 screen px -> -20x-40 local px delta -> (30, -15).
           fireEvent.wheel(viewport, { deltaX: 16, deltaY: 32 });
           expect(panLayer.style.transform).toBe('translate3d(30px, -15px, 0px)');
-        } finally { applyScale(1); }
+        } finally {
+          applyScale(1);
+        }
       });
     });
 
@@ -1633,9 +1770,15 @@ describe('PreviewPanel Component', () => {
 
       const rect = (left: number, top: number, width: number, height: number) =>
         ({
-          left, top, width, height,
-          right: left + width, bottom: top + height,
-          x: left, y: top, toJSON: () => {},
+          left,
+          top,
+          width,
+          height,
+          right: left + width,
+          bottom: top + height,
+          x: left,
+          y: top,
+          toJSON: () => {},
         }) as DOMRect;
 
       let originalGetBCR: typeof Element.prototype.getBoundingClientRect;
@@ -1650,7 +1793,8 @@ describe('PreviewPanel Component', () => {
           if (id.endsWith('flowchart-A-0')) return rect(145, 12, 80, 40);
           if (id.endsWith('flowchart-B-1')) return rect(145, 178, 80, 40);
           if (id.endsWith('flowchart-C-3')) return rect(54, 368, 80, 40);
-          if (this instanceof SVGElement && this.tagName.toLowerCase() === 'svg') return rect(40, 20, 800, 600);
+          if (this instanceof SVGElement && this.tagName.toLowerCase() === 'svg')
+            return rect(40, 20, 800, 600);
           return rect(0, 0, 1000, 800);
         } as typeof Element.prototype.getBoundingClientRect;
       });
@@ -1665,16 +1809,25 @@ describe('PreviewPanel Component', () => {
         vi.mocked(renderDiagram).mockReset();
         vi.mocked(renderDiagram).mockResolvedValue({ svg: EDGE_SVG, error: null });
         vi.mocked(parseDiagram).mockReset();
-        vi.mocked(parseDiagram).mockReturnValue(edgeParsedDiagram as Awaited<ReturnType<typeof parseDiagram>>);
+        vi.mocked(parseDiagram).mockReturnValue(
+          edgeParsedDiagram as Awaited<ReturnType<typeof parseDiagram>>
+        );
         vi.mocked(detectDiagramType).mockReset();
         vi.mocked(detectDiagramType).mockReturnValue('flowchart');
 
         const utils = render(
-          <PreviewPanel content="flowchart TD\nA --> B\nB -->|yes| C" theme="light" onSelectionOpen={onSelectionOpen} />,
+          <PreviewPanel
+            content="flowchart TD\nA --> B\nB -->|yes| C"
+            theme="light"
+            onSelectionOpen={onSelectionOpen}
+          />
         );
-        await waitFor(() => {
-          expect(utils.container.querySelector('[data-edge-overlay] path')).toBeInTheDocument();
-        }, { timeout: 3000 });
+        await waitFor(
+          () => {
+            expect(utils.container.querySelector('[data-edge-overlay] path')).toBeInTheDocument();
+          },
+          { timeout: 3000 }
+        );
         return utils;
       }
 
@@ -1725,7 +1878,7 @@ describe('PreviewPanel Component', () => {
             content="flowchart TD\nA --> B\nB -->|yes| C"
             theme="light"
             onSelectionOpen={() => {}}
-          />,
+          />
         );
         // Let any spurious effect fire before asserting stability.
         await new Promise(r => setTimeout(r, 250));
@@ -1752,9 +1905,12 @@ describe('PreviewPanel Component', () => {
             );
           }
           const utils = render(<Harness />);
-          await waitFor(() => {
-            expect(utils.container.querySelector('[data-edge-overlay] path')).toBeInTheDocument();
-          }, { timeout: 3000 });
+          await waitFor(
+            () => {
+              expect(utils.container.querySelector('[data-edge-overlay] path')).toBeInTheDocument();
+            },
+            { timeout: 3000 }
+          );
 
           fireEvent.click(utils.container.querySelector('[data-edge-overlay] path')!);
           await waitFor(() => {
@@ -1779,12 +1935,20 @@ describe('PreviewPanel Component', () => {
         const ioCallbacks: IntersectionObserverCallback[] = [];
         const roCallbacks: ResizeObserverCallback[] = [];
         const IOStub = class {
-          constructor(cb: IntersectionObserverCallback) { ioCallbacks.push(cb); }
-          observe() {} unobserve() {} disconnect() {}
+          constructor(cb: IntersectionObserverCallback) {
+            ioCallbacks.push(cb);
+          }
+          observe() {}
+          unobserve() {}
+          disconnect() {}
         };
         const ROStub = class {
-          constructor(cb: ResizeObserverCallback) { roCallbacks.push(cb); }
-          observe() {} unobserve() {} disconnect() {}
+          constructor(cb: ResizeObserverCallback) {
+            roCallbacks.push(cb);
+          }
+          observe() {}
+          unobserve() {}
+          disconnect() {}
         };
         (globalThis as any).IntersectionObserver = IOStub;
         (globalThis as any).ResizeObserver = ROStub;
@@ -1793,7 +1957,12 @@ describe('PreviewPanel Component', () => {
         const bcr = Element.prototype.getBoundingClientRect;
         Element.prototype.getBoundingClientRect = function (this: Element) {
           const r = bcr.call(this);
-          if (!visible && (this.id.endsWith('flowchart-A-0') || this.id.endsWith('flowchart-B-1') || this.id.endsWith('flowchart-C-3'))) {
+          if (
+            !visible &&
+            (this.id.endsWith('flowchart-A-0') ||
+              this.id.endsWith('flowchart-B-1') ||
+              this.id.endsWith('flowchart-C-3'))
+          ) {
             return rect(0, 0, 0, 0);
           }
           return r;
@@ -1805,14 +1974,21 @@ describe('PreviewPanel Component', () => {
           vi.mocked(renderDiagram).mockReset();
           vi.mocked(renderDiagram).mockResolvedValue({ svg: EDGE_SVG, error: null });
           vi.mocked(parseDiagram).mockReset();
-          vi.mocked(parseDiagram).mockReturnValue(edgeParsedDiagram as Awaited<ReturnType<typeof parseDiagram>>);
+          vi.mocked(parseDiagram).mockReturnValue(
+            edgeParsedDiagram as Awaited<ReturnType<typeof parseDiagram>>
+          );
           vi.mocked(detectDiagramType).mockReset();
           vi.mocked(detectDiagramType).mockReturnValue('flowchart');
 
-          const utils = render(<PreviewPanel content="flowchart TD\nA --> B\nB -->|yes| C" theme="light" />);
-          await waitFor(() => {
-            expect(utils.container.querySelector('.node-overlay')).toBeInTheDocument();
-          }, { timeout: 3000 });
+          const utils = render(
+            <PreviewPanel content="flowchart TD\nA --> B\nB -->|yes| C" theme="light" />
+          );
+          await waitFor(
+            () => {
+              expect(utils.container.querySelector('.node-overlay')).toBeInTheDocument();
+            },
+            { timeout: 3000 }
+          );
 
           // Let every mount-time measure settle (100ms first measure, 220ms
           // settle fallback, parse-driven re-runs) so the visibility flip is
@@ -1826,16 +2002,25 @@ describe('PreviewPanel Component', () => {
           // Tab becomes visible: observers fire with non-zero geometry.
           visible = true;
           for (const cb of ioCallbacks.splice(0)) {
-            cb([{ isIntersecting: true, boundingClientRect: { width: 800, height: 600 } } as any], {} as any);
+            cb(
+              [{ isIntersecting: true, boundingClientRect: { width: 800, height: 600 } } as any],
+              {} as any
+            );
           }
           for (const cb of roCallbacks.splice(0)) {
-            cb([{ contentRect: { width: 800, height: 600 }, target: document.body } as any], {} as any);
+            cb(
+              [{ contentRect: { width: 800, height: 600 }, target: document.body } as any],
+              {} as any
+            );
           }
 
-          await waitFor(() => {
-            const overlay = utils.container.querySelector('.node-overlay') as HTMLElement;
-            expect(overlay.style.width).toBe('80px');
-          }, { timeout: 2000 });
+          await waitFor(
+            () => {
+              const overlay = utils.container.querySelector('.node-overlay') as HTMLElement;
+              expect(overlay.style.width).toBe('80px');
+            },
+            { timeout: 2000 }
+          );
         } finally {
           delete (globalThis as any).IntersectionObserver;
           delete (globalThis as any).ResizeObserver;
@@ -1882,14 +2067,25 @@ describe('special-shape node selection parity (39-04 ICON-03)', () => {
     vi.mocked(renderDiagram).mockReset();
     vi.mocked(renderDiagram).mockResolvedValue({ svg: MEDIA_SVG, error: null });
     vi.mocked(parseDiagram).mockReset();
-    vi.mocked(parseDiagram).mockReturnValue(MEDIA_PARSED as Awaited<ReturnType<typeof parseDiagram>>);
+    vi.mocked(parseDiagram).mockReturnValue(
+      MEDIA_PARSED as Awaited<ReturnType<typeof parseDiagram>>
+    );
     vi.mocked(detectDiagramType).mockReset();
     vi.mocked(detectDiagramType).mockReturnValue('flowchart');
 
-    const utils = render(<PreviewPanel content={'flowchart TD\nA\nIMG@{ img: "x" }\nICO@{ icon: "fa:user" }'} theme="light" onChange={onChange} />);
-    await waitFor(() => {
-      expect(utils.container.querySelectorAll('.node-overlay').length).toBe(3);
-    }, { timeout: 3000 });
+    const utils = render(
+      <PreviewPanel
+        content={'flowchart TD\nA\nIMG@{ img: "x" }\nICO@{ icon: "fa:user" }'}
+        theme="light"
+        onChange={onChange}
+      />
+    );
+    await waitFor(
+      () => {
+        expect(utils.container.querySelectorAll('.node-overlay').length).toBe(3);
+      },
+      { timeout: 3000 }
+    );
     return utils;
   }
 
@@ -1938,8 +2134,20 @@ describe('NodeStylePanel media wiring (39-04 ICON-03)', () => {
   const WIRING_PARSED = {
     nodes: [
       { id: 'A', label: 'A', shape: 'rect', raw: 'A' },
-      { id: 'IMG', label: 'Photo', shape: 'rect', raw: 'IMG@{ img: "data:image/png;base64,x" }', img: { img: 'data:image/png;base64,x', pos: 'b' } },
-      { id: 'ICO', label: 'User', shape: 'rect', raw: 'ICO@{ icon: "fa:user" }', icon: { icon: 'fa:user', form: 'square' } },
+      {
+        id: 'IMG',
+        label: 'Photo',
+        shape: 'rect',
+        raw: 'IMG@{ img: "data:image/png;base64,x" }',
+        img: { img: 'data:image/png;base64,x', pos: 'b' },
+      },
+      {
+        id: 'ICO',
+        label: 'User',
+        shape: 'rect',
+        raw: 'ICO@{ icon: "fa:user" }',
+        icon: { icon: 'fa:user', form: 'square' },
+      },
     ],
     edges: [],
     styles: new Map(),
@@ -1964,16 +2172,25 @@ describe('NodeStylePanel media wiring (39-04 ICON-03)', () => {
     vi.mocked(renderDiagram).mockReset();
     vi.mocked(renderDiagram).mockResolvedValue({ svg: WIRING_SVG, error: null });
     vi.mocked(parseDiagram).mockReset();
-    vi.mocked(parseDiagram).mockReturnValue(WIRING_PARSED as Awaited<ReturnType<typeof parseDiagram>>);
+    vi.mocked(parseDiagram).mockReturnValue(
+      WIRING_PARSED as Awaited<ReturnType<typeof parseDiagram>>
+    );
     vi.mocked(detectDiagramType).mockReset();
     vi.mocked(detectDiagramType).mockReturnValue('flowchart');
 
     const utils = render(
-      <PreviewPanel content={'flowchart TD\nA\nIMG@{ img: "x" }\nICO@{ icon: "fa:user" }'} theme="light" onChange={onChange} />,
+      <PreviewPanel
+        content={'flowchart TD\nA\nIMG@{ img: "x" }\nICO@{ icon: "fa:user" }'}
+        theme="light"
+        onChange={onChange}
+      />
     );
-    await waitFor(() => {
-      expect(utils.container.querySelectorAll('.node-overlay').length).toBe(3);
-    }, { timeout: 3000 });
+    await waitFor(
+      () => {
+        expect(utils.container.querySelectorAll('.node-overlay').length).toBe(3);
+      },
+      { timeout: 3000 }
+    );
     return utils;
   }
 
@@ -2023,7 +2240,9 @@ describe('NodeStylePanel media wiring (39-04 ICON-03)', () => {
     vi.mocked(renderDiagram).mockReset();
     vi.mocked(renderDiagram).mockResolvedValue({ svg: WIRING_SVG, error: null });
     vi.mocked(parseDiagram).mockReset();
-    vi.mocked(parseDiagram).mockReturnValue(WIRING_PARSED as Awaited<ReturnType<typeof parseDiagram>>);
+    vi.mocked(parseDiagram).mockReturnValue(
+      WIRING_PARSED as Awaited<ReturnType<typeof parseDiagram>>
+    );
     vi.mocked(detectDiagramType).mockReset();
     // treemap: getStylingCapabilities('treemap').supportsVisualEditing === false —
     // visual editing tools must never mount on non-flowchart diagrams even when
@@ -2031,7 +2250,11 @@ describe('NodeStylePanel media wiring (39-04 ICON-03)', () => {
     vi.mocked(detectDiagramType).mockReturnValue('treemap' as ReturnType<typeof detectDiagramType>);
 
     const { container } = render(
-      <PreviewPanel content={'flowchart TD\nA\nIMG@{ img: "x" }\nICO@{ icon: "fa:user" }'} theme="light" onChange={vi.fn()} />,
+      <PreviewPanel
+        content={'flowchart TD\nA\nIMG@{ img: "x" }\nICO@{ icon: "fa:user" }'}
+        theme="light"
+        onChange={vi.fn()}
+      />
     );
     await waitFor(() => {
       expect(container.querySelector('svg')).not.toBeNull();
@@ -2047,12 +2270,20 @@ describe('NodeStylePanel media wiring (39-04 ICON-03)', () => {
     vi.mocked(renderDiagram).mockReset();
     vi.mocked(renderDiagram).mockResolvedValue({ svg: WIRING_SVG, error: null });
     vi.mocked(parseDiagram).mockReset();
-    vi.mocked(parseDiagram).mockReturnValue(WIRING_PARSED as Awaited<ReturnType<typeof parseDiagram>>);
+    vi.mocked(parseDiagram).mockReturnValue(
+      WIRING_PARSED as Awaited<ReturnType<typeof parseDiagram>>
+    );
     vi.mocked(detectDiagramType).mockReset();
-    vi.mocked(detectDiagramType).mockReturnValue('swimlane' as ReturnType<typeof detectDiagramType>);
+    vi.mocked(detectDiagramType).mockReturnValue(
+      'swimlane' as ReturnType<typeof detectDiagramType>
+    );
 
     const { container } = render(
-      <PreviewPanel content={'swimlane-beta LR\n  subgraph A\n    N1[Step]\n  end'} theme="light" onChange={vi.fn()} />,
+      <PreviewPanel
+        content={'swimlane-beta LR\n  subgraph A\n    N1[Step]\n  end'}
+        theme="light"
+        onChange={vi.fn()}
+      />
     );
     await waitFor(() => {
       expect(container.querySelector('svg')).not.toBeNull();
@@ -2102,14 +2333,23 @@ describe('collapsed-group subgraph selection & view toggle (40-04 EDGE-05)', () 
     vi.mocked(renderDiagram).mockReset();
     vi.mocked(renderDiagram).mockResolvedValue({ svg, error: null });
     vi.mocked(parseDiagram).mockReset();
-    vi.mocked(parseDiagram).mockReturnValue(COLLAPSED_PARSED as Awaited<ReturnType<typeof parseDiagram>>);
+    vi.mocked(parseDiagram).mockReturnValue(
+      COLLAPSED_PARSED as Awaited<ReturnType<typeof parseDiagram>>
+    );
     vi.mocked(detectDiagramType).mockReset();
     vi.mocked(detectDiagramType).mockReturnValue('flowchart');
 
-    const utils = render(<PreviewPanel content={COLLAPSED_CONTENT} theme="light" onChange={onChange} />);
-    await waitFor(() => {
-      expect(utils.container.querySelectorAll('[data-testid="subgraph-label-hit"]').length).toBe(1);
-    }, { timeout: 3000 });
+    const utils = render(
+      <PreviewPanel content={COLLAPSED_CONTENT} theme="light" onChange={onChange} />
+    );
+    await waitFor(
+      () => {
+        expect(utils.container.querySelectorAll('[data-testid="subgraph-label-hit"]').length).toBe(
+          1
+        );
+      },
+      { timeout: 3000 }
+    );
     return utils;
   }
 
@@ -2127,12 +2367,18 @@ describe('collapsed-group subgraph selection & view toggle (40-04 EDGE-05)', () 
       expect(screen.getByTestId('subgraph-style-panel')).toBeInTheDocument();
     });
     expect(screen.getByTestId('subgraph-style-panel')).toHaveAttribute('data-subgraph-id', 'sg1');
-    expect(screen.getByTestId('subgraph-style-panel')).toHaveAttribute('data-subgraph-view', 'collapsed');
+    expect(screen.getByTestId('subgraph-style-panel')).toHaveAttribute(
+      'data-subgraph-view',
+      'collapsed'
+    );
     expect(screen.queryByTestId('node-style-panel')).not.toBeInTheDocument();
   });
 
   it('matches prefixed preview_<n>_<ts>-flowchart-<sgId>-<n> collapsed-group ids too', async () => {
-    const prefixedSvg = COLLAPSED_SVG.replace('id="flowchart-sg1-1"', 'id="preview_1_1795233-flowchart-sg1-1"');
+    const prefixedSvg = COLLAPSED_SVG.replace(
+      'id="flowchart-sg1-1"',
+      'id="preview_1_1795233-flowchart-sg1-1"'
+    );
     const { container } = await renderCollapsed(vi.fn(), prefixedSvg);
 
     expect(container.querySelectorAll('.node-overlay').length).toBe(1);
@@ -2185,7 +2431,17 @@ describe('collapsed-group subgraph selection & view toggle (40-04 EDGE-05)', () 
     const origGetRect = Element.prototype.getBoundingClientRect;
     Element.prototype.getBoundingClientRect = function (this: Element) {
       if (this.id === 'preview_2_179528-sg1') {
-        return { x: 20, y: 20, left: 20, top: 20, right: 100, bottom: 88, width: 80, height: 68, toJSON: () => ({}) } as DOMRect;
+        return {
+          x: 20,
+          y: 20,
+          left: 20,
+          top: 20,
+          right: 100,
+          bottom: 88,
+          width: 80,
+          height: 68,
+          toJSON: () => ({}),
+        } as DOMRect;
       }
       return origGetRect.call(this);
     };
@@ -2199,4 +2455,3 @@ describe('collapsed-group subgraph selection & view toggle (40-04 EDGE-05)', () 
     }
   });
 });
-

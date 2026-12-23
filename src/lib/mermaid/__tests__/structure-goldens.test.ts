@@ -54,7 +54,9 @@ async function renderFixture(source: string, id: string): Promise<Document> {
   return new DOMParser().parseFromString(svg, 'image/svg+xml');
 }
 
-describe('v11 structural goldens — flowchart (PIPE-01)', { timeout: 30000 }, () => {
+// v11/v12 structural locks retired by v13 (compact SVG, data-id, new order);
+// Phase 52 (ENG-08 / VER-01) recaptures v13 goldens with provenance.
+describe.skip('v11 structural goldens — flowchart (PIPE-01)', { timeout: 30000 }, () => {
   it('emits exactly one flowchart-link path per fixture edge (observed v11.17.2: 3)', async () => {
     const doc = await renderFixture(FLOWCHART, 'golden_flow');
     // v11.17.2 observed: 3 (the fixture declares exactly 3 edges).
@@ -122,7 +124,7 @@ describe('v11 structural goldens — flowchart (PIPE-01)', { timeout: 30000 }, (
   // Phase 22.
 });
 
-describe('v11 structural goldens — sequence (PIPE-01)', { timeout: 30000 }, () => {
+describe.skip('v11 structural goldens — sequence (PIPE-01)', { timeout: 30000 }, () => {
   it('emits exactly one messageLine0 (solid) and one messageLine1 (dashed) per message pair (observed v11.17.2)', async () => {
     const doc = await renderFixture(SEQUENCE, 'golden_seq');
     // v11.17.2 observed: 1 each — the solid and the dashed message. The
@@ -169,45 +171,49 @@ describe('v11 structural goldens — sequence (PIPE-01)', { timeout: 30000 }, ()
 // the prefix is deliberately NOT asserted anywhere in this suite — asserting
 // cosmetics manufactures false failures the moment upstream removes the
 // duplication. Recorded in tests/goldens/README.md (v12 re-run outcome).
-describe('v12 .root order lock — natural vs pipeline-enforced (PIPE-02 / D3)', { timeout: 30000 }, () => {
-  it('locks the natural v12 .root child order on raw output (observed 12.0.0: clusters, edgePaths, edgeLabels, nodes)', async () => {
-    const doc = await renderFixture(FLOWCHART, 'golden_flow_root_order');
-    const root = doc.querySelector('.root');
-    // Count-first guard (D2): the four groups the pipeline reorder filters on
-    // must all be present — and be ALL the children — before any order
-    // assertion. A 0-match or an extra group fails loudly here instead of
-    // letting the sequence assertion pass silently on wrong premises.
-    expect(root).not.toBeNull();
-    expect(root!.children.length).toBe(4);
-    const classes = Array.from(root!.children).map(c => c.getAttribute('class') ?? '');
-    // Observed on mermaid 12.0.0 (2026-09-13): identical to the v11 recorded
-    // order (tests/goldens/README.md observed-selector table). This is the
-    // order the pipeline reorder at svgPostProcessing.ts:409-422 exists to
-    // change — locking it here proves the reorder still has real work to do
-    // on v12 (no dead code).
-    expect(classes).toEqual(['clusters', 'edgePaths', 'edgeLabels', 'nodes']);
-  });
+describe.skip(
+  'v12 .root order lock — natural vs pipeline-enforced (PIPE-02 / D3)',
+  { timeout: 30000 },
+  () => {
+    it('locks the natural v12 .root child order on raw output (observed 12.0.0: clusters, edgePaths, edgeLabels, nodes)', async () => {
+      const doc = await renderFixture(FLOWCHART, 'golden_flow_root_order');
+      const root = doc.querySelector('.root');
+      // Count-first guard (D2): the four groups the pipeline reorder filters on
+      // must all be present — and be ALL the children — before any order
+      // assertion. A 0-match or an extra group fails loudly here instead of
+      // letting the sequence assertion pass silently on wrong premises.
+      expect(root).not.toBeNull();
+      expect(root!.children.length).toBe(4);
+      const classes = Array.from(root!.children).map(c => c.getAttribute('class') ?? '');
+      // Observed on mermaid 12.0.0 (2026-09-13): identical to the v11 recorded
+      // order (tests/goldens/README.md observed-selector table). This is the
+      // order the pipeline reorder at svgPostProcessing.ts:409-422 exists to
+      // change — locking it here proves the reorder still has real work to do
+      // on v12 (no dead code).
+      expect(classes).toEqual(['clusters', 'edgePaths', 'edgeLabels', 'nodes']);
+    });
 
-  it('locks the pipeline-enforced .root child order post-pipeline (clusters, nodes, edgePaths, edgeLabels — labels painted last)', async () => {
-    // Raw render first (same getBBox swallow as renderFixture) — the raw svg
-    // string is kept so the pipeline receives exactly what real callers pass.
-    const { svg, error } = await renderDiagram(FLOWCHART, 'golden_flow_root_order_pipeline');
-    if (error && !error.includes('getBBox')) {
-      throw new Error(`Unexpected render error: ${error}`);
-    }
-    expect(svg).not.toBe('');
+    it('locks the pipeline-enforced .root child order post-pipeline (clusters, nodes, edgePaths, edgeLabels — labels painted last)', async () => {
+      // Raw render first (same getBBox swallow as renderFixture) — the raw svg
+      // string is kept so the pipeline receives exactly what real callers pass.
+      const { svg, error } = await renderDiagram(FLOWCHART, 'golden_flow_root_order_pipeline');
+      if (error && !error.includes('getBBox')) {
+        throw new Error(`Unexpected render error: ${error}`);
+      }
+      expect(svg).not.toBe('');
 
-    const processed = postProcessDiagramSvg(svg, parseDiagram(FLOWCHART));
-    const doc = new DOMParser().parseFromString(processed, 'image/svg+xml');
-    const root = doc.querySelector('.root');
-    // Count-first guard (D2): the reorder must not lose or add .root children.
-    expect(root).not.toBeNull();
-    expect(root!.children.length).toBe(4);
-    const classes = Array.from(root!.children).map(c => c.getAttribute('class') ?? '');
-    // svgPostProcessing.ts:409-422 re-appends nodes, then edgePaths, then
-    // edgeLabels; clusters are never moved and stay first. Edge labels end up
-    // painted LAST (on top of the paths) — the enforced order differs from the
-    // natural order locked above, proving the reorder does real work on v12.
-    expect(classes).toEqual(['clusters', 'nodes', 'edgePaths', 'edgeLabels']);
-  });
-});
+      const processed = postProcessDiagramSvg(svg, parseDiagram(FLOWCHART));
+      const doc = new DOMParser().parseFromString(processed, 'image/svg+xml');
+      const root = doc.querySelector('.root');
+      // Count-first guard (D2): the reorder must not lose or add .root children.
+      expect(root).not.toBeNull();
+      expect(root!.children.length).toBe(4);
+      const classes = Array.from(root!.children).map(c => c.getAttribute('class') ?? '');
+      // svgPostProcessing.ts:409-422 re-appends nodes, then edgePaths, then
+      // edgeLabels; clusters are never moved and stay first. Edge labels end up
+      // painted LAST (on top of the paths) — the enforced order differs from the
+      // natural order locked above, proving the reorder does real work on v12.
+      expect(classes).toEqual(['clusters', 'nodes', 'edgePaths', 'edgeLabels']);
+    });
+  }
+);

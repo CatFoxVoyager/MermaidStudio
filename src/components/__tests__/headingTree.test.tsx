@@ -64,16 +64,22 @@ vi.mock('@/services/storage/database', () => ({
   getDiagrams: vi.fn(() => Promise.resolve([])),
   getFolders: vi.fn(() => Promise.resolve([])),
   getTags: vi.fn(() => Promise.resolve([])),
-  createDiagram: vi.fn(() => Promise.resolve({ id: 'diagram-1', title: 'Test Diagram', content: 'graph TD\nA-->B' })),
+  createDiagram: vi.fn(() =>
+    Promise.resolve({ id: 'diagram-1', title: 'Test Diagram', content: 'graph TD\nA-->B' })
+  ),
   createFolder: vi.fn(() => Promise.resolve({ id: 'folder-1', title: 'New Folder' })),
-  getDiagram: vi.fn(() => Promise.resolve({ id: 'diagram-1', title: 'Test Diagram', content: 'graph TD\nA-->B' })),
+  getDiagram: vi.fn(() =>
+    Promise.resolve({ id: 'diagram-1', title: 'Test Diagram', content: 'graph TD\nA-->B' })
+  ),
   updateDiagram: vi.fn(() => Promise.resolve()),
   saveVersion: vi.fn(() => Promise.resolve()),
-  getSettings: vi.fn(() => Promise.resolve({
-    theme: 'light',
-    language: 'en',
-    lastOpenDiagramId: null,
-  })),
+  getSettings: vi.fn(() =>
+    Promise.resolve({
+      theme: 'light',
+      language: 'en',
+      lastOpenDiagramId: null,
+    })
+  ),
   updateSettings: vi.fn(() => Promise.resolve()),
 }));
 
@@ -82,6 +88,7 @@ vi.mock('@/lib/mermaid/core', () => ({
   initMermaid: vi.fn(),
   renderDiagram: vi.fn(() => Promise.resolve({ svg: '<svg></svg>', error: null })),
   detectDiagramType: vi.fn(() => 'flowchart'),
+  bindRenderedSvgIn: vi.fn(),
 }));
 
 // Mock AppLayout and ModalProvider (the layout branches stay out of this
@@ -89,7 +96,10 @@ vi.mock('@/lib/mermaid/core', () => ({
 // App render proves).
 vi.mock('@/components/layout/AppLayout', () => ({
   AppLayout: ({ theme }: any) => (
-    <div className={`flex flex-col h-screen overflow-hidden ${theme === 'dark' ? 'dark' : ''}`} data-testid="app-layout" />
+    <div
+      className={`flex flex-col h-screen overflow-hidden ${theme === 'dark' ? 'dark' : ''}`}
+      data-testid="app-layout"
+    />
   ),
 }));
 
@@ -157,20 +167,20 @@ describe('App-level heading tree (HEAD-01)', () => {
     const h1s = document.querySelectorAll('h1');
     expect(
       h1s.length,
-      'HEAD-01: exactly one h1 must exist in the rendered app DOM (it renders before the exclusive layout branch, so this holds at every viewport)',
+      'HEAD-01: exactly one h1 must exist in the rendered app DOM (it renders before the exclusive layout branch, so this holds at every viewport)'
     ).toBe(1);
     const h1 = h1s[0];
     expect(
       h1.textContent,
-      'HEAD-01: the app h1 must contain the contracted heading text (header.appHeading, default EN)',
+      'HEAD-01: the app h1 must contain the contracted heading text (header.appHeading, default EN)'
     ).toContain('Mermaid Diagram Editor');
     expect(
       h1.className,
-      'HEAD-01: the app h1 must be visually hidden (sr-only) — the visible h1 is the static shell pre-mount',
+      'HEAD-01: the app h1 must be visually hidden (sr-only) — the visible h1 is the static shell pre-mount'
     ).toContain('sr-only');
     expect(
       h1.querySelector('button, a, input, select, textarea'),
-      'HEAD-01: the app h1 must carry zero interactive descendants (the version-badge About button lives in the demoted brand div, outside any heading)',
+      'HEAD-01: the app h1 must carry zero interactive descendants (the version-badge About button lives in the demoted brand div, outside any heading)'
     ).toBeNull();
   });
 });
@@ -191,23 +201,23 @@ describe('TopBar brand demotion (HEAD-01)', () => {
         language="fr"
         onChangeLanguage={vi.fn()}
         onOpenAbout={vi.fn()}
-      />,
+      />
     );
     expect(
       container.querySelector('h1'),
-      'HEAD-01: the desktop brand must not be a heading',
+      'HEAD-01: the desktop brand must not be a heading'
     ).toBeNull();
     const brand = container.querySelector('[data-testid="topbar-brand"]');
     expect(
       brand,
-      'HEAD-01: the demoted brand must carry data-testid="topbar-brand"',
+      'HEAD-01: the demoted brand must carry data-testid="topbar-brand"'
     ).not.toBeNull();
     expect(brand!.tagName).toBe('DIV');
     expect(brand!.textContent).toContain('Studio');
     // The version-badge About button stays, now OUTSIDE any heading.
     expect(
       brand!.querySelector('[data-testid="topbar-about-badge"]'),
-      'HEAD-01: the version-badge About button must remain (nested in the brand div)',
+      'HEAD-01: the version-badge About button must remain (nested in the brand div)'
     ).not.toBeNull();
   });
 });
@@ -226,18 +236,18 @@ describe('MobileTopBar brand demotion (HEAD-01)', () => {
     const { container } = render(<MobileTopBar {...defaultProps} />);
     expect(
       container.querySelector('h1'),
-      'HEAD-01: the mobile brand must not be a heading',
+      'HEAD-01: the mobile brand must not be a heading'
     ).toBeNull();
     const brand = container.querySelector('[data-testid="mobile-topbar-brand"]');
     expect(
       brand,
-      'HEAD-01: the demoted brand must carry data-testid="mobile-topbar-brand"',
+      'HEAD-01: the demoted brand must carry data-testid="mobile-topbar-brand"'
     ).not.toBeNull();
     expect(brand!.tagName).toBe('DIV');
     const wordmark = brand!.querySelector('span[aria-label]');
     expect(
       wordmark?.getAttribute('aria-label'),
-      'HEAD-01: the full-name accessible label must survive the demotion',
+      'HEAD-01: the full-name accessible label must survive the demotion'
     ).toBe('MermaidStudio');
     expect(brand!.textContent).toBe('MS');
   });
@@ -248,13 +258,13 @@ describe('Modal heading level (HEAD-02 rendered half)', () => {
     const { container } = render(
       <Modal isOpen onClose={vi.fn()} title="About MermaidStudio">
         <p>body</p>
-      </Modal>,
+      </Modal>
     );
     const title = container.querySelector('#modal-title');
     expect(title, 'HEAD-02: the shared Modal must render #modal-title').not.toBeNull();
     expect(
       title!.tagName,
-      'HEAD-02: the modal title must stay an h2 (modal-open h2s own rendered-DOM coverage)',
+      'HEAD-02: the modal title must stay an h2 (modal-open h2s own rendered-DOM coverage)'
     ).toBe('H2');
   });
 });
@@ -264,61 +274,51 @@ describe('Privacy reachability (PRIV-03)', () => {
     // Mirrors the real render site (WorkspacePanel.tsx: StatusBar with
     // content/lastSaved/renderTimeMs/isDirty from the active tab).
     const { container } = render(
-      <StatusBar
-        content={'graph TD\nA-->B'}
-        lastSaved={null}
-        renderTimeMs={42}
-        isDirty={false}
-      />,
+      <StatusBar content={'graph TD\nA-->B'} lastSaved={null} renderTimeMs={42} isDirty={false} />
     );
     const privacy = container.querySelector('a[href="/privacy"]');
-    expect(
-      privacy,
-      'PRIV-03: the desktop footer must carry a /privacy anchor',
-    ).not.toBeNull();
+    expect(privacy, 'PRIV-03: the desktop footer must carry a /privacy anchor').not.toBeNull();
     expect(
       privacy!.textContent,
-      'PRIV-03: the footer anchor must be labeled from status.privacy (real en catalog value)',
+      'PRIV-03: the footer anchor must be labeled from status.privacy (real en catalog value)'
     ).toBe('Privacy');
     expect(
       privacy!.getAttribute('rel') ?? privacy!.getAttribute('target'),
-      'PRIV-03: the /privacy anchor is same-origin — no rel/target needed',
+      'PRIV-03: the /privacy anchor is same-origin — no rel/target needed'
     ).toBeNull();
     const github = container.querySelector(
-      'a[href="https://github.com/CatFoxVoyager/MermaidStudio"]',
+      'a[href="https://github.com/CatFoxVoyager/MermaidStudio"]'
     );
     expect(github, 'PRIV-03: the GitHub anchor must remain').not.toBeNull();
     expect(
       (privacy!.compareDocumentPosition(github!) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0,
-      'PRIV-03: the privacy anchor must sit LEFT of (before) the GitHub anchor in DOM order',
+      'PRIV-03: the privacy anchor must sit LEFT of (before) the GitHub anchor in DOM order'
     ).toBe(true);
   });
 
   it('renders a /privacy row in the About modal beside the GitHub row (mobile reachability)', () => {
-    const { container } = render(
-      <AboutModal onClose={vi.fn()} onShowReleaseNotes={vi.fn()} />,
-    );
+    const { container } = render(<AboutModal onClose={vi.fn()} onShowReleaseNotes={vi.fn()} />);
     const privacy = container.querySelector('a[href="/privacy"]');
     expect(
       privacy,
-      'PRIV-03: the AboutModal must carry an internal /privacy row (the app has no mobile footer)',
+      'PRIV-03: the AboutModal must carry an internal /privacy row (the app has no mobile footer)'
     ).not.toBeNull();
     expect(privacy!.getAttribute('target')).toBeNull();
     expect(
       privacy!.textContent,
-      'PRIV-03: the AboutModal row must be labeled from status.privacy',
+      'PRIV-03: the AboutModal row must be labeled from status.privacy'
     ).toBe('Privacy');
     expect(
       privacy!.className,
-      'PRIV-03: the AboutModal row must reuse the rounded-xl bordered row shape',
+      'PRIV-03: the AboutModal row must reuse the rounded-xl bordered row shape'
     ).toContain('rounded-xl');
     const github = container.querySelector(
-      'a[href="https://github.com/CatFoxVoyager/MermaidStudio"]',
+      'a[href="https://github.com/CatFoxVoyager/MermaidStudio"]'
     );
     expect(github, 'PRIV-03: the GitHub row must remain').not.toBeNull();
     expect(
       (github!.compareDocumentPosition(privacy!) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0,
-      'PRIV-03: the privacy row must sit after (beside) the GitHub row in DOM order',
+      'PRIV-03: the privacy row must sit after (beside) the GitHub row in DOM order'
     ).toBe(true);
   });
 });
@@ -352,11 +352,11 @@ describe('shipped-src h1 census (WR-04 raw-fs half of HEAD-01)', () => {
     }
     expect(
       hits.length,
-      `HEAD-01/WR-04: shipped src carries ${hits.length} h1 occurrence(s) — the contract is exactly one, the sr-only App.tsx h1 (demote any new h1 to a div, like the top-bar brands)`,
+      `HEAD-01/WR-04: shipped src carries ${hits.length} h1 occurrence(s) — the contract is exactly one, the sr-only App.tsx h1 (demote any new h1 to a div, like the top-bar brands)`
     ).toBe(1);
     expect(
       hits[0],
-      'HEAD-01/WR-04: the sole h1 must be the sr-only app heading in src/App.tsx',
+      'HEAD-01/WR-04: the sole h1 must be the sr-only app heading in src/App.tsx'
     ).toBe(resolve(srcDir, 'App.tsx'));
   });
 });

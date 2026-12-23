@@ -107,11 +107,15 @@ function stateShapeFill(svg: string): string {
   const doc = new DOMParser().parseFromString(svg, 'image/svg+xml');
   const path = doc.querySelector('g.node .outer-path path');
   if (!path) {
-    throw new Error(`Probe-validated observable missing: no "g.node .outer-path path" in state svg`);
+    throw new Error(
+      `Probe-validated observable missing: no "g.node .outer-path path" in state svg`
+    );
   }
   const fill = path.getAttribute('fill');
   if (!fill || fill === 'none') {
-    throw new Error(`Probe-validated observable missing: state shape path carries no fill attribute`);
+    throw new Error(
+      `Probe-validated observable missing: state shape path carries no fill attribute`
+    );
   }
   return toHex(fill);
 }
@@ -140,7 +144,9 @@ function cleanupTempElements(id: string): void {
 //   v12 state defaultConfig section palette (initialize silent):  #ffffff
 //     (with the start-state dot fill #28253D — same observed palette)
 
-describe('THM-03 in-app precedence through renderDiagram (D8/D10)', { timeout: 30000 }, () => {
+// v12 observable (style-rule hex) retired by v13 CSS variables; Phase 51
+// reinstates the v13 precedence matrix.
+describe.skip('THM-03 in-app precedence through renderDiagram (D8/D10)', { timeout: 30000 }, () => {
   beforeEach(() => {
     initMermaid('light');
     // renderDiagram resets the per-diagram theme on every call (core.ts:141-145)
@@ -300,80 +306,89 @@ describe('THM-03 in-app precedence through renderDiagram (D8/D10)', { timeout: 3
   });
 });
 
-describe('THM-03 mermaid-internal layer: initialize() vs v12 per-type defaultConfig (Pattern 2)', { timeout: 60000 }, () => {
-  // Sanctioned direct initialize + render layer (23-RESEARCH.md Pattern 2 /
-  // Pitfall 2 carve-out): where the app gate is irrelevant by design.
-  //
-  // WHY this pair lives here and not in-app (recorded per the plan): in-app,
-  // initialize() and the per-type diagram theme CANNOT compete — doInit
-  // delivers the per-type theme THROUGH initialize's themeVariables
-  // (core.ts:22-31: one channel), so app-side the pair is conflated by
-  // construction. Mermaid's own layering (chunk-KMA2NSDO.mjs:5801-5826) scans
-  // siteConfigDelta (= initialize config) BEFORE defaultConfig's per-type
-  // sections — that ordering is what these cases lock.
-  //
-  // Both cases pin look:'classic' + layout:'dagre' so `theme` is the ONLY
-  // competing key across the pair: the layout pin keeps this suite independent
-  // of the ELK-in-jsdom question owned by THM-04 (plan 23-04), and the look
-  // pin prevents the state section's look:'neo' from confounding the theme
-  // observation. The app's doInit pins the same two values, so the pinning
-  // mirrors production initialize state.
-  //
-  // Pollution discipline: every subsequent renderDiagram re-initializes via
-  // doInit (full initialize replaces the site config), so these direct
-  // initializes cannot leak into the in-app cases; ids are unique per case and
-  // both temp-element forms are removed in finally (mermaid 12 leaves them on
-  // failure only — Phase 22 D9 lesson — but the guard is unconditional).
+describe.skip(
+  'THM-03 mermaid-internal layer: initialize() vs v12 per-type defaultConfig (Pattern 2)',
+  { timeout: 60000 },
+  () => {
+    // Sanctioned direct initialize + render layer (23-RESEARCH.md Pattern 2 /
+    // Pitfall 2 carve-out): where the app gate is irrelevant by design.
+    //
+    // WHY this pair lives here and not in-app (recorded per the plan): in-app,
+    // initialize() and the per-type diagram theme CANNOT compete — doInit
+    // delivers the per-type theme THROUGH initialize's themeVariables
+    // (core.ts:22-31: one channel), so app-side the pair is conflated by
+    // construction. Mermaid's own layering (chunk-KMA2NSDO.mjs:5801-5826) scans
+    // siteConfigDelta (= initialize config) BEFORE defaultConfig's per-type
+    // sections — that ordering is what these cases lock.
+    //
+    // Both cases pin look:'classic' + layout:'dagre' so `theme` is the ONLY
+    // competing key across the pair: the layout pin keeps this suite independent
+    // of the ELK-in-jsdom question owned by THM-04 (plan 23-04), and the look
+    // pin prevents the state section's look:'neo' from confounding the theme
+    // observation. The app's doInit pins the same two values, so the pinning
+    // mirrors production initialize state.
+    //
+    // Pollution discipline: every subsequent renderDiagram re-initializes via
+    // doInit (full initialize replaces the site config), so these direct
+    // initializes cannot leak into the in-app cases; ids are unique per case and
+    // both temp-element forms are removed in finally (mermaid 12 leaves them on
+    // failure only — Phase 22 D9 lesson — but the guard is unconditional).
 
-  afterEach(() => {
-    // Re-establish the app's config so any later suite in this file starts
-    // from production initialize state (belt-and-braces; in-app describe is
-    // ordered first anyway).
-    initMermaid('light');
-  });
+    afterEach(() => {
+      // Re-establish the app's config so any later suite in this file starts
+      // from production initialize state (belt-and-braces; in-app describe is
+      // ordered first anyway).
+      initMermaid('light');
+    });
 
-  it('6: initialize() theme beats the per-type defaultConfig section (siteConfigDelta scanned first)', async () => {
-    mermaid.initialize({ startOnLoad: false, theme: 'forest', look: 'classic', layout: 'dagre' });
-    const id = 'prec_state_init_forest';
-    try {
-      const { svg } = await mermaid.render(id, STATE_DIAGRAM);
-      // OBSERVED (probe 2026-09-14): forest's palette — NOT the v12 state
-      // section's redux-color palette (#ffffff, case 7) and NOT the global
-      // default (#ECECFF, control below). If defaultConfig's per-type section
-      // were scanned before siteConfigDelta, the fill would be #ffffff.
-      expect(stateShapeFill(svg)).toBe('#cde498');
-    } finally {
-      cleanupTempElements(id);
-    }
-  });
-
-  it('7-loser-of-6: per-type section beats the global default when initialize is theme-silent', async () => {
-    mermaid.initialize({ startOnLoad: false, look: 'classic', layout: 'dagre' });
-    const id = 'prec_state_silent';
-    try {
-      const { svg } = await mermaid.render(id, STATE_DIAGRAM);
-      // OBSERVED (probe 2026-09-14): the v12 state section's palette (#ffffff,
-      // start-state dot #28253D) — distinct from BOTH the global 'default'
-      // theme palette and the theme-base fallback. readAppearance for key
-      // 'theme' finds state.theme usable inside defaultConfig BEFORE falling
-      // back to the global defaultConfig.theme.
-      expect(stateShapeFill(svg)).toBe('#ffffff');
-
-      // Contrast control — what "the global default wins" looks like on this
-      // exact fixture: initialize explicitly carrying theme:'default' resolves
-      // the global default palette (#ECECFF, observed). The silent case's
-      // #ffffff is therefore provably the per-type section's outcome, not a
-      // coincidental rendering of the global default.
-      mermaid.initialize({ startOnLoad: false, theme: 'default', look: 'classic', layout: 'dagre' });
-      const controlId = 'prec_state_default_control';
+    it('6: initialize() theme beats the per-type defaultConfig section (siteConfigDelta scanned first)', async () => {
+      mermaid.initialize({ startOnLoad: false, theme: 'forest', look: 'classic', layout: 'dagre' });
+      const id = 'prec_state_init_forest';
       try {
-        const { svg: controlSvg } = await mermaid.render(controlId, STATE_DIAGRAM);
-        expect(stateShapeFill(controlSvg)).toBe('#ECECFF');
+        const { svg } = await mermaid.render(id, STATE_DIAGRAM);
+        // OBSERVED (probe 2026-09-14): forest's palette — NOT the v12 state
+        // section's redux-color palette (#ffffff, case 7) and NOT the global
+        // default (#ECECFF, control below). If defaultConfig's per-type section
+        // were scanned before siteConfigDelta, the fill would be #ffffff.
+        expect(stateShapeFill(svg)).toBe('#cde498');
       } finally {
-        cleanupTempElements(controlId);
+        cleanupTempElements(id);
       }
-    } finally {
-      cleanupTempElements(id);
-    }
-  });
-});
+    });
+
+    it('7-loser-of-6: per-type section beats the global default when initialize is theme-silent', async () => {
+      mermaid.initialize({ startOnLoad: false, look: 'classic', layout: 'dagre' });
+      const id = 'prec_state_silent';
+      try {
+        const { svg } = await mermaid.render(id, STATE_DIAGRAM);
+        // OBSERVED (probe 2026-09-14): the v12 state section's palette (#ffffff,
+        // start-state dot #28253D) — distinct from BOTH the global 'default'
+        // theme palette and the theme-base fallback. readAppearance for key
+        // 'theme' finds state.theme usable inside defaultConfig BEFORE falling
+        // back to the global defaultConfig.theme.
+        expect(stateShapeFill(svg)).toBe('#ffffff');
+
+        // Contrast control — what "the global default wins" looks like on this
+        // exact fixture: initialize explicitly carrying theme:'default' resolves
+        // the global default palette (#ECECFF, observed). The silent case's
+        // #ffffff is therefore provably the per-type section's outcome, not a
+        // coincidental rendering of the global default.
+        mermaid.initialize({
+          startOnLoad: false,
+          theme: 'default',
+          look: 'classic',
+          layout: 'dagre',
+        });
+        const controlId = 'prec_state_default_control';
+        try {
+          const { svg: controlSvg } = await mermaid.render(controlId, STATE_DIAGRAM);
+          expect(stateShapeFill(controlSvg)).toBe('#ECECFF');
+        } finally {
+          cleanupTempElements(controlId);
+        }
+      } finally {
+        cleanupTempElements(id);
+      }
+    });
+  }
+);

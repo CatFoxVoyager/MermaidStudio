@@ -93,8 +93,6 @@ export const OFFICIAL_EXAMPLE_FR_TITLES: Record<string, string> = {
   'official-railroadAbnf-1': 'Numéro de téléphone',
   'official-railroadPeg-0': 'Grammaire de calculatrice',
   'official-railroadPeg-1': 'Identifiants avec prédicats',
-  'official-swimlane-0': 'Demande de support',
-  'official-swimlane-1': 'Validation de devis',
 };
 
 /** Per-diagram FR descriptions (shared by every example of a diagram). */
@@ -134,6 +132,4 @@ export const OFFICIAL_DIAGRAM_FR_DESCRIPTIONS: Record<string, string> = {
   railroadEbnf: 'Visualiser des règles de grammaire en notation EBNF (support W3C et ISO 14977)',
   railroadAbnf: 'Visualiser des règles de grammaire en notation ABNF RFC 5234',
   railroadPeg: 'Visualiser des règles de grammaire en notation PEG (Parsing Expression Grammar)',
-  swimlane:
-    'Découper un processus en couloirs pour montrer qui possède chaque étape et où le travail passe de main en main',
 };
