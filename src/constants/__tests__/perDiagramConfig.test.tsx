@@ -315,3 +315,87 @@ describe('Phase 47 CFG-04: EN/FR i18n Key Parity', () => {
     expect(missingInEn).toEqual([]);
   });
 });
+
+// ---------------------------------------------------------------------------
+// Phase 50-04 — grid + tree layouts (PKG-03) and the read-only cose-bilkent alias
+// ---------------------------------------------------------------------------
+import { supportsGridLayout, isElkLayoutEngine, ELK_LAYOUT_ALGORITHMS } from '@/types';
+
+describe('grid and tree layouts (50-04)', () => {
+  it('supportsGridLayout is true for exactly the nine graph families', () => {
+    for (const type of [
+      'flowchart',
+      'classDiagram',
+      'stateDiagram',
+      'erDiagram',
+      'requirementDiagram',
+      'usecaseDiagram',
+      'agentflow',
+      'architectureDiagram',
+      'mindmap',
+    ] as const) {
+      expect(supportsGridLayout(type), type).toBe(true);
+    }
+    for (const type of ['swimlane', 'journey', 'blockDiagram', 'kanban', 'sequence'] as const) {
+      expect(supportsGridLayout(type), type).toBe(false);
+    }
+  });
+
+  it('writes layout: grid for class, flowchart and mindmap', () => {
+    expect(applyStyleToContent('classDiagram\n  class A', { layoutEngine: 'grid' })).toContain(
+      "layout: 'grid'"
+    );
+    expect(applyStyleToContent('flowchart TD\n  A-->B', { layoutEngine: 'grid' })).toContain(
+      "layout: 'grid'"
+    );
+    expect(applyStyleToContent('mindmap\n  root((R))\n    A', { layoutEngine: 'grid' })).toContain(
+      "layout: 'grid'"
+    );
+  });
+
+  it('never writes grid for journey, block or swimlane', () => {
+    const journey = 'journey\n  title T\n  section S\n    Task: 5: Me';
+    const block = 'block-beta\n  columns 1\n  a';
+    expect(applyStyleToContent(journey, { layoutEngine: 'grid' })).not.toContain('grid');
+    expect(applyStyleToContent(block, { layoutEngine: 'grid' })).not.toContain('grid');
+  });
+
+  it('switching class from grid back to dagre writes layout: dagre', () => {
+    const grid = applyStyleToContent('classDiagram\n  class A', { layoutEngine: 'grid' });
+    const back = applyStyleToContent(grid, { layoutEngine: 'dagre' });
+    expect(back).toContain("layout: 'dagre'");
+    expect(back).not.toContain("'grid'");
+  });
+
+  it('reads a legacy cose-bilkent mindmap as tree and writes tree back', () => {
+    const legacy = "---\nconfig:\n  layout: 'cose-bilkent'\n---\nmindmap\n  root((R))\n    A";
+    const options = extractStyleOptionsFromContent(legacy);
+    expect(options.layoutEngine).toBe('tree');
+    const rewritten = applyStyleToContent(legacy, { ...options, layoutEngine: 'tree' });
+    expect(rewritten).toContain("layout: 'tree'");
+    expect(rewritten).not.toContain('cose-bilkent');
+  });
+
+  it('mindmap accepts tree, tidy-tree and grid; undefined removes the key', () => {
+    for (const layout of ['tree', 'tidy-tree', 'grid'] as const) {
+      expect(applyStyleToContent('mindmap\n  root((R))\n    A', { layoutEngine: layout })).toContain(
+        `layout: '${layout}'`
+      );
+    }
+    const set = applyStyleToContent('mindmap\n  root((R))\n    A', { layoutEngine: 'tidy-tree' });
+    const cleared = applyStyleToContent(set, { layoutEngine: undefined });
+    expect(cleared).not.toContain('layout:');
+  });
+
+  it('keeps an unknown extracted layout untouched on a style edit', () => {
+    const source = "---\nconfig:\n  layout: 'cose-bilkent'\n---\nflowchart TD\n  A-->B";
+    const edited = applyStyleToContent(source, { fontSize: 18 });
+    expect(edited).toContain('cose-bilkent');
+  });
+
+  it('grid and tree are not ELK engines; ELK keeps 7 algorithms', () => {
+    expect(isElkLayoutEngine('grid')).toBe(false);
+    expect(isElkLayoutEngine('tree')).toBe(false);
+    expect(ELK_LAYOUT_ALGORITHMS).toHaveLength(7);
+  });
+});

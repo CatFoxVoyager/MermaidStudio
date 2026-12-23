@@ -7,6 +7,8 @@ import {
   isElkLayoutEngine,
   supportsElkLayout,
   supportsTidyTreeLayout,
+  supportsGridLayout,
+  normalizeLayoutEngine,
   type ThemeCoreColors,
   type MermaidTheme,
   type DiagramType,
@@ -2531,6 +2533,7 @@ export function applyStyleToContent(
     if (requestedLayout) {
       const shouldWriteLayout =
         isElkLayoutEngine(requestedLayout) ||
+        (requestedLayout === 'grid' && supportsGridLayout(diagramType)) ||
         (requestedLayout === 'dagre' && (diagramType === 'flowchart' || 'layout' in existingConfig));
       if (shouldWriteLayout && newConfig.layout !== requestedLayout) {
         newConfig.layout = requestedLayout;
@@ -2609,7 +2612,7 @@ export function applyStyleToContent(
   } else if (supportsTidyTreeLayout(diagramType)) {
     const requestedLayout = styleOptions.layoutEngine;
     if (
-      (requestedLayout === 'tidy-tree' || requestedLayout === 'cose-bilkent') &&
+      (requestedLayout === 'tree' || requestedLayout === 'tidy-tree' || requestedLayout === 'grid') &&
       newConfig.layout !== requestedLayout
     ) {
       newConfig.layout = requestedLayout;
@@ -3071,7 +3074,7 @@ export function extractStyleOptionsFromContent(
       }
 
       // Extract layout engine
-      if (config.layout) options.layoutEngine = config.layout as any;
+      if (config.layout) options.layoutEngine = normalizeLayoutEngine(String(config.layout)) as any;
     } catch (e) {
       console.warn('Failed to parse frontmatter for style extraction:', e);
     }

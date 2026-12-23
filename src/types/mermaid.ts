@@ -66,7 +66,15 @@ export const ELK_LAYOUT_ALGORITHMS: readonly ElkLayoutAlgorithm[] = [
   'elk.rectpacking',
 ] as const;
 
-export type LayoutEngine = 'dagre' | ElkLayoutAlgorithm | 'tidy-tree' | 'cose-bilkent';
+// 'cose-bilkent' stays in the union only as a legacy mindmap value read from old
+// files; normalizeLayoutEngine maps it to 'tree' and the UI no longer offers it.
+export type LayoutEngine =
+  | 'dagre'
+  | ElkLayoutAlgorithm
+  | 'tidy-tree'
+  | 'grid'
+  | 'tree'
+  | 'cose-bilkent';
 export type ElkNodePlacementStrategy = 'SIMPLE' | 'NETWORK_SIMPLEX' | 'LINEAR_SEGMENTS' | 'BRANDES_KOEPF';
 export type ElkNodePlacementAlignment = 'NONE' | 'LEFTUP' | 'LEFTDOWN' | 'RIGHTUP' | 'RIGHTDOWN' | 'BALANCED';
 export type ElkPreset = 'default' | 'legacy' | 'modelOrder' | 'depthFirst';
@@ -96,6 +104,30 @@ export function supportsElkLayout(diagramType: DiagramType): boolean {
 
 export function supportsTidyTreeLayout(diagramType: DiagramType): boolean {
   return diagramType === 'mindmap';
+}
+
+// Families whose Mermaid 13 plugin declares layoutKind 'graph' and drew different
+// geometry under layout: grid (measured, Phase 50). swimlane keeps its native
+// layout by project decision; json waits for FEAT-03 (Phase 53).
+export const GRID_CAPABLE_DIAGRAM_TYPES: ReadonlySet<DiagramType> = new Set<DiagramType>([
+  'flowchart',
+  'classDiagram',
+  'stateDiagram',
+  'erDiagram',
+  'requirementDiagram',
+  'usecaseDiagram',
+  'agentflow',
+  'architectureDiagram',
+  'mindmap',
+]);
+
+export function supportsGridLayout(diagramType: DiagramType): boolean {
+  return GRID_CAPABLE_DIAGRAM_TYPES.has(diagramType);
+}
+
+/** Read-only alias: Mermaid 13 renames the mindmap COSE-Bilkent layout to 'tree'. */
+export function normalizeLayoutEngine(layout: string): string {
+  return layout === 'cose-bilkent' ? 'tree' : layout;
 }
 
 // Base style options that apply to all diagram types
