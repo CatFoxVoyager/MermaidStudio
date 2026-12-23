@@ -1,37 +1,9 @@
-// THM-04 lock test — layout engines under mermaid 12.0.0 (Phase 23, plan 23-01, Task 2).
+// THM-04 lock test — layout engines under Mermaid 13 (Phase 23, extended in Phase 50-04).
 //
-// ─── Suite header record (i): D13 probe outcome ─────────────────────────────
-// The temporary empirical probe (src/lib/mermaid/__tests__/tmp-elk-stress-probe.test.ts —
-// created, run once, DELETED on 2026-09-13, never committed; Phase 22
-// probe-observe-delete pattern) observed, against a 4-node flowchart rendered
-// through renderDiagram in four variants:
-//
-//   RESOLVES — frontmatter `config: layout: elk.stress` rendered a non-empty
-//   sanitized SVG with geometry DISTINCT from both the `elk` (elk.layered)
-//   render and the `dagre` renders, i.e. the stress algorithm itself executed.
-//   Zero console.warn was captured during the elk.stress render — no
-//   `Layout algorithm … is not registered` fallback from
-//   getRegisteredLayoutAlgorithm (chunk-HQBA3IBE.mjs:112-126) occurred.
-//
-//   Observed probe geometry signatures (first .edgePaths path `d` +
-//   first .node `transform`; ids never compared — they differ per render):
-//     dagre (body-only == frontmatter dagre, byte-identical):
-//       edgeD=M100.5,58L95.083,62.167C89.667,66.333,78.833,74.667,73.417,82.333C68,90,68,97,68,100.5L68,104
-//       nodeTransform=translate(133, 33)
-//     elk:
-//       edgeD=M132,62L132,74.92893218813452Q132,82 124.92893218813452,82L117.40440114519882,82Q110.33333333333334,82 110.33333333333334,89.07106781186548L110.33333333333334,98
-//       nodeTransform=translate(145.33333333333331, 37)
-//     elk.stress:
-//       edgeD=M141.57739876985207,190.029493630209L143.1563190318365,189.08010748010108
-//       nodeTransform=translate(100, 215.029493630209)
-//
-//   Render-to-render determinism was established FIRST (two body-only renders
-//   produced identical signatures), which is what makes the equality
-//   discriminations below sound. Probe exit code: 0 (every variant rendered).
-//
-//   Per decision D12 the disjunction closes on RESOLVES: no degradation warning
-//   toast is built (plan 23-01 Task 3 skipped; UI-SPEC condition reads:
-//   resolve → no toast). A crash is the only failure — and none occurred.
+// Warnings are read from the engine's own result: a spy on the default mermaid
+// export's render() captures {code, message} entries, which renderDiagram drops.
+// v13 prints nothing to the console, so console checks cannot fail; an unknown
+// layout name yields LAYOUT_UNKNOWN, which is the negative control below.
 //
 // ─── Suite header record (ii): MermaidConfigModal orphan status ─────────────
 // src/components/modals/settings/MermaidConfigModal.tsx is an ORPHANED component
@@ -50,7 +22,9 @@
 // All renders go through renderDiagram — never mermaid.render directly
 // (bypassing the doInit pin + hasCustomTheme gate would prove nothing).
 import { describe, it, expect, vi } from 'vitest';
+import mermaid from 'mermaid';
 import { renderDiagram } from '../core';
+import { GRID_CAPABLE_DIAGRAM_TYPES, type DiagramType } from '@/types';
 import { parseFrontmatter } from '../codeUtils';
 import { applyStyleToContent } from '@/constants/themeDerivation';
 
@@ -115,7 +89,34 @@ function expectGeometryPresent(sig: GeometrySignature): void {
   expect(sig.nodeTransform).not.toBe('<no-node>');
 }
 
-describe('THM-04 — layout engines under mermaid 12 (Phase 23 / 23-01)', { timeout: 30000 }, () => {
+/** Render through renderDiagram and read the engine's own warning codes. Under
+ *  jsdom a CONFIG_REMOVED_KEY entry is always present: filter by code. */
+async function renderWithWarnings(
+  source: string,
+  id: string
+): Promise<{ doc: Document; codes: string[] }> {
+  const original = mermaid.render.bind(mermaid);
+  let codes: string[] = [];
+  const spy = vi
+    .spyOn(mermaid, 'render')
+    .mockImplementation(async (...args: Parameters<typeof original>) => {
+      const result = await original(...args);
+      codes = ((result as { warnings?: Array<{ code?: string }> }).warnings ?? []).map(w =>
+        String(w?.code ?? '')
+      );
+      return result;
+    });
+  try {
+    return { doc: await renderFixture(source, id), codes };
+  } finally {
+    spy.mockRestore();
+  }
+}
+
+const layoutProblems = (codes: string[]): string[] =>
+  codes.filter(code => code.endsWith('_NOT_INSTALLED') || code === 'LAYOUT_UNKNOWN');
+
+describe('THM-04 — layout engines under mermaid 13 (Phase 23 / 23-01)', { timeout: 30000 }, () => {
   // ── Group 1: non-empty render per entry (D13) ────────────────────────────
   describe('each selector entry renders a non-empty sanitized SVG', () => {
     it.each(['dagre', 'elk', 'elk.stress'] as const)(
@@ -136,22 +137,11 @@ describe('THM-04 — layout engines under mermaid 12 (Phase 23 / 23-01)', { time
       // with no fallback warning. A fallback CANNOT hide silently: mermaid's
       // last-resort is dagre (deterministic — would equal the dagre render), and
       // an elk fallback would equal the elk render. Both are discriminated below.
-      const warns: string[] = [];
-      const warnSpy = vi.spyOn(console, 'warn').mockImplementation((...args: unknown[]) => {
-        warns.push(args.map(a => String(a)).join(' '));
-      });
-      let doc: Document;
-      try {
-        doc = await renderFixture(withLayout('elk.stress'), 'thm04_stress_resolves');
-      } finally {
-        warnSpy.mockRestore();
-      }
-      // Source-grounded fallback signal (chunk-HQBA3IBE.mjs:112-126):
-      // getRegisteredLayoutAlgorithm log.warns this exact text when it falls back.
-      expect(
-        warns.filter(w => /not registered/i.test(w)),
-        'elk.stress fell back — getRegisteredLayoutAlgorithm emitted its not-registered warning'
-      ).toEqual([]);
+      const { doc, codes } = await renderWithWarnings(
+        withLayout('elk.stress'),
+        'thm04_stress_resolves'
+      );
+      expect(layoutProblems(codes), 'elk.stress produced a layout warning').toEqual([]);
 
       const stressSig = geometrySignature(doc);
       expectGeometryPresent(stressSig);
@@ -218,49 +208,52 @@ describe('THM-04 — layout engines under mermaid 12 (Phase 23 / 23-01)', { time
   });
 });
 
-describe('Phase 45 LAY-01/02/03 — 7 ELK algorithms, ELK options & lazy tidy-tree Mindmap', { timeout: 60000 }, () => {
-  const ALL_7_ELK = [
-    'elk',
-    'elk.stress',
-    'elk.force',
-    'elk.mrtree',
-    'elk.sporeOverlap',
-    'elk.box',
-    'elk.rectpacking',
-  ] as const;
+describe(
+  'Phase 45 LAY-01/02/03 — 7 ELK algorithms, ELK options & lazy tidy-tree Mindmap',
+  { timeout: 60000 },
+  () => {
+    const ALL_7_ELK = [
+      'elk',
+      'elk.stress',
+      'elk.force',
+      'elk.mrtree',
+      'elk.sporeOverlap',
+      'elk.box',
+      'elk.rectpacking',
+    ] as const;
 
-  it.each(ALL_7_ELK)('renders flowchart cleanly with ELK algorithm %s', async (algo) => {
-    const doc = await renderFixture(withLayout(algo), `p45_elk_${algo.replace('.', '_')}`);
-    expectGeometryPresent(geometrySignature(doc));
-  });
-
-  it('writes and preserves config.elk sub-options on ELK-capable classDiagram and never overrides swimlane', () => {
-    const classSrc = `classDiagram\n  Animal <|-- Dog`;
-    const styledClass = applyStyleToContent(classSrc, {
-      layoutEngine: 'elk.mrtree',
-      elkMergeEdges: true,
-      elkNodePlacementStrategy: 'NETWORK_SIMPLEX',
-      elkNodePlacementAlignment: 'LEFTUP',
-      elkPreset: 'modelOrder',
+    it.each(ALL_7_ELK)('renders flowchart cleanly with ELK algorithm %s', async algo => {
+      const doc = await renderFixture(withLayout(algo), `p45_elk_${algo.replace('.', '_')}`);
+      expectGeometryPresent(geometrySignature(doc));
     });
-    expect(styledClass).toContain("layout: 'elk.mrtree'");
-    expect(styledClass).toContain('mergeEdges: true');
-    expect(styledClass).toContain("nodePlacementStrategy: 'NETWORK_SIMPLEX'");
-    expect(styledClass).toContain("nodePlacementAlignment: 'LEFTUP'");
-    expect(styledClass).toContain("preset: 'modelOrder'");
 
-    // Swimlane must NEVER receive config.layout or config.elk
-    const swimSrc = `swimlane-beta\n  subgraph A\n    N1[Step]\n  end`;
-    const styledSwim = applyStyleToContent(swimSrc, {
-      layoutEngine: 'elk.force',
-      elkMergeEdges: true,
+    it('writes and preserves config.elk sub-options on ELK-capable classDiagram and never overrides swimlane', () => {
+      const classSrc = `classDiagram\n  Animal <|-- Dog`;
+      const styledClass = applyStyleToContent(classSrc, {
+        layoutEngine: 'elk.mrtree',
+        elkMergeEdges: true,
+        elkNodePlacementStrategy: 'NETWORK_SIMPLEX',
+        elkNodePlacementAlignment: 'LEFTUP',
+        elkPreset: 'modelOrder',
+      });
+      expect(styledClass).toContain("layout: 'elk.mrtree'");
+      expect(styledClass).toContain('mergeEdges: true');
+      expect(styledClass).toContain("nodePlacementStrategy: 'NETWORK_SIMPLEX'");
+      expect(styledClass).toContain("nodePlacementAlignment: 'LEFTUP'");
+      expect(styledClass).toContain("preset: 'modelOrder'");
+
+      // Swimlane must NEVER receive config.layout or config.elk
+      const swimSrc = `swimlane-beta\n  subgraph A\n    N1[Step]\n  end`;
+      const styledSwim = applyStyleToContent(swimSrc, {
+        layoutEngine: 'elk.force',
+        elkMergeEdges: true,
+      });
+      expect(styledSwim).not.toContain('elk.force');
+      expect(styledSwim).not.toContain('mergeEdges');
     });
-    expect(styledSwim).not.toContain('elk.force');
-    expect(styledSwim).not.toContain('mergeEdges');
-  });
 
-  it('LAY-03: renders Mindmap with lazy tidy-tree layout registered via ensureMermaidPlugins', async () => {
-    const mindmapTidy = `---
+    it('LAY-03: renders a Mindmap with tidy-tree and reports no layout warning', async () => {
+      const mindmapTidy = `---
 config:
   layout: tidy-tree
 ---
@@ -271,17 +264,96 @@ mindmap
       Leaf 2
     Branch B
       Leaf 3`;
-    const warns: string[] = [];
-    const warnSpy = vi.spyOn(console, 'warn').mockImplementation((...args: unknown[]) => {
-      warns.push(args.map(a => String(a)).join(' '));
-    });
-    try {
-      const doc = await renderFixture(mindmapTidy, 'p45_mindmap_tidy_tree');
+      const { doc, codes } = await renderWithWarnings(mindmapTidy, 'p45_mindmap_tidy_tree');
       expect(doc.querySelector('svg')).not.toBeNull();
-      expect(warns.filter(w => /tidy-tree.*not registered/i.test(w))).toEqual([]);
-    } finally {
-      warnSpy.mockRestore();
+      expect(layoutProblems(codes)).toEqual([]);
+    });
+  }
+);
+
+// ---------------------------------------------------------------------------
+// Phase 50-04 — every layout the selector offers renders on the real engine
+// ---------------------------------------------------------------------------
+const GRID_FIXTURES: Record<string, string> = {
+  flowchart: 'flowchart TD\n  A[S]-->B{C}\n  B-->D[E]\n  B-->F[G]',
+  classDiagram: 'classDiagram\n  Animal <|-- Dog\n  Animal <|-- Cat\n  Dog --> Bone',
+  stateDiagram: 'stateDiagram-v2\n  [*] --> A\n  A --> B\n  A --> C\n  B --> [*]',
+  erDiagram: 'erDiagram\n  A ||--o{ B : has\n  B ||--|{ C : owns\n  A ||--o{ C : x',
+  requirementDiagram:
+    'requirementDiagram\n  requirement r1 {\n    id: 1\n    text: t\n    risk: high\n    verifymethod: test\n  }\n  element e1 {\n    type: sim\n  }\n  e1 - satisfies -> r1',
+  usecaseDiagram: 'usecase-beta\n  actor User\n  User --> Login\n  User --> Out',
+  agentflow:
+    'agentflow-beta TB\n  flow triage["Triage"]\n    inp@{ shape: input }\n    t1@{ shape: task }\n    t2@{ shape: task }\n    inp --> t1\n    inp --> t2\n  end',
+  architectureDiagram:
+    'architecture-beta\n  service a(server)[A]\n  service b(database)[B]\n  service c(disk)[C]\n  a:R -- L:b\n  b:B -- T:c',
+  mindmap: 'mindmap\n  root((R))\n    A\n      A1\n    B',
+};
+
+const withConfigLayout = (source: string, layout: string): string =>
+  `---\nconfig:\n  layout: ${layout}\n---\n${source}`;
+
+const anyGeometry = (doc: Document): string =>
+  [...doc.querySelectorAll('.node, [data-id], g[id]')]
+    .slice(0, 12)
+    .map(el => el.getAttribute('transform') ?? '')
+    .concat([...doc.querySelectorAll('path')].slice(0, 6).map(p => p.getAttribute('d') ?? ''))
+    .join('|');
+
+describe('50-04 — every offered layout renders with no layout warning', { timeout: 120000 }, () => {
+  it.each([
+    'elk',
+    'elk.stress',
+    'elk.force',
+    'elk.mrtree',
+    'elk.sporeOverlap',
+    'elk.box',
+    'elk.rectpacking',
+  ])('flowchart with %s', async algo => {
+    const { codes } = await renderWithWarnings(
+      withLayout(algo),
+      `p50_elk_${algo.replace('.', '_')}`
+    );
+    expect(layoutProblems(codes)).toEqual([]);
+  });
+
+  it.each(['tree', 'tidy-tree'])('mindmap with %s', async layout => {
+    const { codes } = await renderWithWarnings(
+      withConfigLayout(GRID_FIXTURES.mindmap, layout),
+      `p50_mm_${layout.replace('-', '_')}`
+    );
+    expect(layoutProblems(codes)).toEqual([]);
+  });
+
+  it('the grid-capable set and the fixtures are the same nine types', () => {
+    expect([...GRID_CAPABLE_DIAGRAM_TYPES].sort()).toEqual(Object.keys(GRID_FIXTURES).sort());
+  });
+
+  it.each([...GRID_CAPABLE_DIAGRAM_TYPES] as DiagramType[])(
+    'grid on %s renders without GRID_NOT_INSTALLED and changes the geometry',
+    async type => {
+      const source = GRID_FIXTURES[type];
+      expect(source, `no fixture for ${type}`).toBeTruthy();
+      const base = await renderWithWarnings(source, `p50_base_${type}`);
+      const grid = await renderWithWarnings(withConfigLayout(source, 'grid'), `p50_grid_${type}`);
+      expect(layoutProblems(grid.codes)).toEqual([]);
+      expect(anyGeometry(grid.doc)).not.toBe(anyGeometry(base.doc));
     }
+  );
+
+  it('control: an unknown layout name yields LAYOUT_UNKNOWN', async () => {
+    const { codes } = await renderWithWarnings(withLayout('nope'), 'p50_unknown_layout');
+    expect(codes).toContain('LAYOUT_UNKNOWN');
+  });
+
+  it('tree and the legacy cose-bilkent mindmap name draw the same picture', async () => {
+    const tree = await renderWithWarnings(
+      withConfigLayout(GRID_FIXTURES.mindmap, 'tree'),
+      'p50_mm_tree_eq'
+    );
+    const legacy = await renderWithWarnings(
+      withConfigLayout(GRID_FIXTURES.mindmap, 'cose-bilkent'),
+      'p50_mm_cose_eq'
+    );
+    expect(anyGeometry(legacy.doc)).toBe(anyGeometry(tree.doc));
   });
 });
-
