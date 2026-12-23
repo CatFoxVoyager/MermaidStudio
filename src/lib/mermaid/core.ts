@@ -9,9 +9,14 @@ import { getThemeById } from '@/constants/themes';
 import { sanitizeCssValue, sanitizeMermaidSVG } from '@/utils/sanitization';
 import { ensureGoogleFontsForFamily } from '@/utils/fontInjection';
 import { detectDiagramType } from './diagramType';
-import { registerFaIconPacks } from './iconPacks';
 import { registerTidyTreeLayout } from './layoutLoaders';
+import { ensureMermaidPlugins } from './plugins';
 import type { DiagramLook, DiagramType, MermaidBuiltinTheme, MermaidTheme } from '@/types';
+
+// The html-labels plugin aliases v12's `htmlLabels` key at runtime (its config
+// fragment owns `html.labels`), but the published InitializeConfig type does not
+// surface it. Keep the alias typed locally instead of casting at the call site.
+type MermaidInitConfig = Parameters<typeof mermaid.initialize>[0] & { htmlLabels?: boolean };
 
 export type { MermaidBuiltinTheme };
 
@@ -36,6 +41,32 @@ let currentDefaultLook: DiagramLook = 'neo';
 let defaultTheme: MermaidTheme | null = null;
 let diagramTheme: MermaidTheme | null = null;
 let lastInitSignature: string | null = null;
+
+// v13 optional plugins/layouts are registered asynchronously (dynamic imports).
+// renderDiagram awaits both promises before the first render.
+let pluginsReady: Promise<void> | null = null;
+let tidyLayoutReady: Promise<void> | null = null;
+// The first post-registration initialize must bypass the signature cache so the
+// plugin config fragments (htmlLabels alias, layouts) actually apply.
+let pluginConfigApplied = false;
+
+// bindFunctions returned by mermaid.render must run after the sanitized SVG is
+// inserted into the DOM (html-labels/interaction plugins). The registry keys by
+// the root SVG id; bindRenderedSvgIn is called by the preview after insertion.
+const bindFunctionsBySvgId = new Map<string, (element: Element) => void>();
+
+export function bindRenderedSvgIn(root: ParentNode): void {
+  root.querySelectorAll<SVGSVGElement>('svg[id]').forEach((svg) => {
+    const bind = bindFunctionsBySvgId.get(svg.id);
+    if (!bind) return;
+    bindFunctionsBySvgId.delete(svg.id);
+    try {
+      bind(svg.parentElement ?? svg);
+    } catch {
+      // Best-effort: rendering and sanitisation already succeeded.
+    }
+  });
+}
 
 const YAML_EDGE_LABEL_BG_RE = /edgeLabelBackground:\s*['"]?([^'"\n]+)/;
 const INIT_EDGE_LABEL_BG_RE = /'edgeLabelBackground'\s*:\s*'([^']+)'/;
@@ -244,10 +275,11 @@ function doInit(
   maxTextSize?: number,
   force = false
 ) {
-  // Register lazy icon packs (FA6 + logos + mdi) and lazy tidy-tree layout on
-  // the single init path (PERF-01: 0 B eager boot impact; run-once guarded).
-  registerFaIconPacks(mermaid);
-  registerTidyTreeLayout(mermaid);
+  // v13 optional plugins, lazy icon packs and tidy-tree register asynchronously
+  // behind dynamic imports (PERF-01: 0 B eager boot impact; run-once guarded).
+  // renderDiagram awaits both promises before the first render.
+  pluginsReady ??= ensureMermaidPlugins(mermaid);
+  tidyLayoutReady ??= registerTidyTreeLayout(mermaid);
   const isDark = theme === 'dark';
 
   const activeTheme = diagramTheme ?? defaultTheme;
@@ -289,21 +321,21 @@ function doInit(
   }
   // When useBase is true, don't pass themeVariables (frontmatter controls theming)
 
-  mermaid.initialize({
+  const initConfig: MermaidInitConfig = {
     startOnLoad: false,
     theme: resolvedMermaidTheme,
-    layout: 'dagre', // v11-default pin — v12 would default 7 diagram types to ELK
-    look: effectiveLook,
+    layout: 'dagre', // v11-default pin — kept valid in v13 (probe: no warning)
     darkMode: isDark,
     htmlLabels: true,
-    maxTextSize: resolvedMaxTextSize,
+    limits: { maxSourceLength: resolvedMaxTextSize },
     fontFamily: 'Inter, system-ui, -apple-system, BlinkMacSystemFont, sans-serif',
     fontSize: 14,
     flowchart: { curve: 'basis', padding: 20, useMaxWidth: false, wrappingWidth: 200 }, // v11-default pin — v12 lowers wrappingWidth to 120, freezing node width so bigger fonts grow node height instead of width
     sequence: { useMaxWidth: true, actorMargin: 50 },
     swimlane: { layout: 'swimlane' },
     ...(themeVars && { themeVariables: themeVars }),
-  });
+  };
+  mermaid.initialize(initConfig);
   lastInitSignature = initSignature;
 }
 
@@ -458,7 +490,22 @@ export async function renderDiagram(
     ensureGoogleFontsForFamily(customFontFamily);
   }
   const requiredMaxTextSize = Math.max(LIMITS.MAX_DIAGRAM_SIZE, trimmed.length + 1024);
-  doInit(currentTheme, hasCustomTheme, currentMermaidTheme, diagramType, requiredMaxTextSize);
+  // v13 plugin registration must precede initialize(): plugin config fragments
+  // (the htmlLabels alias, layouts) only merge into a config set after the
+  // plugin is registered.
+  pluginsReady ??= ensureMermaidPlugins(mermaid);
+  tidyLayoutReady ??= registerTidyTreeLayout(mermaid);
+  await pluginsReady;
+  await tidyLayoutReady;
+  doInit(
+    currentTheme,
+    hasCustomTheme,
+    currentMermaidTheme,
+    diagramType,
+    requiredMaxTextSize,
+    !pluginConfigApplied
+  );
+  pluginConfigApplied = true;
 
   const safeId = id.replace(/[^a-zA-Z0-9_]/g, '_');
   const sandbox =
@@ -476,9 +523,11 @@ export async function renderDiagram(
     // dies with "got LINK" (critique iter-9 P1 — the stored seed shipped
     // with 18 leading spaces). Trim is render-only; the stored content and
     // the code pane keep their original bytes.
-    let { svg } = sandbox
+    const renderResult = sandbox
       ? await mermaid.render(safeId, trimmed, sandbox)
       : await mermaid.render(safeId, trimmed);
+    let { svg } = renderResult;
+    const { bindFunctions } = renderResult;
 
     // Mermaid 12.3 insertLookDefs appends `<svg:stop>` inside `<linearGradient>`
     // for Neo look gradients, which HTML5 / DOMPurify strips unless normalized to `<stop>`.
@@ -503,6 +552,9 @@ export async function renderDiagram(
       svg = injectAutoStepBadges(svg, currentTheme === 'dark');
     }
 
+    if (bindFunctions) {
+      bindFunctionsBySvgId.set(safeId, bindFunctions);
+    }
     return { svg, error: null };
   } catch (e) {
     // mermaid 12 leaves BOTH the error svg ({safeId}) and its d-prefixed container
@@ -517,11 +569,33 @@ export async function renderDiagram(
     const container = document.getElementById(`d${safeId}`);
     if (container) container.remove();
 
-    const originalError = e instanceof Error ? e.message : String(e);
+    // v13 MermaidError carries a single-line shortMessage on top of the
+    // multi-line formatted `message` code frame; prefer the concise form.
+    const conciseError =
+      e instanceof Error
+        ? 'shortMessage' in e && typeof e.shortMessage === 'string'
+          ? e.shortMessage
+          : e.message
+        : String(e);
+    // v13 MermaidError exposes line/column as structured fields while the
+    // concise message often omits them; append the position so the editor
+    // offset logic below keeps working (and the UI shows a line number).
+    const errorLine =
+      e instanceof Error && 'line' in e && typeof e.line === 'number' ? e.line : null;
+    const errorLineSuffix =
+      errorLine !== null && trimmed.startsWith('---')
+        ? `(line ${errorLine} (absolute))`
+        : `(line ${errorLine})`;
+    const originalError =
+      errorLine !== null && !/(?:line|Line)\s*:?\s*\d+/.test(conciseError)
+        ? `${conciseError} ${errorLineSuffix}`
+        : conciseError;
     
     // Adjust line numbers if frontmatter is present
     // Mermaid often starts counting lines after the frontmatter block
-    if (trimmed.startsWith('---')) {
+    // v13 structured `line` values are already absolute (1-based in the source);
+    // only legacy message-embedded line numbers need the frontmatter offset.
+    if (errorLine === null && trimmed.startsWith('---')) {
       const lines = content.split('\n');
       let frontmatterEndLine = -1;
       let dashCount = 0;

@@ -1,47 +1,37 @@
 /**
- * Lazy layout loaders for Mermaid 12.3 (`@mermaid-js/layout-tidy-tree`).
+ * Lazy tidy-tree registration for Mermaid 13 (`@mermaid-js/layout-tidy-tree`).
  *
- * PERF-01 contract (locked by src/__tests__/bundlePerf.test.ts):
- * - `@mermaid-js/layout-tidy-tree` reaches the browser ONLY through the
- *   dynamic `import()` inside the loader closure — zero static imports exist
- *   anywhere in `src/`.
- * - `vite.config.ts` places a dedicated `layout-tidy-tree` lazy chunk group
- *   ahead of `vendor`, and `vendor` explicitly excludes
- *   `@mermaid-js/layout-tidy-tree` and `non-layered-tidy-tree-layout` so
- *   0 B ride the eager boot graph.
+ * v13 replaced the v12 `registerLayoutLoaders` loader-definition contract with
+ * `registerPlugins([...loaders, extension])`; the package default-exports its
+ * loader array and additionally exports `tidyTreeExtension`.
+ *
+ * PERF-01 contract: the package is reached only through the dynamic import
+ * below — no static import exists anywhere in `src/`.
  */
 import type mermaid from 'mermaid';
-import type { LayoutLoaderDefinition } from 'mermaid';
 
-type LoadedLayoutAlgorithm = Awaited<ReturnType<LayoutLoaderDefinition['loader']>>;
+type MermaidLike = Pick<typeof mermaid, 'registerPlugins'>;
+type PluginEntries = Parameters<MermaidLike['registerPlugins']>[0];
 
-export const TIDY_TREE_LAYOUT_LOADERS: readonly LayoutLoaderDefinition[] = [
-  {
-    name: 'tidy-tree',
-    algorithm: 'tidy-tree',
-    loader: async (): Promise<LoadedLayoutAlgorithm> => {
-      const mod = await import('@mermaid-js/layout-tidy-tree');
-      const firstDef = mod.default?.[0];
-      if (!firstDef || typeof firstDef.loader !== 'function') {
-        throw new Error('Failed to load @mermaid-js/layout-tidy-tree loader definition');
-      }
-      return firstDef.loader();
-    },
-  },
-];
+let registration: Promise<void> | null = null;
 
-let registered = false;
-
-/**
- * Register the lazy tidy-tree layout loader on a mermaid-like instance.
- * Idempotent: repeat calls (multiple doInit / HMR) are no-ops.
- */
-export function registerTidyTreeLayout(
-  mermaidLike: Pick<typeof mermaid, 'registerLayoutLoaders'>,
-): void {
-  if (registered) {
-    return;
+export function registerTidyTreeLayout(mermaidLike: MermaidLike): Promise<void> {
+  if (!registration) {
+    registration = (async () => {
+      const module = await import('@mermaid-js/layout-tidy-tree');
+      // Runtime shape verified by the Phase 48 spike (array + extension object);
+      // the cast reconciles that literal with mermaid's internal entry type.
+      const plugins = [
+        ...(module.default ?? []),
+        ...(module.tidyTreeExtension ? [module.tidyTreeExtension] : []),
+      ] as unknown as PluginEntries;
+      await mermaidLike.registerPlugins(plugins);
+    })();
   }
-  registered = true;
-  mermaidLike.registerLayoutLoaders([...TIDY_TREE_LAYOUT_LOADERS]);
+  return registration;
+}
+
+/** Test-only: reset the session registration cache. */
+export function __resetTidyTreeLayoutForTests(): void {
+  registration = null;
 }

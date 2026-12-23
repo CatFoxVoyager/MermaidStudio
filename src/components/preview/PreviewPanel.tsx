@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState, useCallback, useMemo } from 'react';
 import { ZoomIn, ZoomOut, Maximize2, RefreshCw, AlertTriangle, Copy, Check, Download, Scan, Group, Hand } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { renderDiagram, detectDiagramType } from '@/lib/mermaid/core';
+import { renderDiagram, detectDiagramType, bindRenderedSvgIn } from '@/lib/mermaid/core';
 import { FOCUS_RING_CLASSES } from '@/components/shared/touchTargets';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { extractThemeIdFromContent } from '@/constants/themeDerivation';
@@ -904,6 +904,9 @@ function PreviewPanelInner({ content, diagramKey, theme, themeId, onChange, onEx
       // post-processing pipeline only mutates attributes via DOM APIs — it
       // cannot introduce markup. shadowCSS values are escaped above.
       shadowRoot.innerHTML = `<style>${shadowCSS}</style><style id="mermaid-centering-fix">${SHADOW_CENTERING_CSS}</style><div class="mermaid">${processedSvg}</div>`;
+      // v13 html-labels/interaction plugins materialize their bindings only
+      // after the sanitized SVG is in the DOM (RenderResult.bindFunctions).
+      bindRenderedSvgIn(shadowRoot);
       // innerHTML was just set with a `.mermaid` div, so the container exists.
       svgContainer = shadowRoot.querySelector('.mermaid')!;
       svgElement = svgContainer.querySelector('svg');

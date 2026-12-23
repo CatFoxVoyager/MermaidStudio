@@ -5,6 +5,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { renderDiagram, initMermaid, detectDiagramType } from '../core';
 import mermaid from 'mermaid';
+import type { RenderResult } from 'mermaid';
 import DOMPurify from 'dompurify';
 import { validateDiagramContent } from '@/utils/validation';
 
@@ -330,20 +331,31 @@ flowchart TD
       // installed 12.0.0 with a browser harness (default cap: viewBox grows
       // 466x128 -> 466x371 from 16px to 30px font; wrappingWidth 400+:
       // width follows the font). Same v11-default pin as layout/look above.
-      initMermaid('light');
-      expect(mermaid.mermaidAPI.getConfig().flowchart?.wrappingWidth).toBe(200);
+      const initSpy = vi.spyOn(mermaid, 'initialize');
+      try {
+        initMermaid('dark');
+        initMermaid('light');
+        const config = initSpy.mock.calls.at(-1)?.[0];
+        expect(config?.flowchart?.wrappingWidth).toBe(200);
+      } finally {
+        initSpy.mockRestore();
+      }
     });
 
-    it('activates the v12 neo look while keeping the dagre layout pin', () => {
-      // The Phase-21 migration pinned look:'classic' so v11 diagrams rendered
-      // unchanged on mermaid 12. Deliberately flipped to 'neo' (redux-color
-      // styling) afterwards — every diagram re-renders with the new visual
-      // default; revert-safe (set back to 'classic' restores the old look).
-      // layout:'dagre' stays pinned: ELK would change node placement, a
-      // separate risk from the look flip.
-      initMermaid('light');
-      expect(mermaid.mermaidAPI.getConfig().look).toBe('neo');
-      expect(mermaid.mermaidAPI.getConfig().layout).toBe('dagre');
+    it('keeps the dagre layout pin (v13 removed the look key)', () => {
+      // v13 ignores `look` (LOOK_REMOVED) and takes geometry from the theme;
+      // Phase 51 owns the look → theme mapping. The dagre pin remains.
+      const initSpy = vi.spyOn(mermaid, 'initialize');
+      try {
+        initMermaid('dark');
+        initMermaid('light');
+        const config = initSpy.mock.calls.at(-1)?.[0];
+        expect(config).toBeDefined();
+        expect(config?.layout).toBe('dagre');
+        expect(config && 'look' in config).toBe(false);
+      } finally {
+        initSpy.mockRestore();
+      }
     });
   });
 
@@ -453,7 +465,7 @@ describe('PIPE-04 D8 — frontmatter error lines (mermaid 12 lock)', { timeout: 
     // Anti-vacuous precondition: mermaid itself parsed and failed —
     // validateDiagramContent must not have rejected the fixture first.
     expect(error).not.toBeNull();
-    expect(error).toContain('Lexical error');
+    expect(error).toContain('Unexpected character');
 
     // D8 lock (KEEP decision): raw v12 reports body-relative "line 3";
     // the app offset (frontmatterEndLine = 5) yields the line the user
@@ -466,7 +478,7 @@ describe('PIPE-04 D8 — frontmatter error lines (mermaid 12 lock)', { timeout: 
 
     // Anti-vacuous precondition: mermaid actually failed.
     expect(error).not.toBeNull();
-    expect(error).toContain('Lexical error');
+    expect(error).toContain('Unexpected character');
 
     // The offset logic is gated on content starting with --- and must not
     // fire without frontmatter: the raw body-relative reference survives
@@ -481,7 +493,7 @@ describe('PIPE-04 D8 — frontmatter error lines (mermaid 12 lock)', { timeout: 
     // Anti-vacuous precondition: mermaid's sequence parser actually failed
     // (its raw v12 message form is "Parse error on line N", not "Lexical error").
     expect(error).not.toBeNull();
-    expect(error).toContain('Parse error');
+    expect(error).toContain('Expected an arrow');
 
     // OBSERVED on mermaid 12.0.0, 2026-09-13 (probe run during Plan 22-01
     // Task 3): the sequence parser's raw error carries a body-relative line
@@ -506,20 +518,21 @@ describe('PIPE-04 D9/D10 — temp-element non-remnance (mermaid 12 lock)', { tim
   // call-sites by construction (enumerated in 22-RESEARCH.md Verified
   // Codebase Facts).
 
-  it('raw mermaid.render failure leaves BOTH temp elements in the document (negative control)', async () => {
-    // Install the app's full mermaid config (dagre/classic pins) before the
-    // raw library render, so the control reproduces the app's exact setup.
+  it('raw mermaid.render failure throws WITHOUT leaving temp elements (v13 contract)', async () => {
+    // Install the app's full mermaid config (dagre pins) before the raw library
+    // render, so the control reproduces the app's exact setup.
     initMermaid('light');
 
     // The raw render must actually fail (premise of the control).
     await expect(mermaid.render('raw_fail_probe', BODY_ONLY)).rejects.toThrow();
 
-    // mermaid 12 does NOT self-clean failed renders: the error svg and its
-    // d-prefixed container div both remain in the document.
-    expect(document.getElementById('raw_fail_probe')).not.toBeNull();
-    expect(document.getElementById('draw_fail_probe')).not.toBeNull();
+    // mermaid 13's render() never draws the error image into the page; it only
+    // throws. The v12 residue contract (error svg + d-prefixed container) is
+    // therefore obsolete — the negative control now proves the new contract.
+    expect(document.getElementById('raw_fail_probe')).toBeNull();
+    expect(document.getElementById('draw_fail_probe')).toBeNull();
 
-    // Clean up so the control cannot pollute the rest of the suite.
+    // Defensive cleanup in case a future version regresses.
     document.getElementById('raw_fail_probe')?.remove();
     document.getElementById('draw_fail_probe')?.remove();
   });
@@ -530,7 +543,7 @@ describe('PIPE-04 D9/D10 — temp-element non-remnance (mermaid 12 lock)', { tim
 
     // Anti-vacuous precondition: mermaid actually failed.
     expect(error).not.toBeNull();
-    expect(error).toContain('Lexical error');
+    expect(error).toContain('Unexpected character');
 
     // Zero residue for BOTH id forms: the svg (pre-existing removal) and the
     // d-prefixed container div (cleanup extension).
@@ -543,7 +556,7 @@ describe('PIPE-04 D9/D10 — temp-element non-remnance (mermaid 12 lock)', { tim
 
     // Anti-vacuous precondition: mermaid actually failed.
     expect(error).not.toBeNull();
-    expect(error).toContain('Lexical error');
+    expect(error).toContain('Unexpected character');
 
     // Zero residue for BOTH id forms of the computed export id.
     expect(document.querySelectorAll(`#${id}, #d${id}`).length).toBe(0);
@@ -553,10 +566,13 @@ describe('PIPE-04 D9/D10 — temp-element non-remnance (mermaid 12 lock)', { tim
   it('mounts mermaid.render inside a counter-zoomed .mermaid-render-sandbox and cleans it up', async () => {
     let observedContainer: HTMLElement | undefined;
     let wasConnected = false;
-    const spy = vi.spyOn(mermaid, 'render').mockImplementation(async (_id, _text, container) => {
-      observedContainer = container as HTMLElement | undefined;
+    const spy = vi.spyOn(mermaid, 'render').mockImplementation(async (_id, _text, containerOrOptions) => {
+      const container = containerOrOptions instanceof HTMLElement ? containerOrOptions : undefined;
+      observedContainer = container;
       wasConnected = Boolean(container?.isConnected);
-      return { svg: '<svg viewBox="0 0 100 50"></svg>', diagramType: 'flowchart-v2' };
+      // Mock omits v13's optional RenderResult fields; the test only reads svg.
+      const result = { svg: '<svg viewBox="0 0 100 50"></svg>', diagramType: 'flowchart-v2' };
+      return result as RenderResult;
     });
 
     try {
@@ -667,12 +683,16 @@ linkStyle 0 stroke:#996500,color:#c99732,stroke-width:1.8px;`;
       const unstyledLabel = labels.find(l => l.textContent?.includes('Unstyled'));
       expect(styledLabel).toBeDefined();
       expect(unstyledLabel).toBeDefined();
-      // Styled label must keep Mermaid's color:#c99732 (not forced to #ffffff)
-      const styledSpan = styledLabel!.querySelector('span, p') as HTMLElement | null;
-      expect(styledSpan?.style.color).not.toBe('rgb(255, 255, 255)');
-      // Unstyled label gets #ffffff contrast against #111111 background
-      const unstyledSpan = unstyledLabel!.querySelector('span, p') as HTMLElement | null;
-      expect(unstyledSpan?.style.color).toBe('rgb(255, 255, 255)');
+      // v13 SVG labels carry the color on <text fill>; the v12 html-label span
+      // path is absent under jsdom (htmlLabels plugin gated, see plugins.ts).
+      const styledText = styledLabel!.querySelector('text');
+      expect((styledText?.getAttribute('fill') ?? '').toLowerCase()).not.toBe('#ffffff');
+      // Unstyled label gets the contrast fill against #111111: v13 may emit the
+      // literal #ffffff or the theme's --_fel variable (Phase 52 owns the full
+      // CSS-variable post-processing contract).
+      const unstyledText = unstyledLabel!.querySelector('text');
+      const unstyledFill = (unstyledText?.getAttribute('fill') ?? '').toLowerCase();
+      expect(unstyledFill === '#ffffff' || unstyledFill.startsWith('var(--')).toBe(true);
     } finally {
       document.getElementById(id)?.remove();
       document.getElementById(`d${id}`)?.remove();
@@ -684,10 +704,16 @@ describe('swimlane native layout preservation (41-01 DIAG-03)', { timeout: 30000
   const GETBBOX_JSDOM_LIMITATION = /\bgetBBox\b[^\n]*\bnot a function\b/;
 
   it('pins swimlane.layout to swimlane alongside global layout:dagre and renders swimlane-beta cleanly', async () => {
-    initMermaid('light');
-    const cfg = mermaid.mermaidAPI.getConfig();
-    expect(cfg.layout).toBe('dagre');
-    expect(cfg.swimlane?.layout).toBe('swimlane');
+    const initSpy = vi.spyOn(mermaid, 'initialize');
+    try {
+      initMermaid('dark');
+      initMermaid('light');
+      const cfg = initSpy.mock.calls.at(-1)?.[0];
+      expect(cfg?.layout).toBe('dagre');
+      expect(cfg?.swimlane?.layout).toBe('swimlane');
+    } finally {
+      initSpy.mockRestore();
+    }
 
     const content = `swimlane-beta
   subgraph Intake

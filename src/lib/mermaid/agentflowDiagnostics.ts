@@ -257,7 +257,19 @@ export async function collectAgentflowDiagnostics(code: string): Promise<Agentfl
 
   try {
     const { default: mermaid } = await import('mermaid');
-    const diagram = await mermaid.mermaidAPI.getDiagramFromText(trimmed);
+    // v13 removed `mermaidAPI` (and `getDiagramFromText`). The agentflow
+    // semantic model now lives behind the deferred language-service adoption;
+    // probe the legacy surface so the editor degrades to no diagnostics instead
+    // of crashing when the API is absent.
+    const legacyApi = (
+      mermaid as unknown as {
+        mermaidAPI?: { getDiagramFromText?: (text: string) => Promise<unknown> };
+      }
+    ).mermaidAPI;
+    if (typeof legacyApi?.getDiagramFromText !== 'function') {
+      return [];
+    }
+    const diagram = await legacyApi.getDiagramFromText(trimmed);
     const db = (diagram as { db?: AgentflowDBLike })?.db;
     if (!db) return [];
 

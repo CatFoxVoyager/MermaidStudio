@@ -16,12 +16,12 @@
  * The test will fail until every copy agrees — browsers hard-block
  * SRI-mismatched scripts, so a stale hash silently breaks pasted embeds.
  */
-export const MERMAID_CDN_VERSION = '12.4.1';
+export const MERMAID_CDN_VERSION = '13.0.0';
 
 export const MERMAID_CDN_URL = `https://cdn.jsdelivr.net/npm/mermaid@${MERMAID_CDN_VERSION}/dist/mermaid.min.js`;
 
 export const MERMAID_CDN_SRI =
-  'sha384-z0cuOi4jvuyyFKlaE/uufTDT1IuX+FasUgwIYWcQpTQbzihEruzZs4waB7YMxREO';
+  'sha384-TxQHtmX41zT7+Usuq2Lc2q3Scx8O5jnvSSzQp9Gc4i6ikEsihcZ8gi3eLehP3b5F';
 
 const MERMAID_CDN_BUMP_NOTE =
   '<!-- version tag and integrity hash must be bumped together manually — exact pin, hash valid only for this exact version -->';

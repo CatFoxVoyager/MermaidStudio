@@ -189,16 +189,12 @@ export const SWEEP_FIXTURES: Record<SweepFixtureKey, SweepFixture> = {
   web:R -- L:mobile`,
   },
   zenuml: {
-    // D2 classification: documented pre-existing acceptance — zenuml is
-    // ABSENT from the entire mermaid 12.0.0 dist (case-insensitive package
-    // search: zero hits) and @mermaid-js/mermaid-zenuml was never a
-    // dependency pre-flip (bf3658e^ package.json audit), so the app union
-    // entry errors version-independently. Full evidence in
-    // tests/goldens/README.md (Phase 24 sweep record).
+    // v13 bundles `@mermaid-js/diagram-zenuml`, so the cell rendered for the
+    // first time when the engine flipped (Phase 49). The v12 expectedError
+    // classification is retired; the sweep now asserts a real non-empty render.
     type: 'zenuml',
     content: `zenuml
   Alice->Bob: Hello`,
-    expectedError: true,
   },
   blockDiagram: {
     type: 'blockDiagram',
