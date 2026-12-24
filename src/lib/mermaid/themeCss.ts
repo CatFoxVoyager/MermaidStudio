@@ -203,29 +203,236 @@ export function normalizeRenderInput(
   };
 }
 
+const EXACT_ROOT_SELECTOR_RE =
+  /^(?::root|html|body|svg)((?:::[A-Za-z-]+|:[A-Za-z-]+)(?:\([^()]*\))?)*$/;
+const SAFE_DATA_TOKEN_RE = /(?:^|[^a-z0-9_-])data\s*:/i;
+
+/** True when the text carries a NUL or a control character other than tab/LF/CR. */
+function hasControlChar(text: string): boolean {
+  for (let i = 0; i < text.length; i++) {
+    const code = text.charCodeAt(i);
+    if (code === 9 || code === 10 || code === 13) continue;
+    if (code < 32 || code === 127) return true;
+  }
+  return false;
+}
+
+function skipString(text: string, start: number): number {
+  const quote = text[start];
+  let i = start + 1;
+  while (i < text.length) {
+    if (text[i] === '\\') {
+      i += 2;
+      continue;
+    }
+    if (text[i] === quote) return i + 1;
+    i++;
+  }
+  return text.length;
+}
+
+function findMatchingBrace(text: string, openIndex: number): number {
+  let depth = 0;
+  let i = openIndex;
+  while (i < text.length) {
+    const ch = text[i];
+    if (ch === '"' || ch === "'") {
+      i = skipString(text, i);
+      continue;
+    }
+    if (ch === '/' && text[i + 1] === '*') {
+      const end = text.indexOf('*/', i + 2);
+      if (end === -1) return -1;
+      i = end + 2;
+      continue;
+    }
+    if (ch === '{') {
+      depth++;
+    } else if (ch === '}') {
+      depth--;
+      if (depth === 0) return i;
+    }
+    i++;
+  }
+  return -1;
+}
+
+function hasUnsafeDeclaration(body: string): boolean {
+  const lower = body.toLowerCase();
+  if (/expression\s*\(/i.test(lower)) return true;
+  if (/(?:^|[^a-z0-9_-])javascript\s*:/i.test(lower)) return true;
+  if (/(?:^|[^a-z0-9_-])vbscript\s*:/i.test(lower)) return true;
+  if (/(?:^|[^a-z0-9_-])behavior\s*:/i.test(lower)) return true;
+  if (/-moz-binding/.test(lower)) return true;
+  if (SAFE_DATA_TOKEN_RE.test(lower)) return true;
+
+  const urlRe = /url\s*\(/gi;
+  let match: RegExpExecArray | null;
+  while ((match = urlRe.exec(body)) !== null) {
+    const start = match.index + match[0].length;
+    const close = body.indexOf(')', start);
+    if (close === -1) return true;
+    let inner = body.slice(start, close).trim();
+    if (
+      inner.length >= 2 &&
+      ((inner.startsWith('"') && inner.endsWith('"')) ||
+        (inner.startsWith("'") && inner.endsWith("'")))
+    ) {
+      inner = inner.slice(1, -1).trim();
+    }
+    if (!inner.startsWith('#')) return true;
+    urlRe.lastIndex = close + 1;
+  }
+  return false;
+}
+
+function splitSelectorList(selectorList: string): string[] {
+  const parts: string[] = [];
+  let current = '';
+  let parens = 0;
+  let brackets = 0;
+  let quote: string | null = null;
+  for (let i = 0; i < selectorList.length; i++) {
+    const ch = selectorList[i];
+    if (quote) {
+      current += ch;
+      if (ch === '\\' && i + 1 < selectorList.length) {
+        current += selectorList[++i];
+        continue;
+      }
+      if (ch === quote) quote = null;
+      continue;
+    }
+    if (ch === '"' || ch === "'") {
+      quote = ch;
+      current += ch;
+      continue;
+    }
+    if (ch === '(') parens++;
+    else if (ch === ')') parens = Math.max(0, parens - 1);
+    else if (ch === '[') brackets++;
+    else if (ch === ']') brackets = Math.max(0, brackets - 1);
+    if (ch === ',' && parens === 0 && brackets === 0) {
+      parts.push(current);
+      current = '';
+      continue;
+    }
+    current += ch;
+  }
+  parts.push(current);
+  return parts.map(part => part.trim()).filter(Boolean);
+}
+
+function scopeSingleSelector(selector: string, rootSelector: string): string {
+  const trimmed = selector.trim();
+  const rootMatch = trimmed.match(EXACT_ROOT_SELECTOR_RE);
+  if (rootMatch) return `${rootSelector}${rootMatch[1] ?? ''}`;
+  return `${rootSelector} ${trimmed}`;
+}
+
+function scopeSelectorList(selectorList: string, rootSelector: string): string {
+  return splitSelectorList(selectorList)
+    .map(selector => scopeSingleSelector(selector, rootSelector))
+    .join(', ');
+}
+
+function scanCssRules(text: string, rootSelector: string): string[] | null {
+  const rules: string[] = [];
+  const length = text.length;
+  let i = 0;
+
+  while (i < length) {
+    while (i < length && /\s/.test(text[i])) i++;
+    if (i >= length) break;
+    if (text[i] === '}') return null;
+    if (text[i] === '/' && text[i + 1] === '*') {
+      const end = text.indexOf('*/', i + 2);
+      if (end === -1) return null;
+      i = end + 2;
+      continue;
+    }
+
+    if (text[i] === '@') {
+      const start = i;
+      let j = i;
+      while (j < length && text[j] !== '{' && text[j] !== ';' && text[j] !== '}') {
+        if (text[j] === '"' || text[j] === "'") {
+          j = skipString(text, j);
+          continue;
+        }
+        if (text[j] === '/' && text[j + 1] === '*') {
+          const end = text.indexOf('*/', j + 2);
+          if (end === -1) return null;
+          j = end + 2;
+          continue;
+        }
+        j++;
+      }
+      if (j >= length || text[j] === '}') return null;
+      const prelude = text.slice(start, j).trim();
+      if (text[j] === ';') {
+        // Statement at-rules (@import, @charset, @namespace, ...) are dropped.
+        i = j + 1;
+        continue;
+      }
+      const close = findMatchingBrace(text, j);
+      if (close === -1) return null;
+      const body = text.slice(j + 1, close);
+      i = close + 1;
+      if (/^@media\b/i.test(prelude)) {
+        const inner = scanCssRules(body, rootSelector);
+        if (inner === null) return null;
+        if (inner.length > 0) {
+          rules.push(`${prelude} { ${inner.join(' ')} }`);
+        }
+      }
+      // Every at-rule other than @media is dropped with its block.
+      continue;
+    }
+
+    let j = i;
+    while (j < length && text[j] !== '{' && text[j] !== '}') {
+      if (text[j] === '"' || text[j] === "'") {
+        j = skipString(text, j);
+        continue;
+      }
+      if (text[j] === '/' && text[j + 1] === '*') {
+        const end = text.indexOf('*/', j + 2);
+        if (end === -1) return null;
+        j = end + 2;
+        continue;
+      }
+      j++;
+    }
+    if (j >= length || text[j] === '}') return null;
+    const prelude = text.slice(i, j).trim();
+    const close = findMatchingBrace(text, j);
+    if (close === -1) return null;
+    const body = text.slice(j + 1, close).trim();
+    i = close + 1;
+    if (!prelude) continue;
+    if (hasUnsafeDeclaration(body)) continue;
+    const scoped = scopeSelectorList(prelude, rootSelector);
+    if (!scoped) continue;
+    rules.push(`${scoped} { ${body} }`);
+  }
+
+  return rules;
+}
+
 /**
  * Sanitize authored CSS and scope every selector to the SVG root id.
- * Rejects the whole block when it contains a less-than character.
+ * Deterministic scanner over the accepted subset: plain rule blocks and
+ * `@media` blocks (recursively scoped). Rejects the whole block on `<` or a
+ * control character, drops unsafe declarations/at-rules and unbalanced input.
  */
 export function sanitizeThemeCss(css: string, svgId: string): string {
   if (!css) return '';
   if (css.includes('<')) return '';
+  if (hasControlChar(css)) return '';
   const rootSelector = svgId ? `#${sanitizeCssValue(svgId)}` : 'svg';
-  const rules: string[] = [];
-  const ruleRe = /([^{}]+)\{([^{}]*)\}/g;
-  let match: RegExpExecArray | null;
-  while ((match = ruleRe.exec(css)) !== null) {
-    const rawSelector = match[1].trim();
-    const body = match[2].trim();
-    if (!rawSelector) continue;
-    const scopedSelectors = rawSelector
-      .split(',')
-      .map(selector => selector.trim())
-      .filter(Boolean)
-      .map(selector => `${rootSelector} ${selector}`);
-    if (scopedSelectors.length === 0) continue;
-    rules.push(`${scopedSelectors.join(', ')} { ${body} }`);
-  }
+  const rules = scanCssRules(css, rootSelector);
+  if (rules === null || rules.length === 0) return '';
   return rules.join('\n');
 }
 

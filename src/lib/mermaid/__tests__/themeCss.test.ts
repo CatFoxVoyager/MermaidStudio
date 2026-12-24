@@ -4,6 +4,7 @@ import type { RenderResult } from 'mermaid';
 import { normalizeRenderInput, sanitizeThemeCss, injectScopedThemeCss } from '../themeCss';
 import { renderDiagram, initMermaid } from '../core';
 import { applyStyleToContent } from '@/constants/themeDerivation';
+import { sanitizeSVG } from '@/utils/sanitization';
 
 const FLOWCHART_BODY = `flowchart TD
   A[Start] --> B[End]`;
@@ -206,5 +207,167 @@ ${FLOWCHART_BODY}`;
     expect(error).toBeNull();
     expect(svg).not.toBe('');
     expect(svg).not.toContain('data-theme-css');
+  });
+
+  it('keeps a :root custom-property rule scoped to the SVG root id in the final string', async () => {
+    const content = `---
+themeCSS: ':root { --mermaid-primaryColor: #ff6b6b; }'
+---
+${FLOWCHART_BODY}`;
+    const { svg, error } = await renderDiagram(content, 'theme_css_custom_prop');
+    expect(error).toBeNull();
+    const styleText = styleTextFromSvg(svg);
+    expect(styleText).not.toBeNull();
+    expect(styleText).toMatch(/#\S+ \{ --mermaid-primaryColor: #ff6b6b; \}/);
+    expect(styleText).not.toContain(':root');
+  });
+});
+
+describe('sanitizeThemeCss — allowlist, XSS vectors and scoping safety', () => {
+  it('rejects a less-than character in a declaration (breakout guard)', () => {
+    expect(
+      sanitizeThemeCss(".a { fill: red; x: '<img src=x onerror=alert(1)>'; }", 'root')
+    ).toBe('');
+  });
+
+  it('rejects a closing style tag in lower and upper case', () => {
+    expect(sanitizeThemeCss('.a { fill: red; } </style><b>x</b>', 'root')).toBe('');
+    expect(sanitizeThemeCss('.a { fill: red; } </STYLE><b>x</b>', 'root')).toBe('');
+  });
+
+  it('rejects a script tag', () => {
+    expect(sanitizeThemeCss('.a { fill: red; } <script>alert(1)</script>', 'root')).toBe('');
+  });
+
+  it('rejects NUL and control characters but allows tabs and newlines', () => {
+    expect(sanitizeThemeCss('.a { fill: red; }\u0000', 'root')).toBe('');
+    expect(sanitizeThemeCss('.a { fill: red; }\u0007', 'root')).toBe('');
+    expect(sanitizeThemeCss('.a {\n\tfill: red;\n}', 'root')).toContain('#root .a');
+  });
+
+  it('drops an @import statement and keeps the surrounding valid rule', () => {
+    const out = sanitizeThemeCss(
+      ".ok { fill: red; }\n@import url('https://evil.example/x.css');",
+      'root'
+    );
+    expect(out).not.toContain('@import');
+    expect(out).toContain('#root .ok');
+  });
+
+  it('drops @charset', () => {
+    const out = sanitizeThemeCss('.ok { fill: red; }\n@charset "utf-8";', 'root');
+    expect(out).not.toContain('@charset');
+    expect(out).toContain('#root .ok');
+  });
+
+  it('drops @namespace', () => {
+    const out = sanitizeThemeCss('.ok { fill: red; }\n@namespace svg url(http://www.w3.org/2000/svg);', 'root');
+    expect(out).not.toContain('@namespace');
+    expect(out).toContain('#root .ok');
+  });
+
+  it('drops @font-face block', () => {
+    const out = sanitizeThemeCss(
+      '.ok { fill: red; }\n@font-face { font-family: x; src: url(https://evil.example/f.woff); }',
+      'root'
+    );
+    expect(out).not.toContain('@font-face');
+    expect(out).toContain('#root .ok');
+  });
+
+  it('drops @page block', () => {
+    const out = sanitizeThemeCss('.ok { fill: red; }\n@page { margin: 1cm; }', 'root');
+    expect(out).not.toContain('@page');
+    expect(out).toContain('#root .ok');
+  });
+
+  it('drops @keyframes block', () => {
+    const out = sanitizeThemeCss(
+      '.ok { fill: red; }\n@keyframes spin { from { opacity: 0; } to { opacity: 1; } }',
+      'root'
+    );
+    expect(out).not.toContain('@keyframes');
+    expect(out).toContain('#root .ok');
+  });
+
+  it('drops a rule with an external url()', () => {
+    expect(sanitizeThemeCss('.a { background: url(https://evil.example/x.png); }', 'root')).toBe('');
+    expect(sanitizeThemeCss('.a { background: url("https://evil.example/x.png"); }', 'root')).toBe('');
+  });
+
+  it('drops a rule with a data url', () => {
+    expect(sanitizeThemeCss('.a { background: url(data:image/png;base64,AAA); }', 'root')).toBe('');
+    expect(sanitizeThemeCss('.a { background-image: data:image/png;base64,AAA; }', 'root')).toBe('');
+  });
+
+  it('drops a rule with expression(), javascript:, vbscript:, behavior: or -moz-binding', () => {
+    expect(sanitizeThemeCss('.a { width: expression(alert(1)); }', 'root')).toBe('');
+    expect(sanitizeThemeCss('.a { background: url(javascript:alert(1)); }', 'root')).toBe('');
+    expect(sanitizeThemeCss('.a { background: url(vbscript:msgbox(1)); }', 'root')).toBe('');
+    expect(sanitizeThemeCss('.a { behavior: url(#default#time2); }', 'root')).toBe('');
+    expect(sanitizeThemeCss('.a { -moz-binding: url(http://evil.example/x.xml#x); }', 'root')).toBe('');
+  });
+
+  it('returns an empty string when braces are unbalanced', () => {
+    expect(sanitizeThemeCss('.a { fill: red;', 'root')).toBe('');
+    expect(sanitizeThemeCss('.a { fill: red; }}', 'root')).toBe('');
+    expect(sanitizeThemeCss('@media (max-width: 600px) { .a { fill: red; }', 'root')).toBe('');
+  });
+
+  it('rewrites :root, html, body and svg selectors to the root id (with optional pseudo suffix)', () => {
+    expect(sanitizeThemeCss(':root { fill: red; }', 'root')).toBe('#root { fill: red; }');
+    expect(sanitizeThemeCss('html { fill: red; }', 'root')).toBe('#root { fill: red; }');
+    expect(sanitizeThemeCss('body { display: none; }', 'root')).toBe('#root { display: none; }');
+    expect(sanitizeThemeCss('svg { fill: red; }', 'root')).toBe('#root { fill: red; }');
+    expect(sanitizeThemeCss('body:hover { fill: red; }', 'root')).toBe('#root:hover { fill: red; }');
+  });
+
+  it('scopes a body rule so it cannot escape into the host document', () => {
+    const out = sanitizeThemeCss('body { display: none; }', 'root');
+    expect(out).not.toMatch(/(^|[,\s])body\b/);
+    expect(out).toContain('#root');
+  });
+
+  it('scopes comma-separated selectors and descendant selectors', () => {
+    expect(sanitizeThemeCss('.a, .b { fill: red; }', 'root')).toBe(
+      '#root .a, #root .b { fill: red; }'
+    );
+    expect(sanitizeThemeCss('.a > .b { fill: red; }', 'root')).toBe(
+      '#root .a > .b { fill: red; }'
+    );
+  });
+
+  it('scopes rules nested inside @media blocks', () => {
+    const out = sanitizeThemeCss('@media (max-width: 600px) { .a { fill: red; } }', 'root');
+    expect(out).toContain('@media (max-width: 600px)');
+    expect(out).toContain('#root .a { fill: red; }');
+    expect(out.match(/\.a \{/g)).toHaveLength(1);
+    expect(out).not.toContain('{ .a {');
+  });
+
+  it('keeps a url(#fragment) reference', () => {
+    const out = sanitizeThemeCss('.a { fill: url(#grad); }', 'root');
+    expect(out).toContain('#root .a { fill: url(#grad); }');
+  });
+
+  it('keeps a custom property rule scoped to the root id', () => {
+    const out = sanitizeThemeCss(':root { --mermaid-primaryColor: #ff6b6b; }', 'root');
+    expect(out).toBe('#root { --mermaid-primaryColor: #ff6b6b; }');
+  });
+
+  it('survives a second sanitizeSVG pass (thumbnail path) with no raw less-than in the style text', () => {
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" id="root1"><rect/></svg>';
+    const injected = injectScopedThemeCss(svg, '.a { fill: red; }');
+    const again = sanitizeSVG(injected);
+    expect(again).toContain('data-theme-css');
+    expect(again).toContain('#root1 .a');
+    const styleText = styleTextFromSvg(again);
+    expect(styleText).not.toBeNull();
+    expect(styleText).not.toContain('<');
+  });
+
+  it('returns the SVG unchanged when every authored rule is dropped', () => {
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" id="root1"><rect/></svg>';
+    expect(injectScopedThemeCss(svg, '.a { background: url(https://evil.example/x.png); }')).toBe(svg);
   });
 });
