@@ -16,6 +16,7 @@ describe('theme i18n parity', () => {
     expect(enKeys).toEqual(
       expect.arrayContaining([
         'themeDefault',
+        'fontFamilyThemeDefault',
         'look',
         'lookHandDrawn',
         'handDrawnSeed',
@@ -61,5 +62,13 @@ describe('theme i18n parity', () => {
     expect(frSection.lookHandDrawn).toContain('é');
     expect(frSection.themeCSS).toContain('é');
     expect(frSection.wardleyHandDrawnUnsupported).toContain('é');
+  });
+
+  it('labels the Theme default font option in en and fr', () => {
+    const enSection = (en as unknown as Record<string, Record<string, string>>).advancedStyle;
+    const frSection = (fr as unknown as Record<string, Record<string, string>>).advancedStyle;
+
+    expect(enSection.fontFamilyThemeDefault).toBe('Theme default');
+    expect(frSection.fontFamilyThemeDefault).toBe('Par défaut du thème');
   });
 });

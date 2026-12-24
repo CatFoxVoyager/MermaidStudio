@@ -41,6 +41,8 @@ vi.mock('react-i18next', () => ({
         'advancedStyle.swimlaneLineHopsOff': 'Off',
         'advancedStyle.swimlaneAutoOrder': 'Auto-order lanes',
         // Phase 44/51 THM-02/03/04 controls (v13 copy).
+        'advancedStyle.fontFamily': 'Font Family',
+        'advancedStyle.fontFamilyThemeDefault': 'Theme default',
         'advancedStyle.designTheme': 'Design Theme',
         'advancedStyle.themeDefault': 'Default ({{theme}})',
         'advancedStyle.themeCustomVars': 'Custom (themeVariables)',
@@ -312,6 +314,43 @@ describe('AdvancedStylePanel Swimlane config (41-01 DIAG-03)', () => {
 describe('AdvancedStylePanel Phase 44/51 THM-02/03/04 controls', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+  });
+
+  it('offers a Theme default font option that clears an authored fontFamily', () => {
+    const contentWithFont = `---
+config:
+  themeVariables:
+    fontFamily: 'Inter, system-ui, sans-serif'
+---
+flowchart TD
+    A[Start] --> B[End]
+`;
+    const { onContentChange } = renderPanel(contentWithFont);
+
+    const fontSelect = screen.getByLabelText('Font Family') as HTMLSelectElement;
+    expect(fontSelect.value).toBe('Inter, system-ui, sans-serif');
+    expect(fontSelect.options[0].value).toBe('');
+    expect(fontSelect.options[0].textContent).toBe('Theme default');
+
+    fireEvent.change(fontSelect, { target: { value: '' } });
+    const applied = lastAppliedContent(onContentChange);
+    expect(applied).not.toContain('fontFamily');
+    expect(applied).not.toContain('themeVariables');
+    expect(fontSelect.value).toBe('');
+  });
+
+  it('shows Theme default when no font is authored and writes Inter on explicit selection', () => {
+    const { onContentChange } = renderPanel(FLOWCHART_CONTENT);
+
+    const fontSelect = screen.getByLabelText('Font Family') as HTMLSelectElement;
+    expect(fontSelect.value).toBe('');
+    expect(fontSelect.options[0].textContent).toBe('Theme default');
+
+    fireEvent.change(fontSelect, { target: { value: 'Inter, system-ui, sans-serif' } });
+    expect(lastAppliedContent(onContentChange)).toContain(
+      "fontFamily: 'Inter, system-ui, sans-serif'"
+    );
+    expect(fontSelect.value).toBe('Inter, system-ui, sans-serif');
   });
 
   it('renders a Hand-Drawn toggle with aria-pressed instead of Neo and Classic buttons', () => {

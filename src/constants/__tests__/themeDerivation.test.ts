@@ -462,6 +462,71 @@ graph TD
       expect(result).not.toContain("primaryColor:");
       expect(result).not.toContain("background:");
     });
+
+    // THM-05 / 51-04: Theme default font selection clears an authored
+    // themeVariables.fontFamily from stored content (no font key remains, so
+    // the v13 theme spec drives typography again).
+    it('clears an authored themeVariables.fontFamily and drops an empty themeVariables block', () => {
+      const content = `---
+config:
+  themeVariables:
+    fontFamily: 'Inter, system-ui, sans-serif'
+---
+flowchart TD
+    A[Start] --> B[End]
+`;
+
+      const result = applyStyleToContent(content, { fontFamily: undefined });
+
+      expect(result).not.toContain('fontFamily');
+      expect(result).not.toContain('themeVariables');
+      expect(extractStyleOptionsFromContent(result).fontFamily).toBeUndefined();
+    });
+
+    it('treats an empty fontFamily string as clearing the authored font family', () => {
+      const content = `---
+config:
+  themeVariables:
+    fontFamily: 'Inter, system-ui, sans-serif'
+---
+flowchart TD
+    A[Start] --> B[End]
+`;
+
+      const result = applyStyleToContent(content, { fontFamily: '' });
+
+      expect(result).not.toContain('fontFamily');
+      expect(result).not.toContain('themeVariables');
+      expect(extractStyleOptionsFromContent(result).fontFamily).toBeUndefined();
+    });
+
+    it('clears only fontFamily and keeps sibling themeVariables keys', () => {
+      const content = `---
+config:
+  themeVariables:
+    fontFamily: 'Inter, system-ui, sans-serif'
+    primaryColor: '#ff6b6b'
+---
+flowchart TD
+    A[Start] --> B[End]
+`;
+
+      const result = applyStyleToContent(content, { fontFamily: undefined });
+
+      expect(result).not.toContain('fontFamily');
+      expect(result).toContain("primaryColor: '#ff6b6b'");
+      const extracted = extractStyleOptionsFromContent(result);
+      expect(extracted.fontFamily).toBeUndefined();
+      expect(extracted.primaryColor).toBe('#ff6b6b');
+    });
+
+    it('returns content unchanged when clearing a fontFamily that was never authored', () => {
+      const content = `flowchart TD
+    A[Start] --> B[End]
+`;
+
+      expect(applyStyleToContent(content, { fontFamily: undefined })).toBe(content);
+    });
   });
 
   // 40-03 EDGE-04: the flowchart config block grows stepDuration and

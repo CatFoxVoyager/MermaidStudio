@@ -2,12 +2,13 @@
  * Tests for Mermaid core with SVG sanitization and input validation
  */
 
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { renderDiagram, initMermaid, detectDiagramType, setDiagramTheme } from '../core';
 import mermaid from 'mermaid';
 import type { RenderResult } from 'mermaid';
 import DOMPurify from 'dompurify';
 import { validateDiagramContent } from '@/utils/validation';
+import { getThemeById } from '@/constants/themes';
 
 // Shared error-path fixtures (PIPE-04).
 //
@@ -355,6 +356,38 @@ flowchart TD
         expect(config && 'look' in config).toBe(false);
       } finally {
         initSpy.mockRestore();
+      }
+    });
+
+    it('does not force global fontFamily or fontSize so v13 theme fonts resolve', () => {
+      const initSpy = vi.spyOn(mermaid, 'initialize');
+      try {
+        initMermaid('dark');
+        initMermaid('light');
+        const config = initSpy.mock.calls.at(-1)?.[0];
+        expect(config).toBeDefined();
+        expect(config && 'fontFamily' in config).toBe(false);
+        expect(config && 'fontSize' in config).toBe(false);
+        expect(config?.flowchart?.wrappingWidth).toBe(200);
+        expect(config?.layout).toBe('dagre');
+      } finally {
+        initSpy.mockRestore();
+      }
+    });
+
+    it('still passes derived themeVariables when a custom theme is active', () => {
+      const sunset = getThemeById('sunset');
+      if (!sunset) throw new Error('sunset theme missing');
+      const initSpy = vi.spyOn(mermaid, 'initialize');
+      try {
+        initMermaid('light', undefined, sunset);
+        const config = initSpy.mock.calls.at(-1)?.[0];
+        expect(config?.themeVariables).toBeDefined();
+        expect(config && 'fontFamily' in config).toBe(false);
+        expect(config && 'fontSize' in config).toBe(false);
+      } finally {
+        initSpy.mockRestore();
+        initMermaid('light', undefined, null);
       }
     });
   });
@@ -924,5 +957,73 @@ describe('swimlane native layout preservation (41-01 DIAG-03)', { timeout: 30000
       document.getElementById(id)?.remove();
       document.getElementById(`d${id}`)?.remove();
     }
+  });
+});
+
+describe('v13 theme-driven fonts and explicit font selection (51-04)', { timeout: 30000 }, () => {
+  const rootStyle = (svg: string): string => {
+    const doc = new DOMParser().parseFromString(svg, 'image/svg+xml');
+    return doc.querySelector('svg')?.getAttribute('style') ?? '';
+  };
+
+  beforeEach(() => {
+    initMermaid('light', 'base', null);
+  });
+
+  it('resolves classic theme fonts and 16px size from the v13 theme spec', async () => {
+    const content = `---
+config:
+  theme: 'classic'
+---
+flowchart TD
+  A[Start] --> B[End]`;
+    const { svg, error } = await renderDiagram(content, 'font_theme_classic');
+    expect(error).toBeNull();
+    const style = rootStyle(svg);
+    expect(style).toContain('--_ff:var(--mermaid-fontFamily,Arimo');
+    expect(style).toContain('--_fs:var(--mermaid-fontSize,16px)');
+  });
+
+  it('resolves the redux-color Recursive stack and 14px size', async () => {
+    const content = `---
+config:
+  theme: 'redux-color'
+---
+flowchart TD
+  A[Start] --> B[End]`;
+    const { svg, error } = await renderDiagram(content, 'font_theme_redux_color');
+    expect(error).toBeNull();
+    const style = rootStyle(svg);
+    expect(style).toContain('--_ff:var(--mermaid-fontFamily,"Recursive Variable", Recursive');
+    expect(style).toContain('--_fs:var(--mermaid-fontSize,14px)');
+  });
+
+  it('resolves the default Arimo stack and 14px size', async () => {
+    const content = `---
+config:
+  theme: 'default'
+---
+flowchart TD
+  A[Start] --> B[End]`;
+    const { svg, error } = await renderDiagram(content, 'font_theme_default');
+    expect(error).toBeNull();
+    const style = rootStyle(svg);
+    expect(style).toContain('--_ff:var(--mermaid-fontFamily,Arimo');
+    expect(style).toContain('--_fs:var(--mermaid-fontSize,14px)');
+  });
+
+  it('keeps an explicit Inter themeVariables fontFamily through the custom font style', async () => {
+    const content = `---
+config:
+  theme: base
+  themeVariables:
+    fontFamily: 'Inter, system-ui, sans-serif'
+---
+flowchart TD
+  A[Start] --> B[End]`;
+    const { svg, error } = await renderDiagram(content, 'font_theme_explicit_inter');
+    expect(error).toBeNull();
+    expect(svg).toContain('data-custom-font');
+    expect(svg).toMatch(/font-family:\s*Inter, system-ui, sans-serif/);
   });
 });
