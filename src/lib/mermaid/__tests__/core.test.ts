@@ -1027,3 +1027,97 @@ flowchart TD
     expect(svg).toMatch(/font-family:\s*Inter, system-ui, sans-serif/);
   });
 });
+
+describe('v13 hand-drawn seed and gradient observables (51-05)', { timeout: 30000 }, () => {
+  const pathDs = (svg: string) =>
+    Array.from(new DOMParser().parseFromString(svg, 'text/html').querySelectorAll('path')).map(
+      path => path.getAttribute('d') ?? ''
+    );
+
+  beforeEach(() => {
+    initMermaid('light', 'base', null);
+  });
+
+  it('exposes handDrawnSeed only while hand-drawn is active and keeps seed output deterministic', async () => {
+    const initSpy = vi.spyOn(mermaid, 'initialize');
+    const configOf = () =>
+      (initSpy.mock.calls.at(-1)?.[0] ?? {}) as Record<string, unknown>;
+    try {
+      const handContent = (seed: number) => `---
+config:
+  handDrawn: true
+  handDrawnSeed: ${seed}
+---
+flowchart TD
+  A --> B`;
+
+      const first = await renderDiagram(handContent(7), 'seed_obs_a');
+      expect(first.error).toBeNull();
+      expect(configOf().handDrawn).toBe(true);
+      expect(configOf().handDrawnSeed).toBe(7);
+
+      const second = await renderDiagram(handContent(7), 'seed_obs_a');
+      expect(second.error).toBeNull();
+      // Same seed and id reproduce an identical normalized SVG.
+      expect(second.svg).toBe(first.svg);
+
+      const other = await renderDiagram(handContent(8), 'seed_obs_a');
+      expect(other.error).toBeNull();
+      expect(configOf().handDrawnSeed).toBe(8);
+      expect(pathDs(other.svg)).not.toEqual(pathDs(first.svg));
+
+      const handNoSeed = await renderDiagram(
+        `---\nconfig:\n  handDrawn: true\n---\nflowchart TD\n  A --> B`,
+        'seed_obs_no_seed'
+      );
+      expect(handNoSeed.error).toBeNull();
+      expect(configOf().handDrawn).toBe(true);
+      expect('handDrawnSeed' in configOf()).toBe(false);
+
+      const plain = await renderDiagram('flowchart TD\n  A --> B', 'seed_obs_plain');
+      expect(plain.error).toBeNull();
+      expect('handDrawn' in configOf()).toBe(false);
+      expect('handDrawnSeed' in configOf()).toBe(false);
+    } finally {
+      initSpy.mockRestore();
+    }
+  });
+
+  it('honors useGradient true/false on default and classic renders', async () => {
+    const gradientContent = (theme: 'default' | 'classic', useGradient: boolean) => `---
+config:
+  theme: ${theme}
+  themeVariables:
+    useGradient: ${useGradient}
+---
+flowchart TD
+  A[Start] --> B{Check}
+  B --> C[End]`;
+
+    for (const theme of ['default', 'classic'] as const) {
+      const on = await renderDiagram(gradientContent(theme, true), `gradient_${theme}_on`);
+      expect(on.error, `${theme} useGradient=true render`).toBeNull();
+      const onDoc = new DOMParser().parseFromString(on.svg, 'image/svg+xml');
+      expect(
+        onDoc.querySelectorAll('linearGradient').length,
+        `${theme}: useGradient=true must emit a gradient definition`
+      ).toBeGreaterThan(0);
+      expect(
+        (on.svg.match(/url\(#/g) ?? []).length,
+        `${theme}: useGradient=true must reference the gradient`
+      ).toBeGreaterThan(0);
+
+      const off = await renderDiagram(gradientContent(theme, false), `gradient_${theme}_off`);
+      expect(off.error, `${theme} useGradient=false render`).toBeNull();
+      const offDoc = new DOMParser().parseFromString(off.svg, 'image/svg+xml');
+      expect(
+        offDoc.querySelectorAll('linearGradient').length,
+        `${theme}: useGradient=false must not emit a gradient definition`
+      ).toBe(0);
+      expect(
+        (off.svg.match(/url\(#/g) ?? []).length,
+        `${theme}: useGradient=false must not reference a gradient`
+      ).toBe(0);
+    }
+  });
+});
