@@ -335,9 +335,14 @@ function doInit(
     theme: resolvedMermaidTheme,
     layout: 'dagre', // v11-default pin — kept valid in v13 (probe: no warning)
     darkMode: isDark,
-    // The app supports image shapes (`img` nodes, media oracles); v13 gates
-    // <img> labels behind this flag and sanitises the SVG after render.
-    imageLabels: true,
+    // SAN-02 (52-03): strict is the only security level the app ever passes;
+    // diagram text cannot override integrator-only options (linkSchemes).
+    securityLevel: 'strict',
+    linkSchemes: ['http', 'https', 'mailto'],
+    // SAN-03 (52-03): imageLabels is off by default — markdown/HTML image
+    // labels do not load. `img` shape nodes still emit their own <image>
+    // element from their explicit data URI, so image shapes keep working.
+    imageLabels: false,
     limits: { maxSourceLength: resolvedMaxTextSize },
     // v13 theme specs own the default font family and size (Arimo stack for
     // classic/indigo/neo, Recursive for redux; 16px classic family vs 14px).

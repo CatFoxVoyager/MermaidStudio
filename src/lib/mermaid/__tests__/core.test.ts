@@ -1271,3 +1271,33 @@ flowchart TD
     }
   });
 });
+
+describe('mermaid initialize security config (52-03 SAN-02)', { timeout: 30000 }, () => {
+  it('passes securityLevel strict, imageLabels false and linkSchemes to initialize, never loose', async () => {
+    const initSpy = vi.spyOn(mermaid, 'initialize');
+    try {
+      initMermaid('light');
+      initSpy.mockClear();
+      // A native dark theme changes the init signature, so renderDiagram calls
+      // doInit -> mermaid.initialize again inside the spy window.
+      const { error } = await renderDiagram(
+        'flowchart TD\n  A --> B',
+        'security_config_render',
+        'mermaid-dark'
+      );
+      expect(error).toBeNull();
+      expect(initSpy).toHaveBeenCalled();
+      for (const call of initSpy.mock.calls) {
+        const config = call[0] as unknown as Record<string, unknown>;
+        expect(config.securityLevel).toBe('strict');
+        expect(config.securityLevel).not.toBe('loose');
+        expect(config.imageLabels).toBe(false);
+        expect(config.linkSchemes).toEqual(['http', 'https', 'mailto']);
+      }
+    } finally {
+      initSpy.mockRestore();
+      setDiagramTheme(null);
+      initMermaid('light');
+    }
+  });
+});

@@ -227,6 +227,69 @@ function installImageHrefAllowlist(): void {
 
 installImageHrefAllowlist();
 
+// ---------------------------------------------------------------------------
+// <a> href / xlink:href protocol allowlist (SAN-02 / T-52-14)
+//
+// DOMPurify's default ALLOWED_URI_REGEXP admits tel:, sms:, callto:, cid: and
+// xmpp: as "safe" schemes, so anchors carrying them survive the app sanitizer
+// even though mermaid 13 core only emits http, https, mailto and relative
+// links. The app is the last barrier, so it mirrors that contract: http://,
+// https://, mailto: (case-insensitive) and relative references only. Anything
+// else — tel:, sms:, javascript:, data:, vbscript:, file:, protocol-relative
+// `//host` — is removed. ASCII control characters (the browser URL parser
+// strips tab/LF/CR, so `java\tscript:` is a live bypass) and angle brackets or
+// backslashes (`/\host` is parsed as protocol-relative) fail closed.
+// Like the media hook, registration is instance-global and guarded so HMR or
+// a re-executed module cannot register twice.
+// ---------------------------------------------------------------------------
+
+const ANCHOR_HREF_ATTRS: readonly string[] = ['href', 'xlink:href'];
+const ALLOWED_ANCHOR_URL = /^(?:https?:\/\/|mailto:)/i;
+const ANCHOR_SCHEME_PREFIX = /^[a-z][a-z0-9+.-]*:/i;
+
+// ASCII control characters (browsers strip tab/LF/CR from URLs, so
+// `java\tscript:` is a live bypass), angle brackets and backslashes (`/\host`
+// is parsed as protocol-relative). A char-code loop avoids a control-character
+// regex literal (oxlint no-control-regex).
+function hasUnsafeAnchorChars(href: string): boolean {
+  for (let i = 0; i < href.length; i++) {
+    const code = href.charCodeAt(i);
+    if (code <= 0x1f || code === 0x7f) return true;
+    if (code === 0x3c || code === 0x3e || code === 0x5c) return true;
+  }
+  return false;
+}
+
+function isAllowedAnchorHref(value: string): boolean {
+  const href = value.trim();
+  if (href === '') return true;
+  if (hasUnsafeAnchorChars(href)) return false;
+  if (ALLOWED_ANCHOR_URL.test(href)) return true;
+  if (href.startsWith('//')) return false;
+  return !ANCHOR_SCHEME_PREFIX.test(href);
+}
+
+let anchorHrefHookInstalled = false;
+
+function installAnchorHrefAllowlist(): void {
+  if (anchorHrefHookInstalled) return;
+  anchorHrefHookInstalled = true;
+  DOMPurify.addHook('afterSanitizeAttributes', node => {
+    const el = node as Element;
+    const tagName = el.tagName;
+    if (!tagName || tagName.toLowerCase() !== 'a') return;
+    for (const attr of Array.from(el.attributes)) {
+      const name = attr.name.toLowerCase();
+      if (!ANCHOR_HREF_ATTRS.includes(name)) continue;
+      if (!isAllowedAnchorHref(attr.value)) {
+        el.removeAttribute(attr.name);
+      }
+    }
+  });
+}
+
+installAnchorHrefAllowlist();
+
 // FORBID_TAGS/FORBID_ATTR must be plain string[] arrays: DOMPurify's
 // _resolveSetOption falls back to an empty set for any non-array value, so
 // non-array shapes would silently disable the forbid lists. The html

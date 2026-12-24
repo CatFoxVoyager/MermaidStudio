@@ -540,4 +540,86 @@ describe('sanitizeMermaidSVG', () => {
       expect(out).not.toContain('alert(');
     });
   });
+
+  // SAN-02 (52-03): DOMPurify's default scheme allowlist admits tel:, sms:,
+  // callto:, cid: and xmpp:. The app anchor hook narrows `<a>` to http, https,
+  // mailto and relative references on every sanitize path.
+  describe('anchor href protocol allowlist (SAN-02, 52-03)', () => {
+    const htmlAnchor = (href: string) =>
+      `<svg><foreignObject><div><a href="${href}">link</a></div></foreignObject></svg>`;
+    const svgAnchor = (href: string, attr = 'href') =>
+      `<svg><a ${attr}="${href}"><text>link</text></a></svg>`;
+
+    describe('keeps allowed href and xlink:href values', () => {
+      it.each([
+        ['https://example.com/page', 'https://example.com/page'],
+        ['http://example.com/page', 'http://example.com/page'],
+        ['mailto:user@example.com', 'mailto:user@example.com'],
+        ['#section', '#section'],
+        ['/docs/page', '/docs/page'],
+        ['./page', './page'],
+        ['../parent/page', '../parent/page'],
+      ])('keeps %s on an HTML anchor', href => {
+        const out = sanitizeMermaidSVG(htmlAnchor(href));
+        expect(out).toContain(`href="${href}"`);
+      });
+
+      it('keeps https and relative xlink:href on an SVG anchor', () => {
+        const https = sanitizeMermaidSVG(
+          '<svg><a xlink:href="https://example.com/x"><text>l</text></a></svg>'
+        );
+        expect(https).toContain('https://example.com/x');
+        const rel = sanitizeMermaidSVG(svgAnchor('/docs/page', 'xlink:href'));
+        expect(rel).toContain('/docs/page');
+      });
+    });
+
+    describe('strips disallowed schemes and obfuscated values', () => {
+      it.each([
+        ['tel:123456', 'tel:'],
+        ['sms:+123456', 'sms:'],
+        ['//evil.example/path', '//evil.example'],
+        ['\\evil.example\\path', 'evil.example'],
+        ['javascript:alert(1)', 'javascript'],
+        ['data:text/html;base64,PGI+aGk8L2I+', 'data:text/html'],
+        ['vbscript:msgbox(1)', 'vbscript'],
+        ['file:///etc/passwd', 'file:'],
+        ['&#116;el:123456', 'tel:'],
+        ['java&#x09;script:alert(1)', 'script:alert'],
+        ['&#9;tel:123456', 'tel:'],
+        ['tel:&#10;123456', 'tel:'],
+      ])('strips %s on an HTML anchor', (href, forbidden) => {
+        const out = sanitizeMermaidSVG(htmlAnchor(href));
+        expect(out).not.toContain(forbidden);
+      });
+
+      it.each([
+        ['tel:123456', 'tel:'],
+        ['sms:+123456', 'sms:'],
+        ['//evil.example/path', 'evil.example'],
+        ['\\evil.example\\path', 'evil.example'],
+        ['javascript:alert(1)', 'javascript'],
+        ['&#116;el:123456', 'tel:'],
+        ['java&#x09;script:alert(1)', 'script:alert'],
+      ])('strips %s on an SVG anchor', (href, forbidden) => {
+        const out = sanitizeMermaidSVG(svgAnchor(href));
+        expect(out).not.toContain(forbidden);
+      });
+
+      it('strips disallowed schemes on the bare sanitizeSVG path too', () => {
+        const out = sanitizeSVG('<a href="tel:123">call</a>');
+        expect(out).toContain('<a');
+        expect(out).not.toContain('tel:');
+      });
+    });
+
+    it('leaves the media carrier allowlist unchanged alongside the anchor hook', () => {
+      const png = 'data:image/png;base64,iVBORw0KGgo=';
+      const out = sanitizeMermaidSVG(
+        `<svg><image href="${png}" width="10" height="10"/><a href="tel:123"><text>l</text></a></svg>`
+      );
+      expect(out).toContain(png);
+      expect(out).not.toContain('tel:');
+    });
+  });
 });
