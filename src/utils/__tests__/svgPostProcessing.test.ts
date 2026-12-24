@@ -633,6 +633,41 @@ describe('v13 node labels, font resolution and multi-line tspans', () => {
     expect(tspans).toHaveLength(2);
     expect(tspans[0].getAttribute('y')).toBe('-3.92');
     expect(tspans[1].getAttribute('y')).toBe('14.48');
+    // Absolute tspan y values keep their alphabetic-baseline meaning: the parent
+    // must not gain dominant-baseline="central" (which would shift the block).
+    const text = doc.querySelector('.node text');
+    expect(text?.getAttribute('dominant-baseline')).toBeNull();
+  });
+
+  it('keeps real mermaid 13 multi-line node labels off dominant-baseline="central"', async () => {
+    const { initMermaid, renderDiagram } = await import('@/lib/mermaid/core');
+    initMermaid('light', 'base', null);
+    const id = 'p52_wr02_multiline';
+    const { svg, error } = await renderDiagram(
+      'flowchart TD\n  A["Line1<br/>Line2<br/>Line3"]',
+      id
+    );
+    try {
+      if (error && !error.includes('getBBox')) {
+        throw new Error(`Unexpected render error: ${error}`);
+      }
+      expect(svg).not.toBe('');
+      const sourceDoc = new DOMParser().parseFromString(svg, 'image/svg+xml');
+      const sourceYs = Array.from(
+        sourceDoc.querySelectorAll('g.node[data-id="A"] text tspan')
+      ).map(t => t.getAttribute('y'));
+      expect(sourceYs).toHaveLength(3);
+
+      const doc = new DOMParser().parseFromString(fixDiagramLabels(svg), 'image/svg+xml');
+      const text = doc.querySelector('g.node[data-id="A"] text');
+      expect(text?.getAttribute('dominant-baseline')).toBeNull();
+      expect(Array.from(text?.querySelectorAll('tspan') ?? []).map(t => t.getAttribute('y'))).toEqual(
+        sourceYs
+      );
+    } finally {
+      document.getElementById(id)?.remove();
+      document.getElementById(`d${id}`)?.remove();
+    }
   });
 
   it('centers a v13 node label that has no g.label wrapper', () => {

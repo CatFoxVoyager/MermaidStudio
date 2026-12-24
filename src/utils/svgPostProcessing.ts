@@ -843,16 +843,24 @@ function fixNodeLabels(svg: SVGSVGElement, fontFamily: string): boolean {
     const isMultiline = hasPositionedTspans(text);
 
     // Center the label within the shape bounding box (v13 has no g.label wrapper).
+    // Positioned multi-line v13 text carries absolute tspan y values; a parent
+    // dominant-baseline="central" is inherited and reinterpreted by every tspan,
+    // shifting the whole block down. Only single-line text gets the centering pair.
     const gLabel = node.querySelector('g.label');
     if (gLabel || !hasForeignObject) {
       if (!hasForeignObject) {
-        const center = getShapeCenter(shape);
-        if (center) {
-          text.setAttribute('x', String(center.x));
-          text.setAttribute('y', String(center.y));
-          text.setAttribute('text-anchor', 'middle');
-          text.setAttribute('dominant-baseline', 'central');
-          if (gLabel) gLabel.removeAttribute('transform');
+        if (!isMultiline) {
+          const center = getShapeCenter(shape);
+          if (center) {
+            text.setAttribute('x', String(center.x));
+            text.setAttribute('y', String(center.y));
+            text.setAttribute('text-anchor', 'middle');
+            text.setAttribute('dominant-baseline', 'central');
+            if (gLabel) gLabel.removeAttribute('transform');
+            changed = true;
+          }
+        } else if (gLabel) {
+          gLabel.removeAttribute('transform');
           changed = true;
         }
       } else if (gLabel) {
