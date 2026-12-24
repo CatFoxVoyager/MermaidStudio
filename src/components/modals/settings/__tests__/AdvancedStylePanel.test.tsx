@@ -9,6 +9,13 @@ import { AdvancedStylePanel } from '../AdvancedStylePanel';
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
     t: (key: string, fallbackOrOpts?: unknown) => {
+      const opts =
+        typeof fallbackOrOpts === 'object' && fallbackOrOpts !== null
+          ? (fallbackOrOpts as Record<string, unknown>)
+          : undefined;
+      if (key === 'advancedStyle.themeDefault' && opts?.theme) {
+        return `Default (${String(opts.theme)})`;
+      }
       const map: Record<string, string> = {
         // The 13 curve pill labels (40-01 key table, EN copy).
         'advancedStyle.curveSmooth': 'Smooth',
@@ -33,21 +40,19 @@ vi.mock('react-i18next', () => ({
         'advancedStyle.swimlaneLineHopsGap': 'Gap',
         'advancedStyle.swimlaneLineHopsOff': 'Off',
         'advancedStyle.swimlaneAutoOrder': 'Auto-order lanes',
-        // Phase 44 THM-02/03/04 controls.
+        // Phase 44/51 THM-02/03/04 controls (v13 copy).
         'advancedStyle.designTheme': 'Design Theme',
-        'advancedStyle.themeDefault': 'Default (redux-color)',
+        'advancedStyle.themeDefault': 'Default ({{theme}})',
         'advancedStyle.themeCustomVars': 'Custom (themeVariables)',
         'advancedStyle.look': 'Visual Look',
-        'advancedStyle.lookNeo': 'Neo',
-        'advancedStyle.lookClassic': 'Classic',
         'advancedStyle.lookHandDrawn': 'Hand-Drawn',
         'advancedStyle.handDrawnSeed': 'Hand-Drawn Seed',
         'advancedStyle.useRecursiveFont': 'Use Recursive font',
         'advancedStyle.wardleyHandDrawnUnsupported': 'Mermaid Wardley maps do not support the Hand-Drawn look.',
-        'advancedStyle.useGradient': 'Neo Gradients',
+        'advancedStyle.useGradient': 'Gradients',
         'advancedStyle.stepNumbers': 'Show step numbers',
-        'advancedStyle.themeCSS': 'Custom CSS (themeCSS)',
-        'advancedStyle.themeCSSPlaceholder': '.edge-step-badge { fill: #2563eb; }',
+        'advancedStyle.themeCSS': 'Custom CSS',
+        'advancedStyle.themeCSSPlaceholder': ':root { --mermaid-primaryColor: #2563eb; }\n.node rect { rx: 8px; }',
       };
       return map[key] ?? (typeof fallbackOrOpts === 'string' ? fallbackOrOpts : key);
     },
@@ -89,14 +94,18 @@ const CURVE_LABELS_IN_ORDER = [
   'Rounded',
 ];
 
-const renderPanel = (currentContent: string, onContentChange = vi.fn()) => {
+const renderPanel = (
+  currentContent: string,
+  onContentChange = vi.fn(),
+  theme: 'light' | 'dark' = 'light'
+) => {
   const utils = render(
     <AdvancedStylePanel
       isOpen={true}
       onClose={() => {}}
       currentContent={currentContent}
       onContentChange={onContentChange}
-      theme="light"
+      theme={theme}
     />
   );
   return { ...utils, onContentChange };
@@ -300,19 +309,38 @@ describe('AdvancedStylePanel Swimlane config (41-01 DIAG-03)', () => {
   });
 });
 
-describe('AdvancedStylePanel Phase 44 THM-02/03/04 controls', () => {
-  it('writes look, handDrawnSeed, Recursive font shortcut, and useGradient into frontmatter', () => {
+describe('AdvancedStylePanel Phase 44/51 THM-02/03/04 controls', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it('renders a Hand-Drawn toggle with aria-pressed instead of Neo and Classic buttons', () => {
     const { onContentChange } = renderPanel(FLOWCHART_CONTENT);
 
-    // Neo Gradients visible by default in Neo look
-    const gradToggle = screen.getByLabelText('Neo Gradients') as HTMLInputElement;
-    expect(gradToggle.checked).toBe(true);
-    fireEvent.click(gradToggle);
-    expect(lastAppliedContent(onContentChange)).toContain('useGradient: false');
+    expect(screen.queryByRole('button', { name: 'Neo' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Classic' })).toBeNull();
 
-    // Switch to Hand-Drawn look -> reveals seed + Recursive shortcut
+    const toggle = screen.getByRole('button', { name: 'Hand-Drawn' });
+    expect(toggle.getAttribute('aria-pressed')).toBe('false');
+
+    fireEvent.click(toggle);
+    const applied = lastAppliedContent(onContentChange);
+    expect(applied).toContain('handDrawn: true');
+    expect(applied).not.toMatch(/\blook\s*:/);
+    expect(screen.getByRole('button', { name: 'Hand-Drawn' }).getAttribute('aria-pressed')).toBe('true');
+
     fireEvent.click(screen.getByRole('button', { name: 'Hand-Drawn' }));
-    expect(lastAppliedContent(onContentChange)).toContain("look: 'handDrawn'");
+    expect(lastAppliedContent(onContentChange)).not.toMatch(/\bhandDrawn\s*:/);
+    expect(screen.getByRole('button', { name: 'Hand-Drawn' }).getAttribute('aria-pressed')).toBe('false');
+  });
+
+  it('reveals the seed and Recursive shortcut only while hand-drawn is active', () => {
+    const { onContentChange } = renderPanel(FLOWCHART_CONTENT);
+
+    expect(screen.queryByLabelText('Hand-Drawn Seed')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Use Recursive font' })).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Hand-Drawn' }));
 
     const seedInput = screen.getByLabelText('Hand-Drawn Seed');
     fireEvent.change(seedInput, { target: { value: '7' } });
@@ -322,14 +350,40 @@ describe('AdvancedStylePanel Phase 44 THM-02/03/04 controls', () => {
     expect(lastAppliedContent(onContentChange)).toContain("fontFamily: 'Recursive, sans-serif'");
   });
 
-  it('disables Hand-Drawn look on Wardley maps with explanatory notice', () => {
+  it('keeps the Gradients toggle visible for every theme and writes useGradient', () => {
+    const { onContentChange } = renderPanel(FLOWCHART_CONTENT);
+
+    const gradToggle = screen.getByLabelText('Gradients') as HTMLInputElement;
+    expect(gradToggle.checked).toBe(true);
+    fireEvent.click(gradToggle);
+    expect(lastAppliedContent(onContentChange)).toContain('useGradient: false');
+
+    const themeSelect = screen.getByLabelText('Design Theme') as HTMLSelectElement;
+    fireEvent.change(themeSelect, { target: { value: 'forest' } });
+    expect(screen.getByLabelText('Gradients')).toBeTruthy();
+  });
+
+  it('shows the v13 default theme pair in the theme select default option', () => {
+    const light = renderPanel(FLOWCHART_CONTENT);
+    const lightSelect = screen.getByLabelText('Design Theme') as HTMLSelectElement;
+    expect(lightSelect.options[0].textContent).toBe('Default (default)');
+    light.unmount();
+
+    renderPanel(FLOWCHART_CONTENT, vi.fn(), 'dark');
+    const darkSelect = screen.getByLabelText('Design Theme') as HTMLSelectElement;
+    expect(darkSelect.options[0].textContent).toBe('Default (dark)');
+  });
+
+  it('disables the Hand-Drawn toggle on Wardley maps with explanatory notice', () => {
     renderPanel(`wardley-beta\n  anchor User [0.95, 0.5]\n  component App [0.7, 0.5]`);
     const handDrawnBtn = screen.getByRole('button', { name: 'Hand-Drawn' }) as HTMLButtonElement;
     expect(handDrawnBtn.disabled).toBe(true);
+    expect(handDrawnBtn.getAttribute('aria-pressed')).toBe('false');
     expect(screen.getByText('Mermaid Wardley maps do not support the Hand-Drawn look.')).toBeTruthy();
+    expect(screen.queryByLabelText('Hand-Drawn Seed')).toBeNull();
   });
 
-  it('toggles flowchart.stepNumbers and writes custom themeCSS', () => {
+  it('toggles flowchart.stepNumbers and writes custom themeCSS as a sibling', () => {
     const { onContentChange } = renderPanel(FLOWCHART_CONTENT);
 
     const stepToggle = screen.getByLabelText('Show step numbers') as HTMLInputElement;
@@ -337,10 +391,12 @@ describe('AdvancedStylePanel Phase 44 THM-02/03/04 controls', () => {
     fireEvent.click(stepToggle);
     expect(lastAppliedContent(onContentChange)).toMatch(/flowchart:\n[\s\S]*stepNumbers: true/);
 
-    const cssInput = screen.getByLabelText('Custom CSS (themeCSS)');
+    const cssInput = screen.getByLabelText('Custom CSS');
+    expect(cssInput.getAttribute('placeholder')).toContain('--mermaid-');
     fireEvent.change(cssInput, { target: { value: '.node rect { rx: 8px; }' } });
-    expect(lastAppliedContent(onContentChange)).toContain('themeCSS:');
-    expect(lastAppliedContent(onContentChange)).toContain('.node rect { rx: 8px; }');
+    const applied = lastAppliedContent(onContentChange);
+    expect(applied).toMatch(/^---\nthemeCSS: '\.node rect \{ rx: 8px; \}'\n/);
+    expect(applied).not.toMatch(/^\s{2}themeCSS:/m);
   });
 });
 
