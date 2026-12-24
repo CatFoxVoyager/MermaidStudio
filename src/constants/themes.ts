@@ -339,14 +339,53 @@ export const THEME_SLOT_GROUPS: ThemeSlotGroup[] = [
 ];
 
 /**
- * All 11 official Mermaid 12.3.0 native themes, rendered directly via `config.theme`
- * without derived `themeVariables` overrides.
+ * All 13 official Mermaid 13.0.0 native themes, rendered directly via `config.theme`
+ * without derived `themeVariables` overrides. Ordered as the installed v13 engine
+ * lists its built-in themes (`default`, `dark`, ... `neo-dark`).
  */
 export const NATIVE_MERMAID_THEMES: MermaidTheme[] = [
   {
+    id: 'mermaid-default',
+    name: 'Mermaid Default',
+    description: 'Official Mermaid v13 indigo default theme',
+    isBuiltin: true,
+    isNativeMermaidTheme: true,
+    baseTheme: 'default',
+    coreColors: {
+      primaryColor: '#f0f1fe', // v13 values.mainBkg
+      secondaryColor: '#f9f9fb', // v13 values.clusterBkg
+      background: '#ffffff', // v13 base.background
+      lineColor: '#1f2240', // v13 base.lineColor
+      primaryTextColor: '#1f2240', // v13 base.primaryTextColor
+      successColor: '#22C55E',
+      warningColor: '#F59E0B',
+      errorColor: '#EF4444',
+      infoColor: '#3B82F6',
+    },
+  },
+  {
+    id: 'mermaid-dark',
+    name: 'Mermaid Dark',
+    description: 'Official Mermaid v13 indigo dark theme',
+    isBuiltin: true,
+    isNativeMermaidTheme: true,
+    baseTheme: 'dark',
+    coreColors: {
+      primaryColor: '#23254a', // v13 values.mainBkg
+      secondaryColor: '#1e1a2e', // v13 values.clusterBkg
+      background: '#13141f', // v13 base.background
+      lineColor: '#e8e9f7', // v13 base.lineColor
+      primaryTextColor: '#e8e9f7', // v13 base.primaryTextColor
+      successColor: '#4ADE80',
+      warningColor: '#FACC15',
+      errorColor: '#F87171',
+      infoColor: '#60A5FA',
+    },
+  },
+  {
     id: 'mermaid-redux-color',
     name: 'Mermaid Redux Color',
-    description: 'Official Mermaid v12 colorful modern Neo/Redux theme',
+    description: 'Official Mermaid v13 colorful modern Redux theme',
     isBuiltin: true,
     isNativeMermaidTheme: true,
     baseTheme: 'redux-color',
@@ -363,28 +402,9 @@ export const NATIVE_MERMAID_THEMES: MermaidTheme[] = [
     },
   },
   {
-    id: 'mermaid-redux-dark-color',
-    name: 'Mermaid Redux Dark Color',
-    description: 'Official Mermaid v12 colorful dark Neo/Redux theme',
-    isBuiltin: true,
-    isNativeMermaidTheme: true,
-    baseTheme: 'redux-dark-color',
-    coreColors: {
-      primaryColor: '#2E3440',
-      secondaryColor: '#3B4252',
-      background: '#12151C',
-      lineColor: '#A3BE8C',
-      primaryTextColor: '#ECEFF4',
-      successColor: '#4ADE80',
-      warningColor: '#FBBF24',
-      errorColor: '#F87171',
-      infoColor: '#60A5FA',
-    },
-  },
-  {
     id: 'mermaid-redux',
     name: 'Mermaid Redux',
-    description: 'Official Mermaid v12 clean monochrome light Redux theme',
+    description: 'Official Mermaid v13 clean monochrome light Redux theme',
     isBuiltin: true,
     isNativeMermaidTheme: true,
     baseTheme: 'redux',
@@ -403,7 +423,7 @@ export const NATIVE_MERMAID_THEMES: MermaidTheme[] = [
   {
     id: 'mermaid-redux-dark',
     name: 'Mermaid Redux Dark',
-    description: 'Official Mermaid v12 clean monochrome dark Redux theme',
+    description: 'Official Mermaid v13 clean monochrome dark Redux theme',
     isBuiltin: true,
     isNativeMermaidTheme: true,
     baseTheme: 'redux-dark',
@@ -420,60 +440,79 @@ export const NATIVE_MERMAID_THEMES: MermaidTheme[] = [
     },
   },
   {
-    id: 'mermaid-neo',
-    name: 'Mermaid Neo',
-    description: 'Official Mermaid v12 crisp light Neo theme with subtle depth',
+    id: 'mermaid-redux-dark-color',
+    name: 'Mermaid Redux Dark Color',
+    description: 'Official Mermaid v13 colorful dark Redux theme',
     isBuiltin: true,
     isNativeMermaidTheme: true,
-    baseTheme: 'neo',
+    baseTheme: 'redux-dark-color',
     coreColors: {
-      primaryColor: '#F3F0FF',
-      secondaryColor: '#E9D5FF',
-      background: '#FFFFFF',
-      lineColor: '#5B21B6',
-      primaryTextColor: '#1F2937',
-      successColor: '#10B981',
-      warningColor: '#F59E0B',
-      errorColor: '#EF4444',
-      infoColor: '#6366F1',
-    },
-  },
-  {
-    id: 'mermaid-neo-dark',
-    name: 'Mermaid Neo Dark',
-    description: 'Official Mermaid v12 crisp dark Neo theme',
-    isBuiltin: true,
-    isNativeMermaidTheme: true,
-    baseTheme: 'neo-dark',
-    coreColors: {
-      primaryColor: '#262135',
-      secondaryColor: '#342B4A',
-      background: '#0F111A',
-      lineColor: '#A78BFA',
-      primaryTextColor: '#F3F4F6',
-      successColor: '#34D399',
+      primaryColor: '#2E3440',
+      secondaryColor: '#3B4252',
+      background: '#12151C',
+      lineColor: '#A3BE8C',
+      primaryTextColor: '#ECEFF4',
+      successColor: '#4ADE80',
       warningColor: '#FBBF24',
       errorColor: '#F87171',
-      infoColor: '#818CF8',
+      infoColor: '#60A5FA',
     },
   },
   {
-    id: 'mermaid-default',
-    name: 'Mermaid Default',
-    description: 'Classic Mermaid default lavender theme',
+    id: 'mermaid-classic',
+    name: 'Mermaid Classic',
+    description: 'Official Mermaid v13 classic lavender theme',
     isBuiltin: true,
     isNativeMermaidTheme: true,
-    baseTheme: 'default',
+    baseTheme: 'classic',
     coreColors: {
-      primaryColor: '#ECECFF',
-      secondaryColor: '#FFFFDE',
-      background: '#FFFFFF',
+      primaryColor: '#ececff',
+      secondaryColor: '#ffffde',
+      background: '#ffffff',
       lineColor: '#333333',
-      primaryTextColor: '#333333',
+      primaryTextColor: '#131300',
       successColor: '#22C55E',
       warningColor: '#F59E0B',
       errorColor: '#EF4444',
       infoColor: '#3B82F6',
+    },
+  },
+  {
+    id: 'mermaid-classic-dark',
+    name: 'Mermaid Classic Dark',
+    description: 'Official Mermaid v13 classic dark theme',
+    isBuiltin: true,
+    isNativeMermaidTheme: true,
+    baseTheme: 'classic-dark',
+    coreColors: {
+      primaryColor: '#1f2020',
+      secondaryColor: '#474949',
+      background: '#333333',
+      lineColor: '#d3d3d3',
+      primaryTextColor: '#e0dfdf',
+      successColor: '#4ADE80',
+      warningColor: '#FACC15',
+      errorColor: '#F87171',
+      infoColor: '#60A5FA',
+    },
+  },
+  {
+    id: 'mermaid-forest',
+    name: 'Mermaid Forest',
+    description: 'Official Mermaid v13 vibrant green forest theme',
+    isBuiltin: true,
+    isNativeMermaidTheme: true,
+    baseTheme: 'forest',
+    coreColors: {
+      primaryColor: '#CDE498',
+      secondaryColor: '#93C47D',
+      background: '#FFFFFF',
+      lineColor: '#13540C',
+      primaryTextColor: '#1B3B18',
+      successColor: '#15803D',
+      warningColor: '#CA8A04',
+      errorColor: '#DC2626',
+      infoColor: '#0D9488',
     },
   },
   {
@@ -496,44 +535,6 @@ export const NATIVE_MERMAID_THEMES: MermaidTheme[] = [
     },
   },
   {
-    id: 'mermaid-dark',
-    name: 'Mermaid Dark',
-    description: 'Official Mermaid classic dark theme',
-    isBuiltin: true,
-    isNativeMermaidTheme: true,
-    baseTheme: 'dark',
-    coreColors: {
-      primaryColor: '#1F2020',
-      secondaryColor: '#333333',
-      background: '#121212',
-      lineColor: '#81B1DB',
-      primaryTextColor: '#CCCCCC',
-      successColor: '#4ADE80',
-      warningColor: '#FACC15',
-      errorColor: '#F87171',
-      infoColor: '#60A5FA',
-    },
-  },
-  {
-    id: 'mermaid-forest',
-    name: 'Mermaid Forest',
-    description: 'Official Mermaid vibrant green forest theme',
-    isBuiltin: true,
-    isNativeMermaidTheme: true,
-    baseTheme: 'forest',
-    coreColors: {
-      primaryColor: '#CDE498',
-      secondaryColor: '#93C47D',
-      background: '#FFFFFF',
-      lineColor: '#13540C',
-      primaryTextColor: '#1B3B18',
-      successColor: '#15803D',
-      warningColor: '#CA8A04',
-      errorColor: '#DC2626',
-      infoColor: '#0D9488',
-    },
-  },
-  {
     id: 'mermaid-base',
     name: 'Mermaid Base',
     description: 'Official Mermaid minimal base theme for custom overrides',
@@ -552,11 +553,49 @@ export const NATIVE_MERMAID_THEMES: MermaidTheme[] = [
       infoColor: '#3B82F6',
     },
   },
+  {
+    id: 'mermaid-neo',
+    name: 'Mermaid Neo',
+    description: 'Official Mermaid v13 crisp light Neo theme with subtle depth',
+    isBuiltin: true,
+    isNativeMermaidTheme: true,
+    baseTheme: 'neo',
+    coreColors: {
+      primaryColor: '#F3F0FF',
+      secondaryColor: '#E9D5FF',
+      background: '#FFFFFF',
+      lineColor: '#5B21B6',
+      primaryTextColor: '#1F2937',
+      successColor: '#10B981',
+      warningColor: '#F59E0B',
+      errorColor: '#EF4444',
+      infoColor: '#6366F1',
+    },
+  },
+  {
+    id: 'mermaid-neo-dark',
+    name: 'Mermaid Neo Dark',
+    description: 'Official Mermaid v13 crisp dark Neo theme',
+    isBuiltin: true,
+    isNativeMermaidTheme: true,
+    baseTheme: 'neo-dark',
+    coreColors: {
+      primaryColor: '#262135',
+      secondaryColor: '#342B4A',
+      background: '#0F111A',
+      lineColor: '#A78BFA',
+      primaryTextColor: '#F3F4F6',
+      successColor: '#34D399',
+      warningColor: '#FBBF24',
+      errorColor: '#F87171',
+      infoColor: '#818CF8',
+    },
+  },
 ];
 
 /**
  * Find a theme by its ID.
- * Searches in builtin studio themes, native Mermaid v12 themes, then localStorage custom themes.
+ * Searches in builtin studio themes, native Mermaid v13 themes, then localStorage custom themes.
  */
 export function getThemeById(id: string): MermaidTheme | undefined {
   const builtinTheme = builtinThemes.find(t => t.id === id);

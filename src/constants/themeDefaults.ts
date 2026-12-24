@@ -7,9 +7,9 @@
 import { builtinThemes, NATIVE_MERMAID_THEMES } from '@/constants/themes';
 
 export const DEFAULT_LIGHT_THEME =
-  NATIVE_MERMAID_THEMES.find(t => t.id === 'mermaid-redux-color') ?? builtinThemes[0];
+  NATIVE_MERMAID_THEMES.find(t => t.id === 'mermaid-default') ?? builtinThemes[0];
 export const DEFAULT_DARK_THEME =
-  NATIVE_MERMAID_THEMES.find(t => t.id === 'mermaid-redux-dark-color') ?? builtinThemes[0];
+  NATIVE_MERMAID_THEMES.find(t => t.id === 'mermaid-dark') ?? builtinThemes[0];
 
 export const THEME_COMMENT_RE = /%% @theme (\S+)\n?/m;
 

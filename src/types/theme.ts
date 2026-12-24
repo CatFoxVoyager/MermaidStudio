@@ -35,19 +35,21 @@ export interface ThemeCoreColors {
   fontSize?: string;
 }
 
-/** All 11 official Mermaid 12.3.0 native themes */
+/** All 13 official Mermaid 13.0.0 native themes */
 export type MermaidBuiltinTheme =
+  | 'default'
+  | 'dark'
   | 'redux-color'
-  | 'redux-dark-color'
   | 'redux'
   | 'redux-dark'
-  | 'neo'
-  | 'neo-dark'
-  | 'default'
-  | 'neutral'
-  | 'dark'
+  | 'redux-dark-color'
+  | 'classic'
+  | 'classic-dark'
   | 'forest'
-  | 'base';
+  | 'neutral'
+  | 'base'
+  | 'neo'
+  | 'neo-dark';
 
 /** A complete theme with metadata and core colors */
 export interface MermaidTheme {
@@ -56,7 +58,7 @@ export interface MermaidTheme {
   description: string;
   isBuiltin: boolean;
   coreColors: ThemeCoreColors;
-  /** Mermaid base theme to use (any of the 11 official Mermaid 12.3 native themes) */
+  /** Mermaid base theme to use (any of the 13 official Mermaid 13.0 native themes) */
   baseTheme?: MermaidBuiltinTheme;
   /** True for official Mermaid built-in themes applied directly via config.theme without derived themeVariables overrides */
   isNativeMermaidTheme?: boolean;
