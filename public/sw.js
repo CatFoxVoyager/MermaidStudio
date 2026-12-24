@@ -1,5 +1,5 @@
-const CACHE_NAME = 'mermaidstudio-v5';
-const CACHE_VERSION = '2026-10-09';
+const CACHE_NAME = 'mermaidstudio-v6';
+const CACHE_VERSION = '2026-12-24';
 
 // Core assets to cache immediately
 const CORE_ASSETS = [
