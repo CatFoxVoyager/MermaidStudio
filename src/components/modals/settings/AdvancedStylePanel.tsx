@@ -10,7 +10,6 @@ import {
   supportsTidyTreeLayout,
   type DiagramStyleOptions,
   type DiagramDirection,
-  type DiagramLook,
   type LayoutEngine,
   type ElkNodePlacementStrategy,
   type ElkNodePlacementAlignment,
@@ -20,6 +19,7 @@ import {
   getStylingCapabilities,
 } from '@/types';
 import { NATIVE_MERMAID_THEMES } from '@/constants/themes';
+import { DEFAULT_LIGHT_THEME, DEFAULT_DARK_THEME } from '@/constants/themeDefaults';
 import { applyStyleToContent, extractStyleOptionsFromContent } from '@/constants/themeDerivation';
 import { ColorPicker } from '@/components/visual/ColorPicker';
 import { detectDiagramType } from '@/lib/mermaid/diagramType';
@@ -423,7 +423,7 @@ export function AdvancedStylePanel({ isOpen, onClose, currentContent, onContentC
           onChange={v => update({ primaryColor: v })}
         />
 
-        {/* Design Theme (THM-01): shows redux-color / redux-dark-color default clearly */}
+        {/* Design Theme (THM-01): the default option names the v13 default pair */}
         <div className="space-y-1.5">
           <div className="flex items-center gap-1.5">
             <Palette size={11} style={{ color: 'var(--text-tertiary)' }} />
@@ -444,7 +444,9 @@ export function AdvancedStylePanel({ isOpen, onClose, currentContent, onContentC
             }}
           >
             <option value="">
-              {t('advancedStyle.themeDefault', { theme: isDark ? 'redux-dark-color' : 'redux-color' })}
+              {t('advancedStyle.themeDefault', {
+                theme: isDark ? DEFAULT_DARK_THEME.baseTheme : DEFAULT_LIGHT_THEME.baseTheme,
+              })}
             </option>
             {NATIVE_MERMAID_THEMES.map(nt => (
               <option key={nt.id} value={nt.baseTheme}>
@@ -456,49 +458,27 @@ export function AdvancedStylePanel({ isOpen, onClose, currentContent, onContentC
           </select>
         </div>
 
-        {/* Visual Look (THM-02): Neo / Classic / Hand-Drawn */}
+        {/* Visual Look (THM-02): Hand-Drawn toggle only; the theme selector owns geometry */}
         <div className="space-y-1.5">
           <div className="flex items-center gap-1.5">
             <Sparkles size={11} style={{ color: 'var(--text-tertiary)' }} />
             <span className="text-[11px] font-medium" style={{ color: 'var(--text-secondary)' }}>{t('advancedStyle.look')}</span>
           </div>
-          <div className="grid grid-cols-3 gap-1">
-            {([
-              { value: 'neo' as DiagramLook, label: t('advancedStyle.lookNeo') },
-              { value: 'classic' as DiagramLook, label: t('advancedStyle.lookClassic') },
-              { value: 'handDrawn' as DiagramLook, label: t('advancedStyle.lookHandDrawn') },
-            ]).map(opt => {
-              const effectiveLook: DiagramLook = styleOptions.look ?? 'neo';
-              const isWardleyBlocked = opt.value === 'handDrawn' && diagramType === 'wardley';
-              const active = !isWardleyBlocked && effectiveLook === opt.value;
-              return (
-                <button
-                  key={opt.value}
-                  type="button"
-                  disabled={isWardleyBlocked}
-                  aria-pressed={active}
-                  title={isWardleyBlocked ? t('advancedStyle.wardleyHandDrawnUnsupported') : undefined}
-                  onClick={() =>
-                    update(
-                      opt.value === 'neo'
-                        ? { look: 'neo', useGradient: styleOptions.useGradient ?? true }
-                        : { look: opt.value }
-                    )
-                  }
-                  className={`py-1.5 rounded-sm border transition-all text-center ${FOCUS_RING_CLASSES} ${isWardleyBlocked ? 'opacity-40 cursor-not-allowed' : ''}`}
-                  style={{
-                    background: active
-                      ? 'var(--accent-dim)'
-                      : 'transparent',
-                    borderColor: active ? 'var(--accent)' : 'var(--border-subtle)',
-                    color: active ? 'var(--accent)' : 'var(--text-secondary)',
-                  }}
-                >
-                  <span className="text-[11px] font-medium">{opt.label}</span>
-                </button>
-              );
-            })}
-          </div>
+          <button
+            type="button"
+            disabled={diagramType === 'wardley'}
+            aria-pressed={styleOptions.look === 'handDrawn'}
+            title={diagramType === 'wardley' ? t('advancedStyle.wardleyHandDrawnUnsupported') : undefined}
+            onClick={() => update({ look: styleOptions.look === 'handDrawn' ? undefined : 'handDrawn' })}
+            className={`w-full py-1.5 rounded-sm border transition-all text-center ${FOCUS_RING_CLASSES} ${diagramType === 'wardley' ? 'opacity-40 cursor-not-allowed' : ''}`}
+            style={{
+              background: styleOptions.look === 'handDrawn' ? 'var(--accent-dim)' : 'transparent',
+              borderColor: styleOptions.look === 'handDrawn' ? 'var(--accent)' : 'var(--border-subtle)',
+              color: styleOptions.look === 'handDrawn' ? 'var(--accent)' : 'var(--text-secondary)',
+            }}
+          >
+            <span className="text-[11px] font-medium">{t('advancedStyle.lookHandDrawn')}</span>
+          </button>
           {diagramType === 'wardley' && (
             <p className="text-[10px]" style={{ color: 'var(--text-tertiary)' }}>
               {t('advancedStyle.wardleyHandDrawnUnsupported')}
@@ -552,22 +532,20 @@ export function AdvancedStylePanel({ isOpen, onClose, currentContent, onContentC
           </div>
         )}
 
-        {/* Neo Gradients toggle (applies in Neo look) */}
-        {(styleOptions.look ?? 'neo') === 'neo' && (
-          <label className="flex items-center justify-between gap-2 cursor-pointer">
-            <span className="text-[11px] font-medium" style={{ color: 'var(--text-secondary)' }}>{t('advancedStyle.useGradient')}</span>
-            <input
-              type="checkbox"
-              className="peer sr-only"
-              checked={styleOptions.useGradient ?? true}
-              onChange={(e) => update({ useGradient: e.target.checked })}
-            />
-            <div aria-hidden="true"
-              className={`relative w-8 h-4 rounded-full transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-[color:var(--focus-ring-color)] peer-focus-visible:ring-offset-2 ${(styleOptions.useGradient ?? true) ? 'bg-[var(--accent)]' : 'bg-[var(--text-tertiary)]'}`}>
-              <div className={`absolute top-0.5 w-3 h-3 bg-white rounded-full shadow transition-all ${(styleOptions.useGradient ?? true) ? 'left-[18px]' : 'left-0.5'}`} />
-            </div>
-          </label>
-        )}
+        {/* Gradients toggle (available for every theme and diagram type) */}
+        <label className="flex items-center justify-between gap-2 cursor-pointer">
+          <span className="text-[11px] font-medium" style={{ color: 'var(--text-secondary)' }}>{t('advancedStyle.useGradient')}</span>
+          <input
+            type="checkbox"
+            className="peer sr-only"
+            checked={styleOptions.useGradient ?? true}
+            onChange={(e) => update({ useGradient: e.target.checked })}
+          />
+          <div aria-hidden="true"
+            className={`relative w-8 h-4 rounded-full transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-[color:var(--focus-ring-color)] peer-focus-visible:ring-offset-2 ${(styleOptions.useGradient ?? true) ? 'bg-[var(--accent)]' : 'bg-[var(--text-tertiary)]'}`}>
+            <div className={`absolute top-0.5 w-3 h-3 bg-white rounded-full shadow transition-all ${(styleOptions.useGradient ?? true) ? 'left-[18px]' : 'left-0.5'}`} />
+          </div>
+        </label>
 
         {!hasConfigOptions && (
           <div className="text-center py-6 px-3 rounded-lg border" style={{ borderColor: 'var(--border-subtle)', background: 'var(--surface-floating)' }}>
@@ -1742,7 +1720,7 @@ end`}
           </div>
         )}
 
-        {/* Custom CSS (THM-04: Mermaid root config.themeCSS) */}
+        {/* Custom CSS (THM-04: sibling themeCSS, sanitized and scoped at render) */}
         <div className="space-y-1.5 pt-3 border-t" style={{ borderColor: 'var(--border-subtle)' }}>
           <div className="flex items-center gap-1.5">
             <Code2 size={11} style={{ color: 'var(--text-tertiary)' }} />
