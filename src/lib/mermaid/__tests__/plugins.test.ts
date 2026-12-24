@@ -6,7 +6,11 @@
  * deliberately excludes html-labels, so that plugin is asserted as absent.
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { ensureMermaidPlugins, __resetMermaidPluginsForTests } from '../plugins';
+import {
+  ensureMermaidPlugins,
+  guardHtmlLabelsImagePolicy,
+  __resetMermaidPluginsForTests,
+} from '../plugins';
 
 type RegisterPlugins = (plugins: readonly unknown[], options?: unknown) => Promise<void>;
 type RegisterIconPacks = (packs: readonly unknown[]) => void;
@@ -76,6 +80,102 @@ describe('ensureMermaidPlugins: one registration per session', () => {
     await expect(ensureMermaidPlugins(fake)).resolves.toBeUndefined();
 
     expect(fake.registerPlugins).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('SAN-03: html-labels image policy (52 CR-01)', () => {
+  const IMAGE_LABEL = '<img src="https://example.invalid/pic.png" width="10" height="10">';
+  interface PluginLike {
+    id?: string;
+    resources?: {
+      missing(parse: unknown, request: unknown): readonly { kind: string; name?: string }[];
+      load(resource: unknown): Promise<void>;
+    };
+    label?: { box(raw: string, request: unknown, ctx: unknown): unknown };
+  }
+  const requestFor = (imageLabels: boolean) => ({
+    config: {
+      imageLabels,
+      html: { labels: true },
+      securityLevel: 'strict',
+      linkSchemes: ['http', 'https', 'mailto'],
+    },
+    format: 'svg',
+    deterministic: false,
+    labels: () => [IMAGE_LABEL],
+  });
+
+  it('declines <img> labels and reports no image preload when imageLabels is false', async () => {
+    const { htmlLabels } = await import('@mermaid-js/plugin-html-labels');
+    const guarded = guardHtmlLabelsImagePolicy(htmlLabels) as unknown as PluginLike;
+    const off = requestFor(false);
+    expect(guarded.label!.box(IMAGE_LABEL, off, { config: { imageLabels: false } })).toBeUndefined();
+    expect(guarded.resources!.missing({}, off)).toEqual([]);
+  });
+
+  it('keeps plugin image resources when imageLabels is explicitly true', async () => {
+    const { htmlLabels } = await import('@mermaid-js/plugin-html-labels');
+    const guarded = guardHtmlLabelsImagePolicy(htmlLabels) as unknown as PluginLike;
+    const resources = guarded.resources!.missing({}, requestFor(true));
+    expect(resources).toEqual([{ kind: 'image', name: 'https://example.invalid/pic.png' }]);
+  });
+
+  it('delegates non-image labels and resources unchanged', () => {
+    const box = vi.fn(() => ({ kind: 'box' }));
+    const missing = vi.fn((_parse: unknown, request: unknown) => {
+      const cfg = (request as { config?: { imageLabels?: boolean } }).config;
+      return cfg?.imageLabels
+        ? [
+            { kind: 'image', name: 'x' },
+            { kind: 'iconPack', name: 'fa' },
+          ]
+        : [{ kind: 'iconPack', name: 'fa' }];
+    });
+    const plugin = {
+      id: 'html-labels',
+      resources: { provides: [], missing, load: () => Promise.resolve() },
+      label: { box },
+    };
+    const guarded = guardHtmlLabelsImagePolicy(
+      plugin as unknown as Parameters<typeof guardHtmlLabelsImagePolicy>[0]
+    ) as unknown as PluginLike;
+    expect(
+      guarded.label!.box('plain <b>label</b>', requestFor(false), {
+        config: { imageLabels: false },
+      })
+    ).toEqual({
+      kind: 'box',
+    });
+    expect(box).toHaveBeenCalledTimes(1);
+    expect(guarded.resources!.missing({}, requestFor(false))).toEqual([
+      { kind: 'iconPack', name: 'fa' },
+    ]);
+  });
+
+  it('registers the guarded html-labels plugin on the browser path', async () => {
+    const originalUA = navigator.userAgent;
+    Object.defineProperty(navigator, 'userAgent', {
+      value: 'Mozilla/5.0 Chrome/130.0.0.0 Safari/537.36',
+      configurable: true,
+    });
+    try {
+      __resetMermaidPluginsForTests();
+      const fake = fakeMermaid();
+      await ensureMermaidPlugins(fake);
+      const entries = fake.registerPlugins.mock.calls[0][0] as PluginLike[];
+      const htmlEntry = entries.find(entry => entry?.id === 'html-labels');
+      expect(htmlEntry).toBeDefined();
+      expect(
+        htmlEntry!.label!.box(IMAGE_LABEL, requestFor(false), { config: { imageLabels: false } })
+      ).toBeUndefined();
+      expect(htmlEntry!.resources!.missing({}, requestFor(false))).toEqual([]);
+      expect(htmlEntry!.resources!.missing({}, requestFor(true))).toEqual([
+        { kind: 'image', name: 'https://example.invalid/pic.png' },
+      ]);
+    } finally {
+      Object.defineProperty(navigator, 'userAgent', { value: originalUA, configurable: true });
+      __resetMermaidPluginsForTests();
+    }
   });
 });
 

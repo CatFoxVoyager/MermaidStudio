@@ -18,6 +18,54 @@ type MermaidLike = Pick<typeof mermaid, 'registerPlugins' | 'registerIconPacks'>
 type PluginEntries = Parameters<MermaidLike['registerPlugins']>[0];
 
 type MountHtmlLabels = (typeof import('@mermaid-js/plugin-html-labels'))['mountHtmlLabels'];
+type HtmlLabelsPlugin = (typeof import('@mermaid-js/plugin-html-labels'))['htmlLabels'];
+
+/** Label markup the html-labels plugin would turn into a loading/mounted `<img>`. */
+const RE_IMAGE_LABEL_TAG = /<img(?=[\s/>])/i;
+
+function imageLabelsEnabled(config: unknown): boolean {
+  return (
+    typeof config === 'object' &&
+    config !== null &&
+    (config as { imageLabels?: unknown }).imageLabels === true
+  );
+}
+
+/**
+ * SAN-03: the html-labels plugin does not read the core `imageLabels` option.
+ * Its `resources.missing` preloads every label `<img src>` (document
+ * `createElement('img'); img.src = url`) and its `label.box` mounts the tag as
+ * HTML. Wrap the extension so that, unless `imageLabels` is explicitly true,
+ * image labels are declined (core draws them as escaped SVG text) and no
+ * image resource is ever preloaded. Non-image HTML labels keep the browser
+ * parity the plugin provides.
+ */
+export function guardHtmlLabelsImagePolicy(plugin: HtmlLabelsPlugin): HtmlLabelsPlugin {
+  const { resources, label } = plugin;
+  const guardedResources = resources
+    ? {
+        ...resources,
+        missing: ((parse, request) => {
+          const needed = resources.missing(parse, request);
+          return imageLabelsEnabled(request.config)
+            ? needed
+            : needed.filter(resource => resource.kind !== 'image');
+        }) satisfies NonNullable<HtmlLabelsPlugin['resources']>['missing'],
+      }
+    : resources;
+  const guardedLabel = label
+    ? {
+        ...label,
+        box: ((raw, request, ctx) => {
+          if (!imageLabelsEnabled(ctx.config) && RE_IMAGE_LABEL_TAG.test(raw)) {
+            return undefined;
+          }
+          return label.box(raw, request, ctx);
+        }) satisfies NonNullable<HtmlLabelsPlugin['label']>['box'],
+      }
+    : label;
+  return { ...plugin, resources: guardedResources, label: guardedLabel };
+}
 
 let registration: Promise<void> | null = null;
 // Set once the html-labels plugin is registered; stays null under jsdom.
@@ -54,7 +102,7 @@ export function ensureMermaidPlugins(mermaidLike: MermaidLike): Promise<void> {
       // Runtime shapes are the ones the Phase 48 spike exercised; the cast only
       // reconciles the loader-array literals with mermaid's internal entry type.
       const plugins = [
-        ...(isJsdom ? [] : [htmlLabels]),
+        ...(isJsdom ? [] : [guardHtmlLabelsImagePolicy(htmlLabels)]),
         math,
         icons,
         handDrawn,

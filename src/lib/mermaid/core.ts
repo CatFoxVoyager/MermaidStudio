@@ -340,8 +340,11 @@ function doInit(
     securityLevel: 'strict',
     linkSchemes: ['http', 'https', 'mailto'],
     // SAN-03 (52-03): imageLabels is off by default — markdown/HTML image
-    // labels do not load. `img` shape nodes still emit their own <image>
-    // element from their explicit data URI, so image shapes keep working.
+    // labels do not load. The html-labels plugin ignores this core option, so
+    // plugins.ts wraps it (guardHtmlLabelsImagePolicy) to decline image labels
+    // and their preloads before measurement. `img` shape nodes still emit their
+    // own <image> element from their explicit data URI, so image shapes keep
+    // working.
     imageLabels: false,
     limits: { maxSourceLength: resolvedMaxTextSize },
     // v13 theme specs own the default font family and size (Arimo stack for
