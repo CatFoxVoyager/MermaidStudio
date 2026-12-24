@@ -546,3 +546,63 @@ ${FLOWCHART_BODY}`;
     expect(svg).not.toContain('data-theme-css');
   });
 });
+
+describe('sanitizeThemeCss — escaped tokens and image-set bypasses (CR-01)', () => {
+  it('rejects CSS backslash escapes that hide url()', () => {
+    expect(
+      sanitizeThemeCss('.a { background-image: u\\72l(https://evil.example/x.png); }', 'root1')
+    ).toBe('');
+    expect(
+      sanitizeThemeCss('.a { background: u\\72l(j\\61vascript:alert(1)); }', 'root1')
+    ).toBe('');
+    expect(
+      sanitizeThemeCss('.a { background: url(\\64ata:image/png;base64,AAA); }', 'root1')
+    ).toBe('');
+  });
+
+  it('rejects image-set() and -webkit-image-set() bare URL strings', () => {
+    expect(
+      sanitizeThemeCss('.b { background-image: image-set("https://evil.example/y.png" 1x); }', 'root1')
+    ).toBe('');
+    expect(
+      sanitizeThemeCss(
+        '.b { background-image: -webkit-image-set("https://evil.example/y.png" 1x); }',
+        'root1'
+      )
+    ).toBe('');
+    expect(
+      sanitizeThemeCss('.b { background-image: image("https://evil.example/y.png"); }', 'root1')
+    ).toBe('');
+  });
+
+  it('rejects escapes and image-set inside @supports and nested rules', () => {
+    expect(
+      sanitizeThemeCss(
+        '@supports (background-image: image-set("https://evil.example/y.png" 1x)) { .a { background-image: image-set("https://evil.example/y.png" 1x); } }',
+        'root1'
+      )
+    ).toBe('');
+    expect(
+      sanitizeThemeCss(
+        '.a { & { background-image: u\\72l(https://evil.example/x.png); } }',
+        'root1'
+      )
+    ).toBe('');
+    expect(
+      sanitizeThemeCss(
+        '.a { .b { background-image: image-set("https://evil.example/y.png" 1x); } }',
+        'root1'
+      )
+    ).toBe('');
+  });
+
+  it('keeps conforming gradient/color declarations green after hardening', () => {
+    const out = sanitizeThemeCss(
+      '.a { fill: red; background-image: linear-gradient(#fff, #000); filter: url(#blur); }',
+      'root1'
+    );
+    expect(out).toContain('#root1 .a');
+    expect(out).toContain('linear-gradient(#fff, #000)');
+    expect(out).toContain('url(#blur)');
+  });
+});

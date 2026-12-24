@@ -650,6 +650,9 @@ function hasUnsafeDeclaration(body: string): boolean {
   if (/(?:^|[^a-z0-9_-])behavior\s*:/i.test(lower)) return true;
   if (/-moz-binding/.test(lower)) return true;
   if (SAFE_DATA_TOKEN_RE.test(lower)) return true;
+  // CSS Images 4 functions accept bare URL strings without a `url(` token.
+  if (/(?:^|[^a-z0-9_-])(?:-webkit-)?image-set\s*\(/i.test(lower)) return true;
+  if (/(?:^|[^a-z0-9_-])image\s*\(/i.test(lower)) return true;
 
   const urlRe = /url\s*\(/gi;
   let match: RegExpExecArray | null;
@@ -814,6 +817,10 @@ function scanCssRules(text: string, rootSelector: string): string[] | null {
 export function sanitizeThemeCss(css: string, svgId: string): string {
   if (!css) return '';
   if (css.includes('<')) return '';
+  // CSS escapes decode inside the browser tokenizer and can spell denied
+  // tokens (`u\\72l(`, `j\\61vascript:`) past the literal deny-list. Fail closed
+  // on any backslash rather than trying to decode the whole escape grammar.
+  if (css.includes('\\')) return '';
   if (hasControlChar(css)) return '';
   const rootSelector = svgId ? `#${sanitizeCssValue(svgId)}` : 'svg';
   const rules = scanCssRules(css, rootSelector);
