@@ -27,6 +27,8 @@ const DB_VERSION = 1;
 const STORE_DATA = 'data';
 const LOCAL_KEY = 'mermaid_studio_v1';
 const THEME_MIGRATION_VERSION = 1;
+/** v2 backups are post-theme-migration and must not be rewritten on import. */
+const BACKUP_VERSION = 2;
 
 interface DBData {
   folders: Folder[];
@@ -885,12 +887,39 @@ export async function updateSettings(updates: Partial<AppSettings>): Promise<voi
 }
 
 // ===== Backup / Import =====
+function migrateImportedDiagram(diagram: Diagram): Diagram {
+  const next = { ...diagram };
+  if (typeof next.themeId === 'string') {
+    next.themeId = migrateLegacyThemeId(next.themeId);
+  }
+  if (typeof next.content === 'string') {
+    next.content = migrateThemeContent(next.content);
+  }
+  return next;
+}
+
+function migrateImportedVersion(version: DiagramVersion): DiagramVersion {
+  const next = { ...version };
+  if (typeof next.content === 'string') {
+    next.content = migrateThemeContent(next.content);
+  }
+  return next;
+}
+
+function migrateImportedTemplate(template: UserTemplate): UserTemplate {
+  const next = { ...template };
+  if (typeof next.content === 'string') {
+    next.content = migrateThemeContent(next.content);
+  }
+  return next;
+}
+
 export async function exportBackup(): Promise<BackupData> {
   const db = await load();
   // Strip sensitive encrypted API key from exports for security
   const { _encryptedKey, ai_api_key, ...safeSettings } = db.settings;
   return {
-    version: 1,
+    version: BACKUP_VERSION,
     exported_at: new Date().toISOString(),
     folders: db.folders,
     diagrams: db.diagrams,
@@ -906,6 +935,7 @@ export async function importBackup(
   data: BackupData
 ): Promise<{ diagrams: number; folders: number }> {
   const db = await load();
+  const migrateLegacyRecords = (data.version ?? 1) < BACKUP_VERSION;
   const existingDiagramIds = new Set(db.diagrams.map(d => d.id));
   const existingFolderIds = new Set(db.folders.map(f => f.id));
 
@@ -922,7 +952,8 @@ export async function importBackup(
 
   for (const d of data.diagrams) {
     if (!existingDiagramIds.has(d.id)) {
-      db.diagrams.push(d);
+      const imported = migrateLegacyRecords ? migrateImportedDiagram(d) : d;
+      db.diagrams.push(imported);
       existingDiagramIds.add(d.id);
       dCount++;
     }
@@ -930,7 +961,7 @@ export async function importBackup(
 
   for (const v of data.versions) {
     if (!db.versions.some(x => x.id === v.id)) {
-      db.versions.push(v);
+      db.versions.push(migrateLegacyRecords ? migrateImportedVersion(v) : v);
     }
   }
 
@@ -949,7 +980,7 @@ export async function importBackup(
   if (data.userTemplates) {
     for (const ut of data.userTemplates) {
       if (!db.userTemplates.some(x => x.id === ut.id)) {
-        db.userTemplates.push(ut);
+        db.userTemplates.push(migrateLegacyRecords ? migrateImportedTemplate(ut) : ut);
       }
     }
   }

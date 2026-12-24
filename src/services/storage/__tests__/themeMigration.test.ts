@@ -10,6 +10,7 @@ import 'fake-indexeddb/auto';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { migrateLegacyThemeId } from '@/constants/themes';
 import { DEFAULT_THEME_STORAGE_KEY } from '@/constants/themeDefaults';
+import type { BackupData } from '@/types';
 
 const DB_NAME = 'MermaidStudio';
 const STORE_DATA = 'data';
@@ -363,6 +364,117 @@ describe('theme identity migration', () => {
     expect(persisted.diagrams.find((d: { id: string }) => d.id === 'd-light').themeId).toBe(
       'mermaid-classic'
     );
+  });
+
+  it('WR-06: migrates a legacy v1 backup imported after the local marker is set', async () => {
+    await seedIndexedDb(makeLegacyData());
+    const db = await freshDbModule();
+    // First load consumes the one-time migration and stores the marker.
+    await db.getDiagrams();
+    expect((await db.getSettings()).themeMigrationVersion).toBe(1);
+
+    const oldBackup: BackupData = {
+      version: 1,
+      exported_at: '2026-01-02T00:00:00.000Z',
+      folders: [],
+      diagrams: [
+        {
+          id: 'backup-old-light',
+          title: 'Old light',
+          content: legacyLightContent,
+          themeId: 'mermaid-default',
+          folder_id: null,
+          created_at: '2026-01-01T00:00:00.000Z',
+          updated_at: '2026-01-01T00:00:00.000Z',
+        },
+        {
+          id: 'backup-old-dark',
+          title: 'Old dark',
+          content: legacyDarkContent,
+          themeId: 'mermaid-dark',
+          folder_id: null,
+          created_at: '2026-01-01T00:00:00.000Z',
+          updated_at: '2026-01-01T00:00:00.000Z',
+        },
+      ],
+      versions: [
+        {
+          id: 'backup-version-1',
+          diagram_id: 'backup-old-light',
+          content: legacyLightContent,
+          label: 'v1',
+          created_at: '2026-01-01T00:00:00.000Z',
+        },
+      ],
+      tags: [],
+      diagramTags: [],
+      userTemplates: [
+        {
+          id: 'backup-template-1',
+          title: 'Backup template',
+          description: '',
+          category: 'flowchart',
+          complexity: 'simple',
+          content: legacyLightContent,
+          type: 'flowchart',
+          created_at: '2026-01-01T00:00:00.000Z',
+        },
+      ],
+    };
+
+    const result = await db.importBackup(oldBackup);
+    expect(result.diagrams).toBe(2);
+
+    const byId = new Map((await db.getDiagrams()).map(d => [d.id, d]));
+    expect(byId.get('backup-old-light')?.themeId).toBe('mermaid-classic');
+    expect(byId.get('backup-old-light')?.content).toBe(migratedLightContent);
+    expect(byId.get('backup-old-dark')?.themeId).toBe('mermaid-classic-dark');
+    expect(byId.get('backup-old-dark')?.content).toBe(migratedDarkContent);
+
+    const versions = await db.getVersions('backup-old-light');
+    expect(versions.find(v => v.id === 'backup-version-1')?.content).toBe(migratedLightContent);
+    const templates = await db.getUserTemplates();
+    expect(templates.find(t => t.id === 'backup-template-1')?.content).toBe(migratedLightContent);
+  });
+
+  it('WR-06: keeps v2 (post-migration) backup theme identities untouched on import', async () => {
+    await seedIndexedDb(makeLegacyData());
+    const db = await freshDbModule();
+    await db.getDiagrams();
+
+    const v13Content = [
+      '---',
+      'config:',
+      "  theme: 'default'",
+      '---',
+      'flowchart TD',
+      '  A-->B',
+    ].join('\n');
+    const currentBackup: BackupData = {
+      version: 2,
+      exported_at: '2026-01-02T00:00:00.000Z',
+      folders: [],
+      diagrams: [
+        {
+          id: 'backup-v13',
+          title: 'Current',
+          content: v13Content,
+          themeId: 'mermaid-default',
+          folder_id: null,
+          created_at: '2026-01-01T00:00:00.000Z',
+          updated_at: '2026-01-01T00:00:00.000Z',
+        },
+      ],
+      versions: [],
+      tags: [],
+      diagramTags: [],
+      userTemplates: [],
+    };
+
+    await db.importBackup(currentBackup);
+    const imported = (await db.getDiagrams()).find(d => d.id === 'backup-v13');
+    expect(imported?.themeId).toBe('mermaid-default');
+    expect(imported?.content).toBe(v13Content);
   });
 
   it('WR-05: migrates legacy init-directive theme default/dark to the classic pair', async () => {

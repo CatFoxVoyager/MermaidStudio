@@ -548,7 +548,7 @@ describe('Database API Key Encryption', () => {
 
       const backup = await exportBackup();
 
-      expect(backup.version).toBe(1);
+      expect(backup.version).toBe(2);
       expect(backup.exported_at).toBeDefined();
       expect(backup.folders.length).toBeGreaterThan(0);
       expect(backup.diagrams.length).toBeGreaterThan(0);
@@ -947,7 +947,7 @@ describe('Database API Key Encryption', () => {
       // Create fresh data
       const backup = await exportBackup();
 
-      expect(backup.version).toBe(1);
+      expect(backup.version).toBe(2);
       expect(backup.exported_at).toBeDefined();
       expect(backup.diagrams).toBeDefined();
       expect(backup.folders).toBeDefined();
