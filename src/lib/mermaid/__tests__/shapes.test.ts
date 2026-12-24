@@ -61,9 +61,14 @@ function findShapesChunk(): string {
   return best.path;
 }
 
-// v13's dist replaced the v12 `shortName:` shape-def objects with positional
-// alias arrays, so the v12 drift oracle no longer finds a table. Keep the
-// registry unit tests green; Phase 52 re-bases the drift battery on v13's layout.
+// Phase 55 owns the dist-drift battery re-base (re-deferred from Phase 52,
+// ENG-08 carryover). v13's dist exposes positional alias arrays (44 entries,
+// e.g. ["rect", "proc", "process", ...]) instead of the v12 shortName: /
+// aliases: objects, while the registry holds 53 canonical entries plus a
+// separate symbol list — so the v12 shortName: oracle finds no table and the
+// drift battery stays skipped until the Phase 55 gate re-bases its instrument.
+// Do not delete these describes: they are the can-fail instrument awaiting
+// that re-base. The registry unit tests below stay green meanwhile.
 let MERMAID_CHUNK: string | null = null;
 try {
   MERMAID_CHUNK = findShapesChunk();
@@ -309,5 +314,22 @@ describe('shapes registry — border-radius capability', () => {
     expect(shapeSupportsBorderRadius('browser', true)).toBe(false);
     expect(shapeSupportsBorderRadius(undefined)).toBe(false);
     expect(shapeSupportsBorderRadius('not-a-shape')).toBe(false);
+  });
+});
+
+// ===== 52-02 (ENG-08): the dist-drift carryover is owned by Phase 55, not
+// silently dropped. Source pin scoped to the rationale block above
+// MERMAID_CHUNK so this assertion's own literals cannot satisfy it.
+describe('shapes registry — dist-drift ownership note (52-02)', () => {
+  it('the MERMAID_CHUNK skip rationale names Phase 55 as owner and the v13 alias-array difference', () => {
+    const src = readFileSync(resolve(__dirname, 'shapes.test.ts'), 'utf8').replace(/\r\n/g, '\n');
+    const anchor = src.indexOf('let MERMAID_CHUNK');
+    expect(anchor).toBeGreaterThan(0);
+    const blockStart = src.lastIndexOf('\n\n', anchor);
+    const rationale = src.slice(blockStart + 2, anchor);
+    expect(rationale).toContain('Phase 55');
+    expect(rationale).toContain('alias arrays');
+    expect(rationale).toContain('44 entries');
+    expect(rationale).toContain('53 canonical entries');
   });
 });

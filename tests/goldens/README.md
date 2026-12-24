@@ -404,3 +404,64 @@ npx playwright test tests/e2e/tests/visual/type-sweep-captures.spec.ts --project
 # → 22 fresh type-sweep-*.png in the repository root (gitignored)
 ```
 
+## v13 provenance — structure goldens re-based on mermaid 13.0.0 (Phase 52, ENG-08, Plan 52-02)
+
+Recorded 2026-12-24 (host clock at capture). The skipped v11 (PIPE-01) and v12
+(PIPE-02) describes in `src/lib/mermaid/__tests__/structure-goldens.test.ts`
+are retired; active v13 describes replace them and assert the probed mermaid
+13.0.0 DOM contract through `renderDiagram()` (still the single funnel —
+never `mermaid.render` directly). Count-first guards stay in force: a 0-match
+is a failure, and no recorded count is loosened.
+
+### Capture details
+
+| Property | Value |
+|---|---|
+| Capture date | **2026-12-24** (host clock at capture) |
+| Installed mermaid at capture | **13.0.0** |
+| Phase / requirement | Phase 52 (Pipeline, sécurité, embed CDN & PWA), Plan 52-02, ENG-08 |
+| Suite | `src/lib/mermaid/__tests__/structure-goldens.test.ts` |
+| Fixtures | flowchart (`A -->\|yes\| B`, `B -->\|ok\| C`, `B -->\|fix\| A`, `linkStyle default stroke:#333333,fill:#ffffff,fill-opacity:1`); sequence (`A->>B: Request`, `B-->>A: Response`) |
+| Renderer | `renderDiagram()` (`src/lib/mermaid/core.ts`) — real mermaid 13 in jsdom; assertions run on the RAW post-sanitize output, PRE-`postProcessDiagramSvg` (the layer-order lock additionally runs `postProcessDiagramSvg`) |
+
+**Capture command:**
+
+```bash
+pnpm exec vitest run src/lib/mermaid/__tests__/structure-goldens.test.ts
+```
+
+**Installed-version check (run before every capture/re-run):**
+
+```bash
+node -p "require('./node_modules/mermaid/package.json').version"
+```
+
+### v13 observed-selector table (mermaid 13.0.0, captured 2026-12-24)
+
+| Selector | Fixture | Observed value under v13 |
+|---|---|---|
+| root `data-mermaid-version` | flowchart | **`13.0.0`** — equals the installed package version, read from `node_modules/mermaid/package.json`, never hardcoded |
+| root `class` | flowchart | `mermaid mermaid-flowchart` |
+| root `font-family` | flowchart | `var(--_ff)` — the `--_ff` custom-property chain on the root `style` |
+| `g.edge.flowchart-link[data-id]` | flowchart | **3** groups: `L_A_B_0`, `L_B_C_0`, `L_B_A_0`; each holds a primary `path` + inline `path.marker` |
+| `g.edgeLabel[data-id]` | flowchart | **3** labels, data-ids matching the edge groups **1:1** (`L_A_B_0`, `L_B_C_0`, `L_B_A_0`) |
+| `g.node[data-id]` | flowchart | **3** nodes: `A`, `B`, `C` (no `flowchart-X-N` id) |
+| `path.marker` | flowchart | **3** inline arrowheads — one per edge group |
+| `marker` elements / `[marker-end]` | flowchart | **0** / **0** — inline arrowheads, never `<marker>` refs |
+| `g.root` | flowchart | **0** — layers are direct `<svg>` children |
+| top-level layer order (raw) | flowchart | `g.edgePaths`, `g.edgeLabels`, `g.nodes` |
+| top-level layer order (post-`postProcessDiagramSvg`) | flowchart | `g.nodes`, `g.edgePaths`, `g.edgeLabels` |
+| `.messageLine0` / `.messageLine1` | sequence | **1** / **1** |
+| `.messageText` | sequence | **2** (one per message) |
+| `g.message[data-id]` | sequence | **2** groups: `m:A>B`, `m:B>A` |
+| `polygon.arrowhead` | sequence | **2** (at least 1 asserted) |
+| `marker` elements / `[marker-end]` | sequence | **0** / **0** |
+
+### v12 archive
+
+The v12 baseline remains archived (untouched) under
+`.planning/milestones/v2.0-baseline/v12/` — 32 fixtures in light and dark
+(64 cells), manifest `installedMermaid: '12.4.1'`. The v11 and v12 observed
+tables above stay as the historical reference; the v13 table is the active
+structural contract.
+
