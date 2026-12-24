@@ -20,6 +20,7 @@ import {
   THEME_COMMENT_RE,
   extractThemeIdFromContent,
 } from '@/constants/themeDefaults';
+import { NATIVE_MERMAID_THEMES } from '@/constants/themes';
 
 // Public symbols moved to themeDefaults (boot path); re-exported unchanged.
 export { DEFAULT_LIGHT_THEME, DEFAULT_DARK_THEME, extractThemeIdFromContent };
@@ -35,6 +36,13 @@ import {
 } from '@/utils/colorConversion';
 
 const THEME_COLOR_LIMIT = 12;
+
+// Single source of valid native Mermaid themes for the write and extract paths,
+// derived from the registry so it cannot drift from NATIVE_MERMAID_THEMES.
+const VALID_MERMAID_THEMES = new Set<string>();
+for (const theme of NATIVE_MERMAID_THEMES) {
+  if (theme.baseTheme) VALID_MERMAID_THEMES.add(theme.baseTheme);
+}
 
 /** Keys that should NEVER be inside themeVariables because they are top-level config properties */
 const RESTRICTED_THEME_VARIABLES = new Set([
@@ -1908,38 +1916,28 @@ export function applyStyleToContent(
     hasChanges = true;
   }
 
-  // Root-level Mermaid native theme (THM-01): 'redux-color' | 'redux-dark-color' | 'neo' | ...
-  const VALID_MERMAID_THEMES = new Set([
-    'redux-color',
-    'redux-dark-color',
-    'redux',
-    'redux-dark',
-    'neo',
-    'neo-dark',
-    'default',
-    'neutral',
-    'dark',
-    'forest',
-    'base',
-  ]);
-  if (typeof styleOptions.theme === 'string' && VALID_MERMAID_THEMES.has(styleOptions.theme)) {
-    if (newConfig.theme !== styleOptions.theme) {
-      newConfig.theme = styleOptions.theme;
-      // Switching to a non-'base' native theme drops residual derived themeVariables colors
-      // while preserving explicit typography/gradient overrides if present.
-      if (styleOptions.theme !== 'base' && newConfig.themeVariables) {
-        const keptTv: Record<string, unknown> = {};
-        if (newConfig.themeVariables.fontFamily) keptTv.fontFamily = newConfig.themeVariables.fontFamily;
-        if (newConfig.themeVariables.fontSize) keptTv.fontSize = newConfig.themeVariables.fontSize;
-        if (newConfig.themeVariables.useGradient !== undefined) keptTv.useGradient = newConfig.themeVariables.useGradient;
-        if (Object.keys(keptTv).length > 0) {
-          newConfig.themeVariables = keptTv;
-        } else {
-          delete newConfig.themeVariables;
-        }
+  // Root-level Mermaid native theme (THM-01): valid names come from the
+  // registry-derived VALID_MERMAID_THEMES set (includes the classic pair).
+  const setNativeTheme = (nextTheme: string) => {
+    if (newConfig.theme === nextTheme) return;
+    newConfig.theme = nextTheme;
+    // Switching to a non-'base' native theme drops residual derived themeVariables colors
+    // while preserving explicit typography/gradient overrides if present.
+    if (nextTheme !== 'base' && newConfig.themeVariables) {
+      const keptTv: Record<string, unknown> = {};
+      if (newConfig.themeVariables.fontFamily) keptTv.fontFamily = newConfig.themeVariables.fontFamily;
+      if (newConfig.themeVariables.fontSize) keptTv.fontSize = newConfig.themeVariables.fontSize;
+      if (newConfig.themeVariables.useGradient !== undefined) keptTv.useGradient = newConfig.themeVariables.useGradient;
+      if (Object.keys(keptTv).length > 0) {
+        newConfig.themeVariables = keptTv;
+      } else {
+        delete newConfig.themeVariables;
       }
-      hasChanges = true;
     }
+    hasChanges = true;
+  };
+  if (typeof styleOptions.theme === 'string' && VALID_MERMAID_THEMES.has(styleOptions.theme)) {
+    setNativeTheme(styleOptions.theme);
   } else if ('theme' in styleOptions && styleOptions.theme === undefined && 'theme' in newConfig) {
     // Only clear theme when no custom themeVariables depend on `theme: 'base'`
     const tvKeys = newConfig.themeVariables ? Object.keys(newConfig.themeVariables) : [];
@@ -1949,24 +1947,37 @@ export function applyStyleToContent(
     }
   }
 
-  // Root-level Mermaid look (THM-02): 'neo' | 'classic' | 'handDrawn'.
-  // Mermaid Wardley maps do not support handDrawn; ignore handDrawn on wardley.
-  if (
-    styleOptions.look === 'neo' ||
-    styleOptions.look === 'classic' ||
-    (styleOptions.look === 'handDrawn' && diagramType !== 'wardley')
-  ) {
-    if (newConfig.look !== styleOptions.look) {
-      newConfig.look = styleOptions.look;
-      hasChanges = true;
-    }
-  } else if (
-    'look' in styleOptions &&
-    styleOptions.look === undefined &&
-    'look' in newConfig
-  ) {
+  // Legacy look option (THM-02): Mermaid 13 removed config.look.
+  // - handDrawn writes config.handDrawn: true (never on wardley maps)
+  // - classic / neo map to the matching theme pair when no explicit theme is supplied
+  // - the write path never emits a look key and drops any legacy one
+  if ('look' in newConfig) {
     delete newConfig.look;
     hasChanges = true;
+  }
+  if (styleOptions.look === 'handDrawn') {
+    if (diagramType !== 'wardley') {
+      if (newConfig.handDrawn !== true) {
+        newConfig.handDrawn = true;
+        hasChanges = true;
+      }
+    } else if ('handDrawn' in newConfig) {
+      delete newConfig.handDrawn;
+      hasChanges = true;
+    }
+  } else if (styleOptions.look === 'classic' || styleOptions.look === 'neo') {
+    if (styleOptions.theme === undefined) {
+      const mappedTheme =
+        styleOptions.look === 'classic'
+          ? darkMode ? 'classic-dark' : 'classic'
+          : darkMode ? 'neo-dark' : 'neo';
+      setNativeTheme(mappedTheme);
+    }
+  } else if ('look' in styleOptions && styleOptions.look === undefined) {
+    if ('handDrawn' in newConfig) {
+      delete newConfig.handDrawn;
+      hasChanges = true;
+    }
   }
 
   // Root-level handDrawnSeed (integer >= 0)
@@ -1987,23 +1998,36 @@ export function applyStyleToContent(
     hasChanges = true;
   }
 
-  // Root-level themeCSS (THM-04): strip </style tag breakout attempts for SVG safety.
+  // Root-level themeCSS (THM-04): authored CSS is stored raw under a top-level
+  // frontmatter sibling (v13 removed config.themeCSS). Sanitization and scoping
+  // happen at render time in themeCss.ts, never here.
+  const hasExplicitThemeCss = 'themeCSS' in styleOptions;
   if (typeof styleOptions.themeCSS === 'string') {
-    const safeCss = styleOptions.themeCSS.replace(/<\/style/gi, '').trim();
-    if (safeCss.length > 0 && newConfig.themeCSS !== safeCss) {
-      newConfig.themeCSS = safeCss;
-      hasChanges = true;
-    } else if (safeCss.length === 0 && 'themeCSS' in newConfig) {
-      delete newConfig.themeCSS;
+    const trimmedCss = styleOptions.themeCSS.trim();
+    if (trimmedCss.length > 0) {
+      if (newSiblings.themeCSS !== trimmedCss) {
+        newSiblings.themeCSS = trimmedCss;
+        hasChanges = true;
+      }
+    } else if ('themeCSS' in newSiblings) {
+      delete newSiblings.themeCSS;
       hasChanges = true;
     }
-  } else if (
-    'themeCSS' in styleOptions &&
-    styleOptions.themeCSS === undefined &&
-    'themeCSS' in newConfig
-  ) {
+  } else if (hasExplicitThemeCss && styleOptions.themeCSS === undefined) {
+    if ('themeCSS' in newSiblings) {
+      delete newSiblings.themeCSS;
+      hasChanges = true;
+    }
+  }
+  // Legacy config.themeCSS: migrate its text to the sibling (unless the caller
+  // explicitly replaces/clears it) and always remove it from config.
+  if ('themeCSS' in newConfig) {
+    const legacyCss = typeof newConfig.themeCSS === 'string' ? newConfig.themeCSS.trim() : '';
     delete newConfig.themeCSS;
     hasChanges = true;
+    if (legacyCss.length > 0 && !hasExplicitThemeCss && !('themeCSS' in newSiblings)) {
+      newSiblings.themeCSS = legacyCss;
+    }
   }
 
   // Root-level Mermaid option: markdownAutoWrap (default true in Mermaid 12.3).
@@ -2656,9 +2680,8 @@ export function applyStyleToContent(
     !newConfig.elk &&
     !newConfig.layout &&
     !newConfig.theme &&
-    !newConfig.look &&
+    newConfig.handDrawn === undefined &&
     newConfig.handDrawnSeed === undefined &&
-    !newConfig.themeCSS &&
     newConfig.markdownAutoWrap === undefined
   ) {
     return content;
@@ -2744,33 +2767,20 @@ export function extractStyleOptionsFromContent(
         if (useGrad !== undefined) options.useGradient = useGrad;
       }
 
-      // Extract root native Mermaid theme, look, handDrawnSeed, themeCSS, markdownAutoWrap
-      if (
-        typeof config.theme === 'string' &&
-        [
-          'redux-color',
-          'redux-dark-color',
-          'redux',
-          'redux-dark',
-          'neo',
-          'neo-dark',
-          'default',
-          'neutral',
-          'dark',
-          'forest',
-          'base',
-        ].includes(config.theme)
-      ) {
+      // Extract root native Mermaid theme, handDrawn, handDrawnSeed, themeCSS, markdownAutoWrap
+      if (typeof config.theme === 'string' && VALID_MERMAID_THEMES.has(config.theme)) {
         options.theme = config.theme as import('@/types').MermaidBuiltinTheme;
       }
-      if (config.look === 'neo' || config.look === 'classic' || config.look === 'handDrawn') {
-        options.look = config.look;
+      if (config.handDrawn === true || config.handDrawn === 'true' || config.look === 'handDrawn') {
+        options.look = 'handDrawn';
       }
       const seed = parseFiniteNumber(config.handDrawnSeed);
       if (seed !== undefined && Number.isInteger(seed) && seed >= 0) {
         options.handDrawnSeed = seed;
       }
-      if (typeof config.themeCSS === 'string' && config.themeCSS.trim().length > 0) {
+      if (typeof siblings.themeCSS === 'string' && siblings.themeCSS.trim().length > 0) {
+        options.themeCSS = siblings.themeCSS;
+      } else if (typeof config.themeCSS === 'string' && config.themeCSS.trim().length > 0) {
         options.themeCSS = config.themeCSS;
       }
 

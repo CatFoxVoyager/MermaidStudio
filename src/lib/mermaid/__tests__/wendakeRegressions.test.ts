@@ -177,18 +177,19 @@ describe('Wendake complex diagram regressions (B1..B14)', () => {
     expect(out).toContain('font-size: 18px');
   });
 
-  it('preserves default redux-color theme when setting Recursive fontFamily or useGradient, and populates Neo gradient stops on custom base theme', () => {
+  it('maps legacy look to v13 handDrawn/theme while preserving fontFamily and useGradient, and populates Neo gradient stops on custom base theme', () => {
     const clean = 'flowchart TD\n  A[Start] --> B[End]';
 
     const withFont = applyStyleToContent(clean, { look: 'handDrawn', fontFamily: 'Recursive, sans-serif' });
-    expect(withFont).toContain("look: 'handDrawn'");
+    expect(withFont).toContain('handDrawn: true');
+    expect(withFont).not.toMatch(/\blook\s*:/);
     expect(withFont).toContain("fontFamily: 'Recursive, sans-serif'");
     expect(withFont).not.toContain('theme:');
 
     const withNeoGrad = applyStyleToContent(clean, { look: 'neo', useGradient: true });
-    expect(withNeoGrad).toContain("look: 'neo'");
+    expect(withNeoGrad).toContain("theme: 'neo'");
+    expect(withNeoGrad).not.toMatch(/\blook\s*:/);
     expect(withNeoGrad).toContain('useGradient: true');
-    expect(withNeoGrad).not.toContain('theme:');
 
     const customColorsWithGrad = applyStyleToContent(clean, { primaryColor: '#191919', useGradient: true });
     expect(customColorsWithGrad).toContain("theme: 'base'");
