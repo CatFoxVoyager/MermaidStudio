@@ -10,6 +10,7 @@ import { sanitizeCssValue, sanitizeMermaidSVG } from '@/utils/sanitization';
 import { ensureGoogleFontsForFamily } from '@/utils/fontInjection';
 import { detectDiagramType } from './diagramType';
 import { ensureMermaidPlugins, mountRenderedHtmlLabels } from './plugins';
+import { injectScopedThemeCss, normalizeRenderInput } from './themeCss';
 import { log } from '@/utils/logger';
 import type { DiagramLook, DiagramType, MermaidBuiltinTheme, MermaidTheme } from '@/types';
 
@@ -510,6 +511,10 @@ export async function renderDiagram(
   }
 
   const diagramType = detectDiagramType(content);
+  const { cleanContent, css: themeCss } = normalizeRenderInput(trimmed, {
+    isDark: currentTheme === 'dark',
+    diagramType,
+  });
   const customFontFamily = extractCustomFontFamily(trimmed);
   if (customFontFamily && typeof document !== 'undefined') {
     ensureGoogleFontsForFamily(customFontFamily);
@@ -555,8 +560,8 @@ export async function renderDiagram(
     // with 18 leading spaces). Trim is render-only; the stored content and
     // the code pane keep their original bytes.
     const renderResult = sandbox
-      ? await mermaid.render(safeId, trimmed, sandbox)
-      : await mermaid.render(safeId, trimmed);
+      ? await mermaid.render(safeId, cleanContent, sandbox)
+      : await mermaid.render(safeId, cleanContent);
     let { svg } = renderResult;
     const { bindFunctions } = renderResult;
 
@@ -574,6 +579,8 @@ export async function renderDiagram(
     if (customFontFamily) {
       svg = injectCustomFontIntoSvg(svg, customFontFamily);
     }
+
+    svg = injectScopedThemeCss(svg, themeCss);
 
     if (hasCustomTheme) {
       const textColor = extractEdgeLabelTextColor(content);
