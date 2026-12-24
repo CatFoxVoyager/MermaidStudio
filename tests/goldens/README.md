@@ -454,7 +454,7 @@ node -p "require('./node_modules/mermaid/package.json').version"
 | `.messageLine0` / `.messageLine1` | sequence | **1** / **1** |
 | `.messageText` | sequence | **2** (one per message) |
 | `g.message[data-id]` | sequence | **2** groups: `m:A>B`, `m:B>A` |
-| `polygon.arrowhead` | sequence | **2** (at least 1 asserted) |
+| `polygon.arrowhead` | sequence | **2** (asserted exactly) |
 | `marker` elements / `[marker-end]` | sequence | **0** / **0** |
 
 ### Deferred to Phase 55 (tracked gap — Phase 52 WR-04)

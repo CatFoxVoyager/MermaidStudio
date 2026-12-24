@@ -166,8 +166,8 @@ describe('v13 structural goldens — sequence (ENG-08)', { timeout: 30000 }, () 
     expect(doc.querySelectorAll('.messageLine0').length).toBe(1);
     expect(doc.querySelectorAll('.messageLine1').length).toBe(1);
     expect(doc.querySelectorAll('.messageText').length).toBe(2);
-    // Observed 13.0.0: inline polygon arrowheads; at least one per fixture.
-    expect(doc.querySelectorAll('polygon.arrowhead').length).toBeGreaterThanOrEqual(1);
+    // Observed 13.0.0: inline polygon arrowheads, one per message (2 total).
+    expect(doc.querySelectorAll('polygon.arrowhead').length).toBe(2);
     expect(doc.querySelectorAll('marker').length).toBe(0);
     expect(doc.querySelectorAll('[marker-end]').length).toBe(0);
   });
@@ -189,6 +189,11 @@ describe('v13 golden provenance record (ENG-08)', () => {
     expect(readme).toContain('g.edgeLabel[data-id]');
     expect(readme).toContain('g.node[data-id]');
     expect(readme).toContain('path.marker');
+  });
+
+  it('records the sequence arrowhead count exactly (no loosened at-least count)', () => {
+    expect(readme).toContain('| `polygon.arrowhead` | sequence | **2** (asserted exactly) |');
+    expect(readme).not.toContain('at least 1 asserted');
   });
 
   it('points at the archived v12 baseline', () => {
