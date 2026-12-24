@@ -3,6 +3,8 @@
  */
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { readFileSync } from 'fs';
+import { resolve } from 'path';
 import { renderDiagram, initMermaid, detectDiagramType, setDiagramTheme } from '../core';
 import mermaid from 'mermaid';
 import type { RenderResult } from 'mermaid';
@@ -1476,5 +1478,21 @@ describe('v13 label behavior under strict + imageLabels false (52-03)', { timeou
       document.getElementById(id)?.remove();
       document.getElementById(`d${id}`)?.remove();
     }
+  });
+});
+
+describe('user-guide label behavior documentation (52 WR-03)', () => {
+  const doc = readFileSync(
+    resolve(__dirname, '../../../../docs/user-guide/README.md'),
+    'utf8'
+  );
+
+  it('describes browser html-label rendering and the image-label policy consistently', () => {
+    expect(doc).toContain('the html-labels plugin renders label HTML');
+    expect(doc).toContain('HTML_NOT_RENDERED');
+    expect(doc).toContain('declined by the html-labels image policy');
+    // The pre-fix contradiction claimed HTML tags are never rendered as HTML
+    // while also saying the browser plugin sanitizes mounted label HTML.
+    expect(doc).not.toContain('HTML or markdown image labels never load');
   });
 });

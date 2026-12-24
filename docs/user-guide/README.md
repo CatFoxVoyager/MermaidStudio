@@ -154,10 +154,10 @@ Use the split view to see both code and preview:
 
 ### HTML Labels and Image Labels
 
-Mermaid 13 renders SVG labels by default. Two label behaviors are worth knowing:
+Mermaid 13 label behavior depends on whether the html-labels plugin is active:
 
-- **HTML tags in SVG labels:** tags such as `<span>` or `<img>` are not rendered as HTML. They appear as escaped text in the label and Mermaid emits an `HTML_NOT_RENDERED` warning. A `<br>` tag still splits the label into separate lines. In the browser, the html-labels plugin sanitizes the mounted label HTML and MermaidStudio runs its own SVG sanitizer again before the diagram reaches the preview, visual editor, or export.
-- **Image labels (`imageLabels`):** image labels are off by default, so markdown images such as `![alt](https://...)` inside a label do not load and create no image element; the text stays literal. An `img` shape node (`A@{ img: "data:image/png;..." }`) is unaffected and still renders its own image from the explicit data URI. Only `https` image URLs and raster `data:image/...` URIs are kept; `data:image/svg+xml` and relative image sources are stripped by the sanitizer, and HTML or markdown image labels never load.
+- **In the browser:** the html-labels plugin renders label HTML (`<b>`, `<span>`, `<br>`, …) as sanitized HTML inside the mounted label, and Mermaid emits no `HTML_NOT_RENDERED` warning. MermaidStudio runs its own SVG sanitizer again after mounting, before the diagram reaches the preview, visual editor, or export. When the plugin is not active (jsdom tests, or a CDN core-only embed), tags such as `<span>` are not rendered as HTML: they appear as escaped text in the label and Mermaid emits an `HTML_NOT_RENDERED` warning. A `<br>` tag splits the label into separate lines in both cases.
+- **Image labels (`imageLabels`):** image labels are off by default. Markdown images such as `![alt](https://...)` inside a label do not load and create no image element; the text stays literal. HTML `<img>` labels are declined by the html-labels image policy, never preloaded, and fall back to escaped SVG text instead of an HTML image. An `img` shape node (`A@{ img: "data:image/png;..." }`) is unaffected and still renders its own image from the explicit data URI. Only `https` image URLs and raster `data:image/...` URIs are kept; `data:image/svg+xml` and relative image sources are stripped by the sanitizer.
 
 ## Interface Scale
 
