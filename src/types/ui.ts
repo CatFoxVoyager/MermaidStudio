@@ -15,6 +15,8 @@ export interface AppSettings {
   autoSaveIntervalMs?: number | null;
   /** Version of the release notes / welcome modal the user has already seen */
   seenReleaseNotesVersion?: string;
+  /** One-time theme identity migration marker (phase 51) */
+  themeMigrationVersion?: number;
 }
 
 export interface UserTemplate {

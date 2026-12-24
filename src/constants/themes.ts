@@ -593,6 +593,19 @@ export const NATIVE_MERMAID_THEMES: MermaidTheme[] = [
   },
 ];
 
+const LEGACY_THEME_ID_MAP: Record<string, string> = {
+  'mermaid-default': 'mermaid-classic',
+  'mermaid-dark': 'mermaid-classic-dark',
+};
+
+/**
+ * Map a persisted legacy (v12 meaning) theme id to its v13 classic equivalent.
+ * Every other id — native, custom, or already migrated — is returned unchanged.
+ */
+export function migrateLegacyThemeId(id: string): string {
+  return LEGACY_THEME_ID_MAP[id] ?? id;
+}
+
 /**
  * Find a theme by its ID.
  * Searches in builtin studio themes, native Mermaid v13 themes, then localStorage custom themes.

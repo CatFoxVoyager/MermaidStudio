@@ -11,6 +11,9 @@ export const DEFAULT_LIGHT_THEME =
 export const DEFAULT_DARK_THEME =
   NATIVE_MERMAID_THEMES.find(t => t.id === 'mermaid-dark') ?? builtinThemes[0];
 
+/** localStorage key holding the user's explicitly chosen default theme id */
+export const DEFAULT_THEME_STORAGE_KEY = 'mermaid-studio-default-theme';
+
 export const THEME_COMMENT_RE = /%% @theme (\S+)\n?/m;
 
 export function extractThemeIdFromContent(content: string): string | null {

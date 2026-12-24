@@ -42,6 +42,7 @@ vi.mock('@/constants/themes', () => ({
 vi.mock('@/constants/themeDefaults', () => ({
   DEFAULT_LIGHT_THEME: { id: 'default-light', name: 'Default Light' },
   DEFAULT_DARK_THEME: { id: 'default-dark', name: 'Default Dark' },
+  DEFAULT_THEME_STORAGE_KEY: 'mermaid-studio-default-theme',
   extractThemeIdFromContent: vi.fn(() => null),
 }));
 

@@ -17,6 +17,8 @@ import type {
 import { encrypt, decrypt } from '@/utils/encryption';
 import { generateSecureId } from '@/utils/crypto';
 import { logger } from '@/utils/logger';
+import { migrateLegacyThemeId } from '@/constants/themes';
+import { DEFAULT_THEME_STORAGE_KEY } from '@/constants/themeDefaults';
 
 const log = logger.scope('Database');
 
@@ -24,6 +26,7 @@ const DB_NAME = 'MermaidStudio';
 const DB_VERSION = 1;
 const STORE_DATA = 'data';
 const LOCAL_KEY = 'mermaid_studio_v1';
+const THEME_MIGRATION_VERSION = 1;
 
 interface DBData {
   folders: Folder[];
@@ -88,6 +91,152 @@ function backfillSeedTagRelations(data: DBData): void {
   void save(data);
 }
 
+/**
+ * Rewrite persisted v12 theme identities inside a content string. Literal and
+ * line-preserving only:
+ * - `%% @theme mermaid-default|mermaid-dark` comments → classic pair
+ * - frontmatter `config.theme: default|dark` (quoted or bare) → classic pair
+ * Other config keys (legacy `look`, `themeCSS`, custom `themeVariables`) and
+ * nested section `theme` keys stay untouched for the render normalizer.
+ */
+function migrateThemeContent(content: string): string {
+  if (typeof content !== 'string' || content.length === 0) {
+    return content;
+  }
+
+  const result = content.replace(
+    /(%%\s*@theme\s+)(mermaid-default|mermaid-dark)(?=\s|$)/g,
+    (_match, prefix: string, id: string) => `${prefix}${migrateLegacyThemeId(id)}`
+  );
+
+  const lines = result.split('\n');
+  // Frontmatter starts at line 0, or after leading `%%` comment lines (the
+  // app emits the theme comment either above or below the frontmatter).
+  let openIndex = -1;
+  for (let i = 0; i < lines.length; i++) {
+    const trimmed = lines[i].trim();
+    if (trimmed === '---') {
+      openIndex = i;
+      break;
+    }
+    if (trimmed === '' || trimmed.startsWith('%%')) {
+      continue;
+    }
+    break;
+  }
+  if (openIndex === -1) {
+    return result;
+  }
+
+  let closingIndex = -1;
+  for (let i = openIndex + 1; i < lines.length; i++) {
+    if (lines[i].trim() === '---') {
+      closingIndex = i;
+      break;
+    }
+  }
+  if (closingIndex === -1) {
+    return result;
+  }
+
+  let changed = false;
+  let inConfig = false;
+  let configIndent = 0;
+  let childIndent: number | null = null;
+
+  for (let i = openIndex + 1; i < closingIndex; i++) {
+    const rawLine = lines[i];
+    const hasCR = rawLine.endsWith('\r');
+    const line = hasCR ? rawLine.slice(0, -1) : rawLine;
+    const trimmed = line.trim();
+
+    if (trimmed === '' || trimmed.startsWith('#')) {
+      continue;
+    }
+
+    const indent = line.length - line.trimStart().length;
+
+    if (inConfig) {
+      if (indent <= configIndent) {
+        inConfig = false;
+        childIndent = null;
+      } else {
+        if (childIndent === null) {
+          childIndent = indent;
+        }
+        if (indent === childIndent) {
+          const themeMatch = line.match(
+            /^(\s*theme\s*:\s*)(['"]?)(default|dark)(['"]?)(\s*(?:#.*)?)$/
+          );
+          if (themeMatch) {
+            const mapped = themeMatch[3] === 'default' ? 'classic' : 'classic-dark';
+            lines[i] = `${themeMatch[1]}${themeMatch[2]}${mapped}${themeMatch[4]}${themeMatch[5]}${hasCR ? '\r' : ''}`;
+            changed = true;
+          }
+        }
+        continue;
+      }
+    }
+
+    const configMatch = line.match(/^(\s*)config\s*:\s*(?:#.*)?$/);
+    if (configMatch) {
+      inConfig = true;
+      configIndent = configMatch[1].length;
+      childIndent = null;
+    }
+  }
+
+  return changed ? lines.join('\n') : result;
+}
+
+/**
+ * One-time migration of persisted legacy (v12 meaning) theme identities to the
+ * v13 classic pair. Gated by `settings.themeMigrationVersion`: once the marker
+ * is stored, later loads never rewrite identities written after it.
+ */
+async function applyThemeIdentityMigration(data: DBData): Promise<boolean> {
+  const settings = data.settings ?? (data.settings = migrateSettings({}));
+  if ((settings.themeMigrationVersion ?? 0) >= THEME_MIGRATION_VERSION) {
+    return false;
+  }
+
+  for (const diagram of data.diagrams ?? []) {
+    if (typeof diagram.themeId === 'string') {
+      diagram.themeId = migrateLegacyThemeId(diagram.themeId);
+    }
+    if (typeof diagram.content === 'string') {
+      diagram.content = migrateThemeContent(diagram.content);
+    }
+  }
+
+  for (const version of data.versions ?? []) {
+    if (typeof version.content === 'string') {
+      version.content = migrateThemeContent(version.content);
+    }
+  }
+
+  for (const template of data.userTemplates ?? []) {
+    if (typeof template.content === 'string') {
+      template.content = migrateThemeContent(template.content);
+    }
+  }
+
+  try {
+    const storedDefaultTheme = localStorage.getItem(DEFAULT_THEME_STORAGE_KEY);
+    if (storedDefaultTheme) {
+      const mapped = migrateLegacyThemeId(storedDefaultTheme);
+      if (mapped !== storedDefaultTheme) {
+        localStorage.setItem(DEFAULT_THEME_STORAGE_KEY, mapped);
+      }
+    }
+  } catch (error) {
+    log.warn('Failed to migrate the stored default theme key:', error);
+  }
+
+  settings.themeMigrationVersion = THEME_MIGRATION_VERSION;
+  return true;
+}
+
 async function load(): Promise<DBData> {
   if (dataCache) {
     return dataCache;
@@ -106,12 +255,16 @@ async function load(): Promise<DBData> {
 
     if (data) {
       backfillSeedTagRelations(data);
+      if (await applyThemeIdentityMigration(data)) {
+        await save(data);
+      }
       dataCache = data;
       return data;
     }
 
     // Migrate from localStorage if IndexedDB is empty
     const migrated = await migrateFromLocalStorage();
+    await applyThemeIdentityMigration(migrated);
     dataCache = migrated;
     await save(migrated);
     return migrated;
@@ -119,6 +272,9 @@ async function load(): Promise<DBData> {
     log.error('IndexedDB error, falling back to localStorage:', error);
     // Fallback to localStorage if IndexedDB fails
     const fallback = await getFromLocalStorageFallback();
+    if (await applyThemeIdentityMigration(fallback)) {
+      await save(fallback);
+    }
     dataCache = fallback;
     return fallback;
   }
@@ -165,6 +321,7 @@ function migrateSettings(parsed: Partial<DBData>): DBData['settings'] {
     _encryptedKey: parsed.settings?._encryptedKey,
     seenReleaseNotesVersion: parsed.settings?.seenReleaseNotesVersion,
     lastOpenDiagramId: parsed.settings?.lastOpenDiagramId,
+    themeMigrationVersion: parsed.settings?.themeMigrationVersion,
   };
 }
 

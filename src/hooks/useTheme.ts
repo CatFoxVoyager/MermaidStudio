@@ -1,13 +1,15 @@
 import { useState, useEffect } from 'react';
 import { getSettings, updateSettings } from '@/services/storage/database';
 import { getThemeById } from '@/constants/themes';
-import { DEFAULT_LIGHT_THEME, DEFAULT_DARK_THEME } from '@/constants/themeDefaults';
+import {
+  DEFAULT_LIGHT_THEME,
+  DEFAULT_DARK_THEME,
+  DEFAULT_THEME_STORAGE_KEY,
+} from '@/constants/themeDefaults';
 import type { MermaidTheme } from '@/types';
 import { logger, storage } from '@/utils/logger';
 
 const log = logger.scope('useTheme');
-
-const DEFAULT_THEME_KEY = 'mermaid-studio-default-theme';
 
 // Browser chrome (URL bar, Android edge-to-edge gesture zone) is painted from
 // theme-color, not from the page: a stale color shows as a mismatched band
@@ -24,7 +26,7 @@ export function useTheme() {
       setTheme(settings.theme);
 
       // Load saved default theme preference using storage abstraction
-      const savedThemeId = storage.getItem(DEFAULT_THEME_KEY);
+      const savedThemeId = storage.getItem(DEFAULT_THEME_STORAGE_KEY);
       if (savedThemeId) {
         const theme = getThemeById(savedThemeId);
         if (theme) setDefaultThemeState(theme);
@@ -84,9 +86,9 @@ export function useTheme() {
       .catch((err: unknown) => log.error('mermaid core chunk failed to load', err));
     // Use storage abstraction - handles errors automatically
     if (theme) {
-      storage.setItem(DEFAULT_THEME_KEY, theme.id);
+      storage.setItem(DEFAULT_THEME_STORAGE_KEY, theme.id);
     } else {
-      storage.removeItem(DEFAULT_THEME_KEY);
+      storage.removeItem(DEFAULT_THEME_STORAGE_KEY);
     }
   };
 
