@@ -1075,7 +1075,10 @@ describe('VisualEditorCanvas - Pointer Events', () => {
         <g class="node" id="flowchart-A-1" transform="translate(100,100)"><rect /></g>
         <g class="node" id="flowchart-B-2" transform="translate(300,100)"><rect /></g>
         <g class="edgePaths">
-          <path class="flowchart-link" id="L_A_B_0" d="M 100 100 L 300 100" />
+          <g class="edge flowchart-link" data-id="L_A_B_0">
+            <path d="M 100 100 L 300 100" />
+            <path class="marker" d="M 0 0 L 8 4 L 0 8 Z" />
+          </g>
         </g>
       </svg>`;
 
@@ -1270,6 +1273,45 @@ describe('VisualEditorCanvas - Pointer Events', () => {
         expect(layer.edges[0].d).toBe('garbage');
       });
     });
+  });
+
+  // ===== 52-02 (ENG-08): v13 DOM contract — data-id nodes, g.flowchart-link
+  // edge groups with inline markers, g.cluster[data-id] clusters, no g.root.
+  it('extractSvgNodes, extractSvgEdges and extractSvgSubgraphs resolve the v13 data-id DOM', () => {
+    const parsedEdges = [{ source: 'A', target: 'B', arrowType: '-->', label: '' }];
+    const div = document.createElement('div');
+    div.innerHTML = [
+      '<svg viewBox="0 0 400 260" class="mermaid mermaid-flowchart" data-mermaid-version="13.0.0">',
+      '<g class="clusters"><g class="cluster" data-id="sg1"><rect width="360" height="240"/><text class="cluster-label">Group One</text></g></g>',
+      '<g class="edgePaths">',
+      '<g class="edge flowchart-link" data-id="L_A_B_0"><path d="M 100 100 L 300 100" fill="none"/><path class="marker" d="M 0 0 L 8 4 L 0 8 Z"/></g>',
+      '</g>',
+      '<g class="nodes">',
+      '<g class="node default" data-id="A" data-ast="n:A"><rect width="80" height="40"/><text class="nodeLabel">A</text></g>',
+      '<g class="node default" data-id="B" data-ast="n:B"><rect width="80" height="40"/><text class="nodeLabel">B</text></g>',
+      '</g>',
+      '</svg>',
+    ].join('');
+    div.getBoundingClientRect = () => rect(100, 50, 800, 600) as DOMRect;
+    div.querySelectorAll('g.node').forEach(g => {
+      (g as Element).getBoundingClientRect = () => rect(0, 0, 100, 50) as DOMRect;
+    });
+    const svgEl = div.querySelector('svg') as SVGSVGElement;
+    svgEl.getBoundingClientRect = () => rect(250, 140, 1800, 720) as DOMRect;
+
+    expect(extractSvgNodes(div as HTMLDivElement, 1).map(n => n.id)).toEqual(['A', 'B']);
+
+    const layer = extractSvgEdges(div as HTMLDivElement, 1, parsedEdges as never);
+    expect(layer.edges).toHaveLength(1);
+    expect(layer.edges[0]).toMatchObject({
+      source: 'A',
+      target: 'B',
+      d: 'M 100 100 L 300 100',
+    });
+
+    const bands = extractSvgSubgraphs(div as HTMLDivElement, 1, ['sg1']);
+    expect(bands).toHaveLength(1);
+    expect(bands[0]).toMatchObject({ id: 'sg1', label: 'Group One' });
   });
 
   describe('Toolbar pointer capture guard', () => {

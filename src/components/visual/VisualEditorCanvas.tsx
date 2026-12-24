@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, useCallback, useMemo } from 'react';
 import { ZoomIn, ZoomOut, Maximize2, RefreshCw, AlertTriangle, Scan } from 'lucide-react';
 import { renderDiagram } from '@/lib/mermaid/core';
 import { postProcessDiagramSvg } from '@/utils/svgPostProcessing';
-import { buildSvgToParsedEdgeMap } from '@/utils/svgEdgeMatching';
+import { buildSvgToParsedEdgeMap, collectFlowchartEdgePaths, resolveSvgNodeId } from '@/utils/svgEdgeMatching';
 import {
   parseDiagram, updateNodeStyle, updateNodeLabel, updateNodeShape,
   addNode, removeNode, addEdge, generateNodeId, getNodeStyle,
@@ -64,9 +64,9 @@ export function extractSvgNodes(container: HTMLDivElement, zoom: number): NodeOv
   const seen = new Set<string>();
 
   nodeElements.forEach(el => {
-    const idAttr = el.id ?? '';
-    const flowchartMatch = idAttr.match(/flowchart-([A-Za-z0-9_-]+)-\d+$/);
-    const nodeId = flowchartMatch ? flowchartMatch[1] : null;
+    // 52-02 (ENG-08): same node identity resolver as PreviewPanel — data-id
+    // first (v13), legacy flowchart-<id>-<n> id regex as the tested fallback.
+    const nodeId = resolveSvgNodeId(el);
     if (!nodeId || seen.has(nodeId)) {return;}
     // 40-04 (EDGE-05, UI-SPEC Grey Area 7): a collapsed subgraph wears a
     // node shape inside g.nodes (mermaid places `.collapsed-group` on its
@@ -111,13 +111,17 @@ export function extractSvgSubgraphs(
   const svg = container.querySelector('svg');
   if (!svg) {return [];}
 
-  const allGs = Array.from(svg.querySelectorAll('g'));
+  // 52-02 (ENG-08): v13 clusters are `g.cluster[data-id]` with no id; legacy
+  // fixtures use g[id] (direct or `-<sgId>` suffix). Compare strings by
+  // equality only — never interpolate an id into a CSS selector.
+  const allGs = Array.from(svg.querySelectorAll<SVGElement>('g[id], g.cluster[data-id]'));
   const candidates = new Map<string, SVGElement>();
 
   for (const sgId of knownSubgraphIds) {
     const match = allGs.find(g => {
       const id = g.id || '';
-      return id === sgId || id.endsWith(`-${sgId}`);
+      const dataId = g.getAttribute('data-id') || '';
+      return dataId === sgId || id === sgId || (id !== '' && id.endsWith(`-${sgId}`));
     });
     if (match && match.querySelector('rect')) {
       candidates.set(sgId, match);
@@ -127,8 +131,14 @@ export function extractSvgSubgraphs(
     const collapsedMatch = allGs.find(g => {
       if (!isCollapsedSubgraphGroup(g)) {return false;}
       const id = g.id || '';
+      const dataId = g.getAttribute('data-id') || '';
       const flowchartMatch = id.match(/flowchart-([A-Za-z0-9_-]+)-\d+$/);
-      return (flowchartMatch !== null && flowchartMatch[1] === sgId) || id === sgId || id.endsWith(`-${sgId}`);
+      return (
+        dataId === sgId ||
+        (flowchartMatch !== null && flowchartMatch[1] === sgId) ||
+        id === sgId ||
+        (id !== '' && id.endsWith(`-${sgId}`))
+      );
     });
     if (collapsedMatch && collapsedMatch.querySelector('rect')) {
       candidates.set(sgId, collapsedMatch);
@@ -219,9 +229,11 @@ function extractSvgIntrinsicSize(svgEl: SVGSVGElement): { width: number; height:
 }
 
 // Extract clickable edge hit-targets from the rendered flowchart SVG. Each
-// `.edgePaths path.flowchart-link` is matched back to a parsed edge with the
-// same endpoint-distance heuristic the PreviewPanel uses (node ids in the SVG
-// are sanitized, so the path id `L_<src>_<tgt>_<n>` cannot be split reliably).
+// v13 g.flowchart-link edge group's primary path is collected through the
+// shared collector (inline marker paths excluded) and matched back to a
+// parsed edge with the same endpoint-distance heuristic the PreviewPanel
+// uses (node ids in the SVG are sanitized, so the path id `L_<src>_<tgt>_<n>`
+// cannot be split reliably).
 export function extractSvgEdges(
   container: HTMLDivElement,
   zoom: number,
@@ -230,7 +242,7 @@ export function extractSvgEdges(
   const svg = container.querySelector('svg');
   if (!svg) {return { edges: [], svgBox: null, viewBox: null };}
 
-  const edgePaths = Array.from(svg.querySelectorAll('.edgePaths path.flowchart-link'));
+  const edgePaths = collectFlowchartEdgePaths(svg);
   if (edgePaths.length === 0) {return { edges: [], svgBox: null, viewBox: null };}
   // Without parsed edges there is nothing to label a hit target with — the
   // order fallback below would index out of bounds.

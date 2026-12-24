@@ -815,12 +815,13 @@ describe('PropertiesPanel EdgePanel — motion rows + preset (40-02 EDGE-03)', (
   });
 });
 
-// ===== 40-02 (EDGE-03, Surface 7): the unified-selector source pins —
-// a source-reading pin, not a DOM test. Every `.edgePaths path` selector in
-// the two files carries the flowchart-link class EXCEPT the pre-existing
+// ===== 40-02 (EDGE-03, Surface 7) + 52-02 (ENG-08): the unified-selector
+// source pins — a source-reading pin, not a DOM test. Every raw
+// `.edgePaths path` selector in the two files stays scoped to the pre-existing
 // cross-family marker-color-sync selector (sequence messageLine family needs
 // the bare form — tightening it would break sequence arrow color sync), and
-// the edge-enumeration selectors stay class-scoped.
+// the flowchart edge enumeration goes through the shared v13 collector
+// (`g.flowchart-link` groups, primary path only, inline markers excluded).
 describe('selector contract source pins (40-02 Surface 7)', () => {
   it('no widened `.edgePaths path` selector without flowchart-link outside the marker-color sync', () => {
     for (const file of [
@@ -838,10 +839,16 @@ describe('selector contract source pins (40-02 Surface 7)', () => {
         ).toBe(true);
       }
     }
-    // the edge-enumeration selectors stay class-scoped
-    expect(
-      readFileSync('src/components/visual/VisualEditorCanvas.tsx', 'utf8'),
-    ).toContain("'.edgePaths path.flowchart-link'");
+    // 52-02 (ENG-08): VisualEditorCanvas imports and calls the shared v13
+    // collector instead of the removed legacy path selector.
+    const visualEditorSrc = readFileSync(
+      'src/components/visual/VisualEditorCanvas.tsx',
+      'utf8',
+    );
+    expect(visualEditorSrc).toMatch(
+      /import\s*\{[^}]*collectFlowchartEdgePaths[^}]*\}\s*from\s*'@\/utils\/svgEdgeMatching'/,
+    );
+    expect(visualEditorSrc).toContain('collectFlowchartEdgePaths(svg)');
   });
 });
 
