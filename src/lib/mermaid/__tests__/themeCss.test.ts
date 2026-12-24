@@ -534,4 +534,15 @@ describe('sanitizeThemeCss — allowlist, XSS vectors and scoping safety', () =>
     const svg = '<svg xmlns="http://www.w3.org/2000/svg" id="root1"><rect/></svg>';
     expect(injectScopedThemeCss(svg, '.a { background: url(https://evil.example/x.png); }')).toBe(svg);
   });
+
+  it('rejects a closing style tag in authored CSS and still renders the diagram', async () => {
+    const content = `---
+themeCSS: '.a { fill: red; } </style><b>x</b>'
+---
+${FLOWCHART_BODY}`;
+    const { svg, error } = await renderDiagram(content, 'theme_css_close_style');
+    expect(error).toBeNull();
+    expect(svg).not.toBe('');
+    expect(svg).not.toContain('data-theme-css');
+  });
 });
