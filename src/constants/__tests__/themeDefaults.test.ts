@@ -16,9 +16,11 @@ const stripCommentLines = (source: string): string =>
     .join('\n');
 
 describe('themeDefaults (boot-path module)', () => {
-  it('keeps the default theme ids', () => {
-    expect(DEFAULT_LIGHT_THEME.id).toBe('mermaid-redux-color');
-    expect(DEFAULT_DARK_THEME.id).toBe('mermaid-redux-dark-color');
+  it('keeps the v13 default theme ids', () => {
+    expect(DEFAULT_LIGHT_THEME.id).toBe('mermaid-default');
+    expect(DEFAULT_DARK_THEME.id).toBe('mermaid-dark');
+    expect(DEFAULT_LIGHT_THEME.baseTheme).toBe('default');
+    expect(DEFAULT_DARK_THEME.baseTheme).toBe('dark');
   });
 
   it('parses the theme comment, and returns null without one', () => {

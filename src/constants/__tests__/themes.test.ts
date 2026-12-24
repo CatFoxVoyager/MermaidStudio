@@ -9,27 +9,72 @@ describe('themes', () => {
     expect(builtinThemes.length).toBe(10);
   });
 
-  it('NATIVE_MERMAID_THEMES exposes all 11 official Mermaid v12 themes and resolves via getThemeById/Name', () => {
+  it('NATIVE_MERMAID_THEMES exposes all 13 official Mermaid v13 themes and resolves via getThemeById/Name', () => {
     const expected = [
+      'default',
+      'dark',
       'redux-color',
-      'redux-dark-color',
       'redux',
       'redux-dark',
+      'redux-dark-color',
+      'classic',
+      'classic-dark',
+      'forest',
+      'neutral',
+      'base',
       'neo',
       'neo-dark',
-      'default',
-      'neutral',
-      'dark',
-      'forest',
-      'base',
     ];
-    expect(NATIVE_MERMAID_THEMES.length).toBe(11);
+    expect(NATIVE_MERMAID_THEMES.length).toBe(13);
     expect(NATIVE_MERMAID_THEMES.map(t => t.baseTheme)).toEqual(expected);
     for (const theme of NATIVE_MERMAID_THEMES) {
+      expect(theme.isBuiltin).toBe(true);
       expect(theme.isNativeMermaidTheme).toBe(true);
+      expect(theme.coreColors.primaryColor).toMatch(/^#[0-9a-fA-F]{6}$/);
+      expect(theme.coreColors.background).toMatch(/^#[0-9a-fA-F]{6}$/);
       expect(getThemeById(theme.id)).toBe(theme);
       expect(getThemeByName(theme.name)).toBe(theme);
     }
+  });
+
+  it('mermaid-classic and mermaid-classic-dark carry the installed v13 spec core colors', () => {
+    const classic = getThemeById('mermaid-classic');
+    const classicDark = getThemeById('mermaid-classic-dark');
+    expect(classic?.baseTheme).toBe('classic');
+    expect(classic?.name).toBe('Mermaid Classic');
+    expect(classic?.coreColors).toMatchObject({
+      primaryColor: '#ececff',
+      secondaryColor: '#ffffde',
+      background: '#ffffff',
+      lineColor: '#333333',
+      primaryTextColor: '#131300',
+    });
+    expect(classicDark?.baseTheme).toBe('classic-dark');
+    expect(classicDark?.name).toBe('Mermaid Classic Dark');
+    expect(classicDark?.coreColors).toMatchObject({
+      primaryColor: '#1f2020',
+      secondaryColor: '#474949',
+      background: '#333333',
+      lineColor: '#d3d3d3',
+      primaryTextColor: '#e0dfdf',
+    });
+  });
+
+  it('mermaid-default and mermaid-dark carry the v13 indigo core colors', () => {
+    const light = getThemeById('mermaid-default');
+    const dark = getThemeById('mermaid-dark');
+    expect(light?.baseTheme).toBe('default');
+    expect(dark?.baseTheme).toBe('dark');
+    expect(light?.coreColors.primaryColor.toLowerCase()).toBe('#f0f1fe');
+    expect(light?.coreColors.background.toLowerCase()).toBe('#ffffff');
+    expect(light?.coreColors.lineColor?.toLowerCase()).toBe('#1f2240');
+    expect(light?.coreColors.primaryTextColor?.toLowerCase()).toBe('#1f2240');
+    expect(dark?.coreColors.primaryColor.toLowerCase()).toBe('#23254a');
+    expect(dark?.coreColors.background.toLowerCase()).toBe('#13141f');
+    expect(dark?.coreColors.lineColor?.toLowerCase()).toBe('#e8e9f7');
+    expect(dark?.coreColors.primaryTextColor?.toLowerCase()).toBe('#e8e9f7');
+    expect(light?.description).toMatch(/v13|indigo/i);
+    expect(dark?.description).toMatch(/v13|indigo/i);
   });
 
   it('each theme has required fields', () => {
@@ -82,16 +127,16 @@ describe('themes', () => {
     expect(theme).toBeUndefined();
   });
 
-  it('DEFAULT_LIGHT_THEME resolves to mermaid-redux-color theme', () => {
+  it('DEFAULT_LIGHT_THEME resolves to the v13 mermaid-default theme', () => {
     expect(DEFAULT_LIGHT_THEME).toBeDefined();
-    expect(DEFAULT_LIGHT_THEME.id).toBe('mermaid-redux-color');
-    expect(DEFAULT_LIGHT_THEME.baseTheme).toBe('redux-color');
+    expect(DEFAULT_LIGHT_THEME.id).toBe('mermaid-default');
+    expect(DEFAULT_LIGHT_THEME.baseTheme).toBe('default');
   });
 
-  it('DEFAULT_DARK_THEME resolves to mermaid-redux-dark-color theme', () => {
+  it('DEFAULT_DARK_THEME resolves to the v13 mermaid-dark theme', () => {
     expect(DEFAULT_DARK_THEME).toBeDefined();
-    expect(DEFAULT_DARK_THEME.id).toBe('mermaid-redux-dark-color');
-    expect(DEFAULT_DARK_THEME.baseTheme).toBe('redux-dark-color');
+    expect(DEFAULT_DARK_THEME.id).toBe('mermaid-dark');
+    expect(DEFAULT_DARK_THEME.baseTheme).toBe('dark');
   });
 
   it('each theme has visually distinct swatch colors from other themes', () => {
