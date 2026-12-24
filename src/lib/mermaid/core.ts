@@ -340,8 +340,9 @@ function doInit(
     // <img> labels behind this flag and sanitises the SVG after render.
     imageLabels: true,
     limits: { maxSourceLength: resolvedMaxTextSize },
-    fontFamily: 'Inter, system-ui, -apple-system, BlinkMacSystemFont, sans-serif',
-    fontSize: 14,
+    // v13 theme specs own the default font family and size (Arimo stack for
+    // classic/indigo/neo, Recursive for redux; 16px classic family vs 14px).
+    // Inter remains available as an explicit themeVariables fontFamily choice.
     flowchart: { curve: 'basis', padding: 20, useMaxWidth: false, wrappingWidth: 200 }, // v11-default pin — v12 lowers wrappingWidth to 120, freezing node width so bigger fonts grow node height instead of width
     sequence: { useMaxWidth: true, actorMargin: 50 },
     swimlane: { layout: 'swimlane' },

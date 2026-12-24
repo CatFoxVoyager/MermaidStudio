@@ -386,10 +386,16 @@ export function AdvancedStylePanel({ isOpen, onClose, currentContent, onContentC
             <span className="text-[11px] font-medium" style={{ color: 'var(--text-secondary)' }}>{t('advancedStyle.fontFamily')}</span>
           </div>
           <select
-            value={styleOptions.fontFamily}
+            aria-label={t('advancedStyle.fontFamily')}
+            value={authoredOptions.fontFamily ?? ''}
             onChange={(e) => {
-              ensureGoogleFontsForFamily(e.target.value);
-              update({ fontFamily: e.target.value });
+              const value = e.target.value;
+              if (!value) {
+                update({ fontFamily: undefined });
+                return;
+              }
+              ensureGoogleFontsForFamily(value);
+              update({ fontFamily: value });
             }}
             className={`w-full text-[11px] px-2 py-1.5 rounded-sm border outline-hidden transition-colors ${FOCUS_RING_CLASSES}`}
             style={{
@@ -398,6 +404,7 @@ export function AdvancedStylePanel({ isOpen, onClose, currentContent, onContentC
               color: 'var(--text-primary)',
             }}
           >
+            <option value="">{t('advancedStyle.fontFamilyThemeDefault')}</option>
             {FONT_FAMILY_OPTIONS.map(f => (
               <option key={f} value={f} style={{ fontFamily: f }}>
                 {f.split(',')[0]}

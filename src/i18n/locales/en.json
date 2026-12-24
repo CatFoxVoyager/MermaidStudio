@@ -678,6 +678,7 @@
     "title": "Advanced Styling",
     "type": "Type:",
     "fontFamily": "Font Family",
+    "fontFamilyThemeDefault": "Theme default",
     "fontSize": "Font Size",
     "primaryColor": "Primary Color",
     "noOptions": "No advanced styling options available for {{type}} diagrams. You can still use color palettes and basic font settings.",

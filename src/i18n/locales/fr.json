@@ -678,6 +678,7 @@
     "title": "Style avancé",
     "type": "Type :",
     "fontFamily": "Famille de polices",
+    "fontFamilyThemeDefault": "Par défaut du thème",
     "fontSize": "Taille de police",
     "primaryColor": "Couleur primaire",
     "noOptions": "Aucune option de style avancé disponible pour les diagrammes de type {{type}}. Vous pouvez toujours utiliser les palettes de couleurs et les paramètres de police de base.",

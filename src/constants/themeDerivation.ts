@@ -1878,12 +1878,25 @@ export function applyStyleToContent(
     }
   };
 
+  const hasExplicitFontFamily = 'fontFamily' in styleOptions;
   if (
     styleOptions.fontFamily &&
     existingConfig.themeVariables?.fontFamily !== styleOptions.fontFamily
   ) {
     ensureThemeVariables();
     newConfig.themeVariables.fontFamily = styleOptions.fontFamily;
+    hasChanges = true;
+  } else if (
+    hasExplicitFontFamily &&
+    (styleOptions.fontFamily === undefined || styleOptions.fontFamily === '') &&
+    existingConfig.themeVariables?.fontFamily !== undefined
+  ) {
+    // Theme default font selection: remove the authored override so the v13
+    // theme spec drives typography again; drop an empty themeVariables block.
+    delete newConfig.themeVariables.fontFamily;
+    if (Object.keys(newConfig.themeVariables).length === 0) {
+      delete newConfig.themeVariables;
+    }
     hasChanges = true;
   }
 
