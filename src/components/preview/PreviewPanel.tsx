@@ -8,7 +8,7 @@ import { extractThemeIdFromContent } from '@/constants/themeDerivation';
 import { getThemeById } from '@/constants/themes';
 import { sanitizeCssValue } from '@/utils/sanitization';
 import * as svgPostProcessing from '@/utils/svgPostProcessing';
-import { buildSvgToParsedEdgeMap } from '@/utils/svgEdgeMatching';
+import { buildSvgToParsedEdgeMap, collectFlowchartEdgePaths, resolveSvgNodeId } from '@/utils/svgEdgeMatching';
 import { parseDiagram, getNodeStyle, removeNodeStyles, parseFrontmatter, updateLinkStyle, removeLinkStyles, updateEdgeArrowType, updateEdgeLabel, assignOrUpdateEdgeId, upsertEdgeMetadataAtIndex, applyEdgeAnimatePreset, parseLinkStyles, edgeStyleToString, updateNodeStyle, updateNodeShape, addNode, addEdge, generateNodeId, removeNode, removeEdge, removeSubgraph, updateNodeLabel, updateSubgraphLabel, updateSubgraphView, addSubgraph, moveNodeToSubgraph, applyNodePreset, updatePresetColors, bodyHasUnparsedAtDirective, updateNodeIcon, updateNodeImg } from '@/lib/mermaid/codeUtils';
 import type { NodeStyle, EdgeStyle, EdgeMetadata, ParsedEdge, NodeShape, PresetType, PresetColors, IconConfig, ImgConfig } from '@/lib/mermaid/codeUtils';
 import { shapeSupportsBorderRadius } from '@/lib/mermaid/shapes';
@@ -126,9 +126,10 @@ function extractSvgNodes(
 
   for (let i = 0; i < nodeElements.length; i++) {
     const el = nodeElements[i];
-    const idAttr = el.id ?? '';
-    const flowchartMatch = FLOWCHART_NODE_ID_RE.exec(idAttr);
-    const nodeId = flowchartMatch ? flowchartMatch[1] : null;
+    // 52-02 (ENG-08): v13 nodes carry data-id (no flowchart-X-N id); the
+    // shared resolver reads data-id first and keeps the legacy id regex as
+    // the tested fallback for existing flowchart-shaped fixtures.
+    const nodeId = resolveSvgNodeId(el);
     if (!nodeId || seen.has(nodeId)) {continue;}
     // 40-04 (EDGE-05, UI-SPEC Grey Area 7): a collapsed subgraph wears a
     // node shape inside g.nodes (mermaid puts `.collapsed-group` on its
@@ -169,20 +170,24 @@ function extractSubgraphOverlays(
   const firstRegularMatch = new Map<string, SVGGElement>();
   const firstCollapsedMatch = hasCollapsedGroups ? new Map<string, SVGGElement>() : null;
 
-  // Mermaid v11 often uses class "node" for subgraphs, and ID format is "preview_N_TIMESTAMP-subgraphId"
-  // Match known subgraph IDs in a single pass over g[id] without splitting on '-' (IDs may contain hyphens).
-  const allGs = svg.querySelectorAll<SVGGElement>('g[id]');
+  // Mermaid v11 often uses class "node" for subgraphs, and ID format is "preview_N_TIMESTAMP-subgraphId".
+  // 52-02 (ENG-08): v13 clusters carry no id — they are `g.cluster[data-id]`
+  // with a rect and text.cluster-label. Match known subgraph IDs in a single
+  // pass over g[id] and g.cluster[data-id] without splitting on '-' (IDs may
+  // contain hyphens), comparing the data-id / id strings by equality only.
+  const allGs = svg.querySelectorAll<SVGGElement>('g[id], g.cluster[data-id]');
   for (let i = 0; i < allGs.length; i++) {
     if (remainingRegular.size === 0 && (!remainingCollapsed || remainingCollapsed.size === 0)) {
       break;
     }
     const g = allGs[i];
     const id = g.id;
-    if (!id) continue;
+    const dataId = g.getAttribute('data-id') ?? '';
+    if (!id && !dataId) continue;
 
     if (remainingRegular.size > 0) {
       for (const sgId of remainingRegular) {
-        if (id === sgId || id.endsWith(`-${sgId}`)) {
+        if (dataId === sgId || id === sgId || (id !== '' && id.endsWith(`-${sgId}`))) {
           firstRegularMatch.set(sgId, g);
           remainingRegular.delete(sgId);
         }
@@ -198,7 +203,12 @@ function extractSubgraphOverlays(
       const flowchartMatch = FLOWCHART_NODE_ID_RE.exec(id);
       const flowchartId = flowchartMatch ? flowchartMatch[1] : null;
       for (const sgId of remainingCollapsed) {
-        if (flowchartId === sgId || id === sgId || id.endsWith(`-${sgId}`)) {
+        if (
+          dataId === sgId ||
+          flowchartId === sgId ||
+          id === sgId ||
+          (id !== '' && id.endsWith(`-${sgId}`))
+        ) {
           firstCollapsedMatch!.set(sgId, g);
           remainingCollapsed.delete(sgId);
         }
@@ -264,7 +274,9 @@ function addEdgeClickTargets(
   const svg = shadowRoot.querySelector('svg');
   if (!svg) return () => {};
 
-  const edgePaths = Array.from(svg.querySelectorAll('.edgePaths path.flowchart-link'));
+  // 52-02 (ENG-08): v13 edges are g.flowchart-link groups whose primary path
+  // is collected by the shared helper; inline marker paths never become hit targets.
+  const edgePaths = collectFlowchartEdgePaths(svg);
   if (edgePaths.length === 0) return () => {};
 
   const svgToParsedIndex = buildSvgToParsedEdgeMap(svg, parsedEdges, edgePaths);
@@ -337,7 +349,9 @@ export function highlightSelectedEdge(shadowHost: HTMLDivElement, edgeIndex: num
   const svg = shadowRoot.querySelector('svg');
   if (!svg) return;
 
-  const edgePaths = Array.from(svg.querySelectorAll('.edgePaths path.flowchart-link'));
+  // 52-02 (ENG-08): highlight the primary path of each v13 g.flowchart-link
+  // edge group (shared collector), never its inline marker arrowhead.
+  const edgePaths = collectFlowchartEdgePaths(svg);
   if (edgePaths.length === 0) return;
   if (edgeIndex === null) {
     // Clear all selections

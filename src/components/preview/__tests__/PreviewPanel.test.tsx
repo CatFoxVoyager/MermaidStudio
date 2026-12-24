@@ -1407,8 +1407,9 @@ describe('PreviewPanel Component', () => {
       // suffix), e.g. preview_2_1789473997362-phase0 — verified in-browser.
       '<g class="cluster" id="preview-test-1789473997362-phase0"><rect/><text class="cluster-label text">Phase 0</text></g>',
       // Edge path (TSC -->|Failure| AB1): addEdgeClickTargets only injects its
-      // overlay when .edgePaths path.flowchart-link elements exist.
-      '<g class="edgePaths"><path class="flowchart-link" id="L_TSC_AB1_0" d="M 50 200 L 350 200"/></g>',
+      // overlay when the collector finds a primary edge path in a v13
+      // g.flowchart-link edge group (inline marker excluded).
+      '<g class="edgePaths"><g class="edge flowchart-link" data-id="L_TSC_AB1_0"><path d="M 50 200 L 350 200"/><path class="marker" d="M0 0 L8 4 L0 8 Z"/></g></g>',
       '</svg>',
     ].join('');
 
@@ -1786,17 +1787,19 @@ describe('PreviewPanel Component', () => {
     //    measured at 0×0 and never re-measured when the tab becomes visible.
     // ---------------------------------------------------------------------
     describe('selection lifecycle stability', () => {
-      // Mermaid 12-shaped fixture: prefixed node ids, comma transforms and
-      // comma path data. SVG path order is B→C FIRST, A→B second — the
-      // opposite of the parsed order — so order-based fallbacks mislabel.
+      // Legacy node ids (prefixed flowchart-X-N — exercises the tested
+      // resolveSvgNodeId fallback), comma transforms and comma path data,
+      // with v13 g.flowchart-link edge groups carrying inline markers.
+      // SVG edge order is B→C FIRST, A→B second — the opposite of the
+      // parsed order — so order-based fallbacks mislabel.
       const EDGE_SVG = [
         '<svg id="edge-svg" viewBox="0 0 370 420">',
         '<g class="node" id="preview_2_1789539815916-flowchart-A-0" transform="translate(185,32)"><rect/><text class="nodeLabel">Start</text></g>',
         '<g class="node" id="preview_2_1789539815916-flowchart-B-1" transform="translate(185,198)"><rect/><text class="nodeLabel">Choice</text></g>',
         '<g class="node" id="preview_2_1789539815916-flowchart-C-3" transform="translate(94,388)"><rect/><text class="nodeLabel">OK</text></g>',
         '<g class="edgePaths">',
-        '<path class="flowchart-link" id="L_B_C_0" d="M185,222C185,240,94,340,94,364"/>',
-        '<path class="flowchart-link" id="L_A_B_1" d="M185,56L185,174"/>',
+        '<g class="edge flowchart-link" data-id="L_B_C_0"><path d="M185,222C185,240,94,340,94,364"/><path class="marker" d="M0 0 L8 4 L0 8 Z"/></g>',
+        '<g class="edge flowchart-link" data-id="L_A_B_1"><path d="M185,56L185,174"/><path class="marker" d="M0 0 L8 4 L0 8 Z"/></g>',
         '</g>',
         '</svg>',
       ].join('');
@@ -1889,7 +1892,7 @@ describe('PreviewPanel Component', () => {
 
         highlightSelectedEdge(host, 0, edgeParsedDiagram.edges as any);
 
-        const links = [...host.shadowRoot!.querySelectorAll('path.flowchart-link')];
+        const links = [...host.shadowRoot!.querySelectorAll('g.flowchart-link path:not(.marker)')];
         // Parsed edge 0 is A→B whose path is SECOND in the SVG. Index-order
         // fallback highlights the first path (B→C) — the wrong edge.
         expect(links[0].hasAttribute('data-selected-edge')).toBe(false);
@@ -1904,14 +1907,14 @@ describe('PreviewPanel Component', () => {
         highlightSelectedEdge(host, 1, edgeParsedDiagram.edges as any);
         highlightSelectedEdge(host, null, edgeParsedDiagram.edges as any);
 
-        const links = [...host.shadowRoot!.querySelectorAll('path.flowchart-link')];
+        const links = [...host.shadowRoot!.querySelectorAll('g.flowchart-link path:not(.marker)')];
         expect(links.every(l => !l.hasAttribute('data-selected-edge'))).toBe(true);
       });
 
       it('a parent re-render (fresh inline onSelectionOpen) must not rebuild the shadow DOM', async () => {
         const utils = await renderWithEdges(() => {});
         const host = utils.container.querySelector('[data-shadow-host]') as HTMLDivElement;
-        const linkBefore = host.shadowRoot!.querySelector('path.flowchart-link')!;
+        const linkBefore = host.shadowRoot!.querySelector('g.flowchart-link path:not(.marker)')!;
         expect(linkBefore).toBeTruthy();
 
         // Select an edge (applies the highlight), then simulate what App does
@@ -1934,7 +1937,7 @@ describe('PreviewPanel Component', () => {
         // Let any spurious effect fire before asserting stability.
         await new Promise(r => setTimeout(r, 250));
 
-        const linkAfter = host.shadowRoot!.querySelector('path.flowchart-link');
+        const linkAfter = host.shadowRoot!.querySelector('g.flowchart-link path:not(.marker)');
         expect(linkAfter).not.toBeNull();
         expect(linkAfter!.isSameNode(linkBefore)).toBe(true);
         expect(linkAfter!.hasAttribute('data-selected-edge')).toBe(true);
@@ -2504,5 +2507,110 @@ describe('collapsed-group subgraph selection & view toggle (40-04 EDGE-05)', () 
     } finally {
       Element.prototype.getBoundingClientRect = origGetRect;
     }
+  });
+});
+
+// ===== 52-02 (ENG-08): v13 DOM contract — data-id nodes, g.flowchart-link
+// edge groups with inline marker arrowheads, and g.cluster[data-id] clusters
+// with no g.root wrapper. The overlays must resolve on real v13 output shape.
+describe('v13 DOM selectors — node data-id, edge groups, cluster data-id (52-02)', () => {
+  const V13_SVG = [
+    '<svg id="v13-svg" viewBox="0 0 400 260" class="mermaid mermaid-flowchart" data-mermaid-version="13.0.0">',
+    '<g class="clusters"><g class="cluster" data-id="sg1"><rect width="360" height="240"/><text class="cluster-label">Group One</text></g></g>',
+    '<g class="edgePaths" fill="none" stroke="var(--_l)">',
+    '<g class="edge flowchart-link edge-thickness-normal edge-pattern-solid" data-id="L_A_B_0"><path d="M 80 60 L 220 60" fill="none"/><path class="marker" d="M 0 0 L 8 4 L 0 8 Z" fill="var(--_ah)"/></g>',
+    '<g class="edge flowchart-link edge-thickness-normal edge-pattern-solid" data-id="L_B_A_1"><path d="M 220 120 L 80 120" fill="none"/><path class="marker" d="M 0 0 L 8 4 L 0 8 Z" fill="var(--_ah)"/></g>',
+    '</g>',
+    '<g class="edgeLabels">',
+    '<g class="edgeLabel" data-id="L_A_B_0"><rect/><text fill="var(--_fel)">go</text></g>',
+    '<g class="edgeLabel" data-id="L_B_A_1"><rect/><text fill="var(--_fel)">back</text></g>',
+    '</g>',
+    '<g class="nodes">',
+    '<g class="node default" data-id="A" data-ast="n:A" transform="translate(40,40)"><rect width="80" height="40"/><text class="nodeLabel">A</text></g>',
+    '<g class="node default" data-id="B" data-ast="n:B" transform="translate(220,100)"><rect width="80" height="40"/><text class="nodeLabel">B</text></g>',
+    '</g>',
+    '</svg>',
+  ].join('');
+
+  const V13_PARSED = {
+    nodes: [
+      { id: 'A', label: 'A', shape: 'rect', raw: 'A', parentSubgraphId: 'sg1' },
+      { id: 'B', label: 'B', shape: 'rect', raw: 'B', parentSubgraphId: 'sg1' },
+    ],
+    edges: [
+      { source: 'A', target: 'B', label: 'go', arrowType: '-->', raw: 'A -->|go| B' },
+      { source: 'B', target: 'A', label: 'back', arrowType: '-->', raw: 'B -->|back| A' },
+    ],
+    styles: new Map(),
+    classDefs: new Map(),
+    nodeClasses: new Map(),
+    linkStyles: new Map(),
+    subgraphs: [{ id: 'sg1', label: 'Group One' }],
+    linkedDirectives: new Map(),
+  };
+
+  async function renderV13() {
+    const { parseDiagram } = await import('@/lib/mermaid/codeUtils');
+    const { renderDiagram, detectDiagramType } = await import('@/lib/mermaid/core');
+    vi.mocked(renderDiagram).mockReset();
+    vi.mocked(renderDiagram).mockResolvedValue({ svg: V13_SVG, error: null });
+    vi.mocked(parseDiagram).mockReset();
+    vi.mocked(parseDiagram).mockReturnValue(
+      V13_PARSED as Awaited<ReturnType<typeof parseDiagram>>
+    );
+    vi.mocked(detectDiagramType).mockReset();
+    vi.mocked(detectDiagramType).mockReturnValue('flowchart');
+
+    const utils = render(
+      <PreviewPanel content={'flowchart TD\nA -->|go| B\nB -->|back| A'} theme="light" />
+    );
+    await waitFor(
+      () => {
+        expect(utils.container.querySelectorAll('.node-overlay').length).toBe(2);
+        expect(utils.container.querySelectorAll('[data-edge-overlay] path').length).toBe(2);
+      },
+      { timeout: 3000 }
+    );
+    return utils;
+  }
+
+  it('resolves data-id nodes, emits edge hit targets with parsed indices, and builds the cluster band from data-id', async () => {
+    const { container } = await renderV13();
+
+    const overlays = Array.from(container.querySelectorAll('.node-overlay'));
+    expect(overlays.map(el => el.getAttribute('aria-label'))).toEqual([
+      'Click to edit A',
+      'Click to edit B',
+    ]);
+
+    // Two edge groups each carry a primary path and a marker path; only the
+    // primary paths become hit targets, mapped to their parsed edge indices.
+    const hitPaths = Array.from(container.querySelectorAll('[data-edge-overlay] path'));
+    expect(hitPaths).toHaveLength(2);
+    expect(hitPaths.map(p => p.getAttribute('data-edge-index'))).toEqual(['0', '1']);
+
+    // The g.cluster[data-id] becomes a subgraph band, never a node overlay.
+    const band = container.querySelector('[data-testid="subgraph-label-hit"]');
+    expect(band).toBeInTheDocument();
+    expect(band!.getAttribute('title')).toBe('Click to edit subgraph');
+  });
+
+  it('selecting an edge highlights its primary path only, never the inline marker', async () => {
+    const { container } = await renderV13();
+    const host = container.querySelector('[data-shadow-host]') as HTMLDivElement;
+
+    fireEvent.click(container.querySelector('[data-edge-overlay] path[data-edge-index="0"]')!);
+
+    await waitFor(() => {
+      expect(screen.getByTestId('edge-style-panel')).toBeInTheDocument();
+    });
+    await waitFor(() => {
+      expect(host.shadowRoot!.querySelectorAll('[data-selected-edge="true"]').length).toBe(1);
+    });
+
+    const selected = host.shadowRoot!.querySelector('[data-selected-edge="true"]')!;
+    expect(selected.classList.contains('marker')).toBe(false);
+    expect(selected.parentElement?.getAttribute('data-id')).toBe('L_A_B_0');
+    expect(host.shadowRoot!.querySelectorAll('.marker[data-selected-edge]').length).toBe(0);
   });
 });
