@@ -76,7 +76,7 @@
     "html2canvas": "^1.4.1",
     "i18next": "^27.2.16",
     "khroma": "^2.1.0",
-    "lucide-react": "^1.95.0",
+    "lucide-react": "^1.96.0",
     "mermaid": "12.4.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
