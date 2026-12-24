@@ -1,5 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { deriveThemeVariables, deriveThemeVariablesForDiagramType, applyThemeToFrontmatter, applyC4FromTheme, applyStyleToContent, extractStyleOptionsFromContent, stripThemeDirective, removeThemeColorsFromFrontmatter, DEFAULT_LIGHT_THEME, DEFAULT_DARK_THEME } from '../themeDerivation';
+import { NATIVE_MERMAID_THEMES } from '../themes';
+import { sanitizeThemeCss } from '@/lib/mermaid/themeCss';
 import { toHex } from '@/utils/colorConversion';
 import type { ThemeCoreColors } from '@/types';
 
@@ -1672,7 +1674,7 @@ describe('DIAG-04 family-scoped themeDerivation rules (41-02)', () => {
   });
 });
 
-describe('Phase 44 THM-01..04: native themes, look, handDrawnSeed, useGradient, stepNumbers & themeCSS', () => {
+describe('Phase 44/51 THM-01..04: native themes, handDrawn, useGradient, stepNumbers & themeCSS', () => {
   const flowchartSource = `flowchart TD
   A[Start] --> B[End]
 `;
@@ -1704,13 +1706,32 @@ flowchart TD
     expect(applied).toContain('useGradient: false');
   });
 
-  it('THM-02: look, handDrawnSeed, and useGradient round-trip cleanly and wardley ignores handDrawn', () => {
+  it('THM-01 (51-03): accepts all 13 registry theme names through write and extract, including classic pair', () => {
+    expect(NATIVE_MERMAID_THEMES).toHaveLength(13);
+    for (const theme of NATIVE_MERMAID_THEMES) {
+      const base = theme.baseTheme!;
+      const written = applyStyleToContent(flowchartSource, { theme: base });
+      expect(written).toContain(`theme: '${base}'`);
+      expect(extractStyleOptionsFromContent(written).theme).toBe(base);
+    }
+
+    const classic = applyStyleToContent(flowchartSource, { theme: 'classic' });
+    expect(classic).toContain("theme: 'classic'");
+    expect(extractStyleOptionsFromContent(classic).theme).toBe('classic');
+
+    const classicDark = applyStyleToContent(flowchartSource, { theme: 'classic-dark' });
+    expect(classicDark).toContain("theme: 'classic-dark'");
+    expect(extractStyleOptionsFromContent(classicDark).theme).toBe('classic-dark');
+  });
+
+  it('THM-02: handDrawn writes config.handDrawn true without look; clearing removes it and wardley blocks it', () => {
     const styled = applyStyleToContent(flowchartSource, {
       look: 'handDrawn',
       handDrawnSeed: 42,
       useGradient: false,
     });
-    expect(styled).toContain("look: 'handDrawn'");
+    expect(styled).toContain('handDrawn: true');
+    expect(styled).not.toMatch(/\blook\s*:/);
     expect(styled).toContain('handDrawnSeed: 42');
     expect(styled).toContain('useGradient: false');
 
@@ -1719,14 +1740,89 @@ flowchart TD
     expect(extracted.handDrawnSeed).toBe(42);
     expect(extracted.useGradient).toBe(false);
 
+    // Clearing look removes both the handDrawn flag and any legacy look key
+    const cleared = applyStyleToContent(styled, { look: undefined });
+    expect(cleared).not.toMatch(/\bhandDrawn\s*:/);
+    expect(cleared).not.toMatch(/\blook\s*:/);
+    expect(extractStyleOptionsFromContent(cleared).look).toBeUndefined();
+
     // Clearing handDrawnSeed removes it cleanly
-    const cleared = applyStyleToContent(styled, { handDrawnSeed: undefined });
-    expect(cleared).not.toContain('handDrawnSeed');
+    const clearedSeed = applyStyleToContent(styled, { handDrawnSeed: undefined });
+    expect(clearedSeed).not.toContain('handDrawnSeed');
 
     // Wardley blocks handDrawn look
     const wardley = `wardley-beta\n  anchor User [0.95, 0.5]`;
     const wardleyStyled = applyStyleToContent(wardley, { look: 'handDrawn' });
     expect(wardleyStyled).not.toContain('handDrawn');
+
+    // Wardley strips legacy look and never writes handDrawn
+    const legacyWardley = `---
+config:
+  look: 'handDrawn'
+  handDrawn: true
+---
+wardley-beta
+  anchor User [0.95, 0.5]`;
+    const cleanedWardley = applyStyleToContent(legacyWardley, { look: 'handDrawn' });
+    expect(cleanedWardley).not.toMatch(/\blook\s*:/);
+    expect(cleanedWardley).not.toMatch(/\bhandDrawn\s*:/);
+  });
+
+  it('THM-02: legacy look classic/neo maps to the theme pair only when no explicit theme option is supplied', () => {
+    const classicLight = applyStyleToContent(flowchartSource, { look: 'classic' });
+    expect(classicLight).toContain("theme: 'classic'");
+    expect(classicLight).not.toMatch(/\blook\s*:/);
+    expect(extractStyleOptionsFromContent(classicLight).look).toBeUndefined();
+
+    const classicDark = applyStyleToContent(flowchartSource, { look: 'classic' }, true);
+    expect(classicDark).toContain("theme: 'classic-dark'");
+    expect(classicDark).not.toMatch(/\blook\s*:/);
+
+    const neoLight = applyStyleToContent(flowchartSource, { look: 'neo' });
+    expect(neoLight).toContain("theme: 'neo'");
+    expect(neoLight).not.toMatch(/\blook\s*:/);
+
+    const neoDark = applyStyleToContent(flowchartSource, { look: 'neo' }, true);
+    expect(neoDark).toContain("theme: 'neo-dark'");
+    expect(neoDark).not.toMatch(/\blook\s*:/);
+
+    // An explicit theme option wins and the look option still writes no look key
+    const explicit = applyStyleToContent(flowchartSource, { look: 'classic', theme: 'forest' });
+    expect(explicit).toContain("theme: 'forest'");
+    expect(explicit).not.toContain("theme: 'classic'");
+    expect(explicit).not.toMatch(/\blook\s*:/);
+    expect(extractStyleOptionsFromContent(explicit).theme).toBe('forest');
+    expect(extractStyleOptionsFromContent(explicit).look).toBeUndefined();
+  });
+
+  it('THM-02: extract reports handDrawn for config.handDrawn or legacy config.look, never classic or neo', () => {
+    const withHandDrawn = `---
+config:
+  handDrawn: true
+---
+${flowchartSource}`;
+    expect(extractStyleOptionsFromContent(withHandDrawn).look).toBe('handDrawn');
+
+    const legacyHandDrawn = `---
+config:
+  look: 'handDrawn'
+---
+${flowchartSource}`;
+    expect(extractStyleOptionsFromContent(legacyHandDrawn).look).toBe('handDrawn');
+
+    const legacyClassic = `---
+config:
+  look: 'classic'
+---
+${flowchartSource}`;
+    expect(extractStyleOptionsFromContent(legacyClassic).look).toBeUndefined();
+
+    const legacyNeo = `---
+config:
+  look: 'neo'
+---
+${flowchartSource}`;
+    expect(extractStyleOptionsFromContent(legacyNeo).look).toBeUndefined();
   });
 
   it('THM-03: flowchart.stepNumbers round-trips cleanly', () => {
@@ -1739,18 +1835,75 @@ flowchart TD
     expect(extractStyleOptionsFromContent(disabled).stepNumbers).toBe(false);
   });
 
-  it('THM-04: multiline themeCSS round-trips losslessly and strips </style breakout attempts', () => {
-    const css = `.edge-step-badge {\n  fill: #2563eb;\n}\n</style><script>alert(1)</script>`;
+  it('THM-04: themeCSS is stored raw as a top-level sibling and round-trips byte-for-byte', () => {
+    const css = `.edge-step-badge {\n  fill: #2563eb;\n}\n:root { --mermaid-primaryColor: #ff6b6b; }`;
     const styled = applyStyleToContent(flowchartSource, { themeCSS: css });
-    expect(styled).toContain('themeCSS:');
-    expect(styled).not.toMatch(/<\/style/i);
+    expect(styled).toMatch(/^---\nthemeCSS:/);
+    expect(styled).not.toContain('config:');
+    expect(styled).not.toMatch(/^\s+themeCSS:/m);
 
     const extracted = extractStyleOptionsFromContent(styled);
-    expect(extracted.themeCSS).toContain('.edge-step-badge {\n  fill: #2563eb;\n}');
-    expect(extracted.themeCSS).not.toMatch(/<\/style/i);
+    expect(extracted.themeCSS).toBe(css);
+
+    const again = applyStyleToContent(styled, { themeCSS: css });
+    expect(again).toBe(styled);
 
     const cleared = applyStyleToContent(styled, { themeCSS: undefined });
     expect(cleared).not.toContain('themeCSS');
+    expect(extractStyleOptionsFromContent(cleared).themeCSS).toBeUndefined();
+
+    const emptied = applyStyleToContent(styled, { themeCSS: '' });
+    expect(emptied).not.toContain('themeCSS');
+    expect(extractStyleOptionsFromContent(emptied).themeCSS).toBeUndefined();
+  });
+
+  it('THM-04: legacy config.themeCSS is read, replaced and migrated to the sibling', () => {
+    const legacy = `---
+config:
+  theme: 'forest'
+  themeCSS: '.legacy { fill: red; }'
+---
+${flowchartSource}`;
+    expect(extractStyleOptionsFromContent(legacy).themeCSS).toBe('.legacy { fill: red; }');
+
+    const replaced = applyStyleToContent(legacy, { themeCSS: '.new { fill: blue; }' });
+    expect(replaced).toMatch(/^---\nthemeCSS: '\.new \{ fill: blue; \}'\n/);
+    expect(replaced).not.toMatch(/^\s{2}themeCSS:/m);
+    expect(replaced).toContain("theme: 'forest'");
+    expect(extractStyleOptionsFromContent(replaced).themeCSS).toBe('.new { fill: blue; }');
+
+    const migrated = applyStyleToContent(legacy, { curveStyle: 'linear' });
+    expect(migrated).toMatch(/^---\nthemeCSS: '\.legacy \{ fill: red; \}'\n/);
+    expect(migrated).not.toMatch(/^\s{2}themeCSS:/m);
+    expect(extractStyleOptionsFromContent(migrated).themeCSS).toBe('.legacy { fill: red; }');
+
+    const both = `---
+themeCSS: '.sibling { fill: green; }'
+config:
+  themeCSS: '.legacy { fill: red; }'
+---
+${flowchartSource}`;
+    expect(extractStyleOptionsFromContent(both).themeCSS).toBe('.sibling { fill: green; }');
+  });
+
+  it('THM-04 (T-51-08): closing style tag stays inert in storage and the render sanitizer rejects it', () => {
+    const payload = '.a { fill: red; }\n</style><script>alert(1)</script>';
+    const styled = applyStyleToContent(flowchartSource, { themeCSS: payload });
+    const extracted = extractStyleOptionsFromContent(styled);
+    expect(extracted.themeCSS).toBe(payload);
+    expect(extracted.themeCSS).toContain('</style>');
+    expect(sanitizeThemeCss(extracted.themeCSS ?? '', 'root1')).toBe('');
+  });
+
+  it('THM-04: content with only a sibling themeCSS keeps its frontmatter on apply', () => {
+    const withSibling = `---
+themeCSS: '.sibling { fill: green; }'
+---
+${flowchartSource}`;
+    const styled = applyStyleToContent(withSibling, { curveStyle: 'linear' });
+    expect(styled).toMatch(/^---\nthemeCSS: '\.sibling \{ fill: green; \}'\n/);
+    expect(styled).toContain("curve: 'linear'");
+    expect(extractStyleOptionsFromContent(styled).themeCSS).toBe('.sibling { fill: green; }');
   });
 });
 
