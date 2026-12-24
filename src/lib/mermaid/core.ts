@@ -520,6 +520,15 @@ export async function renderDiagram(
   }
 
   const diagramType = detectDiagramType(content);
+  const activeTheme = diagramTheme ?? defaultTheme;
+  const activeThemeAllowsLegacyLook =
+    !activeTheme ||
+    (Boolean(activeTheme.isNativeMermaidTheme) &&
+      (activeTheme.baseTheme === 'default' || activeTheme.baseTheme === 'dark'));
+  const activeThemeIsDark =
+    activeTheme?.baseTheme !== undefined
+      ? /(?:^|-)dark(?:-|$)/.test(activeTheme.baseTheme)
+      : currentTheme === 'dark';
   const {
     cleanContent,
     css: themeCss,
@@ -529,6 +538,8 @@ export async function renderDiagram(
   } = normalizeRenderInput(trimmed, {
     isDark: currentTheme === 'dark',
     diagramType,
+    allowLegacyLookOverride: activeThemeAllowsLegacyLook,
+    lookDark: activeTheme ? activeThemeIsDark : currentTheme === 'dark',
   });
   const customFontFamily = extractCustomFontFamily(trimmed);
   if (customFontFamily && typeof document !== 'undefined') {

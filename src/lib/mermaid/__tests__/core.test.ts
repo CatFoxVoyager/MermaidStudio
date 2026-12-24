@@ -856,6 +856,59 @@ flowchart TD
     }
   });
 
+  it('WR-01: keeps explicit non-default active themes and uses the active theme polarity for legacy look', async () => {
+    const initSpy = vi.spyOn(mermaid, 'initialize');
+    const legacyLookContent = `---\nconfig:\n  look: classic\n---\nflowchart TD\n  A --> B`;
+    try {
+      initMermaid('light', 'base', null);
+
+      initSpy.mockClear();
+      const forest = await renderDiagram(
+        legacyLookContent,
+        'legacy_look_forest_theme',
+        'mermaid-forest'
+      );
+      expect(forest.error).toBeNull();
+      expect(initSpy.mock.calls.at(-1)?.[0]?.theme).toBe('forest');
+
+      initMermaid('light', 'base', null);
+      initSpy.mockClear();
+      const custom = await renderDiagram(
+        legacyLookContent,
+        'legacy_look_custom_theme',
+        'dark-tech'
+      );
+      expect(custom.error).toBeNull();
+      expect(initSpy.mock.calls.at(-1)?.[0]?.theme).toBe('base');
+      expect(initSpy.mock.calls.at(-1)?.[0]?.themeVariables).toBeDefined();
+
+      // Dark active theme on a light UI keeps dark polarity for the look pair.
+      initMermaid('light', 'base', null);
+      initSpy.mockClear();
+      const darkOnLightUi = await renderDiagram(
+        legacyLookContent,
+        'legacy_look_dark_on_light_ui',
+        'mermaid-dark'
+      );
+      expect(darkOnLightUi.error).toBeNull();
+      expect(initSpy.mock.calls.at(-1)?.[0]?.theme).toBe('classic-dark');
+
+      // Content @theme directive outranks the app/diagram theme selection.
+      initMermaid('light', 'base', null);
+      initSpy.mockClear();
+      const contentTheme = await renderDiagram(
+        `%% @theme mermaid-forest\n${legacyLookContent}`,
+        'legacy_look_content_theme'
+      );
+      expect(contentTheme.error).toBeNull();
+      expect(initSpy.mock.calls.at(-1)?.[0]?.theme).toBe('forest');
+    } finally {
+      initSpy.mockRestore();
+      setDiagramTheme(null);
+      initMermaid('light');
+    }
+  });
+
   it('draws sketch paths for handDrawn content with a deterministic seed', async () => {
     const handContent = (seed: number) => `---
 config:

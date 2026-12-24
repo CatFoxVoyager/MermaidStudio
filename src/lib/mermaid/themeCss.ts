@@ -54,6 +54,10 @@ const KNOWN_LOOK_SECTIONS = new Set([
 export interface RenderNormalizationOptions {
   isDark: boolean;
   diagramType?: DiagramType;
+  /** When false, legacy look classic/neo never overrides an explicit active theme. */
+  allowLegacyLookOverride?: boolean;
+  /** Polarity used for the legacy look theme pair; defaults to isDark. */
+  lookDark?: boolean;
 }
 
 export interface NormalizedRenderInput {
@@ -574,9 +578,10 @@ export function normalizeRenderInput(
   }
 
   let themeOverride: MermaidBuiltinTheme | null = null;
-  if (!explicitTheme && !init.explicitTheme) {
-    if (primaryLook === 'classic') themeOverride = options.isDark ? 'classic-dark' : 'classic';
-    else if (primaryLook === 'neo') themeOverride = options.isDark ? 'neo-dark' : 'neo';
+  if (!explicitTheme && !init.explicitTheme && options.allowLegacyLookOverride !== false) {
+    const darkLook = options.lookDark ?? options.isDark;
+    if (primaryLook === 'classic') themeOverride = darkLook ? 'classic-dark' : 'classic';
+    else if (primaryLook === 'neo') themeOverride = darkLook ? 'neo-dark' : 'neo';
   }
 
   return {
