@@ -457,6 +457,22 @@ node -p "require('./node_modules/mermaid/package.json').version"
 | `polygon.arrowhead` | sequence | **2** (at least 1 asserted) |
 | `marker` elements / `[marker-end]` | sequence | **0** / **0** |
 
+### Deferred to Phase 55 (tracked gap — Phase 52 WR-04)
+
+Three skipped suites are explicitly owned by Phase 55 until they are re-based
+on the mermaid 13 pipeline; the skips are tracked in `52-VALIDATION.md`:
+
+- `src/utils/__tests__/postProcessDiagramSvg.test.ts` — the rendered/export
+  parity describes (6 tests: linkStyle fill cleanup, export parity, indexed
+  stroke, determinism, content-idempotency, 3-edge structural invariants) stay
+  under `describe.skip`; v13 differs in `g.flowchart-link > path:not(.marker)`,
+  top-level layers without `g.root`, and sparse edge labels.
+- `src/utils/__tests__/svgPostProcessing.test.ts` — the 39-04 special-shape
+  label parity suite (4 tests) stays skipped; v13 media labels render as
+  `<image>` with no `.image-shape` group.
+- `src/lib/mermaid/__tests__/shapes.test.ts` — the dist-drift battery (5 tests)
+  stays skipped; v13 exposes positional alias arrays (see 52-02).
+
 ### v12 archive
 
 The v12 baseline remains archived (untouched) under

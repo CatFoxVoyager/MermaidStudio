@@ -1,4 +1,6 @@
 import { describe, it, expect } from 'vitest';
+import { readFileSync } from 'fs';
+import { resolve } from 'path';
 import { renderDiagram } from '@/lib/mermaid/core';
 import { parseDiagram } from '@/lib/mermaid/codeUtils';
 import { fixDiagramLabels, postProcessDiagramSvg } from '../svgPostProcessing';
@@ -131,8 +133,12 @@ linkStyle 0 stroke:#ff0000,stroke-width:3px`;
   });
 });
 
-// v13 edge/label DOM differs (var() fills, <image>); Phase 52 re-bases the
-// rendered/export parity locks on the v13 pipeline.
+// DEFERRED TO PHASE 55 (tracked gap, Phase 52 WR-04): v13 edge/label DOM
+// differs (var() fills, inline markers, sparse labels); these rendered/export
+// parity locks stay skipped until Phase 55 re-bases them on the v13 pipeline
+// (g.flowchart-link > path:not(.marker), top-level layers without g.root).
+// Do not weaken or delete the assertions: Phase 55 owns the re-base and the
+// skip removal. Tracked in 52-VALIDATION.md and tests/goldens/README.md.
 describe.skip('postProcessDiagramSvg — rendered diagrams', { timeout: 30000 }, () => {
   it('forces fill:none on edge paths when linkStyle default carries a fill', async () => {
     const { svg, error } = await renderDiagram(DIAGRAM_WITH_EDGE_FILL, 'test_export_edge_fill');
@@ -196,6 +202,11 @@ linkStyle 1 stroke:#ff0000,stroke-width:3px`;
   });
 });
 
+// DEFERRED TO PHASE 55 (tracked gap, Phase 52 WR-04): determinism,
+// content-idempotency and the 3-edge structural invariants stay skipped with
+// the v12 parity block above; Phase 55 owns the v13 re-base (the fixture's
+// 3 edges are sparse-labelled in v13, so the 1:1 3-label count must first be
+// re-derived) and removes the skip. Do not weaken the assertions meanwhile.
 describe.skip(
   'postProcessDiagramSvg — v12 rendered parity, idempotency, invariants (PIPE-02)',
   { timeout: 30000 },
@@ -302,3 +313,39 @@ describe.skip(
     });
   }
 );
+
+// ===== 52 WR-04: both deferred suites name their owner (Phase 55) so the
+// skip cannot silently lose its re-base rationale. Scoped to the comment right
+// above each describe.skip so the assertion literals cannot satisfy it.
+describe('Phase 55 ownership pin — deferred rendered suites (52 WR-04)', () => {
+  const src = readFileSync(resolve(__dirname, 'postProcessDiagramSvg.test.ts'), 'utf8').replace(
+    /\r\n/g,
+    '\n'
+  );
+
+  it('both skipped describes carry a Phase 55 re-base rationale', () => {
+    const positions = [
+      src.indexOf("describe.skip('postProcessDiagramSvg — rendered diagrams'"),
+      src.indexOf("describe.skip(\n  'postProcessDiagramSvg — v12 rendered parity"),
+    ];
+    for (const pos of positions) {
+      expect(pos).toBeGreaterThan(0);
+      const blockStart = src.lastIndexOf('\n\n', pos);
+      const rationale = src.slice(blockStart + 2, pos);
+      expect(rationale).toContain('Phase 55');
+      expect(rationale).toContain('WR-04');
+      expect(rationale).toContain('re-base');
+      expect(rationale).toContain('tracked gap');
+    }
+  });
+
+  it('records the deferral as a tracked gap in tests/goldens/README.md', () => {
+    const readme = readFileSync(
+      resolve(__dirname, '../../../tests/goldens/README.md'),
+      'utf8'
+    );
+    expect(readme).toContain('Deferred to Phase 55 (tracked gap');
+    expect(readme).toContain('postProcessDiagramSvg.test.ts');
+    expect(readme).toContain('svgPostProcessing.test.ts');
+  });
+});

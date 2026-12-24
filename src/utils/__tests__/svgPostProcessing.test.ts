@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { readFileSync } from 'fs';
+import { resolve } from 'path';
 import {
   fixDiagramLabels,
   applyEdgeFontStyles,
@@ -449,7 +450,11 @@ describe('svgPostProcessing', () => {
 // default"> carrying NO `node` class, so the plain .node query skipped them;
 // the widened query also stays single-visit (querySelectorAll dedupes
 // elements matching several alternatives).
-// v13 media labels render as <image> (no .image-shape); Phase 52 port.
+// DEFERRED TO PHASE 55 (tracked gap, Phase 52 WR-04): v13 media labels render
+// as <image> with no .image-shape group, so this 39-04 special-shape label
+// parity suite stays skipped until Phase 55 re-bases it on the v13 group and
+// label selectors and removes the skip. Tracked in 52-VALIDATION.md and
+// tests/goldens/README.md. Do not weaken the assertions meanwhile.
 describe.skip('39-04 special-shape label parity', () => {
   /** One rect + one image-shape + one icon-shape node, SVG-text labels (the
    * htmlLabels:false form the loop actually transforms). */
@@ -742,5 +747,24 @@ describe('selector-scope source pins (40-03 Surface 7)', () => {
       { source: 'ICON1', target: 'IMG1', label: 'Link' },
     ]);
     expect(styledEdges).toContain('stroke="#00aaff"');
+  });
+});
+
+// ===== 52 WR-04: the deferred 39-04 suite names its owner (Phase 55).
+// Scoped to the rationale block right above describe.skip.
+describe('Phase 55 ownership pin — deferred 39-04 suite (52 WR-04)', () => {
+  it('the 39-04 skip rationale names Phase 55 and the v13 <image> difference', () => {
+    const src = readFileSync(resolve(__dirname, 'svgPostProcessing.test.ts'), 'utf8').replace(
+      /\r\n/g,
+      '\n'
+    );
+    const pos = src.indexOf("describe.skip('39-04 special-shape label parity'");
+    expect(pos).toBeGreaterThan(0);
+    const blockStart = src.lastIndexOf('\n\n', pos);
+    const rationale = src.slice(blockStart + 2, pos);
+    expect(rationale).toContain('Phase 55');
+    expect(rationale).toContain('WR-04');
+    expect(rationale).toContain('<image>');
+    expect(rationale).toContain('tracked gap');
   });
 });
