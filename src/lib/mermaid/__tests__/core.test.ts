@@ -784,6 +784,14 @@ flowchart TD
       expect(legacyLight.error).toBeNull();
       expect(initSpy.mock.calls.at(-1)?.[0]?.theme).toBe('classic');
 
+      const legacyNeoLight = await renderDiagram(
+        `---\nconfig:\n  look: neo\n---\nflowchart TD\n  A --> B`,
+        'legacy_look_native_neo_light',
+        'mermaid-default'
+      );
+      expect(legacyNeoLight.error).toBeNull();
+      expect(initSpy.mock.calls.at(-1)?.[0]?.theme).toBe('neo');
+
       const controlLight = await renderDiagram(
         'flowchart TD\n  A --> B',
         'native_control_light',
@@ -843,6 +851,23 @@ flowchart TD
         path => path.getAttribute('d') ?? ''
       );
     expect(pathDs(other.svg)).not.toEqual(pathDs(first.svg));
+  });
+
+  it('renders sketch paths for legacy look handDrawn with no LOOK_REMOVED warning', async () => {
+    initMermaid('light');
+    const content = `---
+config:
+  look: handDrawn
+---
+flowchart TD
+  A --> B`;
+    const result = await renderCapturingWarnings(content, 'legacy_look_hand_drawn');
+    expect(result.error).toBeNull();
+    expect(warningCodes(result.warnings)).not.toContain('LOOK_REMOVED');
+    const pathCount = new DOMParser()
+      .parseFromString(result.svg, 'text/html')
+      .querySelectorAll('path').length;
+    expect(pathCount).toBeGreaterThan(2);
   });
 
   it('keeps the absolute error line after stripping a legacy frontmatter key', async () => {
