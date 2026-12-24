@@ -769,6 +769,62 @@ flowchart LR
     }
   });
 
+  it('places the 22% label-avoidance fraction on the labelled edge only (mixed labels)', async () => {
+    const content = `---
+config:
+  stepNumbers: true
+---
+flowchart LR
+  A --> B
+  B -->|mid| C
+  C --> D`;
+    const id = 'step_badges_mixed_v13';
+    const { svg, error } = await renderDiagram(content, id);
+    const samplePoint = (d: string, fraction: number): { x: number; y: number } => {
+      const nums = Array.from(d.matchAll(/-?\d+(?:\.\d+)?/g), m => Number(m[0]));
+      const pts: Array<{ x: number; y: number }> = [];
+      for (let i = 0; i + 1 < nums.length; i += 2) {
+        pts.push({ x: nums[i], y: nums[i + 1] });
+      }
+      if (pts.length === 1) return pts[0];
+      const targetIdx = Math.min(
+        pts.length - 2,
+        Math.max(0, Math.floor((pts.length - 1) * fraction))
+      );
+      const localT = (pts.length - 1) * fraction - targetIdx;
+      const a = pts[targetIdx];
+      const b = pts[targetIdx + 1];
+      return { x: a.x + (b.x - a.x) * localT, y: a.y + (b.y - a.y) * localT };
+    };
+    try {
+      if (error && !GETBBOX_JSDOM_LIMITATION.test(error)) {
+        throw new Error(`Unexpected render error: ${error}`);
+      }
+      expect(svg).not.toBe('');
+      const doc = new DOMParser().parseFromString(svg, 'image/svg+xml');
+      const groups = Array.from(doc.querySelectorAll('.edgePaths g.flowchart-link'));
+      expect(groups.map(g => g.getAttribute('data-id'))).toEqual([
+        'L_A_B_0',
+        'L_B_C_0',
+        'L_C_D_0',
+      ]);
+      const badges = Array.from(doc.querySelectorAll('g.edge-step-badge'));
+      expect(badges.map(b => b.getAttribute('data-step'))).toEqual(['1', '2', '3']);
+      // Only the middle edge (L_B_C_0) carries a label -> only it moves to 22%.
+      const fractions = [0.5, 0.22, 0.5];
+      groups.forEach((group, idx) => {
+        const path = group.querySelector('path:not(.marker)');
+        const expected = samplePoint(path?.getAttribute('d') ?? '', fractions[idx]);
+        expect(badges[idx].getAttribute('transform')).toBe(
+          `translate(${expected.x.toFixed(1)},${expected.y.toFixed(1)})`
+        );
+      });
+    } finally {
+      document.getElementById(id)?.remove();
+      document.getElementById(`d${id}`)?.remove();
+    }
+  });
+
   it('emits plain stop elements inside gradient definitions', async () => {
     const content = `---
 config:

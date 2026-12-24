@@ -734,7 +734,11 @@ export function extractSvgEdgeLabels(
         }
       }
     }
-    result[idx] = idx < childCount ? labelByIndex[idx] : null;
+    // Mermaid 13 emits labels only for edges that have one (sparse), so a
+    // positional fallback would hand a labelled edge's text to an unlabelled
+    // edge and swap the parsed-edge mapping. When label data-ids exist, an
+    // edge without a matching label has no label.
+    result[idx] = null;
   }
 
   return result;

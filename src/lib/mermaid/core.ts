@@ -12,7 +12,11 @@ import { detectDiagramType } from './diagramType';
 import { ensureMermaidPlugins, mountRenderedHtmlLabels } from './plugins';
 import { injectScopedThemeCss, normalizeRenderInput } from './themeCss';
 import { log } from '@/utils/logger';
-import { collectFlowchartEdgePaths } from '@/utils/svgEdgeMatching';
+import {
+  collectFlowchartEdgePaths,
+  extractPathIdSuffix,
+  resolveEdgeDataId,
+} from '@/utils/svgEdgeMatching';
 import type { DiagramLook, DiagramType, MermaidBuiltinTheme, MermaidTheme } from '@/types';
 
 // The html-labels plugin aliases v12's `htmlLabels` key at runtime (its config
@@ -219,14 +223,32 @@ function injectAutoStepBadges(svgStr: string, isDark: boolean): string {
   const paths = collectFlowchartEdgePaths(svgEl);
   if (paths.length === 0) return svgStr;
 
-  // Detect which edges carry a non-empty label so badges avoid midpoint label collisions
-  const labeledIndices = new Set<number>();
+  // Detect which edges carry a non-empty label so badges avoid midpoint label collisions.
+  // v13 emits labels only for labelled edges (sparse, keyed by data-id): a
+  // positional index would attach a labelled edge's fraction to another edge.
   const labelEls = Array.from(svgEl.querySelectorAll('.edgeLabels .edgeLabel'));
+  const labelsHaveDataIds = labelEls.some(el =>
+    Boolean(el.getAttribute('data-id') || resolveEdgeDataId(el))
+  );
+  const labeledIndices = new Set<number>();
+  const labeledDataIds = new Set<string>();
   labelEls.forEach((el, idx) => {
-    if ((el.textContent ?? '').trim().length > 0) {
+    if ((el.textContent ?? '').trim().length === 0) return;
+    const dataId = el.getAttribute('data-id') || resolveEdgeDataId(el);
+    if (dataId) {
+      labeledDataIds.add(dataId);
+    } else {
       labeledIndices.add(idx);
     }
   });
+  const isLabeledEdge = (pathEl: Element, idx: number): boolean => {
+    if (!labelsHaveDataIds) return labeledIndices.has(idx);
+    const dataId = resolveEdgeDataId(pathEl);
+    if (!dataId) return false;
+    if (labeledDataIds.has(dataId)) return true;
+    const suffix = extractPathIdSuffix(dataId);
+    return suffix !== null && labeledDataIds.has(suffix);
+  };
 
   const rootGroup = svgEl.querySelector('g.root') ?? svgEl;
   const layer = document.createElementNS(SVG_NS, 'g');
@@ -238,7 +260,7 @@ function injectAutoStepBadges(svgStr: string, isDark: boolean): string {
   let added = 0;
   paths.forEach((pathEl, idx) => {
     // Place at 22% along the path when the edge carries a midpoint label, else at 50%
-    const fraction = labeledIndices.has(idx) ? 0.22 : 0.5;
+    const fraction = isLabeledEdge(pathEl, idx) ? 0.22 : 0.5;
     const pos = samplePointAlongSvgPath(pathEl as SVGPathElement, fraction);
     if (!pos) return;
 

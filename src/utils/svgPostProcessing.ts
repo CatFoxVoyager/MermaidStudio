@@ -1212,6 +1212,9 @@ function applyEdgeFontStylesInSvg(
     const labelChildren = edgeLabelIndex ? edgeLabelIndex.children : null;
     const labelCount = labelChildren ? labelChildren.length : 0;
     const labelByDataId = edgeLabelIndex ? edgeLabelIndex.elementByDataId : null;
+    // v13 labels are sparse and keyed by data-id: positional fallbacks stay
+    // legacy-only (containers with no data-id labels).
+    const labelsHaveDataIds = Boolean(labelByDataId && labelByDataId.size > 0);
 
     const svgFontFamily = resolveSvgFontFamily(svg);
 
@@ -1234,7 +1237,9 @@ function applyEdgeFontStylesInSvg(
           if (byRawId) return byRawId;
         }
       }
-      return labelChildren && svgPathIdx < labelCount ? labelChildren[svgPathIdx] : undefined;
+      return !labelsHaveDataIds && labelChildren && svgPathIdx < labelCount
+        ? labelChildren[svgPathIdx]
+        : undefined;
     };
 
     const applyToEdge = (
@@ -1312,7 +1317,7 @@ function applyEdgeFontStylesInSvg(
           label.querySelector('rect');
 
         // If not found in the label itself, check the next sibling (Mermaid 11.x pattern)
-        if (!rectEl && labelChildren && svgPathIdx + 1 < labelCount) {
+        if (!rectEl && !labelsHaveDataIds && labelChildren && svgPathIdx + 1 < labelCount) {
           const nextSibling = labelChildren[svgPathIdx + 1];
           if (nextSibling) {
             rectEl =
