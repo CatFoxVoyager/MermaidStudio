@@ -527,6 +527,41 @@ flowchart TD
 
       expect(applyStyleToContent(content, { fontFamily: undefined })).toBe(content);
     });
+
+    it('WR-07: clears a root-level config.fontFamily when selecting Theme default', () => {
+      const content = `---
+config:
+  fontFamily: 'Arial, sans-serif'
+---
+flowchart TD
+    A[Start] --> B[End]
+`;
+
+      const result = applyStyleToContent(content, { fontFamily: undefined });
+
+      expect(result).not.toContain('fontFamily');
+      expect(extractStyleOptionsFromContent(result).fontFamily).toBeUndefined();
+    });
+
+    it('WR-07: setting a font removes a root-level config.fontFamily duplicate', () => {
+      const content = `---
+config:
+  fontFamily: 'Arial, sans-serif'
+---
+flowchart TD
+    A[Start] --> B[End]
+`;
+
+      const result = applyStyleToContent(content, {
+        fontFamily: 'Inter, system-ui, sans-serif',
+      });
+
+      expect(result).not.toContain("fontFamily: 'Arial, sans-serif'");
+      expect(result).toContain("fontFamily: 'Inter, system-ui, sans-serif'");
+      expect(extractStyleOptionsFromContent(result).fontFamily).toBe(
+        'Inter, system-ui, sans-serif'
+      );
+    });
   });
 
   // 40-03 EDGE-04: the flowchart config block grows stepDuration and

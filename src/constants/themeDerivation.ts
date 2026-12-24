@@ -1879,23 +1879,34 @@ export function applyStyleToContent(
   };
 
   const hasExplicitFontFamily = 'fontFamily' in styleOptions;
-  if (
-    styleOptions.fontFamily &&
-    existingConfig.themeVariables?.fontFamily !== styleOptions.fontFamily
-  ) {
+  const existingFontFamily =
+    existingConfig.themeVariables?.fontFamily ?? existingConfig.fontFamily;
+  const hasAuthoredFontFamily =
+    existingConfig.themeVariables?.fontFamily !== undefined ||
+    existingConfig.fontFamily !== undefined;
+  if (styleOptions.fontFamily && existingFontFamily !== styleOptions.fontFamily) {
     ensureThemeVariables();
     newConfig.themeVariables.fontFamily = styleOptions.fontFamily;
+    if ('fontFamily' in newConfig) {
+      delete newConfig.fontFamily;
+    }
     hasChanges = true;
   } else if (
     hasExplicitFontFamily &&
     (styleOptions.fontFamily === undefined || styleOptions.fontFamily === '') &&
-    existingConfig.themeVariables?.fontFamily !== undefined
+    hasAuthoredFontFamily
   ) {
-    // Theme default font selection: remove the authored override so the v13
-    // theme spec drives typography again; drop an empty themeVariables block.
-    delete newConfig.themeVariables.fontFamily;
-    if (Object.keys(newConfig.themeVariables).length === 0) {
-      delete newConfig.themeVariables;
+    // Theme default font selection: remove authored overrides (root or
+    // themeVariables) so the v13 theme spec drives typography again; drop an
+    // empty themeVariables block.
+    if (newConfig.themeVariables) {
+      delete newConfig.themeVariables.fontFamily;
+      if (Object.keys(newConfig.themeVariables).length === 0) {
+        delete newConfig.themeVariables;
+      }
+    }
+    if ('fontFamily' in newConfig) {
+      delete newConfig.fontFamily;
     }
     hasChanges = true;
   }
