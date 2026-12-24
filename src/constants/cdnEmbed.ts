@@ -15,6 +15,11 @@
  *  3. Update MERMAID_CDN_SRI and scripts/verify-cdn-embed.html.
  * The test will fail until every copy agrees — browsers hard-block
  * SRI-mismatched scripts, so a stale hash silently breaks pasted embeds.
+ *
+ * Limitation: the jsdelivr artifact is the core-only mermaid build. It excludes
+ * plugins and optional layouts (HTML labels, math, icons, hand-drawn look,
+ * interactions, ELK, grid, tidy-tree), so pasted embeds render with SVG text
+ * labels and default layouts.
  */
 export const MERMAID_CDN_VERSION = '13.0.0';
 

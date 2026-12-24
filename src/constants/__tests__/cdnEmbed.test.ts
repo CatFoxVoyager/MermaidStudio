@@ -11,6 +11,12 @@ import { MERMAID_CDN_URL, MERMAID_CDN_SRI, buildMermaidEmbedSnippet } from '../c
 const FIXTURE_PATH = resolve(__dirname, '../../../scripts/verify-cdn-embed.html');
 const MERMAID_PKG_PATH = resolve(__dirname, '../../../node_modules/mermaid/package.json');
 const MERMAID_MIN_JS_PATH = resolve(__dirname, '../../../node_modules/mermaid/dist/mermaid.min.js');
+const USER_GUIDE_DOCS = [
+  resolve(__dirname, '../../../docs/user-guide/README.md'),
+  resolve(__dirname, '../../../docs/user-guide/tutorials.md'),
+];
+// The historical unpinned URL (always latest) must never reappear in the docs.
+const UNPINNED_CDN_URL = 'https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js';
 
 /**
  * WR-01 regression guard: the CDN embed snippet (version tag + SRI hash)
@@ -50,5 +56,19 @@ describe('cdnEmbed single source of truth', () => {
     expect(snippet).toContain('mermaid.initialize({ startOnLoad: true });');
     expect(snippet).toContain('<div class="mermaid">\nflowchart TD\n  A --> B\n</div>');
     expect(snippet).toContain('crossorigin="anonymous"');
+  });
+});
+
+describe('cdnEmbed user guide docs contract', () => {
+  it.each(USER_GUIDE_DOCS)('%s carries the pinned URL, SRI and core-only plugins note', (docPath) => {
+    const doc = readFileSync(docPath, 'utf8');
+    expect(doc).toContain(MERMAID_CDN_URL);
+    expect(doc).toContain(MERMAID_CDN_SRI);
+    expect(doc).toContain(
+      `<script src="${MERMAID_CDN_URL}" integrity="${MERMAID_CDN_SRI}" crossorigin="anonymous"></script>`
+    );
+    expect(doc).not.toContain(UNPINNED_CDN_URL);
+    expect(doc).toMatch(/core-only/i);
+    expect(doc).toMatch(/plugins/i);
   });
 });

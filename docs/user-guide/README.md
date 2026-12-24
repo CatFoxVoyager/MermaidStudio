@@ -352,11 +352,13 @@ Embed diagrams in other websites:
     A[Start] --> B[Process] --> C[End]
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@13.0.0/dist/mermaid.min.js" integrity="sha384-TxQHtmX41zT7+Usuq2Lc2q3Scx8O5jnvSSzQp9Gc4i6ikEsihcZ8gi3eLehP3b5F" crossorigin="anonymous"></script>
 <script>
   mermaid.initialize({ startOnLoad: true });
 </script>
 ```
+
+> **Note:** The CDN build is core-only and does not include Mermaid plugins or optional layouts (HTML labels, math, icons, hand-drawn look, interactions, ELK, grid, tidy-tree). Pasted embeds render with SVG text labels and default layouts.
 
 ## Keyboard Shortcuts
 
