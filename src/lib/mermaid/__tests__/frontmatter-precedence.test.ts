@@ -81,47 +81,83 @@ const STATE_DIAGRAM = `stateDiagram-v2
 // Observables (validated by one probe render before authoring — Pitfall 3)
 // ---------------------------------------------------------------------------
 
-// OBSERVED on mermaid 12.0.0 (probe, 2026-09-14): a classic-look flowchart
-// carries node colors ONLY inside the SVG <style> block — the `<rect>` itself
-// has `style=""` and no fill attribute (research assumption A4 does NOT hold
-// for flowchart on v12). Pitfall 3's sanctioned fallback applies: parse the
-// style text. The `.node rect` rule's fill IS the computed node fill the SVG
-// paints; it is read from the DOM as text and toHex-normalized — never
-// getComputedStyle (which returns '' for style-block-styled elements in jsdom).
-function flowchartNodeFill(svg: string): string {
+// OBSERVED on mermaid 13.0.0 (jsdom probe, 2026-12-23): v13 emits no <style>
+// block; the root <svg style="…"> carries root CSS custom properties (--_mb,
+// --_p, …) whose var() fallbacks resolve to the active theme's literals.
+// Observables read and resolve those root variables instead of v12 style rules.
+function rootStyleDeclarations(svg: string): Map<string, string> {
   expect(svg).not.toBe('');
   const doc = new DOMParser().parseFromString(svg, 'image/svg+xml');
-  const styleText = doc.querySelector('style')?.textContent ?? '';
-  const match = styleText.match(/\.node rect[^{]*\{[^}]*?fill:([^;]+);/);
-  if (!match) {
-    throw new Error(`Probe-validated observable missing: no ".node rect" fill rule in style block`);
+  const svgEl = doc.querySelector('svg');
+  if (!svgEl) {
+    throw new Error('Probe-validated observable missing: no <svg> root element');
   }
-  return toHex(match[1].trim());
+  const style = svgEl.getAttribute('style') ?? '';
+  const parts: string[] = [];
+  let depth = 0;
+  let start = 0;
+  for (let i = 0; i < style.length; i++) {
+    const ch = style[i];
+    if (ch === '(') depth++;
+    else if (ch === ')') depth = Math.max(0, depth - 1);
+    else if (ch === ';' && depth === 0) {
+      parts.push(style.slice(start, i));
+      start = i + 1;
+    }
+  }
+  parts.push(style.slice(start));
+  const decls = new Map<string, string>();
+  for (const part of parts) {
+    const idx = part.indexOf(':');
+    if (idx > 0) {
+      decls.set(part.slice(0, idx).trim(), part.slice(idx + 1).trim());
+    }
+  }
+  return decls;
 }
 
-// OBSERVED on mermaid 12.0.0 (probe, 2026-09-14): classic-look state shapes
-// DO carry a real fill attribute — the first path under g.node .outer-path is
-// the state shape; its fill is the palette's state fill.
+function resolveVarChain(
+  decls: Map<string, string>,
+  value: string | undefined,
+  depth = 0
+): string {
+  if (value === undefined || value === '') {
+    throw new Error('Probe-validated observable missing: empty CSS variable value');
+  }
+  if (depth > 10) {
+    throw new Error(`Unresolved CSS variable chain: ${value}`);
+  }
+  const match = value.match(/^var\((--[A-Za-z0-9_-]+)(?:,([\s\S]*))?\)$/);
+  if (!match) return value;
+  const own = decls.get(match[1]);
+  if (own !== undefined) return resolveVarChain(decls, own, depth + 1);
+  if (match[2] !== undefined) return resolveVarChain(decls, match[2].trim(), depth + 1);
+  throw new Error(`Probe-validated observable unresolved: ${match[1]}`);
+}
+
+function rootVar(svg: string, name: string): string {
+  const decls = rootStyleDeclarations(svg);
+  const raw = decls.get(name);
+  if (raw === undefined) {
+    throw new Error(`Probe-validated observable missing: root ${name} in <svg style>`);
+  }
+  return resolveVarChain(decls, raw);
+}
+
+// Root --_mb resolves through var(--mermaid-mainBkg, …) to the active theme's
+// node fill (base primaryColor, native theme mainBkg, or derived custom
+// mainBkg). Probe-validated on mermaid 13.0.0.
+function flowchartNodeFill(svg: string): string {
+  return toHex(rootVar(svg, '--_mb'));
+}
+
 function stateShapeFill(svg: string): string {
-  expect(svg).not.toBe('');
-  const doc = new DOMParser().parseFromString(svg, 'image/svg+xml');
-  const path = doc.querySelector('g.node .outer-path path');
-  if (!path) {
-    throw new Error(
-      `Probe-validated observable missing: no "g.node .outer-path path" in state svg`
-    );
-  }
-  const fill = path.getAttribute('fill');
-  if (!fill || fill === 'none') {
-    throw new Error(
-      `Probe-validated observable missing: state shape path carries no fill attribute`
-    );
-  }
-  return toHex(fill);
+  return toHex(rootVar(svg, '--_mb'));
 }
 
 // Expected in-app colors come from the app's own derivation engine (the THM-02
-// surface): the theme's primaryColor passes through untouched.
+// surface): the theme's primaryColor passes through untouched (and equals
+// mainBkg for the palettes used here, which is what root --_mb resolves to).
 function derivedPrimary(themeId: string): string {
   const theme = getThemeById(themeId);
   if (!theme) throw new Error(`Theme ${themeId} not found`);
@@ -136,19 +172,17 @@ function cleanupTempElements(id: string): void {
   document.getElementById(`d${id}`)?.remove();
 }
 
-// Observed hexes (mermaid 12.0.0, probe 2026-09-14) — recorded here so the
-// asserts below carry their provenance, structure-goldens.test.ts style:
-//   base built-in fallback primaryColor (theme-base constructor): #fff4dd
-//   mermaid 'default' theme state shape fill (internal control):  #ECECFF
-//   mermaid 'forest' theme state shape fill (internal):           #cde498
-//   v12 state defaultConfig section palette (initialize silent):  #ffffff
-//     (with the start-state dot fill #28253D — same observed palette)
+// Observed resolved hexes (mermaid 13.0.0, jsdom probes 2026-12-23) — recorded
+// here so the asserts below carry their provenance:
+//   base built-in fallback mainBkg/primaryColor (theme-base): #fff4dd
+//   v13 'default' theme mainBkg (and unrecognised-theme fallback): #f0f1fe
+//   mermaid 'forest' theme mainBkg: #cde498
 
-// v12 observable (style-rule hex) retired by v13 CSS variables; Phase 51
-// reinstates the v13 precedence matrix.
-describe.skip('THM-03 in-app precedence through renderDiagram (D8/D10)', { timeout: 30000 }, () => {
+// v13 observable (root CSS variables) reinstates the precedence matrix that
+// the v12 style-rule hex tests locked.
+describe('THM-03 in-app precedence through renderDiagram (D8/D10)', { timeout: 30000 }, () => {
   beforeEach(() => {
-    initMermaid('light');
+    initMermaid('light', 'base', null);
     // renderDiagram resets the per-diagram theme on every call (core.ts:141-145)
     // but the GLOBAL default is module state it never touches — reset it here
     // so each case establishes exactly the layer configuration it tests.
@@ -292,97 +326,72 @@ describe.skip('THM-03 in-app precedence through renderDiagram (D8/D10)', { timeo
       expect(error).toBeNull();
       expect(svg).not.toBe('');
 
-      // OBSERVED (mermaid 12.0.0, probe 2026-09-14): the resolved variables are
-      // the theme-base fallback palette — primaryColor #fff4dd, the SAME fill
-      // as the no-theme case — NOT the mermaid 'default' theme palette
-      // (#ECECFF, observed on the mermaid-internal control render). The
-      // release-note wording "resolves to default in name + variables" is thus
-      // empirically "default = theme-base fallback values" on 12.0.0. Recorded
-      // per D3/D11; no counter-measure — the degradation is safe and silent.
-      expect(flowchartNodeFill(svg)).toBe('#fff4dd');
+      // OBSERVED (mermaid 13.0.0, jsdom probe 2026-12-23): an unrecognised
+      // theme name degrades safely to the v13 default theme palette
+      // (mainBkg #f0f1fe) — never crashing, never a blank palette state.
+      expect(flowchartNodeFill(svg)).toBe('#f0f1fe');
     } finally {
       cleanupTempElements(id);
     }
   });
 });
 
-describe.skip(
-  'THM-03 mermaid-internal layer: initialize() vs v12 per-type defaultConfig (Pattern 2)',
+describe(
+  'THM-03 mermaid-internal layer: initialize() theme precedence (v13, Pattern 2)',
   { timeout: 60000 },
   () => {
     // Sanctioned direct initialize + render layer (23-RESEARCH.md Pattern 2 /
     // Pitfall 2 carve-out): where the app gate is irrelevant by design.
     //
-    // WHY this pair lives here and not in-app (recorded per the plan): in-app,
-    // initialize() and the per-type diagram theme CANNOT compete — doInit
-    // delivers the per-type theme THROUGH initialize's themeVariables
-    // (core.ts:22-31: one channel), so app-side the pair is conflated by
-    // construction. Mermaid's own layering (chunk-KMA2NSDO.mjs:5801-5826) scans
-    // siteConfigDelta (= initialize config) BEFORE defaultConfig's per-type
-    // sections — that ordering is what these cases lock.
-    //
-    // Both cases pin look:'classic' + layout:'dagre' so `theme` is the ONLY
-    // competing key across the pair: the layout pin keeps this suite independent
-    // of the ELK-in-jsdom question owned by THM-04 (plan 23-04), and the look
-    // pin prevents the state section's look:'neo' from confounding the theme
-    // observation. The app's doInit pins the same two values, so the pinning
-    // mirrors production initialize state.
+    // v13 dropped the v12 look key and its per-type palette sections; these
+    // cases assert the initialize theme through the root CSS variables instead.
+    // layout:'dagre' stays pinned so the theme is the only competing concern.
     //
     // Pollution discipline: every subsequent renderDiagram re-initializes via
     // doInit (full initialize replaces the site config), so these direct
     // initializes cannot leak into the in-app cases; ids are unique per case and
-    // both temp-element forms are removed in finally (mermaid 12 leaves them on
-    // failure only — Phase 22 D9 lesson — but the guard is unconditional).
+    // both temp-element forms are removed in finally (the guard is unconditional).
 
     afterEach(() => {
       // Re-establish the app's config so any later suite in this file starts
-      // from production initialize state (belt-and-braces; in-app describe is
-      // ordered first anyway).
-      initMermaid('light');
+      // from production initialize state (belt-and-braces).
+      initMermaid('light', 'base', null);
     });
 
-    it('6: initialize() theme beats the per-type defaultConfig section (siteConfigDelta scanned first)', async () => {
-      mermaid.initialize({ startOnLoad: false, theme: 'forest', look: 'classic', layout: 'dagre' });
+    it('6: initialize() theme forest resolves the forest palette (v13 mainBkg)', async () => {
+      mermaid.initialize({ startOnLoad: false, theme: 'forest', layout: 'dagre' });
       const id = 'prec_state_init_forest';
       try {
         const { svg } = await mermaid.render(id, STATE_DIAGRAM);
-        // OBSERVED (probe 2026-09-14): forest's palette — NOT the v12 state
-        // section's redux-color palette (#ffffff, case 7) and NOT the global
-        // default (#ECECFF, control below). If defaultConfig's per-type section
-        // were scanned before siteConfigDelta, the fill would be #ffffff.
+        // OBSERVED (mermaid 13.0.0, jsdom probe 2026-12-23): forest's root
+        // --_mb fallback is #cde498, distinct from the v13 default (#f0f1fe).
         expect(stateShapeFill(svg)).toBe('#cde498');
       } finally {
         cleanupTempElements(id);
       }
     });
 
-    it('7-loser-of-6: per-type section beats the global default when initialize is theme-silent', async () => {
-      mermaid.initialize({ startOnLoad: false, look: 'classic', layout: 'dagre' });
+    it('7: theme-silent initialize resolves the v13 default palette (explicit default control matches)', async () => {
+      mermaid.initialize({ startOnLoad: false, layout: 'dagre' });
       const id = 'prec_state_silent';
       try {
         const { svg } = await mermaid.render(id, STATE_DIAGRAM);
-        // OBSERVED (probe 2026-09-14): the v12 state section's palette (#ffffff,
-        // start-state dot #28253D) — distinct from BOTH the global 'default'
-        // theme palette and the theme-base fallback. readAppearance for key
-        // 'theme' finds state.theme usable inside defaultConfig BEFORE falling
-        // back to the global defaultConfig.theme.
-        expect(stateShapeFill(svg)).toBe('#ffffff');
+        // OBSERVED (mermaid 13.0.0, jsdom probe 2026-12-23): initialize without
+        // a theme resolves the global v13 default theme mainBkg #f0f1fe (the
+        // v12 per-type state section palette no longer exists).
+        expect(stateShapeFill(svg)).toBe('#f0f1fe');
 
-        // Contrast control — what "the global default wins" looks like on this
-        // exact fixture: initialize explicitly carrying theme:'default' resolves
-        // the global default palette (#ECECFF, observed). The silent case's
-        // #ffffff is therefore provably the per-type section's outcome, not a
-        // coincidental rendering of the global default.
+        // Contrast control: explicit theme:'default' resolves the same v13
+        // default palette, confirming the silent fallback is the default theme.
         mermaid.initialize({
           startOnLoad: false,
           theme: 'default',
-          look: 'classic',
           layout: 'dagre',
         });
         const controlId = 'prec_state_default_control';
         try {
           const { svg: controlSvg } = await mermaid.render(controlId, STATE_DIAGRAM);
-          expect(stateShapeFill(controlSvg)).toBe('#ECECFF');
+          expect(stateShapeFill(controlSvg)).toBe('#f0f1fe');
         } finally {
           cleanupTempElements(controlId);
         }

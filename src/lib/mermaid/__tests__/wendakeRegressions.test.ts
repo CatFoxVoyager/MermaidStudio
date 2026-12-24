@@ -179,14 +179,18 @@ describe('Wendake complex diagram regressions (B1..B14)', () => {
 
   it('maps legacy look to v13 handDrawn/theme while preserving fontFamily and useGradient, and populates Neo gradient stops on custom base theme', () => {
     const clean = 'flowchart TD\n  A[Start] --> B[End]';
+    // Legacy look input values stay covered here; the v13 write path must
+    // never emit a look key and instead produce handDrawn + theme pair writes.
+    const legacyHandDrawnLook = 'handDrawn' as const;
+    const legacyNeoLook = 'neo' as const;
 
-    const withFont = applyStyleToContent(clean, { look: 'handDrawn', fontFamily: 'Recursive, sans-serif' });
+    const withFont = applyStyleToContent(clean, { look: legacyHandDrawnLook, fontFamily: 'Recursive, sans-serif' });
     expect(withFont).toContain('handDrawn: true');
     expect(withFont).not.toMatch(/\blook\s*:/);
     expect(withFont).toContain("fontFamily: 'Recursive, sans-serif'");
     expect(withFont).not.toContain('theme:');
 
-    const withNeoGrad = applyStyleToContent(clean, { look: 'neo', useGradient: true });
+    const withNeoGrad = applyStyleToContent(clean, { look: legacyNeoLook, useGradient: true });
     expect(withNeoGrad).toContain("theme: 'neo'");
     expect(withNeoGrad).not.toMatch(/\blook\s*:/);
     expect(withNeoGrad).toContain('useGradient: true');
