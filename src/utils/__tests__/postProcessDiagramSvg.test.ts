@@ -22,16 +22,18 @@ graph LR
   H <-->|Authentification VPN| C[Serveur RADIUS]
 linkStyle default stroke:#333333,stroke-width:2px,opacity:1,font-size:14px,fill:#ffffff,fill-opacity:1,color:#374151`;
 
-/** Minimal flowchart-shaped fixture (structure Mermaid emits, no render needed). */
+/** Minimal v13 flowchart-shaped fixture (structure Mermaid emits, no render needed). */
 const FLOWCHART_SVG = `<svg xmlns="http://www.w3.org/2000/svg" id="preview_test" width="200" height="100" viewBox="0 0 200 100">
-  <defs><marker id="arrowhead0"><path d="M0,0 L10,5 L0,10"></path></marker></defs>
   <g class="edgePaths">
-    <path id="L_A_B_0" class="flowchart-link LS-A LE-B" d="M10,50 C50,50 150,50 190,50" marker-end="url(#arrowhead0)" style="fill:#ffffff"></path>
+    <g class="edge flowchart-link edge-thickness-normal edge-pattern-solid" data-id="L_A_B_0" data-ast="e:A&gt;B">
+      <path d="M10,50 C50,50 150,50 190,50" fill="none" style="fill:#ffffff"></path>
+      <path class="marker" d="M190,50 L180,45 L180,55 Z" fill="var(--_ah)" stroke="none"></path>
+    </g>
   </g>
   <g class="edgeLabels">
-    <g class="edgeLabel" data-id="0"><rect class="background" fill="#ffffff"></rect><text>link</text></g>
+    <g class="edgeLabel" data-id="L_A_B_0"><rect class="background" fill="#ffffff"></rect><text fill="var(--_fel)">link</text></g>
   </g>
-  <g class="node" id="flowchart-A-1"><rect></rect><text>Client</text></g>
+  <g class="nodes"><g class="node default" data-id="A" data-ast="n:A"><rect></rect><text>Client</text></g></g>
 </svg>`;
 
 /** Sequence-diagram-shaped fixture: message lines instead of flowchart paths. */
@@ -46,7 +48,9 @@ function parseDoc(svg: string): Document {
 }
 
 function getEdgePathFills(svg: string): Array<{ fillAttr: string | null; styleAttr: string }> {
-  return Array.from(parseDoc(svg).querySelectorAll('.edgePaths path')).map(p => ({
+  return Array.from(
+    parseDoc(svg).querySelectorAll('.edgePaths g.flowchart-link > path:not(.marker)')
+  ).map(p => ({
     fillAttr: p.getAttribute('fill'),
     styleAttr: p.getAttribute('style') || '',
   }));
@@ -61,9 +65,13 @@ describe('postProcessDiagramSvg — static fixtures', () => {
   it('handles a diagram without any linkStyle directive (final fill cleanup still runs)', () => {
     const doc = parseDoc(postProcessDiagramSvg(FLOWCHART_SVG, EMPTY_PARSED));
     expect(doc.querySelector('svg')).not.toBeNull();
-    const paths = doc.querySelectorAll('.edgePaths path');
-    expect(paths.length).toBeGreaterThan(0);
+    const paths = doc.querySelectorAll('.edgePaths g.flowchart-link > path:not(.marker)');
+    expect(paths.length).toBe(1);
     paths.forEach(p => expect(p.getAttribute('fill')).toBe('none'));
+    // The inline arrowhead keeps its own fill — cleanup targets primary paths only.
+    const marker = doc.querySelector('.edgePaths g.flowchart-link > path.marker');
+    expect(marker).not.toBeNull();
+    expect(marker!.getAttribute('fill')).toBe('var(--_ah)');
   });
 
   it('neutralizes fill on sequence-diagram message lines', () => {
@@ -85,8 +93,41 @@ describe('postProcessDiagramSvg — static fixtures', () => {
     expect(doc.querySelector('img')).toBeNull();
     expect(doc.querySelectorAll('[onerror]')).toHaveLength(0);
     // The hostile string is preserved as inert attribute DATA on the edge path
-    const path = doc.querySelector('.edgePaths path');
+    const path = doc.querySelector('.edgePaths g.flowchart-link > path:not(.marker)');
     expect(path?.getAttribute('stroke')).toBe(hostile);
+  });
+});
+
+describe('postProcessDiagramSvg — v13 rendered edges', { timeout: 30000 }, () => {
+  it('applies linkStyle stroke to the primary edge path and syncs the inline marker arrowhead', async () => {
+    const code = `flowchart LR
+  A[One] --> B[Two]
+  A --> C[Three]
+linkStyle 0 stroke:#ff0000,stroke-width:3px`;
+    const { svg, error } = await renderDiagram(code, 'test_v13_linkstyle');
+    if (error && !error.includes('getBBox')) {
+      throw new Error(`Unexpected render error: ${error}`);
+    }
+    expect(svg).not.toBe('');
+
+    const processed = postProcessDiagramSvg(svg, parseDiagram(code));
+    const doc = parseDoc(processed);
+    const groups = doc.querySelectorAll('.edgePaths g.flowchart-link');
+    expect(groups.length).toBe(2);
+
+    const primary = doc.querySelector(
+      '.edgePaths g.flowchart-link[data-id="L_A_B_0"] > path:not(.marker)'
+    );
+    const marker = doc.querySelector(
+      '.edgePaths g.flowchart-link[data-id="L_A_B_0"] > path.marker'
+    );
+    expect(primary).not.toBeNull();
+    expect(marker).not.toBeNull();
+    expect(primary!.getAttribute('stroke')).toBe('#ff0000');
+    expect(primary!.getAttribute('stroke-width')).toBe('3px');
+    expect(primary!.getAttribute('fill')).toBe('none');
+    expect(marker!.getAttribute('fill')).toBe('#ff0000');
+    expect(marker!.getAttribute('stroke')).toBe('#ff0000');
   });
 });
 

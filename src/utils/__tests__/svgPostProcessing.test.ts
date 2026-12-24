@@ -65,43 +65,46 @@ describe('svgPostProcessing', () => {
       expect(labelsIndex).toBeGreaterThan(pathsIndex);
     });
 
-    it('should scale markers to use strokeWidth units for proportional arrowhead sizing', () => {
+    it('should preserve <defs> and inline v13 arrowhead shapes', () => {
       const svgString = `<svg xmlns="http://www.w3.org/2000/svg" aria-roledescription="flowchart">
         <defs>
-          <marker id="arrowhead-pointEnd" class="marker" viewBox="0 0 10 10" refX="6" refY="5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto">
-            <path d="M 0 0 L 10 5 L 0 10 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1,0"/>
-          </marker>
-        </defs>
-        <g class="root">
-          <g class="edgePaths"><g class="edgePath">E</g></g>
-          <g class="nodes"><g class="node">N</g></g>
-        </g>
-      </svg>`.replace(/>\s+</g, '><');
-
-      const result = fixDiagramLabels(svgString);
-      expect(result).toContain('markerUnits="strokeWidth"');
-      expect(result).toContain('markerWidth="6"');
-      expect(result).toContain('markerHeight="6"');
-      expect(result).toContain('overflow="visible"');
-    });
-
-    it('should preserve <defs> and <marker> elements', () => {
-      const svgString = `<svg xmlns="http://www.w3.org/2000/svg" aria-roledescription="flowchart">
-        <defs>
-          <marker id="arrowhead"><path d="M0 0 L10 5 L0 10 z"/></marker>
+          <linearGradient id="grad1"><stop offset="0%" stop-color="#123456"/></linearGradient>
           <style>.node rect { fill: red; }</style>
         </defs>
-        <g class="root">
-          <g class="nodes">Nodes</g>
-          <g class="edgePaths">Edges</g>
+        <g class="edgePaths">
+          <g class="edge flowchart-link edge-thickness-normal edge-pattern-solid" data-id="L_A_B_0" data-ast="e:A&gt;B">
+            <path d="M0 0 L10 10" fill="none"></path>
+            <path class="marker" d="M10,10 L8,6 L12,6 Z" fill="var(--_ah)" stroke="none"></path>
+          </g>
         </g>
+        <g class="nodes"><g class="node default" data-id="A"><rect width="10" height="10"></rect><text>A</text></g></g>
       </svg>`.replace(/>\s+</g, '><');
 
       const result = fixDiagramLabels(svgString);
 
-      expect(result).toContain('id="arrowhead"');
-      expect(result).toContain('overflow="visible"');
+      expect(result).toContain('id="grad1"');
       expect(result).toContain('fill: red');
+      expect(result).toContain('class="marker"');
+      expect(result).toContain('fill="var(--_ah)"');
+    });
+
+    it('should sync the sibling inline arrowhead to the primary edge stroke', () => {
+      const svgString = `<svg xmlns="http://www.w3.org/2000/svg" aria-roledescription="flowchart">
+        <g class="edgePaths">
+          <g class="edge flowchart-link edge-thickness-normal edge-pattern-solid" data-id="L_A_B_0" data-ast="e:A&gt;B">
+            <path d="M0 0 L10 10" stroke="#123456" fill="none"></path>
+            <path class="marker" d="M10,10 L8,6 L12,6 Z" fill="var(--_ah)" stroke="none"></path>
+          </g>
+        </g>
+        <g class="nodes"><g class="node default" data-id="A"><rect width="10" height="10"></rect><text>A</text></g></g>
+      </svg>`.replace(/>\s+</g, '><');
+
+      const result = fixDiagramLabels(svgString);
+      const doc = new DOMParser().parseFromString(result, 'image/svg+xml');
+      const marker = doc.querySelector('.edgePaths g.flowchart-link > path.marker');
+      expect(marker).not.toBeNull();
+      expect(marker!.getAttribute('fill')).toBe('#123456');
+      expect(marker!.getAttribute('stroke')).toBe('#123456');
     });
   });
 
@@ -109,12 +112,18 @@ describe('svgPostProcessing', () => {
     it('should return unchanged SVG if no font styles', () => {
       const svgString = `<svg xmlns="http://www.w3.org/2000/svg">
         <g class="edgeLabels"><g><text>L1</text></g></g>
-        <g class="edgePaths"><path class="flowchart-link"/></g>
+        <g class="edgePaths">
+          <g class="edge flowchart-link edge-thickness-normal edge-pattern-solid" data-id="L_A_B_0" data-ast="e:A&gt;B">
+            <path d="M 5 5 L 95 5" fill="none"></path>
+            <path class="marker" d="M95,5 L87,1 L87,9 Z" fill="var(--_ah)" stroke="none"></path>
+          </g>
+        </g>
       </svg>`.replace(/>\s+</g, '><');
 
       const result = applyEdgeFontStyles(svgString, new Map());
       // It won't be EXACTLY identical because of final cleanup removing fill
       expect(result).toContain('fill="none"');
+      expect(result).toContain('fill="var(--_ah)"');
     });
 
     it('should apply font-size to the correct edge label using positional fallback', () => {
@@ -124,8 +133,14 @@ describe('svgPostProcessing', () => {
           <g class="edgeLabel"><text>L2</text></g>
         </g>
         <g class="edgePaths">
-          <path class="flowchart-link"/>
-          <path class="flowchart-link"/>
+          <g class="edge flowchart-link edge-thickness-normal edge-pattern-solid" data-id="L_A_B_0" data-ast="e:A&gt;B">
+            <path d="M 5 5 L 95 5" fill="none"></path>
+            <path class="marker" d="M95,5 L87,1 L87,9 Z" fill="var(--_ah)" stroke="none"></path>
+          </g>
+          <g class="edge flowchart-link edge-thickness-normal edge-pattern-solid" data-id="L_A_C_0" data-ast="e:A&gt;C">
+            <path d="M 5 75 L 95 75" fill="none"></path>
+            <path class="marker" d="M95,75 L87,71 L87,79 Z" fill="var(--_ah)" stroke="none"></path>
+          </g>
         </g>
       </svg>`.replace(/>\s+</g, '><');
 
@@ -143,7 +158,10 @@ describe('svgPostProcessing', () => {
           <g class="edgeLabel"><text>L1</text></g>
         </g>
         <g class="edgePaths">
-          <path class="flowchart-link"/>
+          <g class="edge flowchart-link edge-thickness-normal edge-pattern-solid" data-id="L_A_B_0" data-ast="e:A&gt;B">
+            <path d="M 5 5 L 95 5" fill="none"></path>
+            <path class="marker" d="M95,5 L87,1 L87,9 Z" fill="var(--_ah)" stroke="none"></path>
+          </g>
         </g>
       </svg>`.replace(/>\s+</g, '><');
 
@@ -165,7 +183,10 @@ describe('svgPostProcessing', () => {
           <g class="edgeLabel"><text>Edge 1</text></g>
         </g>
         <g class="edgePaths">
-          <path class="flowchart-link" d="M 5 5 L 95 5"/>
+          <g class="edge flowchart-link edge-thickness-normal edge-pattern-solid" data-id="L_A_B_0" data-ast="e:A&gt;B">
+            <path d="M 5 5 L 95 5" fill="none"></path>
+            <path class="marker" d="M95,5 L87,1 L87,9 Z" fill="var(--_ah)" stroke="none"></path>
+          </g>
         </g>
       </svg>`.replace(/>\s+</g, '><');
 
@@ -190,8 +211,14 @@ describe('svgPostProcessing', () => {
           <g class="edgeLabel"><text>A-B</text></g>
         </g>
         <g class="edgePaths">
-          <path class="flowchart-link" d="M 0 5 L 0 95"/>
-          <path class="flowchart-link" d="M 5 0 L 95 0"/>
+          <g class="edge flowchart-link edge-thickness-normal edge-pattern-solid" data-id="L_A_C_0" data-ast="e:A&gt;C">
+            <path d="M 0 5 L 0 95" fill="none"></path>
+            <path class="marker" d="M0,95 L-4,87 L4,87 Z" fill="var(--_ah)" stroke="none"></path>
+          </g>
+          <g class="edge flowchart-link edge-thickness-normal edge-pattern-solid" data-id="L_A_B_0" data-ast="e:A&gt;B">
+            <path d="M 5 0 L 95 0" fill="none"></path>
+            <path class="marker" d="M95,0 L87,-4 L87,4 Z" fill="var(--_ah)" stroke="none"></path>
+          </g>
         </g>
       </svg>`.replace(/>\s+</g, '><');
 
@@ -204,7 +231,7 @@ describe('svgPostProcessing', () => {
       styles.set(0, { fontSize: '20px' }); // Style A-B
 
       const result = applyEdgeFontStyles(svgString, styles, parsedEdges);
-      // Geometric matching should find that SVG edge 1 (A-B) matches parsed edge 0
+      // Matching should find that SVG edge 1 (A-B) matches parsed edge 0
       expect(result).toContain('font-size="20px">A-B');
       expect(result).not.toContain('font-size="20px">A-C');
     });
@@ -220,8 +247,14 @@ describe('svgPostProcessing', () => {
           <g class="edgeLabel"><text>Label Y</text></g>
         </g>
         <g class="edgePaths">
-          <path class="flowchart-link" d="M 5 5 L 95 5"/>
-          <path class="flowchart-link" d="M 5 5 L 95 5"/>
+          <g class="edge flowchart-link edge-thickness-normal edge-pattern-solid" data-id="L_A_B_0" data-ast="e:A&gt;B">
+            <path d="M 5 5 L 95 5" fill="none"></path>
+            <path class="marker" d="M95,5 L87,1 L87,9 Z" fill="var(--_ah)" stroke="none"></path>
+          </g>
+          <g class="edge flowchart-link edge-thickness-normal edge-pattern-solid" data-id="L_A_B_1" data-ast="e:A&gt;B">
+            <path d="M 5 5 L 95 5" fill="none"></path>
+            <path class="marker" d="M95,5 L87,1 L87,9 Z" fill="var(--_ah)" stroke="none"></path>
+          </g>
         </g>
       </svg>`.replace(/>\s+</g, '><');
 
@@ -237,7 +270,7 @@ describe('svgPostProcessing', () => {
       // Should match by text content even if geometry is identical
       const parser = new DOMParser();
       const doc = parser.parseFromString(result, 'image/svg+xml');
-      const paths = doc.querySelectorAll('.edgePaths path');
+      const paths = doc.querySelectorAll('.edgePaths g.flowchart-link > path:not(.marker)');
       const labels = doc.querySelectorAll('.edgeLabel text');
 
       // Find path with green stroke
@@ -261,8 +294,14 @@ describe('svgPostProcessing', () => {
           <g class="edgeLabel"><text>Same</text></g>
         </g>
         <g class="edgePaths">
-          <path class="flowchart-link" d="M 5 5 L 95 5"/>
-          <path class="flowchart-link" d="M 5 5 L 95 5"/>
+          <g class="edge flowchart-link edge-thickness-normal edge-pattern-solid" data-id="L_A_B_0" data-ast="e:A&gt;B">
+            <path d="M 5 5 L 95 5" fill="none"></path>
+            <path class="marker" d="M95,5 L87,1 L87,9 Z" fill="var(--_ah)" stroke="none"></path>
+          </g>
+          <g class="edge flowchart-link edge-thickness-normal edge-pattern-solid" data-id="L_A_B_1" data-ast="e:A&gt;B">
+            <path d="M 5 5 L 95 5" fill="none"></path>
+            <path class="marker" d="M95,5 L87,1 L87,9 Z" fill="var(--_ah)" stroke="none"></path>
+          </g>
         </g>
       </svg>`.replace(/>\s+</g, '><');
 
@@ -329,27 +368,28 @@ describe('svgPostProcessing', () => {
     });
   });
 
-  describe('Mermaid 12 foreignObject labels, comma paths, wide nodes, and pointEnd markers', () => {
+  describe('v13 edge groups with foreignObject labels, comma paths and wide nodes', () => {
     it('maps linkStyle 0 to labeled edge 0 (not stolen by later unlabeled edges) on htmlLabels + comma paths + wide nodes', () => {
       const svgString = `<svg xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <marker id="p_flowchart-v2-pointEnd"><path d="M0,0 L10,5 L0,10 z"/></marker>
-        </defs>
-        <g class="root">
-          <g class="nodes">
-            <g class="node" id="p-flowchart-DIST1-0" transform="translate(500,100)"><rect x="-100" y="-20" width="200" height="40"/></g>
-            <g class="node" id="p-flowchart-RMS1-1" transform="translate(100,300)"><rect x="-40" y="-20" width="80" height="40"/></g>
-            <g class="node" id="p-flowchart-FMON-2" transform="translate(800,100)"><rect x="-40" y="-20" width="80" height="40"/></g>
-            <g class="node" id="p-flowchart-FW-3" transform="translate(800,300)"><rect x="-40" y="-20" width="80" height="40"/></g>
+        <g class="nodes">
+          <g class="node default" data-id="DIST1" data-ast="n:DIST1" transform="translate(500,100)"><rect x="-100" y="-20" width="200" height="40"/></g>
+          <g class="node default" data-id="RMS1" data-ast="n:RMS1" transform="translate(100,300)"><rect x="-40" y="-20" width="80" height="40"/></g>
+          <g class="node default" data-id="FMON" data-ast="n:FMON" transform="translate(800,100)"><rect x="-40" y="-20" width="80" height="40"/></g>
+          <g class="node default" data-id="FW" data-ast="n:FW" transform="translate(800,300)"><rect x="-40" y="-20" width="80" height="40"/></g>
+        </g>
+        <g class="edgePaths">
+          <g class="edge flowchart-link edge-thickness-normal edge-pattern-solid" data-id="L_DIST1_RMS1_0" data-ast="e:DIST1&gt;RMS1">
+            <path d="M400,100L100,280" fill="none" style="stroke:#bbbbbb"/>
+            <path class="marker" d="M100,280 L108,272 L112,284 Z" fill="var(--_ah)" stroke="none"/>
           </g>
-          <g class="edgePaths">
-            <path id="p-L_DIST1_RMS1_0" class="flowchart-link" d="M400,100L100,280" marker-end="url(#p_flowchart-v2-pointEnd)" style="stroke:#bbbbbb"/>
-            <path id="p-L_FMON_FW_0" class="flowchart-link" d="M800,120L800,280" marker-end="url(#p_flowchart-v2-pointEnd)" style="stroke:#bbbbbb"/>
+          <g class="edge flowchart-link edge-thickness-normal edge-pattern-solid" data-id="L_FMON_FW_0" data-ast="e:FMON&gt;FW">
+            <path d="M800,120L800,280" fill="none" style="stroke:#bbbbbb"/>
+            <path class="marker" d="M800,280 L792,272 L808,272 Z" fill="var(--_ah)" stroke="none"/>
           </g>
-          <g class="edgeLabels">
-            <g class="edgeLabel"><g class="label" data-id="L_DIST1_RMS1_0"><foreignObject width="100" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg"><span><p>D01 : 44 / RMS_01 : 25</p></span></div></foreignObject></g></g>
-            <g class="edgeLabel"><g class="label" data-id="L_FMON_FW_0"><foreignObject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg"><span></span></div></foreignObject></g></g>
-          </g>
+        </g>
+        <g class="edgeLabels">
+          <g class="edgeLabel" data-id="L_DIST1_RMS1_0"><foreignObject width="100" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg"><span><p>D01 : 44 / RMS_01 : 25</p></span></div></foreignObject></g>
+          <g class="edgeLabel" data-id="L_FMON_FW_0"><foreignObject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg"><span></span></div></foreignObject></g>
         </g>
       </svg>`.replace(/>\s+</g, '><');
 
@@ -367,12 +407,17 @@ describe('svgPostProcessing', () => {
 
       const result = applyEdgeFontStyles(svgString, styles, parsedEdges);
       const doc = new DOMParser().parseFromString(result, 'image/svg+xml');
-      const paths = doc.querySelectorAll('.edgePaths path');
+      const paths = doc.querySelectorAll('.edgePaths g.flowchart-link > path:not(.marker)');
+      const markers = doc.querySelectorAll('.edgePaths g.flowchart-link > path.marker');
+      expect(paths.length).toBe(2);
+      expect(markers.length).toBe(2);
       expect(paths[0].getAttribute('stroke')).toBe('#959595');
       expect(paths[0].getAttribute('stroke-width')).toBe('1.8px');
-      expect(paths[0].getAttribute('marker-end')).toBe('url(#p_flowchart-v2-pointEnd-959595)');
+      expect(markers[0].getAttribute('fill')).toBe('#959595');
+      expect(markers[0].getAttribute('stroke')).toBe('#959595');
       expect(paths[1].getAttribute('stroke')).toBe('#bbbbbb');
-      expect(paths[1].getAttribute('marker-end')).toBe('url(#p_flowchart-v2-pointEnd-bbbbbb)');
+      expect(markers[1].getAttribute('fill')).toBe('#bbbbbb');
+      expect(markers[1].getAttribute('stroke')).toBe('#bbbbbb');
 
       // Final cleanup must insert a semicolon before fill: none !important
       expect(paths[1].getAttribute('style')).toContain('; fill: none !important;');
@@ -381,12 +426,12 @@ describe('svgPostProcessing', () => {
       const firstLabelSpan = doc.querySelectorAll('.edgeLabel span')[0] as HTMLElement;
       expect(firstLabelSpan.style.color).toBe('rgb(201, 151, 50)');
 
-      // Idempotency: running twice must not double-suffix marker IDs
+      // Idempotency: running twice keeps the same inline arrowhead colors
       const second = applyEdgeFontStyles(result, styles, parsedEdges);
       const doc2 = new DOMParser().parseFromString(second, 'image/svg+xml');
-      expect(doc2.querySelectorAll('.edgePaths path')[0].getAttribute('marker-end')).toBe(
-        'url(#p_flowchart-v2-pointEnd-959595)'
-      );
+      const markers2 = doc2.querySelectorAll('.edgePaths g.flowchart-link > path.marker');
+      expect(markers2[0].getAttribute('fill')).toBe('#959595');
+      expect(markers2[0].getAttribute('stroke')).toBe('#959595');
     });
   });
 });
@@ -576,20 +621,12 @@ describe('badges z-order (40-03 EDGE-04 Surface 7 backstop)', () => {
 describe('selector-scope source pins (40-03 Surface 7)', () => {
   const SOURCE = readFileSync('src/utils/svgPostProcessing.ts', 'utf8');
 
-  it('zero bare .edgePaths path selectors outside the messageLine-bearing marker-sync context', () => {
-    const re = /\.edgePaths\s+path(?!\.flowchart-link)/g;
-    let m: RegExpExecArray | null;
-    let hits = 0;
-    while ((m = re.exec(SOURCE)) !== null) {
-      hits++;
-      const context = SOURCE.slice(Math.max(0, m.index - 160), m.index + 160);
-      expect(
-        context.includes('messageLine'),
-        `bare .edgePaths path selector outside the marker-color sync at index ${m.index}`
-      ).toBe(true);
-    }
-    // The instrument saw the population: the marker-sync selector exists.
-    expect(hits).toBeGreaterThanOrEqual(1);
+  it('routes flowchart edge selection through collectFlowchartEdgePaths (no bare .edgePaths path selectors)', () => {
+    const re = /\.edgePaths\s+path/g;
+    expect(SOURCE.match(re)).toBeNull();
+    // Positive control: the shared v13 collector is the edge-selection entry point.
+    expect(SOURCE).toContain('collectFlowchartEdgePaths');
+    expect(SOURCE).toContain('messageLine0');
   });
 
   it('zero .edge-step-highlight style writes (the app never restyles step decorations)', () => {
@@ -604,7 +641,12 @@ describe('selector-scope source pins (40-03 Surface 7)', () => {
         <g class="image-shape" id="flowchart-IMG1-1" transform="translate(100,0)"><text>Photo</text></g>
       </g>
       <g class="edgeLabels"><g class="edgeLabel"><text>Link</text></g></g>
-      <g class="edgePaths"><path class="flowchart-link" d="M 5 5 L 95 5"/></g>
+      <g class="edgePaths">
+        <g class="edge flowchart-link edge-thickness-normal edge-pattern-solid" data-id="L_ICON1_IMG1_0" data-ast="e:ICON1&gt;IMG1">
+          <path d="M 5 5 L 95 5" fill="none"/>
+          <path class="marker" d="M95,5 L87,1 L87,9 Z" fill="var(--_ah)" stroke="none"/>
+        </g>
+      </g>
     </svg>`.replace(/>\s+</g, '><');
 
     const nodeStyles = new Map([

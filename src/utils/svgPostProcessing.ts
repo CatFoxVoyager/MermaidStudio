@@ -9,6 +9,8 @@ import {
   collectNodeElements,
   extractPathIdSuffix,
   findEdgeLabelsContainer,
+  resolveEdgeArrowhead,
+  resolveEdgeDataId,
 } from './svgEdgeMatching';
 
 /** Subset of ParsedDiagram needed to drive the post-processing pipeline. */
@@ -22,7 +24,6 @@ const HTML_VOID_TAG_RE =
 const NBSP_ENTITY_RE = /\u00a0|&(?:nbsp|NonBreakingSpace);|&#0*160;|&#x0*a0;/i;
 const ATTR_LT_ENTITY_RE = /<[^>]*(?:&lt;|&#0*60;|&#x0*3c;)/i;
 const FONT_FAMILY_RE = /font-family:\s*([^;]+)/;
-const MARKER_URL_RE = /url\(#([^)]+)\)/;
 const SIMPLE_NODE_ID_RE = /(?:^|-)flowchart-([A-Za-z0-9_-]+)-\d+$/;
 const SANKEY_GRADIENT_RE = /url\(#(linearGradient-[^)]+)\)/;
 const FILL_STYLE_RE = /fill\s*:\s*[^;]+;?/g;
@@ -323,7 +324,6 @@ interface PostProcessSvgContext {
   svg: SVGSVGElement;
   defs: Element | null;
   defsChecked: boolean;
-  markerMap: Map<string, SVGMarkerElement> | null;
   edgePaths: Element[] | null;
   parsedViaXmlFallback: boolean;
   isSankey: boolean;
@@ -447,25 +447,12 @@ function createPostProcessContext(
     svg,
     defs: null,
     defsChecked: false,
-    markerMap: null,
     edgePaths: null,
     parsedViaXmlFallback,
     isSankey: false,
     unsafeXmlSerialization: false,
     edgeLabelsContainer: null,
   };
-}
-
-function ensureDefs(ctx: PostProcessSvgContext): Element {
-  if (!ctx.defsChecked) {
-    ctx.defs = ctx.svg.getElementsByTagName('defs')[0] ?? null;
-    ctx.defsChecked = true;
-  }
-  if (!ctx.defs) {
-    ctx.defs = ctx.svg.ownerDocument.createElementNS(SVG_NS, 'defs');
-    ctx.svg.insertBefore(ctx.defs, ctx.svg.firstChild);
-  }
-  return ctx.defs;
 }
 
 /**
@@ -980,100 +967,38 @@ function fixDiagramLabelsInSvg(ctx: PostProcessSvgContext, source: string): bool
     changed = true;
   }
 
-  // Scale and color arrowhead markers
-  const markerMap = new Map<string, SVGMarkerElement>();
-  if (source.includes('<marker') || source.includes('<MARKER')) {
-    const markers = svg.getElementsByTagName('marker');
-    for (let i = 0; i < markers.length; i++) {
-      const marker = markers[i];
-      markerMap.set(marker.id, marker as SVGMarkerElement);
-
-      // Ensure markers are visible even if content exceeds viewport (Mermaid sequence diagram bug)
-      marker.setAttribute('overflow', 'visible');
-
-      if (marker.getAttribute('markerUnits') === 'userSpaceOnUse') {
-        marker.setAttribute('markerUnits', 'strokeWidth');
-        const mw = parseFloat(marker.getAttribute('markerWidth') || '0');
-        const mh = parseFloat(marker.getAttribute('markerHeight') || '0');
-
-        // If no viewBox exists, add one based on original dimensions to prevent clipping when scaling down
-        if (!marker.getAttribute('viewBox') && mw > 0 && mh > 0) {
-          marker.setAttribute('viewBox', `0 0 ${mw} ${mh}`);
-        }
-
-        if (mw > 0) marker.setAttribute('markerWidth', String(mw / 2));
-        if (mh > 0) marker.setAttribute('markerHeight', String(mh / 2));
-        if (marker.getAttribute('viewBox')) {
-          marker.setAttribute('preserveAspectRatio', 'xMidYMid meet');
-        }
+  // Collect the primary edge path of each v13 edge group and sync its inline arrowhead
+  const collectedEdgePaths: Element[] = [];
+  if (!source.includes('messageLine')) {
+    const flowchartPaths = collectFlowchartEdgePaths(svg);
+    for (let i = 0; i < flowchartPaths.length; i++) {
+      const path = flowchartPaths[i];
+      collectedEdgePaths.push(path);
+      const stroke =
+        (path.hasAttribute('style') ? (path as SVGPathElement).style.stroke : '') ||
+        path.getAttribute('stroke');
+      if (stroke && stroke !== 'none' && syncEdgeArrowheadColor(ctx, path, stroke)) {
         changed = true;
       }
     }
-  }
-  ctx.markerMap = markerMap;
-
-  // Sync edge arrowheads with edge colors and collect edge paths for the next pass
-  const collectedEdgePaths: Element[] = [];
-  const hasMarkers = markerMap.size > 0;
-  if (!source.includes('messageLine')) {
-    const containers = svg.getElementsByClassName('edgePaths');
-    const seen = containers.length > 1 ? new Set<Element>() : null;
-    for (let i = 0; i < containers.length; i++) {
-      const paths = containers[i].getElementsByTagName('path');
-      for (let j = 0; j < paths.length; j++) {
-        const path = paths[j];
-        if (seen) {
-          if (seen.has(path)) continue;
-          seen.add(path);
-        }
-        if (path.classList.contains('flowchart-link')) {
-          collectedEdgePaths.push(path);
-        }
-        if (hasMarkers) {
-          const stroke =
-            (path.hasAttribute('style') ? (path as SVGPathElement).style.stroke : '') ||
-            path.getAttribute('stroke');
-          if (!stroke || stroke === 'none') continue;
-          if (syncMarkerColorForAttr(ctx, path, 'marker-end', stroke)) {
-            changed = true;
-          }
-          if (syncMarkerColorForAttr(ctx, path, 'marker-start', stroke)) {
-            changed = true;
-          }
-        }
-      }
-    }
   } else {
-    // Expanded selector to include sequence diagram message lines
-    const matchedPaths = svg.querySelectorAll(
-      '.edgePaths path, .messageLine0, .messageLine1, .messageLine'
+    // Sequence diagrams keep the messageLine selectors; also include any
+    // flowchart edge groups that coexist in the same document.
+    const flowchartPaths = collectFlowchartEdgePaths(svg);
+    for (let i = 0; i < flowchartPaths.length; i++) {
+      collectedEdgePaths.push(flowchartPaths[i]);
+    }
+    const matchedLines = svg.querySelectorAll(
+      'line.messageLine0, line.messageLine1, line.messageLine'
     );
-    for (let i = 0; i < matchedPaths.length; i++) {
-      const path = matchedPaths[i];
-      const tag = path.tagName;
-      if (
-        ((tag === 'path' || tag === 'PATH') &&
-          path.classList.contains('flowchart-link') &&
-          (path.parentElement?.closest('.edgePaths') ?? null) !== null) ||
-        ((tag === 'line' || tag === 'LINE') &&
-          (path.classList.contains('messageLine0') ||
-            path.classList.contains('messageLine1') ||
-            path.classList.contains('messageLine')))
-      ) {
-        collectedEdgePaths.push(path);
-      }
-
-      if (hasMarkers) {
-        const stroke =
-          (path.hasAttribute('style') ? (path as SVGPathElement).style.stroke : '') ||
-          path.getAttribute('stroke');
-        if (!stroke || stroke === 'none') continue;
-        if (syncMarkerColorForAttr(ctx, path, 'marker-end', stroke)) {
-          changed = true;
-        }
-        if (syncMarkerColorForAttr(ctx, path, 'marker-start', stroke)) {
-          changed = true;
-        }
+    for (let i = 0; i < matchedLines.length; i++) {
+      const line = matchedLines[i];
+      collectedEdgePaths.push(line);
+      const stroke =
+        (line.hasAttribute('style') ? (line as SVGLineElement).style.stroke : '') ||
+        line.getAttribute('stroke');
+      if (stroke && stroke !== 'none' && syncEdgeArrowheadColor(ctx, line, stroke)) {
+        changed = true;
       }
     }
   }
@@ -1083,56 +1008,31 @@ function fixDiagramLabelsInSvg(ctx: PostProcessSvgContext, source: string): bool
 }
 
 /**
- * Clone a marker with a color-specific ID and apply `stroke` to its shape elements
- * (supporting flowchart pointEnd/crossEnd/circleEnd as well as sequence arrowheads).
- * Returns true if the attribute was updated.
+ * Sync an edge's inline arrowhead (`path.marker` / `polygon.arrowhead`) with
+ * the edge stroke. Attribute writes stay inside the unsafe-serialization
+ * guard used by every other post-processing style write.
  */
-function syncMarkerColorForAttr(
+function syncEdgeArrowheadColor(
   ctx: PostProcessSvgContext,
-  path: Element,
-  attrName: 'marker-end' | 'marker-start',
+  edgeEl: Element,
   stroke: string
 ): boolean {
-  const markerRef = path.getAttribute(attrName);
-  if (!markerRef) return false;
-  const markerIdMatch = markerRef.match(MARKER_URL_RE);
-  if (!markerIdMatch) return false;
-
-  const currentMarkerId = markerIdMatch[1];
-  const safeStroke = stroke.replace('#', '').replace(/[^a-zA-Z0-9_-]/g, '_');
-  if (!safeStroke || currentMarkerId.endsWith(`-${safeStroke}`)) return false;
-
-  const markerMap = ctx.markerMap!;
-  const currentMarker = markerMap.get(currentMarkerId);
-  if (!currentMarker || (currentMarker.tagName !== 'marker' && currentMarker.tagName !== 'MARKER')) {
-    return false;
+  if (!stroke || stroke === 'none') return false;
+  if (!ctx.unsafeXmlSerialization && hasUnsafeOuterHtmlChars(stroke)) {
+    ctx.unsafeXmlSerialization = true;
   }
-
-  const baseMarkerId = currentMarker.getAttribute('data-base-marker') || currentMarkerId;
-  const baseMarker = markerMap.get(baseMarkerId) ?? currentMarker;
-  const newMarkerId = `${baseMarkerId}-${safeStroke}`;
-
-  if (!markerMap.has(newMarkerId)) {
-    const newMarker = baseMarker.cloneNode(true) as SVGMarkerElement;
-    newMarker.id = newMarkerId;
-    newMarker.setAttribute('data-base-marker', baseMarkerId);
-    newMarker.querySelectorAll('path, circle, polygon').forEach(shapeEl => {
-      const s = shapeEl as SVGElement;
-      if (s.getAttribute('fill') !== 'none' && s.style.fill !== 'none') {
-        s.setAttribute('fill', stroke);
-        s.style.fill = stroke;
-      }
-      if (s.getAttribute('stroke') !== 'none' && s.style.stroke !== 'none') {
-        s.setAttribute('stroke', stroke);
-        s.style.stroke = stroke;
-      }
-    });
-    ensureDefs(ctx).appendChild(newMarker);
-    markerMap.set(newMarkerId, newMarker);
+  const arrowhead = resolveEdgeArrowhead(edgeEl);
+  if (!arrowhead) return false;
+  let changed = false;
+  if (arrowhead.getAttribute('fill') !== stroke) {
+    arrowhead.setAttribute('fill', stroke);
+    changed = true;
   }
-
-  path.setAttribute(attrName, `url(#${newMarkerId})`);
-  return true;
+  if (arrowhead.getAttribute('stroke') !== stroke) {
+    arrowhead.setAttribute('stroke', stroke);
+    changed = true;
+  }
+  return changed;
 }
 
 /**
@@ -1192,13 +1092,10 @@ function applyEdgeFontStylesInSvg(
   // Include sequence diagram message lines (line elements) in addition to flowchart paths
   const edgePaths =
     ctx.edgePaths ??
-    (source !== undefined && !source.includes('messageLine')
-      ? collectFlowchartEdgePaths(svg)
-      : Array.from(
-          svg.querySelectorAll(
-            '.edgePaths path.flowchart-link, line.messageLine0, line.messageLine1, line.messageLine'
-          )
-        ));
+    [
+      ...collectFlowchartEdgePaths(svg),
+      ...Array.from(svg.querySelectorAll('line.messageLine0, line.messageLine1, line.messageLine')),
+    ];
 
   if (linkStyles.size > 0) {
     const edgeLabelsContainer = ctx.edgeLabelsContainer ?? findEdgeLabelsContainer(svg);
@@ -1207,31 +1104,26 @@ function applyEdgeFontStylesInSvg(
     const labelCount = labelChildren ? labelChildren.length : 0;
     const labelByDataId = edgeLabelIndex ? edgeLabelIndex.elementByDataId : null;
 
-    // Collect all markers so flowchart pointEnd/crossEnd/circleEnd and sequence arrowheads all sync
-    if (!ctx.markerMap) {
-      const markerMap = new Map<string, SVGMarkerElement>();
-      const markers = svg.getElementsByTagName('marker');
-      for (let i = 0; i < markers.length; i++) {
-        const marker = markers[i];
-        markerMap.set(marker.id, marker as SVGMarkerElement);
-      }
-      ctx.markerMap = markerMap;
-    }
-
     const fontMatch = svg.getAttribute('style')?.match(FONT_FAMILY_RE);
     const svgFontFamily = fontMatch ? fontMatch[1].trim() : undefined;
 
+    const labelByEdgeId = (id: string | null): Element | undefined => {
+      if (!id || !labelByDataId) return undefined;
+      const direct = labelByDataId.get(id);
+      if (direct) return direct;
+      const suffix = extractPathIdSuffix(id);
+      if (suffix !== null) return labelByDataId.get(suffix);
+      return undefined;
+    };
+
     const resolveLabelForEdge = (svgPathIdx: number, path?: Element): Element | undefined => {
-      if (labelByDataId && labelByDataId.size > 0) {
-        const pathId = path?.getAttribute('id') || '';
-        if (pathId) {
-          const direct = labelByDataId.get(pathId);
-          if (direct) return direct;
-          const suffix = extractPathIdSuffix(pathId);
-          if (suffix !== null) {
-            const bySuffix = labelByDataId.get(suffix);
-            if (bySuffix) return bySuffix;
-          }
+      if (path) {
+        const byDataId = labelByEdgeId(resolveEdgeDataId(path));
+        if (byDataId) return byDataId;
+        const rawId = path.getAttribute('id');
+        if (rawId) {
+          const byRawId = labelByEdgeId(rawId);
+          if (byRawId) return byRawId;
         }
       }
       return labelChildren && svgPathIdx < labelCount ? labelChildren[svgPathIdx] : undefined;
@@ -1277,8 +1169,7 @@ function applyEdgeFontStylesInSvg(
           if (isLineOrPath) {
             path.style.setProperty('stroke', style.stroke, 'important');
           }
-          syncMarkerColorForAttr(ctx, path, 'marker-end', style.stroke);
-          syncMarkerColorForAttr(ctx, path, 'marker-start', style.stroke);
+          syncEdgeArrowheadColor(ctx, path, style.stroke);
         }
         if (style.strokeWidth) {
           path.setAttribute('stroke-width', style.strokeWidth);

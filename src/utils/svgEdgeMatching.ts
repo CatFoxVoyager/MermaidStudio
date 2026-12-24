@@ -96,9 +96,86 @@ export function extractPathIdSuffix(pathId: string): string | null {
   return null;
 }
 
+function isArrowheadShape(el: Element): boolean {
+  return el.classList.contains('marker') || el.classList.contains('arrowhead');
+}
+
 /**
- * Collect all flowchart edge paths (`path.flowchart-link` inside `.edgePaths`
- * containers) using live DOM collections instead of full-tree querySelectorAll.
+ * Resolve an element's Mermaid edge identity. Mermaid 13 carries `data-id` on
+ * the edge group (`g.flowchart-link[data-id]`) and edge label; legacy markup
+ * only has the `L_{src}_{tgt}_{n}` path id suffix.
+ */
+export function resolveEdgeDataId(el: Element | null | undefined): string | null {
+  if (!el) return null;
+  const own = el.getAttribute('data-id');
+  if (own) return own;
+  const group =
+    typeof el.closest === 'function' ? el.closest('g.flowchart-link[data-id], g.edge[data-id]') : null;
+  const groupDataId = group?.getAttribute('data-id');
+  if (groupDataId) return groupDataId;
+  const id = el.getAttribute('id') || '';
+  return id ? extractPathIdSuffix(id) : null;
+}
+
+/**
+ * Locate the inline arrowhead shape belonging to an edge primary path/line or
+ * edge group. Mermaid 13 renders inline `<path class="marker">` (flowchart) and
+ * `<polygon class="arrowhead">` (sequence) siblings instead of `<marker>` refs.
+ */
+export function resolveEdgeArrowhead(el: Element | null | undefined): Element | null {
+  if (!el) return null;
+  const tag = el.tagName.toLowerCase();
+  if (tag === 'path' || tag === 'line') {
+    const parent = el.parentElement;
+    if (parent) {
+      const siblings = parent.children;
+      for (let i = 0; i < siblings.length; i++) {
+        const sibling = siblings[i];
+        if (sibling !== el && isArrowheadShape(sibling)) return sibling;
+      }
+    }
+    return null;
+  }
+  const children = el.children;
+  for (let i = 0; i < children.length; i++) {
+    if (isArrowheadShape(children[i])) return children[i];
+  }
+  return el.querySelector('.marker, .arrowhead');
+}
+
+/**
+ * Resolve a node's Mermaid identity: `data-id` first (v13), then the legacy
+ * `flowchart-{ID}-{N}` id regex, then the raw id.
+ */
+export function resolveSvgNodeId(el: Element | null | undefined): string | null {
+  if (!el) return null;
+  const dataId = el.getAttribute('data-id');
+  if (dataId) return dataId;
+  const id = el.getAttribute('id') || '';
+  if (!id) return null;
+  const simpleMatch = id.match(NODE_ID_RE);
+  return simpleMatch ? simpleMatch[1] : id;
+}
+
+function findPrimaryEdgePath(group: Element): Element | null {
+  const children = group.children;
+  for (let i = 0; i < children.length; i++) {
+    const child = children[i];
+    if (child.tagName.toLowerCase() !== 'path') continue;
+    if (isArrowheadShape(child)) continue;
+    return child;
+  }
+  const paths = group.getElementsByTagName('path');
+  for (let i = 0; i < paths.length; i++) {
+    if (!isArrowheadShape(paths[i])) return paths[i];
+  }
+  return null;
+}
+
+/**
+ * Collect the primary edge path of every flowchart edge (`g.flowchart-link`
+ * edge groups inside `.edgePaths` containers) using live DOM collections.
+ * Inline marker/arrowhead paths are never returned.
  */
 export function collectFlowchartEdgePaths(svg: Element): Element[] {
   const containers = svg.getElementsByClassName('edgePaths');
@@ -107,15 +184,16 @@ export function collectFlowchartEdgePaths(svg: Element): Element[] {
 
   const seen = containers.length > 1 ? new Set<Element>() : null;
   for (let i = 0; i < containers.length; i++) {
-    const paths = containers[i].getElementsByTagName('path');
-    for (let j = 0; j < paths.length; j++) {
-      const p = paths[j];
-      if (!p.classList.contains('flowchart-link')) continue;
+    const groups = containers[i].getElementsByClassName('flowchart-link');
+    for (let j = 0; j < groups.length; j++) {
+      const group = groups[j];
+      if (group.tagName.toLowerCase() !== 'g') continue;
       if (seen) {
-        if (seen.has(p)) continue;
-        seen.add(p);
+        if (seen.has(group)) continue;
+        seen.add(group);
       }
-      result.push(p);
+      const primary = findPrimaryEdgePath(group);
+      if (primary) result.push(primary);
     }
   }
   return result;
@@ -343,7 +421,7 @@ function findPathEndpointMatches(
 ): { indices: readonly number[]; singleKey: boolean } {
   const acc: BucketAccumulator = { first: null, extra: null };
 
-  const id = path.getAttribute('id') || '';
+  const id = resolveEdgeDataId(path) || '';
   if (id) {
     const bodyEnd = findPathIdBodyEnd(id);
     if (bodyEnd >= 3) {
@@ -545,13 +623,13 @@ export function collectNodeBoxes(svg: Element): Map<string, NodeBox> {
 
     if (idAttr) {
       nodeBoxes.set(idAttr, box);
-      const simpleMatch = idAttr.match(NODE_ID_RE);
-      if (simpleMatch) {
-        nodeBoxes.set(simpleMatch[1], box);
-      }
     }
     if (dataId) {
       nodeBoxes.set(dataId, box);
+    }
+    const resolvedId = resolveSvgNodeId(nodeEl);
+    if (resolvedId) {
+      nodeBoxes.set(resolvedId, box);
     }
   }
 
@@ -623,9 +701,25 @@ export function extractSvgEdgeLabels(
   }
 
   for (let idx = 0; idx < pathCount; idx++) {
-    const pathId = edgePaths[idx].getAttribute('id') || '';
+    const edgePath = edgePaths[idx];
+    const dataId = resolveEdgeDataId(edgePath);
+    if (dataId) {
+      const direct = labelByDataId.get(dataId);
+      if (direct !== undefined) {
+        result[idx] = direct;
+        continue;
+      }
+      const suffix = extractPathIdSuffix(dataId);
+      if (suffix !== null) {
+        const bySuffix = labelByDataId.get(suffix);
+        if (bySuffix !== undefined) {
+          result[idx] = bySuffix;
+          continue;
+        }
+      }
+    }
+    const pathId = edgePath.getAttribute('id') || '';
     if (pathId) {
-      // Mermaid 12 renders path id "<prefix>-L_A_B_0" and label data-id "L_A_B_0"
       const direct = labelByDataId.get(pathId);
       if (direct !== undefined) {
         result[idx] = direct;
@@ -651,8 +745,12 @@ export function extractSvgEdgeLabels(
  * or class markers (`LS-{src} LE-{tgt}`).
  */
 export function edgeMatchesPathIdentity(path: Element, edge: EdgeMatchTarget): boolean {
+  const dataId = resolveEdgeDataId(path);
+  if (dataId && matchesPathId(dataId, edge.source, edge.target)) {
+    return true;
+  }
   const id = path.getAttribute('id') || '';
-  if (id && matchesPathId(id, edge.source, edge.target)) {
+  if (id && id !== dataId && matchesPathId(id, edge.source, edge.target)) {
     return true;
   }
 

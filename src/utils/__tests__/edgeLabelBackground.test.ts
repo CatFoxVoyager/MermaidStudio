@@ -4,16 +4,17 @@ import { fixDiagramLabels } from '../svgPostProcessing';
 describe('Edge label default background', () => {
   it('should have visible background when no style is applied', () => {
     const svgString = `<svg xmlns="http://www.w3.org/2000/svg" aria-roledescription="flowchart">
-      <g class="root">
-        <g class="edgeLabels">
-          <g class="edgeLabel">
-            <g class="label">
-              <text y="0">Label</text>
-            </g>
-          </g>
+      <g class="edgeLabels">
+        <g class="edgeLabel" data-id="L_A_B_0">
+          <text y="0" fill="var(--_fel)">Label</text>
         </g>
-        <g class="nodes"><g class="node">Node</g></g>
-        <g class="edgePaths"><g class="edgePath">Edge</g></g>
+      </g>
+      <g class="nodes"><g class="node default" data-id="A"><rect width="40" height="20" x="-20" y="-10"></rect><text>A</text></g></g>
+      <g class="edgePaths">
+        <g class="edge flowchart-link edge-thickness-normal edge-pattern-solid" data-id="L_A_B_0" data-ast="e:A&gt;B">
+          <path d="M 0 0 L 10 10" fill="none"></path>
+          <path class="marker" d="M10,10 L8,6 L12,6 Z" fill="var(--_ah)" stroke="none"></path>
+        </g>
       </g>
     </svg>`;
 
