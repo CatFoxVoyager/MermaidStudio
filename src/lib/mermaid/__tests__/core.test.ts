@@ -1136,6 +1136,40 @@ flowchart TD
     }
   });
 
+  it('WR-08: omits handDrawnSeed from the initialize config while hand-drawn is inactive', async () => {
+    const initSpy = vi.spyOn(mermaid, 'initialize');
+    const configOf = () => (initSpy.mock.calls.at(-1)?.[0] ?? {}) as Record<string, unknown>;
+    try {
+      initMermaid('light', 'base', null);
+      initSpy.mockClear();
+      const plainSeed = await renderDiagram(
+        `---\nconfig:\n  handDrawnSeed: 7\n---\nflowchart TD\n  A --> B`,
+        'seed_without_handdrawn',
+        'mermaid-forest'
+      );
+      expect(plainSeed.error).toBeNull();
+      expect(initSpy).toHaveBeenCalled();
+      expect(configOf().theme).toBe('forest');
+      expect('handDrawn' in configOf()).toBe(false);
+      expect('handDrawnSeed' in configOf()).toBe(false);
+
+      initMermaid('light', 'base', null);
+      initSpy.mockClear();
+      const wardleySeed = await renderDiagram(
+        `---\nconfig:\n  handDrawn: true\n  handDrawnSeed: 9\n---\nwardley-beta\n  component A [0.5, 0.5]`,
+        'seed_wardley',
+        'mermaid-neutral'
+      );
+      expect(wardleySeed.error).toBeNull();
+      expect(initSpy).toHaveBeenCalled();
+      expect(configOf().theme).toBe('neutral');
+      expect('handDrawn' in configOf()).toBe(false);
+      expect('handDrawnSeed' in configOf()).toBe(false);
+    } finally {
+      initSpy.mockRestore();
+    }
+  });
+
   it('honors useGradient true/false on default and classic renders', async () => {
     const gradientContent = (theme: 'default' | 'classic', useGradient: boolean) => `---
 config:

@@ -208,6 +208,35 @@ wardley-beta
     expect(out.handDrawn).toBe(false);
   });
 
+  it('WR-08: omits handDrawnSeed when hand-drawn is inactive', () => {
+    const content = `---
+config:
+  handDrawnSeed: 7
+---
+${FLOWCHART_BODY}`;
+    const out = normalizeRenderInput(content, { isDark: false, diagramType: 'flowchart' });
+    expect(out.handDrawn).toBe(false);
+    expect(out.handDrawnSeed).toBeUndefined();
+
+    const initSeed = `%%{init: {'handDrawnSeed': 9}}%%\n${FLOWCHART_BODY}`;
+    const initOut = normalizeRenderInput(initSeed, { isDark: false, diagramType: 'flowchart' });
+    expect(initOut.handDrawn).toBe(false);
+    expect(initOut.handDrawnSeed).toBeUndefined();
+  });
+
+  it('WR-08: omits handDrawnSeed when hand-drawn is blocked on wardley maps', () => {
+    const content = `---
+config:
+  handDrawn: true
+  handDrawnSeed: 9
+---
+wardley-beta
+  component A [0.5, 0.5]`;
+    const out = normalizeRenderInput(content, { isDark: false, diagramType: 'wardley' });
+    expect(out.handDrawn).toBe(false);
+    expect(out.handDrawnSeed).toBeUndefined();
+  });
+
   it('strips look from a single-line init directive while keeping other keys and line count', () => {
     const content = `%%{init: {'theme': 'forest', 'look': 'classic'}}%%\n${FLOWCHART_BODY}`;
     const out = normalizeRenderInput(content, { isDark: false, diagramType: 'flowchart' });

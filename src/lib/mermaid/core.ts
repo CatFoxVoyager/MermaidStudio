@@ -347,7 +347,7 @@ function doInit(
     sequence: { useMaxWidth: true, actorMargin: 50 },
     swimlane: { layout: 'swimlane' },
     ...(handDrawn ? { handDrawn: true } : {}),
-    ...(handDrawnSeed !== undefined ? { handDrawnSeed } : {}),
+    ...(handDrawn && handDrawnSeed !== undefined ? { handDrawnSeed } : {}),
     ...(themeVars && { themeVariables: themeVars }),
   };
   mermaid.initialize(initConfig);

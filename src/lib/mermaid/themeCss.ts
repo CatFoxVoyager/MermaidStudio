@@ -588,7 +588,7 @@ export function normalizeRenderInput(
     cleanContent,
     css,
     handDrawn: resolvedHandDrawn,
-    handDrawnSeed: handDrawnSeed ?? init.handDrawnSeed,
+    handDrawnSeed: resolvedHandDrawn ? (handDrawnSeed ?? init.handDrawnSeed) : undefined,
     themeOverride,
   };
 }
