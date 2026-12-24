@@ -12,6 +12,7 @@ import { detectDiagramType } from './diagramType';
 import { ensureMermaidPlugins, mountRenderedHtmlLabels } from './plugins';
 import { injectScopedThemeCss, normalizeRenderInput } from './themeCss';
 import { log } from '@/utils/logger';
+import { collectFlowchartEdgePaths } from '@/utils/svgEdgeMatching';
 import type { DiagramLook, DiagramType, MermaidBuiltinTheme, MermaidTheme } from '@/types';
 
 // The html-labels plugin aliases v12's `htmlLabels` key at runtime (its config
@@ -215,9 +216,7 @@ function injectAutoStepBadges(svgStr: string, isDark: boolean): string {
     return svgStr;
   }
 
-  const paths = Array.from(
-    svgEl.querySelectorAll<SVGPathElement>('.edgePaths path.flowchart-link')
-  );
+  const paths = collectFlowchartEdgePaths(svgEl);
   if (paths.length === 0) return svgStr;
 
   // Detect which edges carry a non-empty label so badges avoid midpoint label collisions
@@ -240,7 +239,7 @@ function injectAutoStepBadges(svgStr: string, isDark: boolean): string {
   paths.forEach((pathEl, idx) => {
     // Place at 22% along the path when the edge carries a midpoint label, else at 50%
     const fraction = labeledIndices.has(idx) ? 0.22 : 0.5;
-    const pos = samplePointAlongSvgPath(pathEl, fraction);
+    const pos = samplePointAlongSvgPath(pathEl as SVGPathElement, fraction);
     if (!pos) return;
 
     const stepNum = idx + 1;
@@ -456,7 +455,9 @@ function fixEdgeLabelTextColor(svgStr: string, textColor: string): string {
     return svgStr;
   }
 
-  const labels = svgEl.querySelectorAll('.edgeLabel span, .edgeLabel p');
+  const labels = svgEl.querySelectorAll(
+    'g.edgeLabel text, .edgeLabel span, .edgeLabel p, .html-label.edgeLabel'
+  );
   if (labels.length === 0) {
     return svgStr;
   }
@@ -464,6 +465,16 @@ function fixEdgeLabelTextColor(svgStr: string, textColor: string): string {
   let mutated = false;
   for (let i = 0; i < labels.length; i++) {
     const el = labels[i];
+    if (el.tagName.toLowerCase() === 'text') {
+      // v13 SVG labels carry the contrast variable on <text fill>; explicit
+      // linkStyle colors are literal fills and must survive unchanged.
+      const currentFill = (el.getAttribute('fill') || '').trim();
+      if (!currentFill || currentFill.startsWith('var(--')) {
+        el.setAttribute('fill', textColor);
+        mutated = true;
+      }
+      continue;
+    }
     // Preserve per-edge or default `linkStyle ... color:...` set by Mermaid on `.labelBkg` / `.label`
     if (!hasExplicitAncestorColor(el)) {
       (el as HTMLElement).style.color = textColor;
@@ -593,12 +604,6 @@ export async function renderDiagram(
       : await mermaid.render(safeId, cleanContent);
     let { svg } = renderResult;
     const { bindFunctions } = renderResult;
-
-    // Mermaid 12.3 insertLookDefs appends `<svg:stop>` inside `<linearGradient>`
-    // for Neo look gradients, which HTML5 / DOMPurify strips unless normalized to `<stop>`.
-    if (svg.includes('svg:stop')) {
-      svg = svg.replace(/<(\/?)svg:stop\b/g, '<$1stop');
-    }
 
     svg = sanitizeMermaidSVG(svg);
     if (sandbox) {

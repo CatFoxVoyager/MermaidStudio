@@ -716,16 +716,79 @@ linkStyle 0 stroke:#996500,color:#c99732,stroke-width:1.8px;`;
       const unstyledLabel = labels.find(l => l.textContent?.includes('Unstyled'));
       expect(styledLabel).toBeDefined();
       expect(unstyledLabel).toBeDefined();
-      // v13 SVG labels carry the color on <text fill>; the v12 html-label span
-      // path is absent under jsdom (htmlLabels plugin gated, see plugins.ts).
+      // v13 SVG labels carry the color on <text fill>; an explicit linkStyle
+      // literal fill is preserved while the unstyled --_fel label is contrasted.
       const styledText = styledLabel!.querySelector('text');
-      expect((styledText?.getAttribute('fill') ?? '').toLowerCase()).not.toBe('#ffffff');
-      // Unstyled label gets the contrast fill against #111111: v13 may emit the
-      // literal #ffffff or the theme's --_fel variable (Phase 52 owns the full
-      // CSS-variable post-processing contract).
+      expect(styledText?.getAttribute('fill')).toBe('#c99732');
       const unstyledText = unstyledLabel!.querySelector('text');
-      const unstyledFill = (unstyledText?.getAttribute('fill') ?? '').toLowerCase();
-      expect(unstyledFill === '#ffffff' || unstyledFill.startsWith('var(--')).toBe(true);
+      expect(unstyledText?.getAttribute('fill')).toBe('#ffffff');
+    } finally {
+      document.getElementById(id)?.remove();
+      document.getElementById(`d${id}`)?.remove();
+    }
+  });
+});
+
+describe('renderDiagram v13 step badges and gradient stops (52-01)', { timeout: 30000 }, () => {
+  const GETBBOX_JSDOM_LIMITATION = /\bgetBBox\b[^\n]*\bnot a function\b/;
+
+  beforeEach(() => {
+    initMermaid('light', 'base', null);
+  });
+
+  it('appends edge-step-badges directly under the svg root with one badge per v13 edge', async () => {
+    const content = `---
+config:
+  stepNumbers: true
+---
+flowchart LR
+  A --> B
+  B --> C
+  C --> D`;
+    const id = 'step_badges_v13';
+    const { svg, error } = await renderDiagram(content, id);
+    try {
+      if (error && !GETBBOX_JSDOM_LIMITATION.test(error)) {
+        throw new Error(`Unexpected render error: ${error}`);
+      }
+      expect(svg).not.toBe('');
+      const doc = new DOMParser().parseFromString(svg, 'image/svg+xml');
+      const svgRoot = doc.querySelector('svg');
+      expect(svgRoot).not.toBeNull();
+      const layer = svgRoot!.querySelector('g.edge-step-badges');
+      expect(layer).not.toBeNull();
+      expect(layer!.parentElement).toBe(svgRoot);
+      const badges = Array.from(layer!.querySelectorAll('g.edge-step-badge'));
+      expect(badges.length).toBe(3);
+      expect(badges.map(b => b.getAttribute('data-step'))).toEqual(['1', '2', '3']);
+      // One badge per primary v13 edge, never for the inline marker arrowheads.
+      expect(doc.querySelectorAll('.edgePaths g.flowchart-link').length).toBe(3);
+    } finally {
+      document.getElementById(id)?.remove();
+      document.getElementById(`d${id}`)?.remove();
+    }
+  });
+
+  it('emits plain stop elements inside gradient definitions', async () => {
+    const content = `---
+config:
+  theme: default
+  themeVariables:
+    useGradient: true
+---
+flowchart TD
+  A[Start] --> B{Check}
+  B --> C[End]`;
+    const id = 'gradient_stops_plain';
+    const { svg, error } = await renderDiagram(content, id);
+    try {
+      if (error && !GETBBOX_JSDOM_LIMITATION.test(error)) {
+        throw new Error(`Unexpected render error: ${error}`);
+      }
+      expect(svg).not.toBe('');
+      expect(svg).not.toContain('svg:stop');
+      const doc = new DOMParser().parseFromString(svg, 'image/svg+xml');
+      expect(doc.querySelectorAll('linearGradient stop').length).toBeGreaterThan(0);
     } finally {
       document.getElementById(id)?.remove();
       document.getElementById(`d${id}`)?.remove();
