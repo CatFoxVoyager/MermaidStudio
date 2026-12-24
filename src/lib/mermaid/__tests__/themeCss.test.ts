@@ -354,6 +354,26 @@ ${FLOWCHART_BODY}`;
     expect(multiOut.cleanContent).toContain('theme: forest');
     expect(multiOut.cleanContent.split('\n')).toHaveLength(multi.split('\n').length);
   });
+
+  it('WR-05: normalizes legacy init-directive theme default/dark when a legacy look is present', () => {
+    const light = `%%{init: {"theme": "default", "look": "classic"}}%%\n${FLOWCHART_BODY}`;
+    const out = normalizeRenderInput(light, { isDark: false, diagramType: 'flowchart' });
+    expect(out.cleanContent).toContain('"theme": "classic"');
+    expect(out.cleanContent).not.toContain('"default"');
+    expect(out.cleanContent).not.toMatch(/\blook\s*:/);
+    expect(out.themeOverride).toBeNull();
+    expect(out.cleanContent.split('\n')).toHaveLength(light.split('\n').length);
+
+    const dark = `%%{init: {'theme': 'dark', 'look': 'neo'}}%%\n${FLOWCHART_BODY}`;
+    const darkOut = normalizeRenderInput(dark, { isDark: false, diagramType: 'flowchart' });
+    expect(darkOut.cleanContent).toContain("'theme': 'classic-dark'");
+    expect(darkOut.cleanContent).not.toMatch(/\blook\s*:/);
+
+    // Without a legacy look, v13 theme default stays the new indigo default.
+    const modern = `%%{init: {"theme": "default"}}%%\n${FLOWCHART_BODY}`;
+    const modernOut = normalizeRenderInput(modern, { isDark: false, diagramType: 'flowchart' });
+    expect(modernOut.cleanContent).toContain('"theme": "default"');
+  });
 });
 
 describe('sanitizeThemeCss — selector scoping', () => {

@@ -365,6 +365,71 @@ describe('theme identity migration', () => {
     );
   });
 
+  it('WR-05: migrates legacy init-directive theme default/dark to the classic pair', async () => {
+    const initLight = [
+      '%%{init: {"theme": "default", "look": "classic"}}%%',
+      'flowchart TD',
+      '  A-->B',
+    ].join('\n');
+    const initDark = [
+      '%%{init: {"theme": "dark", "look": "neo"}}%%',
+      'flowchart TD',
+      '  C-->D',
+    ].join('\n');
+    const initNested = [
+      '%%{init: {"flowchart": {"theme": "default"}}}%%',
+      'flowchart TD',
+      '  E-->F',
+    ].join('\n');
+
+    await seedIndexedDb(
+      makeBaseData({
+        diagrams: [
+          {
+            id: 'd-init-light',
+            title: 'Init light',
+            content: initLight,
+            folder_id: null,
+            created_at: '2026-01-01T00:00:00.000Z',
+            updated_at: '2026-01-01T00:00:00.000Z',
+          },
+          {
+            id: 'd-init-dark',
+            title: 'Init dark',
+            content: initDark,
+            folder_id: null,
+            created_at: '2026-01-01T00:00:00.000Z',
+            updated_at: '2026-01-01T00:00:00.000Z',
+          },
+          {
+            id: 'd-init-nested',
+            title: 'Init nested',
+            content: initNested,
+            folder_id: null,
+            created_at: '2026-01-01T00:00:00.000Z',
+            updated_at: '2026-01-01T00:00:00.000Z',
+          },
+        ],
+      })
+    );
+
+    const db = await freshDbModule();
+    const byId = new Map((await db.getDiagrams()).map(d => [d.id, d]));
+
+    const migratedLight = initLight.replace('"default"', '"classic"');
+    expect(byId.get('d-init-light')?.content).toBe(migratedLight);
+    expect(byId.get('d-init-light')?.content).toContain('"look": "classic"');
+    expect(byId.get('d-init-light')?.content.split('\n')).toHaveLength(
+      initLight.split('\n').length
+    );
+
+    const migratedDark = initDark.replace('"dark"', '"classic-dark"');
+    expect(byId.get('d-init-dark')?.content).toBe(migratedDark);
+
+    // Nested section theme keys are not root init theme keys and stay untouched.
+    expect(byId.get('d-init-nested')?.content).toBe(initNested);
+  });
+
   it('tolerates malformed or theme-less content without throwing', async () => {
     const data = makeBaseData({
       diagrams: [

@@ -91,11 +91,171 @@ function backfillSeedTagRelations(data: DBData): void {
   void save(data);
 }
 
+interface InitThemeEdit {
+  start: number;
+  end: number;
+  value: string;
+}
+
+/**
+ * Rewrite a root `theme: default|dark` scalar inside one `%%{init: ...}%%`
+ * inner object (the text between `init:` and `}%%`). Nested section objects
+ * are skipped via brace-depth tracking; quotes and escapes are respected.
+ */
+function rewriteInitInnerTheme(inner: string): string {
+  const edits: InitThemeEdit[] = [];
+  const n = inner.length;
+  let i = 0;
+  const skipWs = () => {
+    while (i < n && /\s/.test(inner[i])) i++;
+  };
+  skipWs();
+  if (inner[i] !== '{') return inner;
+  i++;
+  while (i < n) {
+    skipWs();
+    if (i >= n || inner[i] === '}') break;
+    const keyStart = i;
+    let key = '';
+    if (inner[i] === '"' || inner[i] === "'") {
+      const quote = inner[i++];
+      const contentStart = i;
+      while (i < n && inner[i] !== quote) {
+        if (inner[i] === '\\') i++;
+        i++;
+      }
+      key = inner.slice(contentStart, Math.min(i, n));
+      if (i < n) i++;
+    } else {
+      while (i < n && !/[\s,:{}[\]]/.test(inner[i])) i++;
+      key = inner.slice(keyStart, i);
+    }
+    skipWs();
+    if (i >= n || inner[i] !== ':') {
+      if (i === keyStart) i++;
+      continue;
+    }
+    i++;
+    skipWs();
+    const valueStart = i;
+    if (i < n && (inner[i] === '{' || inner[i] === '[')) {
+      const stack: string[] = [];
+      let quote: string | null = null;
+      while (i < n) {
+        const ch = inner[i];
+        if (quote) {
+          if (ch === '\\') {
+            i += 2;
+            continue;
+          }
+          if (ch === quote) quote = null;
+          i++;
+          continue;
+        }
+        if (ch === '"' || ch === "'") {
+          quote = ch;
+          i++;
+          continue;
+        }
+        if (ch === '{') stack.push('}');
+        else if (ch === '[') stack.push(']');
+        else if (ch === '}' || ch === ']') {
+          stack.pop();
+          i++;
+          if (stack.length === 0) break;
+          continue;
+        }
+        i++;
+      }
+    } else {
+      let quote: string | null = null;
+      while (i < n) {
+        const ch = inner[i];
+        if (quote) {
+          if (ch === '\\') {
+            i += 2;
+            continue;
+          }
+          if (ch === quote) quote = null;
+          i++;
+          continue;
+        }
+        if (ch === '"' || ch === "'") {
+          quote = ch;
+          i++;
+          continue;
+        }
+        if (ch === ',' || ch === '}') break;
+        i++;
+      }
+    }
+    const valueEnd = i;
+    const rawSegment = inner.slice(valueStart, valueEnd);
+    const leading = rawSegment.length - rawSegment.trimStart().length;
+    const trailing = rawSegment.length - rawSegment.trimEnd().length;
+    let tokenStart = valueStart + leading;
+    let tokenEnd = valueEnd - trailing;
+    let rawValue = inner.slice(tokenStart, tokenEnd);
+    if (
+      rawValue.length >= 2 &&
+      (rawValue[0] === '"' || rawValue[0] === "'") &&
+      rawValue[rawValue.length - 1] === rawValue[0]
+    ) {
+      tokenStart++;
+      tokenEnd--;
+      rawValue = rawValue.slice(1, -1);
+    }
+    if (key === 'theme' && (rawValue === 'default' || rawValue === 'dark')) {
+      edits.push({
+        start: tokenStart,
+        end: tokenEnd,
+        value: rawValue === 'default' ? 'classic' : 'classic-dark',
+      });
+    }
+    if (i < n && inner[i] === ',') {
+      i++;
+      continue;
+    }
+    if (i < n && inner[i] === '}') break;
+    if (i === keyStart) i++;
+  }
+  if (edits.length === 0) return inner;
+  let out = inner;
+  for (const edit of edits.sort((a, b) => b.start - a.start)) {
+    out = out.slice(0, edit.start) + edit.value + out.slice(edit.end);
+  }
+  return out;
+}
+
+/** Rewrite root legacy init-directive themes while preserving line count. */
+function migrateInitDirectiveThemes(content: string): string {
+  const directiveRe = /%%\{\s*init\s*:/gi;
+  let result = '';
+  let last = 0;
+  let replaced = false;
+  let match: RegExpExecArray | null;
+  while ((match = directiveRe.exec(content)) !== null) {
+    const innerStart = match.index + match[0].length;
+    const closeIndex = content.indexOf('}%%', innerStart);
+    if (closeIndex === -1) break;
+    const inner = content.slice(innerStart, closeIndex);
+    const rewritten = rewriteInitInnerTheme(inner);
+    if (rewritten !== inner) {
+      result += content.slice(last, innerStart) + rewritten;
+      last = closeIndex;
+      replaced = true;
+    }
+    directiveRe.lastIndex = closeIndex + 3;
+  }
+  return replaced ? result + content.slice(last) : content;
+}
+
 /**
  * Rewrite persisted v12 theme identities inside a content string. Literal and
  * line-preserving only:
  * - `%% @theme mermaid-default|mermaid-dark` comments → classic pair
  * - frontmatter `config.theme: default|dark` (quoted or bare) → classic pair
+ * - root `theme: default|dark` inside `%%{init: ...}%%` directives → classic pair
  * Other config keys (legacy `look`, `themeCSS`, custom `themeVariables`) and
  * nested section `theme` keys stay untouched for the render normalizer.
  */
@@ -104,9 +264,11 @@ function migrateThemeContent(content: string): string {
     return content;
   }
 
-  const result = content.replace(
-    /(%%\s*@theme\s+)(mermaid-default|mermaid-dark)(?=\s|$)/g,
-    (_match, prefix: string, id: string) => `${prefix}${migrateLegacyThemeId(id)}`
+  const result = migrateInitDirectiveThemes(
+    content.replace(
+      /(%%\s*@theme\s+)(mermaid-default|mermaid-dark)(?=\s|$)/g,
+      (_match, prefix: string, id: string) => `${prefix}${migrateLegacyThemeId(id)}`
+    )
   );
 
   const lines = result.split('\n');

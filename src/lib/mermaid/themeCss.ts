@@ -572,6 +572,8 @@ interface InitPropertyRecord {
   numberValue?: number;
   start: number;
   end: number;
+  valueStart: number;
+  valueEnd: number;
 }
 
 /** Tolerant JSON-like parser for the object inside `%%{init: ...}%%`. */
@@ -621,6 +623,7 @@ class InitDirectiveParser {
       if (this.text[this.pos] !== ':') return false;
       this.pos++;
       this.skipWs();
+      const valueStart = this.pos;
       const info = this.parseValue(path.concat(key));
       if (!info) return false;
       const valueEnd = this.pos;
@@ -632,6 +635,8 @@ class InitDirectiveParser {
         numberValue: info.numberValue,
         start: keyStart,
         end: valueEnd,
+        valueStart,
+        valueEnd,
       });
       this.skipWs();
       if (this.text[this.pos] === ',') {
@@ -743,6 +748,7 @@ interface InitDirectiveFindings {
   explicitTheme: boolean;
   handDrawn: boolean;
   handDrawnSeed?: number;
+  initThemeRewrites: Array<{ start: number; end: number; value: 'default' | 'dark' }>;
 }
 
 /** Strip `look`/`themeCSS` properties from init directives without moving lines. */
@@ -754,6 +760,7 @@ function processInitDirectives(content: string): InitDirectiveFindings {
     explicitTheme: false,
     handDrawn: false,
     handDrawnSeed: undefined,
+    initThemeRewrites: [],
   };
   const edits: Array<{ start: number; end: number; replacement: string }> = [];
   const directiveRe = /%%\{\s*init\s*:/gi;
@@ -791,6 +798,24 @@ function processInitDirectives(content: string): InitDirectiveFindings {
             prop.stringValue.trim() !== ''
           ) {
             findings.explicitTheme = true;
+            const themeValue = prop.stringValue.trim();
+            if (themeValue === 'default' || themeValue === 'dark') {
+              let tokenStart = prop.valueStart;
+              let tokenEnd = prop.valueEnd;
+              if (
+                tokenEnd - tokenStart >= 2 &&
+                (inner[tokenStart] === '"' || inner[tokenStart] === "'") &&
+                inner[tokenEnd - 1] === inner[tokenStart]
+              ) {
+                tokenStart++;
+                tokenEnd--;
+              }
+              findings.initThemeRewrites.push({
+                start: innerStart + tokenStart,
+                end: innerStart + tokenEnd,
+                value: themeValue,
+              });
+            }
           } else if (prop.key === 'handDrawn') {
             if (
               prop.booleanValue === true ||
@@ -920,6 +945,15 @@ export function normalizeRenderInput(
     (value): value is string => typeof value === 'string' && value.length > 0
   );
   const primaryLook = looks[0];
+
+  if (looks.length > 0 && init.initThemeRewrites.length > 0) {
+    let rewritten = cleanContent;
+    for (const rewrite of [...init.initThemeRewrites].sort((a, b) => b.start - a.start)) {
+      const mapped = rewrite.value === 'default' ? 'classic' : 'classic-dark';
+      rewritten = rewritten.slice(0, rewrite.start) + mapped + rewritten.slice(rewrite.end);
+    }
+    cleanContent = rewritten;
+  }
 
   let resolvedHandDrawn =
     handDrawn || init.handDrawn || looks.some(look => look === 'handDrawn');
