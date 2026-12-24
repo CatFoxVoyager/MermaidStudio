@@ -26,6 +26,7 @@
     "check:readme-app-section:selftest": "node scripts/check-readme-app-section.mjs --self-test",
     "preview": "vite preview",
     "benchmark": "node scripts/build/benchmark.mjs",
+    "benchmark:render": "vitest run --config scripts/perf/vitest.config.ts",
     "test": "vitest",
     "test:coverage": "vitest run --coverage",
     "test:ui": "vitest --ui",
