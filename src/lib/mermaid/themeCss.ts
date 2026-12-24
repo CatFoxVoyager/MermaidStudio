@@ -821,13 +821,14 @@ function scanCssRules(text: string, rootSelector: string): string[] | null {
  */
 export function sanitizeThemeCss(css: string, svgId: string): string {
   if (!css) return '';
+  if (!svgId) return '';
   if (css.includes('<')) return '';
   // CSS escapes decode inside the browser tokenizer and can spell denied
   // tokens (`u\\72l(`, `j\\61vascript:`) past the literal deny-list. Fail closed
   // on any backslash rather than trying to decode the whole escape grammar.
   if (css.includes('\\')) return '';
   if (hasControlChar(css)) return '';
-  const rootSelector = svgId ? `#${sanitizeCssValue(svgId)}` : 'svg';
+  const rootSelector = `#${sanitizeCssValue(svgId)}`;
   const rules = scanCssRules(css, rootSelector);
   if (rules === null || rules.length === 0) return '';
   return rules.join('\n');
@@ -843,8 +844,8 @@ export function injectScopedThemeCss(svg: string, css: string): string {
   const tpl = document.createElement('template');
   tpl.innerHTML = svg;
   const svgEl = tpl.content.querySelector('svg');
-  if (!svgEl) return svg;
-  const scoped = sanitizeThemeCss(css, svgEl.id ?? '');
+  if (!svgEl || !svgEl.id) return svg;
+  const scoped = sanitizeThemeCss(css, svgEl.id);
   if (!scoped) return svg;
   const styleEl = document.createElementNS(SVG_NS, 'style');
   styleEl.setAttribute('data-theme-css', '');

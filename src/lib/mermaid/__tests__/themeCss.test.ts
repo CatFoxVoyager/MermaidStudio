@@ -320,6 +320,14 @@ describe('injectScopedThemeCss — DOM injection', () => {
     const svg = '<svg xmlns="http://www.w3.org/2000/svg" id="root1"><rect/></svg>';
     expect(injectScopedThemeCss(svg, '')).toBe(svg);
   });
+
+  it('WR-04: refuses a document-global svg fallback when the root has no id', () => {
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg"><rect/></svg>';
+    expect(injectScopedThemeCss(svg, 'body { display: none; }')).toBe(svg);
+    expect(injectScopedThemeCss(svg, 'svg { display: none; }')).toBe(svg);
+    expect(sanitizeThemeCss('body { display: none; }', '')).toBe('');
+    expect(sanitizeThemeCss('svg { display: none; }', '')).toBe('');
+  });
 });
 
 describe('renderDiagram — authored themeCSS pipeline (tracer slice)', () => {
