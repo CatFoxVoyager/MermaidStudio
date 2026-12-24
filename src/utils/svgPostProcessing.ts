@@ -11,6 +11,7 @@ import {
   findEdgeLabelsContainer,
   resolveEdgeArrowhead,
   resolveEdgeDataId,
+  resolveSvgNodeId,
 } from './svgEdgeMatching';
 
 /** Subset of ParsedDiagram needed to drive the post-processing pipeline. */
@@ -24,7 +25,7 @@ const HTML_VOID_TAG_RE =
 const NBSP_ENTITY_RE = /\u00a0|&(?:nbsp|NonBreakingSpace);|&#0*160;|&#x0*a0;/i;
 const ATTR_LT_ENTITY_RE = /<[^>]*(?:&lt;|&#0*60;|&#x0*3c;)/i;
 const FONT_FAMILY_RE = /font-family:\s*([^;]+)/;
-const SIMPLE_NODE_ID_RE = /(?:^|-)flowchart-([A-Za-z0-9_-]+)-\d+$/;
+const CSS_VAR_REF_RE = /^var\(\s*(--[A-Za-z0-9_-]+)\s*(?:,\s*([\s\S]+))?\)$/;
 const SANKEY_GRADIENT_RE = /url\(#(linearGradient-[^)]+)\)/;
 const FILL_STYLE_RE = /fill\s*:\s*[^;]+;?/g;
 const FILL_OPACITY_STYLE_RE = /fill-opacity\s*:\s*[^;]+;?/g;
@@ -712,7 +713,110 @@ function addSankeyGradients(ctx: PostProcessSvgContext, source: string): boolean
 }
 
 /**
- * Center legacy SVG <text> node labels within their shapes.
+ * Read a CSS custom property declaration from an inline style attribute,
+ * splitting declarations only at top-level semicolons.
+ */
+function readStyleCustomProperty(style: string, name: string): string | null {
+  let depth = 0;
+  let start = 0;
+  const len = style.length;
+  for (let i = 0; i <= len; i++) {
+    const code = i < len ? style.charCodeAt(i) : 59; // ';' sentinel
+    if (code === 40) {
+      depth++;
+    } else if (code === 41) {
+      depth = Math.max(0, depth - 1);
+    } else if (code === 59 && depth === 0) {
+      const decl = style.slice(start, i).trim();
+      start = i + 1;
+      if (!decl) continue;
+      const colon = decl.indexOf(':');
+      if (colon === -1) continue;
+      if (decl.slice(0, colon).trim() === name) {
+        return decl.slice(colon + 1).trim();
+      }
+    }
+  }
+  return null;
+}
+
+function resolveCssVarChain(style: string, raw: string, depth = 0): string {
+  const value = raw.trim();
+  if (depth > 8) return value;
+  const ref = value.match(CSS_VAR_REF_RE);
+  if (!ref) return value;
+  const propValue = readStyleCustomProperty(style, ref[1]);
+  if (propValue !== null) {
+    const resolved = resolveCssVarChain(style, propValue, depth + 1);
+    if (resolved && !resolved.startsWith('var(')) return resolved;
+  }
+  if (ref[2] !== undefined) {
+    return resolveCssVarChain(style, ref[2], depth + 1);
+  }
+  return value;
+}
+
+/**
+ * Resolve the SVG root font family: `font-family` attribute first, then the
+ * root style `--_ff` custom-property chain through `--mermaid-fontFamily`
+ * fallbacks, then the legacy `font-family:` style declaration.
+ */
+export function resolveSvgFontFamily(svg: Element): string | undefined {
+  const style = svg.getAttribute('style') || '';
+  const attr = svg.getAttribute('font-family');
+  if (attr) {
+    const resolved = resolveCssVarChain(style, attr).trim();
+    if (resolved && !resolved.startsWith('var(')) return resolved;
+  }
+  const ffDecl = readStyleCustomProperty(style, '--_ff');
+  if (ffDecl) {
+    const resolved = resolveCssVarChain(style, ffDecl).trim();
+    if (resolved && !resolved.startsWith('var(')) return resolved;
+  }
+  const match = style.match(FONT_FAMILY_RE);
+  return match ? match[1].trim() : undefined;
+}
+
+function hasPositionedTspans(text: Element): boolean {
+  const tspans = text.getElementsByTagName('tspan');
+  if (tspans.length < 2) return false;
+  const seenY = new Set<string>();
+  for (let i = 0; i < tspans.length; i++) {
+    const y = tspans[i].getAttribute('y');
+    if (y !== null) seenY.add(y);
+  }
+  return seenY.size > 1;
+}
+
+function getShapeCenter(shape: Element): { x: number; y: number } | null {
+  if (shape.tagName.toLowerCase() === 'rect') {
+    const width = parseFloat(shape.getAttribute('width') || '0');
+    const height = parseFloat(shape.getAttribute('height') || '0');
+    if (width > 0 || height > 0) {
+      const x = parseFloat(shape.getAttribute('x') || String(-width / 2));
+      const y = parseFloat(shape.getAttribute('y') || String(-height / 2));
+      return { x: x + width / 2, y: y + height / 2 };
+    }
+  }
+  const svgShape = shape as unknown as {
+    getBBox?: () => { x: number; y: number; width: number; height: number };
+  };
+  if (typeof svgShape.getBBox === 'function') {
+    try {
+      const box = svgShape.getBBox();
+      if (box && (box.width > 0 || box.height > 0)) {
+        return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+      }
+    } catch {
+      // Ignore getBBox errors on detached/hidden SVGs (e.g. jsdom)
+    }
+  }
+  return null;
+}
+
+/**
+ * Center SVG <text> node labels within their shapes (v13 emits the text as a
+ * direct child of `g.node`, with no `g.label` wrapper).
  */
 function fixNodeLabels(svg: SVGSVGElement, fontFamily: string): boolean {
   if (svg.getElementsByTagName('text').length === 0) return false;
@@ -736,31 +840,30 @@ function fixNodeLabels(svg: SVGSVGElement, fontFamily: string): boolean {
     if (!shape) continue;
 
     const hasForeignObject = node.getElementsByTagName('foreignObject').length > 0;
+    const isMultiline = hasPositionedTspans(text);
 
-    // 2. Center the label position within the existing shape bounding box
+    // Center the label within the shape bounding box (v13 has no g.label wrapper).
     const gLabel = node.querySelector('g.label');
-    if (gLabel) {
+    if (gLabel || !hasForeignObject) {
       if (!hasForeignObject) {
-        // Get the bounding box of the shape to find its center
-        const sRect = (shape as any).getBBox?.() || { x: 0, y: 0, width: 0, height: 0 };
-        const sCenterX = sRect.x + sRect.width / 2;
-        const sCenterY = sRect.y + sRect.height / 2;
-
-        // SVG text elements: center at shape's center
-        text.setAttribute('x', String(sCenterX));
-        text.setAttribute('y', String(sCenterY));
-        text.setAttribute('text-anchor', 'middle');
-        text.setAttribute('dominant-baseline', 'central');
-        gLabel.removeAttribute('transform');
+        const center = getShapeCenter(shape);
+        if (center) {
+          text.setAttribute('x', String(center.x));
+          text.setAttribute('y', String(center.y));
+          text.setAttribute('text-anchor', 'middle');
+          text.setAttribute('dominant-baseline', 'central');
+          if (gLabel) gLabel.removeAttribute('transform');
+          changed = true;
+        }
+      } else if (gLabel) {
+        changed = true;
       }
-      changed = true;
     }
 
-    // 4. DEEP CLEANING: Force center alignment on text elements
-    // Only apply when using SVG text (not foreignObjects) for labels.
-    // foreignObjects handle their own text layout via HTML/CSS, and
-    // overriding text positioning breaks diagrams with themeVariables.
-    if (!hasForeignObject) {
+    // 4. DEEP CLEANING: Force center alignment on single-line text elements.
+    // Positioned multi-line tspans (v13 emits distinct tspan y values) keep
+    // their own x/y geometry so lines do not collapse onto each other.
+    if (!hasForeignObject && !isMultiline) {
       node.querySelectorAll('text, tspan').forEach(el => {
         const tag = el.tagName.toLowerCase();
 
@@ -782,9 +885,11 @@ function fixNodeLabels(svg: SVGSVGElement, fontFamily: string): boolean {
       });
     }
 
-    // Final vertical nudge for text element
-    text.setAttribute('dy', dyValue);
-    text.style.setProperty('alignment-baseline', 'central', 'important');
+    // Final vertical nudge for single-line text elements
+    if (!isMultiline) {
+      text.setAttribute('dy', dyValue);
+      text.style.setProperty('alignment-baseline', 'central', 'important');
+    }
   }
 
   return changed;
@@ -830,9 +935,7 @@ function fixDiagramLabelsInSvg(ctx: PostProcessSvgContext, source: string): bool
 
   // Apply node label fixes (only when SVG <text> nodes exist)
   if (isFlowchart && (source.includes('<text') || source.includes('<TEXT'))) {
-    const svgStyle = svg.getAttribute('style') || '';
-    const fontMatch = svgStyle.match(FONT_FAMILY_RE);
-    const fontFamily = fontMatch ? fontMatch[1].trim() : 'Inter, system-ui, sans-serif';
+    const fontFamily = resolveSvgFontFamily(svg) ?? 'Inter, system-ui, sans-serif';
     changed = fixNodeLabels(svg, fontFamily) || changed;
   }
 
@@ -909,6 +1012,7 @@ function fixDiagramLabelsInSvg(ctx: PostProcessSvgContext, source: string): bool
     root = svg.getElementsByClassName('root')[0] ?? svg;
   }
 
+  const clusters: Element[] = [];
   const nodes: Element[] = [];
   const edgePathGroups: Element[] = [];
   const edgeLabels: Element[] = [];
@@ -923,6 +1027,7 @@ function fixDiagramLabelsInSvg(ctx: PostProcessSvgContext, source: string): bool
   for (let i = 0; i < rootChildren.length; i++) {
     const el = rootChildren[i];
     const cl = el.classList;
+    if (cl.contains('clusters')) clusters.push(el);
     if (cl.contains('nodes')) nodes.push(el);
     if (cl.contains('edgePaths') || cl.contains('edges')) edgePathGroups.push(el);
     if (cl.contains('edgeLabels')) edgeLabels.push(el);
@@ -937,11 +1042,14 @@ function fixDiagramLabelsInSvg(ctx: PostProcessSvgContext, source: string): bool
   }
 
   const totalLayerGroups =
-    nodes.length + edgePathGroups.length + edgeLabels.length + edgeStepBadges.length;
+    clusters.length + nodes.length + edgePathGroups.length + edgeLabels.length + edgeStepBadges.length;
   if (totalLayerGroups > 0) {
     let alreadyOrdered = totalLayerGroups <= rootChildren.length;
     if (alreadyOrdered) {
       let offset = rootChildren.length - totalLayerGroups;
+      for (let i = 0; i < clusters.length && alreadyOrdered; i++) {
+        if (rootChildren[offset++] !== clusters[i]) alreadyOrdered = false;
+      }
       for (let i = 0; i < nodes.length && alreadyOrdered; i++) {
         if (rootChildren[offset++] !== nodes[i]) alreadyOrdered = false;
       }
@@ -956,12 +1064,13 @@ function fixDiagramLabelsInSvg(ctx: PostProcessSvgContext, source: string): bool
       }
     }
     if (!alreadyOrdered) {
+      for (let i = 0; i < clusters.length; i++) root.appendChild(clusters[i]); // Clusters FIRST (bottom)
       for (let i = 0; i < nodes.length; i++) root.appendChild(nodes[i]);
-      for (let i = 0; i < edgePathGroups.length; i++) root.appendChild(edgePathGroups[i]); // Paths FIRST (bottom)
+      for (let i = 0; i < edgePathGroups.length; i++) root.appendChild(edgePathGroups[i]); // Paths before labels
       for (let i = 0; i < edgeLabels.length; i++) root.appendChild(edgeLabels[i]); // Labels LAST (on top)
-      // Step-number badges re-appended LAST — above nodes, edge paths, and edge
-      // labels (the UI-SPEC badges-z-order contract; a missing badges layer
-      // renders nothing — no crash surface).
+      // Step-number badges re-appended LAST — above clusters, nodes, edge paths,
+      // and edge labels (the UI-SPEC badges-z-order contract; a missing badges
+      // layer renders nothing — no crash surface).
       for (let i = 0; i < edgeStepBadges.length; i++) root.appendChild(edgeStepBadges[i]);
     }
     changed = true;
@@ -1104,8 +1213,7 @@ function applyEdgeFontStylesInSvg(
     const labelCount = labelChildren ? labelChildren.length : 0;
     const labelByDataId = edgeLabelIndex ? edgeLabelIndex.elementByDataId : null;
 
-    const fontMatch = svg.getAttribute('style')?.match(FONT_FAMILY_RE);
-    const svgFontFamily = fontMatch ? fontMatch[1].trim() : undefined;
+    const svgFontFamily = resolveSvgFontFamily(svg);
 
     const labelByEdgeId = (id: string | null): Element | undefined => {
       if (!id || !labelByDataId) return undefined;
@@ -1261,7 +1369,7 @@ function applyEdgeFontStylesInSvg(
         // Mermaid 11/12 HTML edge label background (.labelBkg / span.edgeLabel inside foreignObject)
         if (style.fill || style.fillOpacity) {
           const htmlBgTargets = label.querySelectorAll<HTMLElement>(
-            'foreignObject .labelBkg, foreignObject span.edgeLabel'
+            'foreignObject .html-label.edgeLabel, foreignObject .html-label.nodeLabel, foreignObject .labelBkg, foreignObject span.edgeLabel'
           );
           htmlBgTargets.forEach(el => {
             if (style.fill) {
@@ -1448,26 +1556,10 @@ function applyNodeFontStylesInSvg(
 
   for (let i = 0; i < nodes.length; i++) {
     const nodeEl = nodes[i];
-    const nodeId = nodeEl.getAttribute('id') || nodeEl.getAttribute('data-id');
+    const nodeId = resolveSvgNodeId(nodeEl);
     if (!nodeId) continue;
 
-    // Try to find a matching style by ID
-    let matchedStyle: { fontSize?: string; fontWeight?: string; color?: string } | undefined;
-
-    // Direct ID match
-    if (nodeStyles.has(nodeId)) {
-      matchedStyle = nodeStyles.get(nodeId);
-    } else {
-      // Try simple ID match (extracted from flowchart-{ID}-{NUM} or prefix-flowchart-{ID}-{NUM})
-      const simpleIdMatch = nodeId.match(SIMPLE_NODE_ID_RE);
-      if (simpleIdMatch) {
-        const simpleId = simpleIdMatch[1];
-        if (nodeStyles.has(simpleId)) {
-          matchedStyle = nodeStyles.get(simpleId);
-        }
-      }
-    }
-
+    const matchedStyle = nodeStyles.get(nodeId);
     if (!matchedStyle) continue;
 
     if (

@@ -1,6 +1,11 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { readFileSync } from 'fs';
-import { fixDiagramLabels, applyEdgeFontStyles, applyNodeFontStyles } from '../svgPostProcessing';
+import {
+  fixDiagramLabels,
+  applyEdgeFontStyles,
+  applyNodeFontStyles,
+  resolveSvgFontFamily,
+} from '../svgPostProcessing';
 
 // Mock DOMParser and XMLSerializer for the test environment
 // Vitest uses jsdom which already provides these
@@ -562,35 +567,32 @@ describe.skip('39-04 special-shape label parity', () => {
 // manages. The E8 error row rides the same fixture: a missing badges layer
 // renders nothing — no crash surface, no new container.
 describe('badges z-order (40-03 EDGE-04 Surface 7 backstop)', () => {
-  /** Adversarial DOM order: badges FIRST, so the re-append must actively move
-   * them after every layer it manages (a no-op extension would leave them
-   * stranded at index 0, under nodes/edgePaths/edgeLabels). */
+  /** Adversarial v13 DOM order: badges FIRST and layers shuffled, so the
+   * re-append must actively move every layer to clusters, nodes, edgePaths,
+   * edgeLabels, g.edge-step-badges LAST. */
   const BADGES_FIRST_FIXTURE =
-    `<svg xmlns="http://www.w3.org/2000/svg" aria-roledescription="flowchart">
-    <g class="root">
-      <g class="edge-step-badges"><g class="edge-step-badge" data-step="1">1</g></g>
-      <g class="edgeLabels"><g class="edgeLabel"><text>label</text></g></g>
-      <g class="edgePaths"><path class="flowchart-link" id="L_A_B_0" d="M0,0L10,10"/></g>
-      <g class="nodes"><g class="node" id="flowchart-A-0"><rect width="10" height="10"/></g></g>
-    </g>
+    `<svg xmlns="http://www.w3.org/2000/svg" aria-roledescription="flowchart" data-mermaid-version="13.0.0">
+    <g class="edge-step-badges"><g class="edge-step-badge" data-step="1">1</g></g>
+    <g class="edgeLabels"><g class="edgeLabel" data-id="L_A_B_0"><text>label</text></g></g>
+    <g class="edgePaths"><g class="edge flowchart-link edge-thickness-normal edge-pattern-solid" data-id="L_A_B_0" data-ast="e:A&gt;B"><path d="M0,0L10,10" fill="none"/><path class="marker" d="M10,10 L8,6 L12,6 Z" fill="var(--_ah)" stroke="none"/></g></g>
+    <g class="nodes"><g class="node default" data-id="A" data-ast="n:A"><rect width="10" height="10"/><text>A</text></g></g>
+    <g class="clusters"><g class="cluster" data-id="S1" data-ast="s:S1"><rect width="20" height="20"/></g></g>
   </svg>`.replace(/>\s+</g, '><');
 
   const NO_BADGES_FIXTURE =
-    `<svg xmlns="http://www.w3.org/2000/svg" aria-roledescription="flowchart">
-    <g class="root">
-      <g class="edgeLabels"><g class="edgeLabel"><text>label</text></g></g>
-      <g class="edgePaths"><path class="flowchart-link" id="L_A_B_0" d="M0,0L10,10"/></g>
-      <g class="nodes"><g class="node" id="flowchart-A-0"><rect width="10" height="10"/></g></g>
-    </g>
+    `<svg xmlns="http://www.w3.org/2000/svg" aria-roledescription="flowchart" data-mermaid-version="13.0.0">
+    <g class="edgeLabels"><g class="edgeLabel" data-id="L_A_B_0"><text>label</text></g></g>
+    <g class="edgePaths"><g class="edge flowchart-link edge-thickness-normal edge-pattern-solid" data-id="L_A_B_0" data-ast="e:A&gt;B"><path d="M0,0L10,10" fill="none"/><path class="marker" d="M10,10 L8,6 L12,6 Z" fill="var(--_ah)" stroke="none"/></g></g>
+    <g class="nodes"><g class="node default" data-id="A" data-ast="n:A"><rect width="10" height="10"/><text>A</text></g></g>
   </svg>`.replace(/>\s+</g, '><');
 
-  it('the root child order ends nodes, edgePaths, edgeLabels, g.edge-step-badges LAST', () => {
+  it('the root child order is clusters, nodes, edgePaths, edgeLabels, g.edge-step-badges LAST', () => {
     const result = fixDiagramLabels(BADGES_FIRST_FIXTURE);
     const doc = new DOMParser().parseFromString(result, 'image/svg+xml');
-    const root = doc.querySelector('g.root');
+    const root = doc.querySelector('svg');
     expect(root).not.toBeNull();
     const order = Array.from(root!.children).map(el => el.getAttribute('class'));
-    expect(order).toEqual(['nodes', 'edgePaths', 'edgeLabels', 'edge-step-badges']);
+    expect(order).toEqual(['clusters', 'nodes', 'edgePaths', 'edgeLabels', 'edge-step-badges']);
     // The badges layer survives verbatim — content is never touched.
     expect(doc.querySelector('g.edge-step-badge')?.textContent).toBe('1');
   });
@@ -601,10 +603,52 @@ describe('badges z-order (40-03 EDGE-04 Surface 7 backstop)', () => {
     // The absent layer renders nothing: no badges container is fabricated.
     expect(doc.querySelector('g.edge-step-badges')).toBeNull();
     // The block's original consumers still applied (re-append ran).
-    const order = Array.from(doc.querySelector('g.root')!.children).map(el =>
+    const order = Array.from(doc.querySelector('svg')!.children).map(el =>
       el.getAttribute('class')
     );
     expect(order).toEqual(['nodes', 'edgePaths', 'edgeLabels']);
+  });
+});
+
+describe('v13 node labels, font resolution and multi-line tspans', () => {
+  it('resolves the root --_ff chain and font-family attribute to a literal stack', () => {
+    const doc = new DOMParser().parseFromString(
+      `<svg xmlns="http://www.w3.org/2000/svg" style="--_ff:var(--mermaid-fontFamily,Arimo, Arial, sans-serif);--_fs:var(--mermaid-fontSize,14px);" font-family="var(--_ff)" font-size="var(--_fs)"><g class="nodes"><g class="node default" data-id="A"><rect width="10" height="10"/><text>A</text></g></g></svg>`,
+      'image/svg+xml'
+    );
+    expect(resolveSvgFontFamily(doc.querySelector('svg')!)).toBe('Arimo, Arial, sans-serif');
+  });
+
+  it('keeps positioned multi-line tspan y coordinates after fixDiagramLabels', () => {
+    const svgString =
+      `<svg xmlns="http://www.w3.org/2000/svg" aria-roledescription="flowchart" data-mermaid-version="13.0.0">` +
+      `<g class="nodes"><g class="node default" data-id="A" data-ast="n:A" transform="translate(96.05,28.05)">` +
+      `<rect x="-50" y="-38.4" width="100" height="76.8"/>` +
+      `<text text-anchor="middle"><tspan x="0" y="-3.92">Line1</tspan><tspan x="0" y="14.48">Line2</tspan></text>` +
+      `</g></g></svg>`;
+    const result = fixDiagramLabels(svgString);
+    const doc = new DOMParser().parseFromString(result, 'image/svg+xml');
+    const tspans = Array.from(doc.querySelectorAll('.node text tspan'));
+    expect(tspans).toHaveLength(2);
+    expect(tspans[0].getAttribute('y')).toBe('-3.92');
+    expect(tspans[1].getAttribute('y')).toBe('14.48');
+  });
+
+  it('centers a v13 node label that has no g.label wrapper', () => {
+    const svgString =
+      `<svg xmlns="http://www.w3.org/2000/svg" aria-roledescription="flowchart" data-mermaid-version="13.0.0">` +
+      `<g class="nodes"><g class="node default" data-id="A" data-ast="n:A" transform="translate(108,91.4)">` +
+      `<rect x="-50" y="-25" width="100" height="50"/>` +
+      `<text x="0" y="5.28" text-anchor="middle">Start</text>` +
+      `</g></g></svg>`;
+    const result = fixDiagramLabels(svgString);
+    const doc = new DOMParser().parseFromString(result, 'image/svg+xml');
+    const text = doc.querySelector('.node text');
+    expect(text).not.toBeNull();
+    expect(text!.getAttribute('text-anchor')).toBe('middle');
+    expect(text!.getAttribute('dominant-baseline')).toBe('central');
+    expect(text!.getAttribute('x')).toBe('0');
+    expect(text!.getAttribute('y')).toBeNull();
   });
 });
 
