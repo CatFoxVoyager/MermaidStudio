@@ -63,6 +63,104 @@ function hasExcludedEdgePathToken(slice: string): boolean {
   );
 }
 
+/** Index of the `>` closing the tag that starts at `lt`, quote-aware, or -1. */
+function findTagEnd(svg: string, lt: number): number {
+  const len = svg.length;
+  let p = lt + 1;
+  while (p < len) {
+    const ch = svg.charCodeAt(p);
+    if (ch === 34 || ch === 39) {
+      // '"' or "'"
+      const close = svg.indexOf(svg[p], p + 1);
+      if (close === -1) return -1;
+      p = close + 1;
+      continue;
+    }
+    if (ch === 62) return p;
+    p++;
+  }
+  return -1;
+}
+
+/**
+ * Ranges of the SVG string inside a `<g>` carrying an edge class
+ * (`flowchart-link`, `edgePaths`, legacy `edgePath`). Mermaid 13 moves those
+ * classes off the primary `<path>` onto its enclosing group, so tag-slice
+ * token checks alone would miss v13 edge paths and hoist them.
+ */
+function findEdgeGroupRanges(svg: string): Array<[number, number]> {
+  const ranges: Array<[number, number]> = [];
+  const open: Array<{ excluded: boolean; start: number }> = [];
+  const len = svg.length;
+  let i = 0;
+  while (i < len) {
+    const lt = svg.indexOf('<', i);
+    if (lt === -1) break;
+    if (svg.startsWith('<!--', lt)) {
+      const end = svg.indexOf('-->', lt + 4);
+      i = end === -1 ? len : end + 3;
+      continue;
+    }
+    const isClose = svg.charCodeAt(lt + 1) === 47; // '/'
+    const nameStart = lt + (isClose ? 2 : 1);
+    let nameEnd = nameStart;
+    while (nameEnd < len) {
+      const c = svg.charCodeAt(nameEnd);
+      if (
+        (c >= 65 && c <= 90) || // A-Z
+        (c >= 97 && c <= 122) || // a-z
+        (c >= 48 && c <= 57) || // 0-9
+        c === 45 || // '-'
+        c === 95 || // '_'
+        c === 58 // ':'
+      ) {
+        nameEnd++;
+      } else {
+        break;
+      }
+    }
+    if (svg.slice(nameStart, nameEnd).toLowerCase() !== 'g') {
+      i = lt + 1;
+      continue;
+    }
+    const tagEnd = findTagEnd(svg, lt);
+    if (tagEnd === -1) break;
+    if (isClose) {
+      const entry = open.pop();
+      if (entry && entry.excluded) ranges.push([entry.start, tagEnd + 1]);
+    } else {
+      const selfClosing = svg.charCodeAt(tagEnd - 1) === 47;
+      const tagSlice = svg.slice(lt, tagEnd + 1);
+      const classMatch = /\bclass\s*=\s*(?:"([^"]*)"|'([^']*)')/.exec(tagSlice);
+      const cls = classMatch ? (classMatch[1] ?? classMatch[2] ?? '') : '';
+      const excluded =
+        cls.length > 0 &&
+        cls
+          .split(/\s+/)
+          .some(
+            token => token === 'flowchart-link' || token === 'edgePaths' || token === 'edgePath'
+          );
+      if (selfClosing) {
+        if (excluded) ranges.push([lt, tagEnd + 1]);
+      } else {
+        open.push({ excluded, start: lt });
+      }
+    }
+    i = tagEnd + 1;
+  }
+  for (let k = 0; k < open.length; k++) {
+    if (open[k].excluded) ranges.push([open[k].start, len]);
+  }
+  return ranges;
+}
+
+function isWithinRanges(pos: number, ranges: ReadonlyArray<[number, number]>): boolean {
+  for (let i = 0; i < ranges.length; i++) {
+    if (pos >= ranges[i][0] && pos < ranges[i][1]) return true;
+  }
+  return false;
+}
+
 interface HoistedPathPayloads {
   svg: string;
   prefix: string;
@@ -84,10 +182,17 @@ function hoistLargeNonEdgePathPayloads(svg: string): HoistedPathPayloads | null 
   let payloads: string[] | null = null;
   let lastCopied = 0;
   let cursor = 0;
+  const edgeGroupRanges = findEdgeGroupRanges(svg);
 
   while (cursor < len) {
     const tagStart = svg.indexOf('<path', cursor);
     if (tagStart === -1) break;
+
+    // Mermaid 13 edge paths carry no class/id; their enclosing group does.
+    if (isWithinRanges(tagStart, edgeGroupRanges)) {
+      cursor = tagStart + 5;
+      continue;
+    }
 
     const afterNamePos = tagStart + 5;
     if (afterNamePos >= len || !isAsciiWsCode(svg.charCodeAt(afterNamePos))) {

@@ -349,3 +349,55 @@ describe('Phase 55 ownership pin — deferred rendered suites (52 WR-04)', () =>
     expect(readme).toContain('svgPostProcessing.test.ts');
   });
 });
+
+// ===== 52 WR-06: v13 edge paths carry their class on the enclosing
+// g.flowchart-link, not on the <path>; they must never be hoisted.
+describe('large-path hoisting skips v13 edge paths (52 WR-06)', () => {
+  it('leaves a >= 2 KB v13 edge path unhoisted so geometry still maps parsed edges', () => {
+    const longD = `M100,100 L${'150,100 L'.repeat(300)}300,100`;
+    expect(longD.length).toBeGreaterThanOrEqual(2048);
+    const padding = 'pad '.repeat(4000);
+    const svgString =
+      `<svg xmlns="http://www.w3.org/2000/svg" data-mermaid-version="13.0.0">` +
+      `<desc>${padding}</desc>` +
+      `<g class="nodes">` +
+      `<g class="node default" data-id="A" transform="translate(100,100)"><rect x="-20" y="-20" width="40" height="40"/></g>` +
+      `<g class="node default" data-id="B" transform="translate(300,100)"><rect x="-20" y="-20" width="40" height="40"/></g>` +
+      `<g class="node default" data-id="C" transform="translate(100,300)"><rect x="-20" y="-20" width="40" height="40"/></g>` +
+      `<g class="node default" data-id="D" transform="translate(300,300)"><rect x="-20" y="-20" width="40" height="40"/></g>` +
+      `</g>` +
+      `<g class="edgePaths">` +
+      `<g class="edge flowchart-link edge-thickness-normal edge-pattern-solid" data-id="L_E_F_0">` +
+      `<path d="${longD}" fill="none"/><path class="marker" d="M300,100 L292,96 L292,104 Z" fill="var(--_ah)" stroke="none"/>` +
+      `</g>` +
+      `<g class="edge flowchart-link edge-thickness-normal edge-pattern-solid" data-id="L_G_H_0">` +
+      `<path d="M100,300 L300,300" fill="none"/><path class="marker" d="M300,300 L292,296 L292,304 Z" fill="var(--_ah)" stroke="none"/>` +
+      `</g>` +
+      `</g>` +
+      `<g class="edgeLabels">` +
+      `<g class="edgeLabel" data-id="L_E_F_0"><text>same</text></g>` +
+      `<g class="edgeLabel" data-id="L_G_H_0"><text>same</text></g>` +
+      `</g>` +
+      `</svg>`;
+    expect(svgString.length).toBeGreaterThanOrEqual(16384);
+
+    const parsed = {
+      styles: new Map(),
+      linkStyles: new Map([[0, { stroke: '#ff0000' }]]),
+      edges: [
+        { source: 'C', target: 'D', arrowType: '-->', label: 'same', raw: 'C -->|same| D' },
+        { source: 'A', target: 'B', arrowType: '-->', label: 'same', raw: 'A -->|same| B' },
+      ],
+    };
+    const processed = postProcessDiagramSvg(svgString, parsed);
+    const doc = parseDoc(processed);
+    const groups = doc.querySelectorAll('.edgePaths g.flowchart-link');
+    expect(groups.length).toBe(2);
+    const firstPath = groups[0].querySelector('path:not(.marker)');
+    const secondPath = groups[1].querySelector('path:not(.marker)');
+    expect(firstPath?.getAttribute('d')).toBe(longD);
+    // linkStyle 0 targets parsed edge C->D, which is the second svg edge.
+    expect(secondPath?.getAttribute('stroke')).toBe('#ff0000');
+    expect(firstPath?.getAttribute('stroke')).not.toBe('#ff0000');
+  });
+});
