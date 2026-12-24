@@ -72,6 +72,10 @@ interface FrontmatterEntry {
   path: string[];
   value: string;
   line: number;
+  /** Lines to comment out together with `line` (YAML block-scalar bodies). */
+  extraStripLines?: number[];
+  /** True when the entry came from a flow mapping already stripped inline. */
+  inline?: boolean;
 }
 
 interface FrontmatterScan {
@@ -153,29 +157,369 @@ function commentOutLine(line: string): string {
   return `${indent}#${cr}`;
 }
 
+interface BlockScalarHeader {
+  style: 'literal' | 'folded';
+  chomp: 'clip' | 'strip' | 'keep';
+  explicitIndent?: number;
+}
+
+function parseBlockScalarHeader(rest: string): BlockScalarHeader | null {
+  const trimmed = rest.trim().replace(/[ \t]+#.*$/, '').trim();
+  const match = trimmed.match(/^([|>])(?:([+-])(\d)?|(\d)([+-])?)?$/);
+  if (!match) return null;
+  const chompSign = match[2] ?? match[5] ?? '';
+  const indentDigit = match[3] ?? match[4];
+  return {
+    style: match[1] === '|' ? 'literal' : 'folded',
+    chomp: chompSign === '-' ? 'strip' : chompSign === '+' ? 'keep' : 'clip',
+    explicitIndent: indentDigit ? Number(indentDigit) : undefined,
+  };
+}
+
+function readBlockScalar(
+  lines: string[],
+  headerIndex: number,
+  headerIndent: number,
+  header: BlockScalarHeader,
+  closeIndex: number
+): { value: string; endIndex: number } {
+  const contentLines: string[] = [];
+  let contentIndent: number | null =
+    header.explicitIndent !== undefined ? headerIndent + header.explicitIndent : null;
+  let i = headerIndex + 1;
+  while (i < closeIndex) {
+    const raw = lines[i].replace(/\r$/, '');
+    if (raw.trim() === '') {
+      contentLines.push('');
+      i++;
+      continue;
+    }
+    const indent = raw.match(/^[ \t]*/)?.[0].length ?? 0;
+    if (indent <= headerIndent) break;
+    if (contentIndent === null) contentIndent = indent;
+    contentLines.push(indent >= contentIndent ? raw.slice(contentIndent) : raw.trimStart());
+    i++;
+  }
+  const literalRaw = contentLines.join('\n') + (contentLines.length > 0 ? '\n' : '');
+  const raw =
+    header.style === 'folded'
+      ? literalRaw.replace(/([^\n])\n(?=[^\n])/g, '$1 ')
+      : literalRaw;
+  const trimmedEnd = raw.replace(/\n+$/, '');
+  let value: string;
+  if (header.chomp === 'strip') value = trimmedEnd;
+  else if (header.chomp === 'clip') value = trimmedEnd.length > 0 ? `${trimmedEnd}\n` : '';
+  else value = raw;
+  return { value, endIndex: i - 1 };
+}
+
+function decodeYamlKey(raw: string): string {
+  const trimmed = raw.trim();
+  if (trimmed.startsWith("'") && trimmed.endsWith("'") && trimmed.length >= 2) {
+    return trimmed.slice(1, -1).replace(/''/g, "'");
+  }
+  if (trimmed.startsWith('"') && trimmed.endsWith('"') && trimmed.length >= 2) {
+    try {
+      const parsed = JSON.parse(trimmed);
+      if (typeof parsed === 'string') return parsed;
+    } catch {
+      // Fall through to the raw slice for non-JSON escapes.
+    }
+    return trimmed.slice(1, -1);
+  }
+  return trimmed;
+}
+
+function splitFlowTopLevel(text: string, delimiter: string): string[] {
+  const parts: string[] = [];
+  let current = '';
+  let depth = 0;
+  let quote: string | null = null;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (quote) {
+      current += ch;
+      if (quote === '"' && ch === '\\' && i + 1 < text.length) {
+        current += text[++i];
+        continue;
+      }
+      if (ch === quote) {
+        if (quote === "'" && text[i + 1] === "'") {
+          current += text[++i];
+          continue;
+        }
+        quote = null;
+      }
+      continue;
+    }
+    if (ch === '"' || ch === "'") {
+      quote = ch;
+      current += ch;
+      continue;
+    }
+    if (ch === '{' || ch === '[' || ch === '(') depth++;
+    else if (ch === '}' || ch === ']' || ch === ')') depth = Math.max(0, depth - 1);
+    if (ch === delimiter && depth === 0) {
+      parts.push(current);
+      current = '';
+      continue;
+    }
+    current += ch;
+  }
+  parts.push(current);
+  return parts;
+}
+
+function findFlowColon(text: string): number {
+  let depth = 0;
+  let quote: string | null = null;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (quote) {
+      if (quote === '"' && ch === '\\') {
+        i++;
+        continue;
+      }
+      if (ch === quote) {
+        if (quote === "'" && text[i + 1] === "'") {
+          i++;
+          continue;
+        }
+        quote = null;
+      }
+      continue;
+    }
+    if (ch === '"' || ch === "'") {
+      quote = ch;
+      continue;
+    }
+    if (ch === '{' || ch === '[' || ch === '(') depth++;
+    else if (ch === '}' || ch === ']' || ch === ')') depth = Math.max(0, depth - 1);
+    else if (ch === ':' && depth === 0) return i;
+  }
+  return -1;
+}
+
+interface FlowMapEntry {
+  key: string;
+  keyRaw: string;
+  valueRaw: string;
+}
+
+function parseFlowMapEntries(inner: string): FlowMapEntry[] | null {
+  const entries: FlowMapEntry[] = [];
+  for (const part of splitFlowTopLevel(inner, ',')) {
+    const trimmed = part.trim();
+    if (!trimmed) continue;
+    const colon = findFlowColon(trimmed);
+    if (colon === -1) return null;
+    const keyRaw = trimmed.slice(0, colon).trim();
+    const key = decodeYamlKey(keyRaw);
+    if (!key) return null;
+    entries.push({ key, keyRaw, valueRaw: trimmed.slice(colon + 1).trim() });
+  }
+  return entries;
+}
+
+interface FlowProcessResult {
+  text: string;
+  changed: boolean;
+  entries: FrontmatterEntry[];
+}
+
+function processFlowMap(nodeText: string, path: string[], line: number): FlowProcessResult | null {
+  const trimmed = nodeText.trim();
+  if (!trimmed.startsWith('{') || !trimmed.endsWith('}')) return null;
+  const parsed = parseFlowMapEntries(trimmed.slice(1, -1));
+  if (!parsed) return null;
+  const entries: FrontmatterEntry[] = [];
+  const kept: string[] = [];
+  let changed = false;
+  for (const entry of parsed) {
+    const childPath = path.concat(entry.key);
+    const valueTrim = entry.valueRaw.trim();
+    if (entry.key === 'themeCSS' || isLookEntry(childPath, entry.key)) {
+      const isContainer = valueTrim.startsWith('{') || valueTrim.startsWith('[');
+      entries.push({
+        path: childPath,
+        value: isContainer ? valueTrim : decodeYamlScalar(valueTrim),
+        line,
+        inline: true,
+      });
+      changed = true;
+      continue;
+    }
+    if (valueTrim.startsWith('{') && valueTrim.endsWith('}')) {
+      const nested = processFlowMap(valueTrim, childPath, line);
+      if (nested) {
+        entries.push(...nested.entries);
+        if (nested.changed) {
+          kept.push(`${entry.keyRaw}: ${nested.text}`);
+          changed = true;
+          continue;
+        }
+      }
+      kept.push(`${entry.keyRaw}: ${entry.valueRaw}`);
+      continue;
+    }
+    if (valueTrim.startsWith('[')) {
+      kept.push(`${entry.keyRaw}: ${entry.valueRaw}`);
+      continue;
+    }
+    entries.push({
+      path: childPath,
+      value: decodeYamlScalar(valueTrim),
+      line,
+      inline: true,
+    });
+    kept.push(`${entry.keyRaw}: ${entry.valueRaw}`);
+  }
+  const text = changed ? (kept.length > 0 ? `{ ${kept.join(', ')} }` : '{}') : nodeText;
+  return { text, changed, entries };
+}
+
+function findFlowSpanEnd(
+  lines: string[],
+  startLine: number,
+  startCol: number,
+  closeLine: number
+): { endLine: number; endCol: number } | null {
+  let depth = 0;
+  let quote: string | null = null;
+  for (let line = startLine; line < closeLine; line++) {
+    const raw = lines[line].replace(/\r$/, '');
+    const from = line === startLine ? startCol : 0;
+    for (let col = from; col < raw.length; col++) {
+      const ch = raw[col];
+      if (quote) {
+        if (quote === '"' && ch === '\\') {
+          col++;
+          continue;
+        }
+        if (ch === quote) {
+          if (quote === "'" && raw[col + 1] === "'") {
+            col++;
+            continue;
+          }
+          quote = null;
+        }
+        continue;
+      }
+      if (ch === '"' || ch === "'") {
+        quote = ch;
+        continue;
+      }
+      if (ch === '#' && (col === 0 || /\s/.test(raw[col - 1]))) break;
+      if (ch === '{' || ch === '[') depth++;
+      else if (ch === '}' || ch === ']') {
+        depth--;
+        if (depth === 0) return ch === '}' ? { endLine: line, endCol: col } : null;
+        if (depth < 0) return null;
+      }
+    }
+  }
+  return null;
+}
+
+function sliceFlowText(
+  lines: string[],
+  startLine: number,
+  startCol: number,
+  endLine: number,
+  endCol: number
+): string {
+  const first = lines[startLine].replace(/\r$/, '').slice(startCol);
+  if (startLine === endLine) return first.slice(0, endCol - startCol + 1);
+  const parts = [first];
+  for (let l = startLine + 1; l < endLine; l++) parts.push(lines[l].replace(/\r$/, ''));
+  parts.push(lines[endLine].replace(/\r$/, '').slice(0, endCol + 1));
+  return parts.join('\n');
+}
+
 function scanFrontmatter(lines: string[], range: { open: number; close: number }): FrontmatterScan {
   const entries: FrontmatterEntry[] = [];
   const stack: Array<{ indent: number; key: string }> = [];
+  const strippedLines = new Set<number>();
+  const cleanedLines = [...lines];
 
-  for (let i = range.open + 1; i < range.close; i++) {
+  let i = range.open + 1;
+  while (i < range.close) {
     const parsed = parseKeyLine(lines[i]);
-    if (!parsed) continue;
+    if (!parsed) {
+      i++;
+      continue;
+    }
     while (stack.length > 0 && stack[stack.length - 1].indent >= parsed.indent) {
       stack.pop();
     }
     const path = stack.map(item => item.key).concat(parsed.key);
-    if (parsed.rest.trim() === '') {
+    const blockHeader = parseBlockScalarHeader(parsed.rest);
+    if (blockHeader) {
+      const block = readBlockScalar(lines, i, parsed.indent, blockHeader, range.close);
+      const stripsBlock = parsed.key === 'themeCSS' || isLookEntry(path, parsed.key);
+      const extraStripLines: number[] = [];
+      if (stripsBlock) {
+        for (let idx = i + 1; idx <= block.endIndex; idx++) extraStripLines.push(idx);
+      }
+      entries.push({
+        path,
+        value: block.value,
+        line: i,
+        extraStripLines: extraStripLines.length > 0 ? extraStripLines : undefined,
+      });
+      i = block.endIndex + 1;
+      continue;
+    }
+
+    const trimmedRest = parsed.rest.trim();
+    if (trimmedRest.startsWith('{')) {
+      const openCol = lines[i].indexOf('{');
+      if (openCol !== -1) {
+        const end = findFlowSpanEnd(lines, i, openCol, range.close);
+        if (end) {
+          const flowText = sliceFlowText(lines, i, openCol, end.endLine, end.endCol);
+          const processed = processFlowMap(flowText, path, i);
+          if (processed) {
+            entries.push(...processed.entries);
+            if (processed.changed) {
+              const firstRaw = lines[i];
+              const cr = firstRaw.endsWith('\r') ? '\r' : '';
+              const firstNoCr = firstRaw.replace(/\r$/, '');
+              const prefix = firstNoCr.slice(0, openCol);
+              if (end.endLine === i) {
+                const suffix = firstNoCr.slice(end.endCol + 1);
+                cleanedLines[i] = prefix + processed.text + suffix + cr;
+              } else {
+                const lastNoCr = lines[end.endLine].replace(/\r$/, '');
+                const suffix = lastNoCr.slice(end.endCol + 1).trim();
+                cleanedLines[i] =
+                  prefix + processed.text + (suffix ? ` ${suffix}` : '') + cr;
+                for (let idx = i + 1; idx <= end.endLine; idx++) {
+                  cleanedLines[idx] = commentOutLine(lines[idx]);
+                }
+              }
+            }
+            i = end.endLine + 1;
+            continue;
+          }
+        }
+      }
+    }
+
+    if (trimmedRest === '') {
       stack.push({ indent: parsed.indent, key: parsed.key });
+      i++;
       continue;
     }
     entries.push({ path, value: decodeYamlScalar(parsed.rest), line: i });
+    i++;
   }
 
   return {
     entries,
     lines,
-    strippedLines: new Set<number>(),
-    cleanedLines: [...lines],
+    strippedLines,
+    cleanedLines,
   };
 }
 
@@ -531,7 +875,10 @@ export function normalizeRenderInput(
         if (path.length === 1) siblingCss = entry.value;
         else if (path.length === 2 && path[0] === 'config') legacyCss = entry.value;
         else legacyCss = legacyCss ?? entry.value;
-        scan.strippedLines.add(entry.line);
+        if (!entry.inline) {
+          scan.strippedLines.add(entry.line);
+          for (const extra of entry.extraStripLines ?? []) scan.strippedLines.add(extra);
+        }
         continue;
       }
       if (isLookEntry(path, key)) {
@@ -540,7 +887,10 @@ export function normalizeRenderInput(
         } else {
           sectionLooks.push(entry.value.trim());
         }
-        scan.strippedLines.add(entry.line);
+        if (!entry.inline) {
+          scan.strippedLines.add(entry.line);
+          for (const extra of entry.extraStripLines ?? []) scan.strippedLines.add(extra);
+        }
         continue;
       }
       if (path.length === 2 && path[0] === 'config' && path[1] === 'theme') {

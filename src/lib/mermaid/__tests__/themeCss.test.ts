@@ -281,6 +281,79 @@ ${FLOWCHART_BODY}`;
     expect(out.handDrawnSeed).toBe(9);
     expect(out.cleanContent.split('\n').length).toBe(content.split('\n').length);
   });
+
+  it('WR-03: extracts a YAML block-scalar themeCSS and removes the whole block', () => {
+    const content = `---
+config:
+  themeCSS: |
+    .node { fill: red; }
+    .edge { stroke: blue; }
+---
+${FLOWCHART_BODY}`;
+    const out = normalizeRenderInput(content, { isDark: false, diagramType: 'flowchart' });
+    expect(out.css).toBe('.node { fill: red; }\n.edge { stroke: blue; }\n');
+    expect(out.cleanContent.split('\n')).toHaveLength(content.split('\n').length);
+    expect(out.cleanContent).not.toContain('themeCSS');
+    expect(out.cleanContent).not.toContain('.node');
+    expect(out.cleanContent).not.toContain('.edge');
+  });
+
+  it('WR-03: decodes folded/chomped block scalars for look', () => {
+    const content = `---
+config:
+  look: >-
+    classic
+---
+${FLOWCHART_BODY}`;
+    const out = normalizeRenderInput(content, { isDark: false, diagramType: 'flowchart' });
+    expect(out.themeOverride).toBe('classic');
+    expect(out.cleanContent).not.toContain('classic');
+    expect(out.cleanContent.split('\n')).toHaveLength(content.split('\n').length);
+  });
+
+  it('WR-03: strips look and detects explicit theme in flow-style config', () => {
+    const content = `---
+config: { theme: forest, look: classic }
+---
+${FLOWCHART_BODY}`;
+    const out = normalizeRenderInput(content, { isDark: false, diagramType: 'flowchart' });
+    expect(out.themeOverride).toBeNull();
+    expect(out.cleanContent).not.toMatch(/\blook\s*:/);
+    expect(out.cleanContent).toContain('theme: forest');
+    expect(out.cleanContent.split('\n')).toHaveLength(content.split('\n').length);
+
+    const lookOnly = `---
+config: { look: classic }
+---
+${FLOWCHART_BODY}`;
+    const mapped = normalizeRenderInput(lookOnly, { isDark: true, diagramType: 'flowchart' });
+    expect(mapped.themeOverride).toBe('classic-dark');
+    expect(mapped.cleanContent).not.toMatch(/\blook\s*:/);
+  });
+
+  it('WR-03: extracts flow-style themeCSS and handles multi-line flow config', () => {
+    const cssContent = `---
+config: { themeCSS: '.a { fill: red; }', theme: base }
+---
+${FLOWCHART_BODY}`;
+    const cssOut = normalizeRenderInput(cssContent, { isDark: false, diagramType: 'flowchart' });
+    expect(cssOut.css).toBe('.a { fill: red; }');
+    expect(cssOut.cleanContent).not.toContain('themeCSS');
+    expect(cssOut.cleanContent).toContain('theme: base');
+
+    const multi = `---
+config: {
+  theme: forest,
+  look: classic
+}
+---
+${FLOWCHART_BODY}`;
+    const multiOut = normalizeRenderInput(multi, { isDark: false, diagramType: 'flowchart' });
+    expect(multiOut.themeOverride).toBeNull();
+    expect(multiOut.cleanContent).not.toMatch(/\blook\s*:/);
+    expect(multiOut.cleanContent).toContain('theme: forest');
+    expect(multiOut.cleanContent.split('\n')).toHaveLength(multi.split('\n').length);
+  });
 });
 
 describe('sanitizeThemeCss — selector scoping', () => {
