@@ -127,7 +127,7 @@ linkStyle 0 stroke:#ff0000,stroke-width:3px`;
     expect(primary!.getAttribute('stroke-width')).toBe('3px');
     expect(primary!.getAttribute('fill')).toBe('none');
     expect(marker!.getAttribute('fill')).toBe('#ff0000');
-    expect(marker!.getAttribute('stroke')).toBe('#ff0000');
+    expect(marker!.getAttribute('stroke')).toBe('none');
   });
 });
 

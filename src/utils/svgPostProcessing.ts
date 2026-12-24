@@ -9,7 +9,7 @@ import {
   collectNodeElements,
   extractPathIdSuffix,
   findEdgeLabelsContainer,
-  resolveEdgeArrowhead,
+  resolveEdgeArrowheads,
   resolveEdgeDataId,
   resolveSvgNodeId,
 } from './svgEdgeMatching';
@@ -1117,9 +1117,13 @@ function fixDiagramLabelsInSvg(ctx: PostProcessSvgContext, source: string): bool
 }
 
 /**
- * Sync an edge's inline arrowhead (`path.marker` / `polygon.arrowhead`) with
- * the edge stroke. Attribute writes stay inside the unsafe-serialization
- * guard used by every other post-processing style write.
+ * Sync every inline arrowhead (`path.marker` / `polygon.arrowhead`) of an edge
+ * with the edge stroke, preserving each marker's paint contract: filled
+ * markers carry `stroke="none"` and stroke-only markers (`--x`) carry
+ * `fill="none"`/no fill. Writing the opposite channel would add an outline or
+ * grow circles, so only the channel the marker already paints is updated.
+ * Attribute writes stay inside the unsafe-serialization guard used by every
+ * other post-processing style write.
  */
 function syncEdgeArrowheadColor(
   ctx: PostProcessSvgContext,
@@ -1130,16 +1134,20 @@ function syncEdgeArrowheadColor(
   if (!ctx.unsafeXmlSerialization && hasUnsafeOuterHtmlChars(stroke)) {
     ctx.unsafeXmlSerialization = true;
   }
-  const arrowhead = resolveEdgeArrowhead(edgeEl);
-  if (!arrowhead) return false;
+  const arrowheads = resolveEdgeArrowheads(edgeEl);
   let changed = false;
-  if (arrowhead.getAttribute('fill') !== stroke) {
-    arrowhead.setAttribute('fill', stroke);
-    changed = true;
-  }
-  if (arrowhead.getAttribute('stroke') !== stroke) {
-    arrowhead.setAttribute('stroke', stroke);
-    changed = true;
+  for (let i = 0; i < arrowheads.length; i++) {
+    const arrowhead = arrowheads[i];
+    const fill = arrowhead.getAttribute('fill');
+    if (fill !== null && fill !== 'none' && fill !== stroke) {
+      arrowhead.setAttribute('fill', stroke);
+      changed = true;
+    }
+    const strokeAttr = arrowhead.getAttribute('stroke');
+    if (strokeAttr !== null && strokeAttr !== 'none' && strokeAttr !== stroke) {
+      arrowhead.setAttribute('stroke', stroke);
+      changed = true;
+    }
   }
   return changed;
 }

@@ -118,29 +118,33 @@ export function resolveEdgeDataId(el: Element | null | undefined): string | null
 }
 
 /**
- * Locate the inline arrowhead shape belonging to an edge primary path/line or
- * edge group. Mermaid 13 renders inline `<path class="marker">` (flowchart) and
- * `<polygon class="arrowhead">` (sequence) siblings instead of `<marker>` refs.
+ * Locate every inline arrowhead shape belonging to an edge primary path/line
+ * or edge group. Mermaid 13 renders inline `<path class="marker">` (flowchart;
+ * bidirectional edges carry two) and `<polygon class="arrowhead">` (sequence)
+ * siblings instead of `<marker>` refs.
  */
-export function resolveEdgeArrowhead(el: Element | null | undefined): Element | null {
-  if (!el) return null;
+export function resolveEdgeArrowheads(el: Element | null | undefined): Element[] {
+  if (!el) return [];
+  const result: Element[] = [];
   const tag = el.tagName.toLowerCase();
   if (tag === 'path' || tag === 'line') {
     const parent = el.parentElement;
-    if (parent) {
-      const siblings = parent.children;
-      for (let i = 0; i < siblings.length; i++) {
-        const sibling = siblings[i];
-        if (sibling !== el && isArrowheadShape(sibling)) return sibling;
-      }
+    if (!parent) return result;
+    const siblings = parent.children;
+    for (let i = 0; i < siblings.length; i++) {
+      const sibling = siblings[i];
+      if (sibling !== el && isArrowheadShape(sibling)) result.push(sibling);
     }
-    return null;
+    return result;
   }
   const children = el.children;
   for (let i = 0; i < children.length; i++) {
-    if (isArrowheadShape(children[i])) return children[i];
+    if (isArrowheadShape(children[i])) result.push(children[i]);
   }
-  return el.querySelector('.marker, .arrowhead');
+  if (result.length > 0) return result;
+  const nested = el.querySelectorAll('.marker, .arrowhead');
+  for (let i = 0; i < nested.length; i++) result.push(nested[i]);
+  return result;
 }
 
 /**

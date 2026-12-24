@@ -3,6 +3,7 @@ import {
   buildSvgToParsedEdgeMap,
   collectFlowchartEdgePaths,
   extractSvgEdgeLabels,
+  resolveEdgeArrowheads,
 } from '../svgEdgeMatching';
 import { applyEdgeFontStyles } from '../svgPostProcessing';
 
@@ -106,5 +107,59 @@ describe('v13 sparse edge labels (52 CR-02)', () => {
     );
     expect(otherRects).not.toContain('#abcdef');
     expect(other?.querySelector('text')?.getAttribute('fill')).toBe('var(--_fel)');
+  });
+});
+
+describe('v13 inline arrowhead paint semantics (52 WR-01)', () => {
+  const ARROWHEAD_SVG = `<svg xmlns="http://www.w3.org/2000/svg" data-mermaid-version="13.0.0">
+    <g class="edgePaths">
+      <g class="edge flowchart-link" data-id="L_A_B_0">
+        <path d="M10,50 L90,50" fill="none" stroke="#000000"></path>
+        <path class="marker" d="M90,50 L82,46 L82,54 Z" fill="var(--_ah)" stroke="none"></path>
+        <path class="marker" d="M10,50 L18,46 L18,54 Z" fill="var(--_ah)" stroke="none"></path>
+      </g>
+      <g class="edge flowchart-link" data-id="L_A_C_0">
+        <path d="M10,70 L90,70" fill="none" stroke="#000000"></path>
+        <circle class="marker" r="4" fill="var(--_ah)" stroke="none"></circle>
+      </g>
+      <g class="edge flowchart-link" data-id="L_A_D_0">
+        <path d="M10,90 L90,90" fill="none" stroke="#000000"></path>
+        <path class="marker" d="M90,90 L82,86 L82,94 Z" stroke="var(--_ah)"></path>
+      </g>
+    </g>
+  </svg>`;
+
+  it('resolves every marker of an edge, including bidirectional siblings', () => {
+    const svg = parseSvg(ARROWHEAD_SVG);
+    const groups = Array.from(svg.querySelectorAll('g.flowchart-link'));
+    expect(resolveEdgeArrowheads(groups[0])).toHaveLength(2);
+    expect(resolveEdgeArrowheads(groups[1])).toHaveLength(1);
+    expect(resolveEdgeArrowheads(groups[2])).toHaveLength(1);
+    // Sequence-style sibling arrowheads off the message line.
+    const seq = parseSvg(`<svg xmlns="http://www.w3.org/2000/svg">
+      <g><line class="messageLine0"></line><polygon class="arrowhead"></polygon></g>
+    </svg>`);
+    expect(resolveEdgeArrowheads(seq.querySelector('line'))).toHaveLength(1);
+  });
+
+  it('syncs every marker while preserving fill-only and stroke-only contracts', () => {
+    const result = parseSvg(
+      applyEdgeFontStyles(ARROWHEAD_SVG, new Map([['default', { stroke: '#ff0000' }]]))
+    );
+    const [bidirectional, circleEdge, crossEdge] = Array.from(
+      result.querySelectorAll('g.flowchart-link')
+    );
+    const bidirectionalMarkers = Array.from(bidirectional.querySelectorAll('.marker'));
+    expect(bidirectionalMarkers).toHaveLength(2);
+    for (const marker of bidirectionalMarkers) {
+      expect(marker.getAttribute('fill')).toBe('#ff0000');
+      expect(marker.getAttribute('stroke')).toBe('none');
+    }
+    const circle = circleEdge.querySelector('circle.marker');
+    expect(circle?.getAttribute('fill')).toBe('#ff0000');
+    expect(circle?.getAttribute('stroke')).toBe('none');
+    const cross = crossEdge.querySelector('path.marker');
+    expect(cross?.getAttribute('fill')).toBeNull();
+    expect(cross?.getAttribute('stroke')).toBe('#ff0000');
   });
 });

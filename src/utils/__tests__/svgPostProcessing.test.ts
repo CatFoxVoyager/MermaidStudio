@@ -109,7 +109,8 @@ describe('svgPostProcessing', () => {
       const marker = doc.querySelector('.edgePaths g.flowchart-link > path.marker');
       expect(marker).not.toBeNull();
       expect(marker!.getAttribute('fill')).toBe('#123456');
-      expect(marker!.getAttribute('stroke')).toBe('#123456');
+      // Filled marker keeps its stroke="none" contract (no added outline).
+      expect(marker!.getAttribute('stroke')).toBe('none');
     });
   });
 
@@ -419,10 +420,10 @@ describe('svgPostProcessing', () => {
       expect(paths[0].getAttribute('stroke')).toBe('#959595');
       expect(paths[0].getAttribute('stroke-width')).toBe('1.8px');
       expect(markers[0].getAttribute('fill')).toBe('#959595');
-      expect(markers[0].getAttribute('stroke')).toBe('#959595');
+      expect(markers[0].getAttribute('stroke')).toBe('none');
       expect(paths[1].getAttribute('stroke')).toBe('#bbbbbb');
       expect(markers[1].getAttribute('fill')).toBe('#bbbbbb');
-      expect(markers[1].getAttribute('stroke')).toBe('#bbbbbb');
+      expect(markers[1].getAttribute('stroke')).toBe('none');
 
       // Final cleanup must insert a semicolon before fill: none !important
       expect(paths[1].getAttribute('style')).toContain('; fill: none !important;');
@@ -436,7 +437,7 @@ describe('svgPostProcessing', () => {
       const doc2 = new DOMParser().parseFromString(second, 'image/svg+xml');
       const markers2 = doc2.querySelectorAll('.edgePaths g.flowchart-link > path.marker');
       expect(markers2[0].getAttribute('fill')).toBe('#959595');
-      expect(markers2[0].getAttribute('stroke')).toBe('#959595');
+      expect(markers2[0].getAttribute('stroke')).toBe('none');
     });
   });
 });
