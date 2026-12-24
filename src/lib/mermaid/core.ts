@@ -20,6 +20,8 @@ import type { DiagramLook, DiagramType, MermaidBuiltinTheme, MermaidTheme } from
 type MermaidInitConfig = Parameters<typeof mermaid.initialize>[0] & {
   htmlLabels?: boolean;
   imageLabels?: boolean;
+  handDrawn?: boolean;
+  handDrawnSeed?: number;
 };
 
 export type { MermaidBuiltinTheme };
@@ -281,15 +283,20 @@ function doInit(
   mermaidTheme?: MermaidBuiltinTheme,
   diagramType?: DiagramType,
   maxTextSize?: number,
-  force = false
+  force = false,
+  handDrawn = false,
+  handDrawnSeed?: number,
+  themeOverride: MermaidBuiltinTheme | null = null
 ) {
   const isDark = theme === 'dark';
 
   const activeTheme = diagramTheme ?? defaultTheme;
   const isNative = Boolean(!useBase && activeTheme?.isNativeMermaidTheme && activeTheme.baseTheme);
-  const resolvedMermaidTheme: MermaidBuiltinTheme = isNative
-    ? activeTheme!.baseTheme!
-    : (mermaidTheme ?? (useBase ? 'base' : isDark ? 'dark' : 'default'));
+  const resolvedMermaidTheme: MermaidBuiltinTheme =
+    themeOverride ??
+    (isNative
+      ? activeTheme!.baseTheme!
+      : (mermaidTheme ?? (useBase ? 'base' : isDark ? 'dark' : 'default')));
 
   // Mermaid Wardley maps do not support handDrawn look; gracefully fall back to 'neo'.
   const effectiveLook: DiagramLook =
@@ -304,7 +311,7 @@ function doInit(
   const coreColorsKey =
     useCustomThemeVars && activeTheme ? JSON.stringify(activeTheme.coreColors) : '';
 
-  const initSignature = `${isDark ? 1 : 0}|${resolvedMermaidTheme}|${effectiveLook}|${resolvedMaxTextSize}|${useCustomThemeVars ? 1 : 0}|${themeFamilyKey}|${coreColorsKey}`;
+  const initSignature = `${isDark ? 1 : 0}|${resolvedMermaidTheme}|${effectiveLook}|${resolvedMaxTextSize}|${useCustomThemeVars ? 1 : 0}|${themeFamilyKey}|${coreColorsKey}|${handDrawn ? 1 : 0}|${handDrawnSeed ?? ''}`;
   if (!force && initSignature === lastInitSignature) {
     return;
   }
@@ -329,7 +336,6 @@ function doInit(
     theme: resolvedMermaidTheme,
     layout: 'dagre', // v11-default pin — kept valid in v13 (probe: no warning)
     darkMode: isDark,
-    htmlLabels: true,
     // The app supports image shapes (`img` nodes, media oracles); v13 gates
     // <img> labels behind this flag and sanitises the SVG after render.
     imageLabels: true,
@@ -339,6 +345,8 @@ function doInit(
     flowchart: { curve: 'basis', padding: 20, useMaxWidth: false, wrappingWidth: 200 }, // v11-default pin — v12 lowers wrappingWidth to 120, freezing node width so bigger fonts grow node height instead of width
     sequence: { useMaxWidth: true, actorMargin: 50 },
     swimlane: { layout: 'swimlane' },
+    ...(handDrawn ? { handDrawn: true } : {}),
+    ...(handDrawnSeed !== undefined ? { handDrawnSeed } : {}),
     ...(themeVars && { themeVariables: themeVars }),
   };
   mermaid.initialize(initConfig);
@@ -511,7 +519,13 @@ export async function renderDiagram(
   }
 
   const diagramType = detectDiagramType(content);
-  const { cleanContent, css: themeCss } = normalizeRenderInput(trimmed, {
+  const {
+    cleanContent,
+    css: themeCss,
+    handDrawn,
+    handDrawnSeed,
+    themeOverride,
+  } = normalizeRenderInput(trimmed, {
     isDark: currentTheme === 'dark',
     diagramType,
   });
@@ -541,7 +555,10 @@ export async function renderDiagram(
     currentMermaidTheme,
     diagramType,
     requiredMaxTextSize,
-    pluginsAvailable && !pluginConfigApplied
+    pluginsAvailable && !pluginConfigApplied,
+    handDrawn,
+    handDrawnSeed,
+    themeOverride
   );
   if (pluginsAvailable) pluginConfigApplied = true;
 

@@ -14,6 +14,43 @@ import type { DiagramType, MermaidBuiltinTheme } from '@/types';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
+/** Section paths the hand-drawn plugin registers `look` aliases for. */
+const KNOWN_LOOK_SECTIONS = new Set([
+  'flowchart',
+  'swimlane',
+  'agentflow',
+  'sequence',
+  'gantt',
+  'journey',
+  'timeline',
+  'class',
+  'state',
+  'er',
+  'pie',
+  'quadrantChart',
+  'xyChart',
+  'requirement',
+  'architecture',
+  'mindmap',
+  'ishikawa',
+  'treemap',
+  'kanban',
+  'gitGraph',
+  'c4',
+  'c4beta',
+  'sankey',
+  'packet',
+  'block',
+  'eventmodeling',
+  'treeView',
+  'radar',
+  'usecase',
+  'venn',
+  'wardley-beta',
+  'cynefin',
+  'railroad',
+]);
+
 export interface RenderNormalizationOptions {
   isDark: boolean;
   diagramType?: DiagramType;
@@ -145,61 +182,409 @@ function firstNonEmpty(...values: Array<string | undefined>): string {
   return '';
 }
 
-function extractFrontmatterCss(scan: FrontmatterScan): {
-  css: string;
-  cleanContent: string;
-} {
-  let sibling: string | undefined;
-  let legacy: string | undefined;
+function asBoolean(value: string): boolean {
+  return value.trim().toLowerCase() === 'true';
+}
 
-  for (const entry of scan.entries) {
-    if (entry.path.length === 1 && entry.path[0] === 'themeCSS') {
-      sibling = entry.value;
-      scan.strippedLines.add(entry.line);
-    } else if (
-      entry.path.length === 2 &&
-      entry.path[0] === 'config' &&
-      entry.path[1] === 'themeCSS'
-    ) {
-      legacy = entry.value;
-      scan.strippedLines.add(entry.line);
+function parseSeedValue(value: number | string | undefined): number | undefined {
+  if (value === undefined) return undefined;
+  if (typeof value === 'string' && value.trim() === '') return undefined;
+  const n = typeof value === 'number' ? value : Number(value.trim());
+  if (!Number.isFinite(n) || !Number.isInteger(n) || n < 0) return undefined;
+  return n;
+}
+
+function isLookEntry(path: string[], key: string): boolean {
+  if (key !== 'look') return false;
+  if (path.length === 1) return true;
+  if (path.length === 2 && path[0] === 'config') return true;
+  if (path.length === 3 && path[0] === 'config' && KNOWN_LOOK_SECTIONS.has(path[1])) return true;
+  return false;
+}
+
+function isRootLookEntry(path: string[]): boolean {
+  return (
+    (path.length === 1 && path[0] === 'look') ||
+    (path.length === 2 && path[0] === 'config' && path[1] === 'look')
+  );
+}
+
+function isRootConfigEntry(path: string[], key: string): boolean {
+  return (
+    (path.length === 1 && path[0] === key) ||
+    (path.length === 2 && path[0] === 'config' && path[1] === key)
+  );
+}
+
+interface InitPropertyRecord {
+  path: string[];
+  key: string;
+  stringValue?: string;
+  booleanValue?: boolean;
+  numberValue?: number;
+  start: number;
+  end: number;
+}
+
+/** Tolerant JSON-like parser for the object inside `%%{init: ...}%%`. */
+class InitDirectiveParser {
+  props: InitPropertyRecord[] = [];
+  private pos = 0;
+
+  constructor(private readonly text: string) {}
+
+  parse(): boolean {
+    this.skipWs();
+    if (this.text[this.pos] !== '{') return false;
+    return this.parseObject([]);
+  }
+
+  private skipWs(): void {
+    while (this.pos < this.text.length && /\s/.test(this.text[this.pos])) this.pos++;
+  }
+
+  private parseObject(path: string[]): boolean {
+    if (this.text[this.pos] !== '{') return false;
+    this.pos++;
+    this.skipWs();
+    if (this.text[this.pos] === '}') {
+      this.pos++;
+      return true;
     }
+    while (this.pos < this.text.length) {
+      this.skipWs();
+      if (this.pos >= this.text.length) return false;
+      if (this.text[this.pos] === '}') {
+        this.pos++;
+        return true;
+      }
+      const keyStart = this.pos;
+      let key: string;
+      const ch = this.text[this.pos];
+      if (ch === "'" || ch === '"') {
+        const quoted = this.parseQuotedString();
+        if (!quoted.ok) return false;
+        key = quoted.value;
+      } else {
+        key = this.parseBareToken();
+        if (!key) return false;
+      }
+      this.skipWs();
+      if (this.text[this.pos] !== ':') return false;
+      this.pos++;
+      this.skipWs();
+      const info = this.parseValue(path.concat(key));
+      if (!info) return false;
+      const valueEnd = this.pos;
+      this.props.push({
+        path: path.concat(key),
+        key,
+        stringValue: info.stringValue,
+        booleanValue: info.booleanValue,
+        numberValue: info.numberValue,
+        start: keyStart,
+        end: valueEnd,
+      });
+      this.skipWs();
+      if (this.text[this.pos] === ',') {
+        this.pos++;
+        continue;
+      }
+      if (this.text[this.pos] === '}') {
+        this.pos++;
+        return true;
+      }
+      return false;
+    }
+    return false;
   }
 
-  for (const index of scan.strippedLines) {
-    scan.cleanedLines[index] = commentOutLine(scan.lines[index]);
+  private parseValue(path: string[]): {
+    stringValue?: string;
+    booleanValue?: boolean;
+    numberValue?: number;
+  } | null {
+    this.skipWs();
+    const ch = this.text[this.pos];
+    if (ch === undefined) return null;
+    if (ch === '{') return this.parseObject(path) ? {} : null;
+    if (ch === '[') return this.parseArray(path) ? {} : null;
+    if (ch === "'" || ch === '"') {
+      const quoted = this.parseQuotedString();
+      return quoted.ok ? { stringValue: quoted.value } : null;
+    }
+    const bare = this.parseBareToken();
+    if (!bare) return null;
+    if (bare === 'true' || bare === 'false') {
+      return { booleanValue: bare === 'true', stringValue: bare };
+    }
+    const num = Number(bare);
+    if (Number.isFinite(num)) return { numberValue: num, stringValue: bare };
+    return { stringValue: bare };
   }
 
-  return { css: firstNonEmpty(sibling, legacy), cleanContent: scan.cleanedLines.join('\n') };
+  private parseArray(path: string[]): boolean {
+    this.pos++;
+    this.skipWs();
+    if (this.text[this.pos] === ']') {
+      this.pos++;
+      return true;
+    }
+    while (this.pos < this.text.length) {
+      if (!this.parseValue(path)) return false;
+      this.skipWs();
+      if (this.text[this.pos] === ',') {
+        this.pos++;
+        this.skipWs();
+        continue;
+      }
+      if (this.text[this.pos] === ']') {
+        this.pos++;
+        return true;
+      }
+      return false;
+    }
+    return false;
+  }
+
+  private parseQuotedString(): { value: string; ok: boolean } {
+    const quote = this.text[this.pos];
+    this.pos++;
+    let value = '';
+    while (this.pos < this.text.length) {
+      const ch = this.text[this.pos];
+      if (ch === '\\') {
+        const next = this.text[this.pos + 1];
+        if (next === undefined) return { value, ok: false };
+        const escapes: Record<string, string> = {
+          n: '\n',
+          r: '\r',
+          t: '\t',
+          '\\': '\\',
+          "'": "'",
+          '"': '"',
+        };
+        value += escapes[next] ?? next;
+        this.pos += 2;
+        continue;
+      }
+      if (ch === quote) {
+        this.pos++;
+        return { value, ok: true };
+      }
+      value += ch;
+      this.pos++;
+    }
+    return { value, ok: false };
+  }
+
+  private parseBareToken(): string {
+    const start = this.pos;
+    while (this.pos < this.text.length && !/[\s,:{}[\]]/.test(this.text[this.pos])) {
+      this.pos++;
+    }
+    return this.text.slice(start, this.pos);
+  }
+}
+
+interface InitDirectiveFindings {
+  output: string;
+  css: string;
+  rootLook?: string;
+  nestedLooks: string[];
+  explicitTheme: boolean;
+  handDrawn: boolean;
+  handDrawnSeed?: number;
+}
+
+/** Strip `look`/`themeCSS` properties from init directives without moving lines. */
+function processInitDirectives(content: string): InitDirectiveFindings {
+  const findings: InitDirectiveFindings = {
+    output: content,
+    css: '',
+    nestedLooks: [],
+    explicitTheme: false,
+    handDrawn: false,
+    handDrawnSeed: undefined,
+  };
+  const edits: Array<{ start: number; end: number; replacement: string }> = [];
+  const directiveRe = /%%\{\s*init\s*:/gi;
+  let match: RegExpExecArray | null;
+
+  while ((match = directiveRe.exec(content)) !== null) {
+    const innerStart = match.index + match[0].length;
+    const closeIndex = content.indexOf('}%%', innerStart);
+    if (closeIndex === -1) break;
+    const inner = content.slice(innerStart, closeIndex);
+    const parser = new InitDirectiveParser(inner);
+    if (parser.parse()) {
+      const spans: Array<{ start: number; end: number }> = [];
+      for (const prop of parser.props) {
+        let remove = false;
+        if (prop.key === 'look') {
+          remove = true;
+          if (prop.stringValue !== undefined) {
+            const look = prop.stringValue.trim();
+            if (prop.path.length === 1) {
+              if (findings.rootLook === undefined) findings.rootLook = look;
+            } else {
+              findings.nestedLooks.push(look);
+            }
+          }
+        } else if (prop.key === 'themeCSS') {
+          remove = true;
+          if (prop.stringValue !== undefined && findings.css === '') {
+            findings.css = prop.stringValue;
+          }
+        } else if (prop.path.length === 1) {
+          if (
+            prop.key === 'theme' &&
+            prop.stringValue !== undefined &&
+            prop.stringValue.trim() !== ''
+          ) {
+            findings.explicitTheme = true;
+          } else if (prop.key === 'handDrawn') {
+            if (
+              prop.booleanValue === true ||
+              (prop.stringValue ?? '').trim().toLowerCase() === 'true'
+            ) {
+              findings.handDrawn = true;
+            }
+          } else if (prop.key === 'handDrawnSeed') {
+            const seed = parseSeedValue(prop.numberValue ?? prop.stringValue);
+            if (seed !== undefined && findings.handDrawnSeed === undefined) {
+              findings.handDrawnSeed = seed;
+            }
+          }
+        }
+        if (!remove) continue;
+        let start = prop.start;
+        let end = prop.end;
+        let right = end;
+        while (right < inner.length && /\s/.test(inner[right])) right++;
+        if (inner[right] === ',') {
+          end = right + 1;
+        } else {
+          let left = start - 1;
+          while (left >= 0 && /\s/.test(inner[left])) left--;
+          if (inner[left] === ',') start = left;
+        }
+        spans.push({ start, end });
+      }
+
+      if (spans.length > 0) {
+        const chars = inner.split('');
+        for (const span of spans) {
+          for (let i = span.start; i < span.end && i < chars.length; i++) {
+            if (chars[i] !== '\n' && chars[i] !== '\r') chars[i] = ' ';
+          }
+        }
+        edits.push({ start: innerStart, end: closeIndex, replacement: chars.join('') });
+      }
+    }
+    directiveRe.lastIndex = closeIndex + 3;
+  }
+
+  if (edits.length > 0) {
+    let output = content;
+    for (let i = edits.length - 1; i >= 0; i--) {
+      const edit = edits[i];
+      output = output.slice(0, edit.start) + edit.replacement + output.slice(edit.end);
+    }
+    findings.output = output;
+  }
+  return findings;
 }
 
 /**
- * Normalize diagram content before `mermaid.render`: extract authored CSS and
- * strip removed keys from the render copy while preserving the line count so
- * reported error line numbers still match the editor.
+ * Normalize diagram content before `mermaid.render`: extract authored CSS,
+ * map legacy `look` to hand-drawn/theme-family state, and strip removed keys
+ * from the render copy while preserving the line count so reported error line
+ * numbers still match the editor.
  */
 export function normalizeRenderInput(
   content: string,
-  _options: RenderNormalizationOptions
+  options: RenderNormalizationOptions
 ): NormalizedRenderInput {
   const lines = splitContentLines(content);
   const range = findFrontmatterRange(lines);
-  let css = '';
   let cleanContent = content;
+
+  let siblingCss: string | undefined;
+  let legacyCss: string | undefined;
+  let rootLook: string | undefined;
+  const sectionLooks: string[] = [];
+  let explicitTheme = false;
+  let handDrawn = false;
+  let handDrawnSeed: number | undefined;
 
   if (range) {
     const scan = scanFrontmatter(lines, range);
-    const result = extractFrontmatterCss(scan);
-    css = result.css;
-    cleanContent = result.cleanContent;
+    for (const entry of scan.entries) {
+      const path = entry.path;
+      const key = path[path.length - 1];
+      if (key === 'themeCSS') {
+        if (path.length === 1) siblingCss = entry.value;
+        else if (path.length === 2 && path[0] === 'config') legacyCss = entry.value;
+        else legacyCss = legacyCss ?? entry.value;
+        scan.strippedLines.add(entry.line);
+        continue;
+      }
+      if (isLookEntry(path, key)) {
+        if (isRootLookEntry(path)) {
+          if (rootLook === undefined) rootLook = entry.value.trim();
+        } else {
+          sectionLooks.push(entry.value.trim());
+        }
+        scan.strippedLines.add(entry.line);
+        continue;
+      }
+      if (path.length === 2 && path[0] === 'config' && path[1] === 'theme') {
+        if (entry.value.trim() !== '') explicitTheme = true;
+        continue;
+      }
+      if (isRootConfigEntry(path, 'handDrawn')) {
+        if (asBoolean(entry.value)) handDrawn = true;
+        continue;
+      }
+      if (isRootConfigEntry(path, 'handDrawnSeed')) {
+        const seed = parseSeedValue(entry.value);
+        if (seed !== undefined) handDrawnSeed = seed;
+      }
+    }
+    for (const index of scan.strippedLines) {
+      scan.cleanedLines[index] = commentOutLine(scan.lines[index]);
+    }
+    cleanContent = scan.cleanedLines.join('\n');
+  }
+
+  const init = processInitDirectives(cleanContent);
+  cleanContent = init.output;
+
+  const css = firstNonEmpty(siblingCss, legacyCss, init.css);
+  const looks = [rootLook, init.rootLook, ...sectionLooks, ...init.nestedLooks].filter(
+    (value): value is string => typeof value === 'string' && value.length > 0
+  );
+  const primaryLook = looks[0];
+
+  let resolvedHandDrawn =
+    handDrawn || init.handDrawn || looks.some(look => look === 'handDrawn');
+  if (options.diagramType === 'wardley') {
+    resolvedHandDrawn = false;
+  }
+
+  let themeOverride: MermaidBuiltinTheme | null = null;
+  if (!explicitTheme && !init.explicitTheme) {
+    if (primaryLook === 'classic') themeOverride = options.isDark ? 'classic-dark' : 'classic';
+    else if (primaryLook === 'neo') themeOverride = options.isDark ? 'neo-dark' : 'neo';
   }
 
   return {
     cleanContent,
     css,
-    handDrawn: false,
-    handDrawnSeed: undefined,
-    themeOverride: null,
+    handDrawn: resolvedHandDrawn,
+    handDrawnSeed: handDrawnSeed ?? init.handDrawnSeed,
+    themeOverride,
   };
 }
 

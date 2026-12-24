@@ -90,6 +90,170 @@ ${FLOWCHART_BODY}`;
   });
 });
 
+describe('normalizeRenderInput — legacy look, handDrawn and init directives', () => {
+  it('maps frontmatter look classic to the classic family for the current mode and strips look', () => {
+    const content = `---
+config:
+  look: classic
+---
+${FLOWCHART_BODY}`;
+    const light = normalizeRenderInput(content, { isDark: false, diagramType: 'flowchart' });
+    expect(light.themeOverride).toBe('classic');
+    expect(light.cleanContent).not.toMatch(/\blook\s*:/);
+    expect(light.cleanContent.split('\n').length).toBe(content.split('\n').length);
+
+    const dark = normalizeRenderInput(content, { isDark: true, diagramType: 'flowchart' });
+    expect(dark.themeOverride).toBe('classic-dark');
+  });
+
+  it('maps frontmatter look neo to the neo family and lets an explicit config.theme win', () => {
+    const neoContent = `---
+config:
+  look: neo
+---
+${FLOWCHART_BODY}`;
+    expect(
+      normalizeRenderInput(neoContent, { isDark: false, diagramType: 'flowchart' }).themeOverride
+    ).toBe('neo');
+    expect(
+      normalizeRenderInput(neoContent, { isDark: true, diagramType: 'flowchart' }).themeOverride
+    ).toBe('neo-dark');
+
+    const explicit = `---
+config:
+  theme: forest
+  look: classic
+---
+${FLOWCHART_BODY}`;
+    const out = normalizeRenderInput(explicit, { isDark: false, diagramType: 'flowchart' });
+    expect(out.themeOverride).toBeNull();
+    expect(out.cleanContent).toContain('theme: forest');
+    expect(out.cleanContent).not.toMatch(/\blook\s*:/);
+    expect(out.cleanContent.split('\n').length).toBe(explicit.split('\n').length);
+  });
+
+  it('detects legacy look handDrawn at root, in section paths and in init directives', () => {
+    const rootHandDrawn = `---
+config:
+  look: handDrawn
+---
+${FLOWCHART_BODY}`;
+    const rootOut = normalizeRenderInput(rootHandDrawn, {
+      isDark: false,
+      diagramType: 'flowchart',
+    });
+    expect(rootOut.handDrawn).toBe(true);
+    expect(rootOut.themeOverride).toBeNull();
+    expect(rootOut.cleanContent).not.toMatch(/\blook\s*:/);
+
+    const sectionHandDrawn = `---
+config:
+  flowchart:
+    look: handDrawn
+---
+${FLOWCHART_BODY}`;
+    const sectionOut = normalizeRenderInput(sectionHandDrawn, {
+      isDark: false,
+      diagramType: 'flowchart',
+    });
+    expect(sectionOut.handDrawn).toBe(true);
+    expect(sectionOut.cleanContent).not.toMatch(/\blook\s*:/);
+    expect(sectionOut.cleanContent.split('\n').length).toBe(sectionHandDrawn.split('\n').length);
+
+    const initHandDrawn = `%%{init: {'look': 'handDrawn'}}%%\n${FLOWCHART_BODY}`;
+    const initOut = normalizeRenderInput(initHandDrawn, {
+      isDark: false,
+      diagramType: 'flowchart',
+    });
+    expect(initOut.handDrawn).toBe(true);
+    expect(initOut.cleanContent).not.toMatch(/\blook\s*:/);
+    expect(initOut.cleanContent.split('\n').length).toBe(initHandDrawn.split('\n').length);
+  });
+
+  it('reads config.handDrawn and a valid handDrawnSeed while keeping those keys', () => {
+    const content = `---
+config:
+  handDrawn: true
+  handDrawnSeed: 42
+---
+${FLOWCHART_BODY}`;
+    const out = normalizeRenderInput(content, { isDark: false, diagramType: 'flowchart' });
+    expect(out.handDrawn).toBe(true);
+    expect(out.handDrawnSeed).toBe(42);
+    expect(out.cleanContent).toContain('handDrawn: true');
+    expect(out.cleanContent).toContain('handDrawnSeed: 42');
+    expect(out.cleanContent.split('\n').length).toBe(content.split('\n').length);
+  });
+
+  it('ignores a negative or fractional handDrawnSeed', () => {
+    const negative = `---\nconfig:\n  handDrawnSeed: -3\n---\n${FLOWCHART_BODY}`;
+    const fractional = `---\nconfig:\n  handDrawnSeed: 1.5\n---\n${FLOWCHART_BODY}`;
+    expect(
+      normalizeRenderInput(negative, { isDark: false, diagramType: 'flowchart' }).handDrawnSeed
+    ).toBeUndefined();
+    expect(
+      normalizeRenderInput(fractional, { isDark: false, diagramType: 'flowchart' }).handDrawnSeed
+    ).toBeUndefined();
+  });
+
+  it('forces handDrawn off for wardley maps regardless of input', () => {
+    const content = `---
+config:
+  handDrawn: true
+  look: handDrawn
+---
+wardley-beta
+  component A [0.5, 0.5]`;
+    const out = normalizeRenderInput(content, { isDark: false, diagramType: 'wardley' });
+    expect(out.handDrawn).toBe(false);
+  });
+
+  it('strips look from a single-line init directive while keeping other keys and line count', () => {
+    const content = `%%{init: {'theme': 'forest', 'look': 'classic'}}%%\n${FLOWCHART_BODY}`;
+    const out = normalizeRenderInput(content, { isDark: false, diagramType: 'flowchart' });
+    expect(out.themeOverride).toBeNull();
+    expect(out.cleanContent).not.toMatch(/\blook\s*:/);
+    expect(out.cleanContent).toContain("'theme': 'forest'");
+    expect(out.cleanContent.split('\n').length).toBe(content.split('\n').length);
+  });
+
+  it('maps an init directive look classic when no theme is explicit', () => {
+    const content = `%%{init: {'look': 'classic'}}%%\n${FLOWCHART_BODY}`;
+    expect(
+      normalizeRenderInput(content, { isDark: false, diagramType: 'flowchart' }).themeOverride
+    ).toBe('classic');
+    expect(
+      normalizeRenderInput(content, { isDark: true, diagramType: 'flowchart' }).themeOverride
+    ).toBe('classic-dark');
+  });
+
+  it('strips look and themeCSS from a multi-line init directive without moving lines', () => {
+    const content = `%%{init: {
+  theme: 'forest',
+  look: 'classic',
+  themeCSS: '.a { fill: red; }',
+  flowchart: { curve: 'basis' }
+}}%%
+${FLOWCHART_BODY}`;
+    const out = normalizeRenderInput(content, { isDark: false, diagramType: 'flowchart' });
+    expect(out.css).toBe('.a { fill: red; }');
+    expect(out.themeOverride).toBeNull();
+    expect(out.cleanContent.split('\n').length).toBe(content.split('\n').length);
+    expect(out.cleanContent).not.toMatch(/\blook\s*:/);
+    expect(out.cleanContent).not.toMatch(/\bthemeCSS\s*:/);
+    expect(out.cleanContent).toContain("theme: 'forest'");
+    expect(out.cleanContent).toContain("curve: 'basis'");
+  });
+
+  it('reads handDrawn and handDrawnSeed from an init directive', () => {
+    const content = `%%{init: {'handDrawn': true, 'handDrawnSeed': 9}}%%\n${FLOWCHART_BODY}`;
+    const out = normalizeRenderInput(content, { isDark: false, diagramType: 'flowchart' });
+    expect(out.handDrawn).toBe(true);
+    expect(out.handDrawnSeed).toBe(9);
+    expect(out.cleanContent.split('\n').length).toBe(content.split('\n').length);
+  });
+});
+
 describe('sanitizeThemeCss — selector scoping', () => {
   it('prefixes each selector of a rule with the sanitized SVG root id', () => {
     const out = sanitizeThemeCss('.node rect { fill: red; }', 'my-svg');
