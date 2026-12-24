@@ -152,6 +152,13 @@ Use the split view to see both code and preview:
 - **Click the fullscreen icon** for full preview
 - **Toggle AI panel** on the right for assistance
 
+### HTML Labels and Image Labels
+
+Mermaid 13 renders SVG labels by default. Two label behaviors are worth knowing:
+
+- **HTML tags in SVG labels:** tags such as `<span>` or `<img>` are not rendered as HTML. They appear as escaped text in the label and Mermaid emits an `HTML_NOT_RENDERED` warning. A `<br>` tag still splits the label into separate lines. In the browser, the html-labels plugin sanitizes the mounted label HTML and MermaidStudio runs its own SVG sanitizer again before the diagram reaches the preview, visual editor, or export.
+- **Image labels (`imageLabels`):** image labels are off by default, so markdown images such as `![alt](https://...)` inside a label do not load and create no image element; the text stays literal. An `img` shape node (`A@{ img: "data:image/png;..." }`) is unaffected and still renders its own image from the explicit data URI. Only `https` image URLs and raster `data:image/...` URIs are kept; `data:image/svg+xml` and relative image sources are stripped by the sanitizer, and HTML or markdown image labels never load.
+
 ## Interface Scale
 
 The interface scale controls how large the whole app renders — editor,

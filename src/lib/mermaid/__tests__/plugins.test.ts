@@ -91,6 +91,9 @@ describe('warning codes: unregistered, then registered', () => {
     const render = (id: string, source: string, config?: Record<string, unknown>) =>
       fresh.render(id, source, config ? { config } : undefined);
 
+    const callbackBeforeWarnings = (
+      await render('w_cb', 'flowchart LR\n  A --> B\n  click A call foo()')
+    ).warnings;
     const before = {
       elk: codesOf((await render('w_elk', 'flowchart LR\n  A --> B', { layout: 'elk' })).warnings),
       grid: codesOf((await render('w_grid', 'flowchart LR\n  A --> B', { layout: 'grid' })).warnings),
@@ -102,9 +105,8 @@ describe('warning codes: unregistered, then registered', () => {
       ),
       math: codesOf((await render('w_math', 'flowchart LR\n  A["$$x^2$$"] --> B')).warnings),
       icon: codesOf((await render('w_icon', 'flowchart LR\n  A@{ icon: "fa:user" } --> B')).warnings),
-      callback: messagesOf(
-        (await render('w_cb', 'flowchart LR\n  A --> B\n  click A call foo()')).warnings
-      ),
+      callback: messagesOf(callbackBeforeWarnings),
+      callbackCodes: codesOf(callbackBeforeWarnings),
     };
 
     expect(before.elk).toContain('ELK_NOT_INSTALLED');
@@ -114,9 +116,13 @@ describe('warning codes: unregistered, then registered', () => {
     expect(before.math).toContain('MATH_NOT_RENDERED');
     expect(before.icon).toContain('ICON_NOT_RENDERED');
     expect(before.callback.toLowerCase()).toContain('install');
+    expect(before.callbackCodes).toContain('CALLBACK_IGNORED');
 
     await ensureFresh(fresh);
 
+    const callbackAfterWarnings = (
+      await render('a_cb', 'flowchart LR\n  A --> B\n  click A call foo()')
+    ).warnings;
     const after = {
       elk: codesOf((await render('a_elk', 'flowchart LR\n  A --> B', { layout: 'elk' })).warnings),
       grid: codesOf((await render('a_grid', 'flowchart LR\n  A --> B', { layout: 'grid' })).warnings),
@@ -128,9 +134,8 @@ describe('warning codes: unregistered, then registered', () => {
       ),
       math: codesOf((await render('a_math', 'flowchart LR\n  A["$$x^2$$"] --> B')).warnings),
       icon: codesOf((await render('a_icon', 'flowchart LR\n  A@{ icon: "fa:user" } --> B')).warnings),
-      callback: messagesOf(
-        (await render('a_cb', 'flowchart LR\n  A --> B\n  click A call foo()')).warnings
-      ),
+      callback: messagesOf(callbackAfterWarnings),
+      callbackCodes: codesOf(callbackAfterWarnings),
     };
 
     for (const code of [
@@ -149,5 +154,6 @@ describe('warning codes: unregistered, then registered', () => {
     // callbacks need securityLevel 'loose' instead of asking to install.
     expect(after.callback.toLowerCase()).toContain('securitylevel');
     expect(after.callback.toLowerCase()).not.toContain('install');
+    expect(after.callbackCodes).toContain('CALLBACK_IGNORED');
   }, 90_000);
 });

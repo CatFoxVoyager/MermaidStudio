@@ -1301,3 +1301,124 @@ describe('mermaid initialize security config (52-03 SAN-02)', { timeout: 30000 }
     }
   });
 });
+
+describe('v13 label behavior under strict + imageLabels false (52-03)', { timeout: 30000 }, () => {
+  const PNG_DATA_URI =
+    'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=';
+
+  beforeEach(() => {
+    initMermaid('light', 'base', null);
+  });
+
+  const warningCodes = (warnings: unknown): string[] =>
+    (Array.isArray(warnings) ? warnings : []).map(warning =>
+      String((warning as { code?: string })?.code ?? warning)
+    );
+
+  async function renderCapturingWarnings(content: string, id: string) {
+    type RawRender = (
+      id: string,
+      text: string,
+      containerOrOptions?: unknown
+    ) => Promise<RenderResult>;
+    const original = mermaid.render.bind(mermaid) as RawRender;
+    let warnings: unknown = undefined;
+    const spy = vi.spyOn(mermaid, 'render').mockImplementation(
+      async (
+        renderId: string,
+        text: string,
+        containerOrOptions?: unknown
+      ): Promise<RenderResult> => {
+        const result = await original(renderId, text, containerOrOptions);
+        warnings = result.warnings;
+        return result;
+      }
+    );
+    try {
+      const out = await renderDiagram(content, id);
+      return { ...out, warnings };
+    } finally {
+      spy.mockRestore();
+    }
+  }
+
+  it('renders HTML tag labels as escaped text tspans with an HTML_NOT_RENDERED warning', async () => {
+    const id = 'html_tag_label_v13';
+    const { svg, error, warnings } = await renderCapturingWarnings(
+      `flowchart TD\n  A["<span style='color:red'>hi</span>"] --> B`,
+      id
+    );
+    try {
+      expect(error).toBeNull();
+      expect(warningCodes(warnings)).toContain('HTML_NOT_RENDERED');
+      const doc = new DOMParser().parseFromString(svg, 'image/svg+xml');
+      const label = doc.querySelector('g.node[data-id="A"] text');
+      expect(label).not.toBeNull();
+      expect(label!.querySelectorAll('tspan').length).toBe(2);
+      expect(label!.textContent).toContain('<span');
+      expect(label!.textContent).toContain('hi');
+      // Escaped text only: never a real HTML element.
+      expect(label!.querySelector('span')).toBeNull();
+      expect(svg).not.toContain('<span');
+    } finally {
+      document.getElementById(id)?.remove();
+      document.getElementById(`d${id}`)?.remove();
+    }
+  });
+
+  it('splits a br tag label into two tspans', async () => {
+    const id = 'br_label_v13';
+    const { svg, error, warnings } = await renderCapturingWarnings(
+      'flowchart TD\n  A["Line1<br/>Line2"] --> B',
+      id
+    );
+    try {
+      expect(error).toBeNull();
+      expect(warningCodes(warnings)).not.toContain('HTML_NOT_RENDERED');
+      const doc = new DOMParser().parseFromString(svg, 'image/svg+xml');
+      const tspans = Array.from(doc.querySelectorAll('g.node[data-id="A"] text tspan'));
+      expect(tspans.length).toBe(2);
+      expect(tspans.map(t => t.textContent)).toEqual(['Line1', 'Line2']);
+    } finally {
+      document.getElementById(id)?.remove();
+      document.getElementById(`d${id}`)?.remove();
+    }
+  });
+
+  it('does not load a markdown image label as an image element', async () => {
+    const id = 'md_image_label_v13';
+    const { svg, error } = await renderCapturingWarnings(
+      'flowchart TD\n  A["![alt](https://example.com/pic.png)"] --> B',
+      id
+    );
+    try {
+      expect(error).toBeNull();
+      const doc = new DOMParser().parseFromString(svg, 'image/svg+xml');
+      expect(doc.querySelectorAll('image').length).toBe(0);
+      expect(doc.querySelectorAll('img').length).toBe(0);
+      const label = doc.querySelector('g.node[data-id="A"] text');
+      expect(label?.textContent).toContain('![alt]');
+    } finally {
+      document.getElementById(id)?.remove();
+      document.getElementById(`d${id}`)?.remove();
+    }
+  });
+
+  it('still emits an image element for an img shape node under imageLabels false', async () => {
+    const id = 'img_shape_label_v13';
+    const { svg, error } = await renderCapturingWarnings(
+      `flowchart TD\n  A@{ img: "${PNG_DATA_URI}" } --> B`,
+      id
+    );
+    try {
+      expect(error).toBeNull();
+      const doc = new DOMParser().parseFromString(svg, 'image/svg+xml');
+      const image = doc.querySelector('g.node[data-id="A"] image');
+      expect(image).not.toBeNull();
+      expect(image?.getAttribute('href')).toContain('data:image/png;base64');
+    } finally {
+      document.getElementById(id)?.remove();
+      document.getElementById(`d${id}`)?.remove();
+    }
+  });
+});

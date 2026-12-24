@@ -127,7 +127,8 @@ describe('media node render oracle (39-01 ICON-01)', { timeout: 30000 }, () => {
       expect(svg).not.toBe('');
       host = mountSvg(svg);
       // v13 drops the v12 `.image-shape` class-bearer but emits a real <image>
-      // element carrying the data URI (verified: `imageLabels: true` required).
+      // element carrying the data URI with imageLabels false (52-03 SAN-03):
+      // `img` shape nodes do not depend on the label-image flag.
       const image = document.querySelector('image');
       expect(image).not.toBeNull();
       expect(image?.getAttribute('href')).toContain('data:image/png;base64');

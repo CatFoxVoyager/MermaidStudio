@@ -15,6 +15,8 @@
  */
 
 import { describe, it, expect, vi, beforeAll, beforeEach } from 'vitest';
+import { readFileSync } from 'fs';
+import { resolve } from 'path';
 import { sanitizeSVG, sanitizeMermaidSVG } from '../sanitization';
 import DOMPurify from 'dompurify';
 
@@ -621,5 +623,133 @@ describe('sanitizeMermaidSVG', () => {
       expect(out).toContain(png);
       expect(out).not.toContain('tel:');
     });
+  });
+});
+
+// SAN-01 (52-03): v13 html-labels placeholders and mounted foreignObject
+// markup are the new label carrier shape; sanitizeMermaidSVG is the last
+// barrier before preview/export.
+describe('v13 html-label mounted markup sanitization (SAN-01, 52-03)', () => {
+  const PNG_DATA_URI =
+    'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=';
+
+  const mountedLabelSvg = (inner: string, role = 'nodeLabel') =>
+    `<svg><g class="mermaid-html-label"><foreignObject width="120" height="40"><div xmlns="http://www.w3.org/1999/xhtml" class="html-label ${role}" style="color: rgb(51, 51, 51);">${inner}</div></foreignObject></g></svg>`;
+
+  it('preserves html-label nodeLabel and edgeLabel wrappers with inline style', () => {
+    const node = sanitizeMermaidSVG(mountedLabelSvg('Start', 'nodeLabel'));
+    expect(node).toContain('html-label nodeLabel');
+    expect(node).toContain('style="color: rgb(51, 51, 51);"');
+    expect(node).toContain('Start');
+
+    const edge = sanitizeMermaidSVG(mountedLabelSvg('Yes', 'edgeLabel'));
+    expect(edge).toContain('html-label edgeLabel');
+    expect(edge).toContain('Yes');
+  });
+
+  it('strips script, onerror, iframe and form payloads inside mounted label markup', () => {
+    const out = sanitizeMermaidSVG(
+      mountedLabelSvg(
+        'safe<script>alert(1)</script>' +
+          '<img src="https://example.com/pic.png" onerror="alert(2)">' +
+          '<iframe src="https://evil.example"></iframe>' +
+          '<form action="https://evil.example"><input/><button>go</button></form>'
+      )
+    );
+    expect(out).toContain('html-label nodeLabel');
+    expect(out).not.toContain('<script');
+    expect(out).not.toContain('alert(');
+    expect(out).not.toContain('onerror');
+    expect(out).not.toContain('<iframe');
+    expect(out).not.toContain('<form');
+    expect(out).not.toContain('<input');
+    expect(out).not.toContain('<button');
+  });
+
+  it('keeps placeholder desc escaped HTML inert', () => {
+    const svg =
+      '<svg><g class="mermaid-html-label"><rect width="100" height="20"/><desc>&lt;script&gt;alert(1)&lt;/script&gt;</desc></g></svg>';
+    const out = sanitizeMermaidSVG(svg);
+    expect(out).toContain('&lt;script&gt;alert(1)&lt;/script&gt;');
+    expect(out).not.toContain('<script');
+  });
+
+  it('keeps empty desc placeholders and empty html-label divs intact without throwing', () => {
+    const svg =
+      '<svg><g class="mermaid-html-label"><rect/><desc></desc></g>' +
+      '<foreignObject width="80" height="20"><div xmlns="http://www.w3.org/1999/xhtml" class="html-label nodeLabel"></div></foreignObject></svg>';
+    expect(() => sanitizeMermaidSVG(svg)).not.toThrow();
+    const out = sanitizeMermaidSVG(svg);
+    expect(out).toContain('<desc></desc>');
+    expect(out).toMatch(/<div[^>]*class="html-label nodeLabel"[^>]*><\/div>/);
+  });
+
+  it('keeps markdown label tspan text', () => {
+    const svg =
+      '<svg><g class="nodes"><g class="node" data-id="A"><text text-anchor="middle">' +
+      '<tspan x="0" y="-3.92">Line1</tspan><tspan x="0" y="14.48">Line2</tspan></text></g></g></svg>';
+    const out = sanitizeMermaidSVG(svg);
+    expect(out).toContain('<tspan');
+    expect(out).toContain('Line1');
+    expect(out).toContain('Line2');
+  });
+
+  it('strips entity-encoded and whitespace-encoded payloads inside labels', () => {
+    const out = sanitizeMermaidSVG(
+      mountedLabelSvg(
+        '<div onclick="&#97;lert(1)">x</div>' +
+          '<a href="&#116;el:123456">call</a>' +
+          '<a href="tel:&#10;123456">newline</a>' +
+          '<a href="java&#x09;script:alert(1)">js</a>'
+      )
+    );
+    expect(out).not.toContain('onclick');
+    expect(out).not.toContain('tel:');
+    expect(out).not.toContain('script:alert');
+  });
+
+  it('applies the media carrier allowlist to v13 image and img carriers', () => {
+    const svg =
+      '<svg><g class="mermaid-html-label"><foreignObject width="80" height="80">' +
+      '<div xmlns="http://www.w3.org/1999/xhtml" class="html-label nodeLabel">' +
+      `<img src="${PNG_DATA_URI}"><img src="https://example.com/pic.png">` +
+      '<img src="data:image/svg+xml;base64,PHN2Zy8+"><img src="images/pic.png">' +
+      '</div></foreignObject></g>' +
+      `<image href="${PNG_DATA_URI}" width="10" height="10"/>` +
+      '<image href="data:image/svg+xml;base64,PHN2Zy8+" width="10" height="10"/>' +
+      '<image href="images/pic.png" width="10" height="10"/></svg>';
+    const out = sanitizeMermaidSVG(svg);
+    expect(out).toContain(PNG_DATA_URI);
+    expect(out).toContain('https://example.com/pic.png');
+    expect(out).not.toContain('data:image/svg+xml');
+    expect(out).not.toContain('images/pic.png');
+  });
+});
+
+// SAN-01 (52-03): mermaid 13 core ships no DOMPurify; the html-labels plugin
+// carries its own and the app instance remains the last barrier.
+describe('mermaid 13 sanitizer dependency contract (SAN-01, 52-03)', () => {
+  const mermaidPkg = JSON.parse(
+    readFileSync(resolve(__dirname, '../../../node_modules/mermaid/package.json'), 'utf8')
+  ) as {
+    version: string;
+    dependencies?: Record<string, string>;
+    peerDependencies?: Record<string, string>;
+    optionalDependencies?: Record<string, string>;
+  };
+  const pluginPkg = JSON.parse(
+    readFileSync(
+      resolve(__dirname, '../../../node_modules/@mermaid-js/plugin-html-labels/package.json'),
+      'utf8'
+    )
+  ) as { version: string; dependencies?: Record<string, string> };
+
+  it('reports mermaid core without dompurify and plugin-html-labels with dompurify', () => {
+    expect(mermaidPkg.version).toBe('13.0.0');
+    expect(pluginPkg.version).toBe('13.0.0');
+    for (const field of ['dependencies', 'peerDependencies', 'optionalDependencies'] as const) {
+      expect(Object.keys(mermaidPkg[field] ?? {})).not.toContain('dompurify');
+    }
+    expect(pluginPkg.dependencies?.dompurify).toBeDefined();
   });
 });
