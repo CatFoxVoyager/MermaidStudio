@@ -1964,7 +1964,12 @@ export function applyStyleToContent(
   // - handDrawn writes config.handDrawn: true (never on wardley maps)
   // - classic / neo map to the matching theme pair when no explicit theme is supplied
   // - the write path never emits a look key and drops any legacy one
+  let legacyLookFamily: 'classic' | 'neo' | null = null;
   if ('look' in newConfig) {
+    const legacyLook = typeof newConfig.look === 'string' ? newConfig.look.trim() : undefined;
+    if (legacyLook === 'classic' || legacyLook === 'neo') {
+      legacyLookFamily = legacyLook;
+    }
     delete newConfig.look;
     hasChanges = true;
   }
@@ -1991,6 +1996,20 @@ export function applyStyleToContent(
       delete newConfig.handDrawn;
       hasChanges = true;
     }
+  } else if (
+    !('look' in styleOptions) &&
+    legacyLookFamily !== null &&
+    styleOptions.theme === undefined &&
+    !existingConfig.theme &&
+    !newConfig.theme
+  ) {
+    // An unrelated edit on legacy content keeps the classic/neo family by
+    // migrating the removed look key to its v13 theme pair.
+    const mappedTheme =
+      legacyLookFamily === 'classic'
+        ? darkMode ? 'classic-dark' : 'classic'
+        : darkMode ? 'neo-dark' : 'neo';
+    setNativeTheme(mappedTheme);
   }
 
   // Root-level handDrawnSeed (integer >= 0)

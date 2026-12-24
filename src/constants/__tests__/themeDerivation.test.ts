@@ -1860,6 +1860,49 @@ wardley-beta
     expect(extractStyleOptionsFromContent(explicit).look).toBeUndefined();
   });
 
+  it('WR-02: an unrelated panel edit migrates legacy look classic/neo to the theme pair', () => {
+    const legacyClassic = `---
+config:
+  look: 'classic'
+---
+${flowchartSource}`;
+    const classicEdit = applyStyleToContent(legacyClassic, { curveStyle: 'linear' }, false);
+    expect(classicEdit).toContain("theme: 'classic'");
+    expect(classicEdit).not.toMatch(/\blook\s*:/);
+    expect(extractStyleOptionsFromContent(classicEdit).theme).toBe('classic');
+
+    const classicDarkEdit = applyStyleToContent(legacyClassic, { curveStyle: 'linear' }, true);
+    expect(classicDarkEdit).toContain("theme: 'classic-dark'");
+
+    const legacyNeo = `---
+config:
+  look: 'neo'
+---
+${flowchartSource}`;
+    const neoEdit = applyStyleToContent(legacyNeo, { curveStyle: 'linear' }, false);
+    expect(neoEdit).toContain("theme: 'neo'");
+    expect(neoEdit).not.toMatch(/\blook\s*:/);
+
+    const neoDarkEdit = applyStyleToContent(legacyNeo, { curveStyle: 'linear' }, true);
+    expect(neoDarkEdit).toContain("theme: 'neo-dark'");
+
+    // An existing explicit theme still wins over the legacy look family.
+    const legacyWithExplicitTheme = `---
+config:
+  theme: forest
+  look: classic
+---
+${flowchartSource}`;
+    const explicitEdit = applyStyleToContent(
+      legacyWithExplicitTheme,
+      { curveStyle: 'linear' },
+      false
+    );
+    expect(extractStyleOptionsFromContent(explicitEdit).theme).toBe('forest');
+    expect(explicitEdit).not.toContain("theme: 'classic'");
+    expect(explicitEdit).not.toMatch(/\blook\s*:/);
+  });
+
   it('THM-02: extract reports handDrawn for config.handDrawn or legacy config.look, never classic or neo', () => {
     const withHandDrawn = `---
 config:
