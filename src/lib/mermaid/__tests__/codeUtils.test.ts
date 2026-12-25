@@ -27,6 +27,7 @@ import {
   updateNodeIcon,
   updateNodeImg,
   bodyHasUnparsedAtDirective,
+  bodyHasEmbeddedDiagram,
 } from '../codeUtils';
 import {
   extractThemeIdFromContent,
@@ -2672,5 +2673,63 @@ describe('ghost-node cascade delete (38-03 Task 1)', () => {
       expect(dbl).toBe('flowchart TD\nA(((Box)))');
       expect(parseDiagram(dbl).nodes.find(n => n.id === 'A')?.shape).toBe('dbl-circ');
     });
+  });
+});
+
+describe('bodyHasEmbeddedDiagram (FEAT-04 embedded-block gate)', () => {
+  it('detects untitled and titled embedded blocks in the diagram body', () => {
+    expect(
+      bodyHasEmbeddedDiagram('flowchart TD\n  A --> B\n  mermaid seq {\n    sequenceDiagram\n      X->>Y: hi\n  }'),
+    ).toBe(true);
+    expect(
+      bodyHasEmbeddedDiagram('flowchart TD\n  mermaid seq["Title"] {\n    sequenceDiagram\n      X->>Y: hi\n  }'),
+    ).toBe(true);
+    expect(
+      bodyHasEmbeddedDiagram(
+        'stateDiagram-v2\n  [*] --> A\n  mermaid chart {\n    pie\n      "One": 1\n  }',
+      ),
+    ).toBe(true);
+  });
+
+  it('detects a nested embedded block indented under a subgraph', () => {
+    const source = `flowchart TD
+  subgraph Group
+    mermaid seq["Nested"] {
+      sequenceDiagram
+        A->>B: hi
+    }
+  end`;
+    expect(bodyHasEmbeddedDiagram(source)).toBe(true);
+  });
+
+  it('returns false when the block text only sits inside frontmatter', () => {
+    const source = `---
+title: Host
+note: x
+mermaid seq {
+---
+flowchart TD
+  A --> B`;
+    expect(bodyHasEmbeddedDiagram(source)).toBe(false);
+  });
+
+  it('returns false for a %% comment line carrying the block text', () => {
+    expect(
+      bodyHasEmbeddedDiagram('%% mermaid seq {\nflowchart TD\n  A --> B'),
+    ).toBe(false);
+  });
+
+  it('returns false for plain flowcharts and node labels mentioning mermaid', () => {
+    expect(bodyHasEmbeddedDiagram('flowchart TD\n  A[Start] --> B[End]')).toBe(false);
+    expect(
+      bodyHasEmbeddedDiagram('flowchart TD\n  A["mermaid seq {"] --> B[End]'),
+    ).toBe(false);
+  });
+
+  it('handles a long adversarial line without pathological behavior', () => {
+    const longLine = `flowchart TD\n  ${'a'.repeat(200000)}`;
+    const started = Date.now();
+    expect(bodyHasEmbeddedDiagram(longLine)).toBe(false);
+    expect(Date.now() - started).toBeLessThan(2000);
   });
 });

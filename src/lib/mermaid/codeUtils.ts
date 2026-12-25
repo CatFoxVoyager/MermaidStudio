@@ -4126,6 +4126,19 @@ export function bodyHasUnparsedAtDirective(content: string): boolean {
 }
 
 /**
+ * FEAT-04 embedded-diagram gate: detects an engine-accepted embedded block
+ * (`mermaid id {` or `mermaid id["Title"] {`) at line start in the body after
+ * frontmatter is stripped. The mermaid parser stays the syntax authority — this
+ * helper only feeds read-only gating, so a miss never changes rendering.
+ */
+const EMBEDDED_BLOCK_RE = /^\s*mermaid\s+[^\s{[]+(?:\s*\[[^\n\]]*\])?\s*\{/m;
+
+export function bodyHasEmbeddedDiagram(content: string): boolean {
+  const body = parseFrontmatter(content).body;
+  return EMBEDDED_BLOCK_RE.test(body);
+}
+
+/**
  * 39-01 (ICON-01) — the deliberate narrowing of the 38-03 fence. A span is
  * editable when its media params parse TYPED: well-formed `icon:`/`img:`
  * params leave unknownParams and the mutator write-back (updateNodeIcon /

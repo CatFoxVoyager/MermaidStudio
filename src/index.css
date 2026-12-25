@@ -392,6 +392,11 @@ body {
   outline: 1px solid #0d7377;
 }
 
+/* Temporary source-range highlight (AST click-to-source) and the fallback
+   active-line highlight — both use the theme accent wash only. */
+.cm-source-range-highlight { background: var(--accent-dim); border-radius: 2px; }
+.cm-active-line-highlight { background: var(--accent-dim); }
+
 /* ─── Resize handle ──────────────────────────────────────────── */
 .resize-handle {
   width: 4px;
