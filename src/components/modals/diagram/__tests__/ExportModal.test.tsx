@@ -680,9 +680,12 @@ describe('ASCII export actions (53-03 FEAT-01)', () => {
   let cleanupStubs: () => void;
   let anchorDownloads: string[];
   let anchorClickSpy: ReturnType<typeof vi.spyOn>;
+  let clipboardWriteText: ReturnType<typeof vi.fn>;
 
   const ASCII_FAILED_COPY =
     'Could not generate ASCII output — try the SVG export instead.';
+  const COPY_FAILED_COPY =
+    'Copy failed — try again, or use Export ASCII to save the file.';
   const ASCII_NOTICE_COPY =
     'Some details are omitted in the ASCII output; SVG and PNG exports keep them.';
 
@@ -694,6 +697,11 @@ describe('ASCII export actions (53-03 FEAT-01)', () => {
       .mockImplementation(function (this: HTMLAnchorElement) {
         anchorDownloads.push(this.download);
       });
+    clipboardWriteText = vi.fn(async (_text: string) => {});
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: clipboardWriteText },
+      configurable: true,
+    });
     vi.mocked(renderDiagramAscii).mockReset();
     vi.mocked(renderDiagramAscii).mockResolvedValue({
       text: 'flow text',
@@ -869,5 +877,133 @@ describe('ASCII export actions (53-03 FEAT-01)', () => {
     expect(screen.getByText('Export SVG')).toBeInTheDocument();
     expect(screen.getByText('Export PNG')).toBeInTheDocument();
     expect(screen.getByText('Copy as Markdown')).toBeInTheDocument();
+  });
+
+  it('copy-ascii writes the rendered text to the clipboard and shows the Check state', async () => {
+    vi.mocked(renderDiagramAscii).mockResolvedValueOnce({
+      text: 'A ─▶ B',
+      warnings: [],
+      error: null,
+    });
+    renderModal();
+
+    fireEvent.click(screen.getByText('Copy ASCII'));
+
+    await waitFor(() => {
+      expect(clipboardWriteText).toHaveBeenCalledWith('A ─▶ B');
+    });
+    expect(renderDiagramAscii).toHaveBeenCalledWith('flowchart TD\n  A --> B');
+    expect(anchorDownloads).toEqual([]);
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+    expect(
+      screen.getByText('Copy ASCII').closest('button')!.querySelector('.lucide-check')
+    ).not.toBeNull();
+  });
+
+  it('surfaces a rejected clipboard write as the localized copy failure alert with no done check', async () => {
+    clipboardWriteText.mockRejectedValueOnce(new Error('clipboard denied'));
+    renderModal();
+
+    fireEvent.click(screen.getByText('Copy ASCII'));
+
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent(COPY_FAILED_COPY);
+    expect(alert).not.toHaveTextContent('clipboard denied');
+    expect(
+      screen.getByText('Copy ASCII').closest('button')!.querySelector('.lucide-check')
+    ).toBeNull();
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+  });
+
+  it('shows the status notice for copy warnings and keeps it visible after the copy completes', async () => {
+    vi.mocked(renderDiagramAscii).mockResolvedValueOnce({
+      text: 'flow text',
+      warnings: [{ code: 'ASCII_TOO_WIDE', message: 'RAW_WARNING_TOKEN' }],
+      error: null,
+    });
+    renderModal();
+
+    fireEvent.click(screen.getByText('Copy ASCII'));
+
+    await waitFor(() => {
+      expect(clipboardWriteText).toHaveBeenCalledWith('flow text');
+    });
+    const status = screen.getByRole('status');
+    expect(status).toHaveTextContent(ASCII_NOTICE_COPY);
+    expect(status).not.toHaveTextContent('RAW_WARNING_TOKEN');
+    expect(screen.getAllByRole('status')).toHaveLength(1);
+    expect(
+      screen.getByText('Copy ASCII').closest('button')!.querySelector('.lucide-check')
+    ).not.toBeNull();
+  });
+
+  it('clears a previous warning notice when a later warning-free action completes', async () => {
+    vi.mocked(renderDiagramAscii)
+      .mockResolvedValueOnce({
+        text: 'flow text',
+        warnings: [{ code: 'ASCII_DROPPED', message: 'dropped' }],
+        error: null,
+      })
+      .mockResolvedValueOnce({ text: 'flow text', warnings: [], error: null });
+    renderModal();
+
+    fireEvent.click(screen.getByText('Export ASCII'));
+    expect(await screen.findByRole('status')).toHaveTextContent(
+      ASCII_NOTICE_COPY
+    );
+
+    fireEvent.click(screen.getByText('Copy ASCII'));
+    await waitFor(() => {
+      expect(clipboardWriteText).toHaveBeenCalledWith('flow text');
+    });
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+  });
+
+  it('clears a previously shown warning notice when the modal reopens', async () => {
+    vi.mocked(renderDiagramAscii).mockResolvedValueOnce({
+      text: 'flow text',
+      warnings: [{ code: 'ASCII_DROPPED', message: 'dropped' }],
+      error: null,
+    });
+    const props = {
+      diagramTitle: 'Test Diagram',
+      diagramContent: 'flowchart TD\n  A --> B',
+      onClose: () => {},
+      onCopyLink: () => {},
+    };
+    const { rerender } = render(<ExportModal isOpen {...props} />);
+
+    fireEvent.click(screen.getByText('Export ASCII'));
+    expect(await screen.findByRole('status')).toBeInTheDocument();
+
+    rerender(<ExportModal isOpen={false} {...props} />);
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+
+    rerender(<ExportModal isOpen {...props} />);
+    await waitFor(() => {
+      expect(screen.queryByRole('status')).not.toBeInTheDocument();
+    });
+    expect(screen.getByText('Export ASCII')).toBeInTheDocument();
+  });
+
+  it('includes both ASCII rows when the mobile media query matches', () => {
+    vi.stubGlobal(
+      'matchMedia',
+      vi.fn((query: string) => ({
+        matches: query.includes('max-width: 768px'),
+        media: query,
+        onchange: null,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+        addListener: vi.fn(),
+        removeListener: vi.fn(),
+        dispatchEvent: vi.fn(),
+      }))
+    );
+    renderModal();
+
+    expect(screen.getByText('Export ASCII')).toBeInTheDocument();
+    expect(screen.getByText('Copy ASCII')).toBeInTheDocument();
   });
 });

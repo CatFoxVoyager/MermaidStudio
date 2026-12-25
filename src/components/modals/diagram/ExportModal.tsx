@@ -473,15 +473,26 @@ export function ExportModal({ isOpen = true, diagramTitle, diagramContent, onClo
   }
 
   async function copyAscii() {
-    const { text, error } = await renderDiagramAscii(diagramContent);
+    const { text, warnings, error } = await renderDiagramAscii(diagramContent);
     if (error || !text) {
       setDone(null);
       setAsciiNotice(false);
       setExportError(t('export.asciiFailed'));
       return;
     }
-    await navigator.clipboard.writeText(text);
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      // A rejected clipboard write is a user-facing copy failure (T-53-12);
+      // never leak the raw error and keep the modal open.
+      setDone(null);
+      setAsciiNotice(false);
+      setExportError(t('export.copyFailed'));
+      return;
+    }
     markDone('copy-ascii');
+    // Written after markDone's clear so this action's own notice stays shown.
+    setAsciiNotice(warnings.length > 0);
   }
 
   const options: ExportOption[] = [
