@@ -115,6 +115,20 @@ describe('prepareAstMap (53-02 FEAT-02)', { timeout: 30000 }, () => {
     expect(sliceOf(host, map, 'n:done')).toBe('done[Response Sent]');
   });
 
+  it('maps CRLF content to LF-normalized offsets matching the editor document', async () => {
+    const crlf = 'flowchart TD\r\n  A[Alpha] --> B{Beta}\r\n  B --> C[Gamma]';
+    const lf = crlf.replace(/\r\n/g, '\n');
+    const crlfMap = await prepareAstMap(crlf);
+    const lfMap = await prepareAstMap(lf);
+    expect(crlfMap).not.toBeNull();
+    expect(lfMap).not.toBeNull();
+    // CodeMirror splits line endings and indexes the LF-normalized document,
+    // so the ranges must slice `lf`, not the raw CRLF string.
+    expect(crlfMap!.get('n:B')).toEqual(lfMap!.get('n:B'));
+    expect(sliceOf(lf, crlfMap, 'n:B')).toBe('B{Beta}');
+    expect(sliceOf(lf, crlfMap, 'n:C')).toBe('C[Gamma]');
+  });
+
   it('computes frontmatter offsets against the original source string', async () => {
     const map = await prepareAstMap(FRONTMATTER);
     expect(map).not.toBeNull();

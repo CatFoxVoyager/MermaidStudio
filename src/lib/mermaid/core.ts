@@ -865,24 +865,28 @@ interface AstNodeLike {
 const EMBEDDED_BLOCK_OPENING_RE = /^\s*mermaid\s+[^\s{[]+(?:\s*\[[^\n\]]*\])?\s*\{/;
 
 /**
- * Build the AST id -> original-source UTF-16 range map from `mermaid.prepare`
+ * Build the AST id -> source UTF-16 range map from `mermaid.prepare`
  * (FEAT-02). Returns null on validation failure, prepare rejection, a missing
  * AST or an empty map; callers fall back silently and never surface UI.
  *
- * Ranges always come from the ORIGINAL content string, never normalized render
- * content: `normalizeRenderInput` rewrites/trims frontmatter lines and would
- * shift every offset. The walk is iterative so adversarial AST depth cannot
- * overflow the stack, and it accepts only string ids with finite in-bounds
- * half-open ranges (first occurrence wins on duplicate ids; an embedded-block
- * node additionally maps its base id to the block range, because the renderer
- * emits the base id on the embed frame even when the host mentioned the id
- * earlier — CR-01).
+ * Ranges index the ORIGINAL content with line endings LF-normalized — never
+ * `normalizeRenderInput` output, which rewrites/trims frontmatter lines and
+ * would shift every offset. LF normalization is required because
+ * `mermaid.prepare` counts `\r` characters in its input while CodeMirror's
+ * editor document is LF-normalized (WR-03); parsing the normalized source
+ * keeps every range in the editor coordinate space. The walk is iterative so
+ * adversarial AST depth cannot overflow the stack, and it accepts only string
+ * ids with finite in-bounds half-open ranges (first occurrence wins on
+ * duplicate ids; an embedded-block node additionally maps its base id to the
+ * block range, because the renderer emits the base id on the embed frame even
+ * when the host mentioned the id earlier — CR-01).
  */
 export async function prepareAstMap(content: string): Promise<Map<string, AstRange> | null> {
   if (content.trim().length === 0) return null;
   if (!validateDiagramContent(content).valid) return null;
+  const normalized = content.replace(/\r\n?/g, '\n');
   try {
-    const prepared = await mermaid.prepare(content);
+    const prepared = await mermaid.prepare(normalized);
     const ast: AstNodeLike | undefined = prepared.parse?.ast;
     if (!ast) return null;
     const map = new Map<string, AstRange>();
@@ -900,10 +904,10 @@ export async function prepareAstMap(content: string): Promise<Map<string, AstRan
         Number.isFinite(range.end) &&
         range.start >= 0 &&
         range.end >= range.start &&
-        range.end <= content.length
+        range.end <= normalized.length
       ) {
         const entry = { start: range.start, end: range.end };
-        if (EMBEDDED_BLOCK_OPENING_RE.test(content.slice(range.start, range.end))) {
+        if (EMBEDDED_BLOCK_OPENING_RE.test(normalized.slice(range.start, range.end))) {
           // The renderer emits the embedded frame under the base id (e.g.
           // n:seq), which mermaid's AST may instead assign to an earlier
           // mention of that id; the block range must win.
