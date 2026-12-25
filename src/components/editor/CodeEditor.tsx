@@ -354,7 +354,7 @@ export const CodeEditor = forwardRef<CodeEditorRef, Props>(function CodeEditor({
         selection: EditorSelection.range(a, b),
         effects: a < b
           ? [rangeHighlightEffect.of({ from: a, to: b }), EditorView.scrollIntoView(a)]
-          : [EditorView.scrollIntoView(a)],
+          : [clearRangeHighlightEffect.of(undefined), EditorView.scrollIntoView(a)],
       });
       if (rangeHighlightTimerRef.current !== null) {
         window.clearTimeout(rangeHighlightTimerRef.current);

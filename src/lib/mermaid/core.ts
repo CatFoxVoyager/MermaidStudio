@@ -904,7 +904,10 @@ export async function prepareAstMap(content: string): Promise<Map<string, AstRan
         }
       }
       if (Array.isArray(node.children)) {
-        for (const child of node.children) {
+        // Push in reverse so the LIFO stack pops children in source order,
+        // keeping "first occurrence wins" true for duplicate base ids (53 IN-01).
+        for (let i = node.children.length - 1; i >= 0; i -= 1) {
+          const child = node.children[i];
           if (child !== null && typeof child === 'object') {
             stack.push(child as AstNodeLike);
           }

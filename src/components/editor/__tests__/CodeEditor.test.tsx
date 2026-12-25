@@ -154,6 +154,18 @@ describe('CodeEditor selectSourceRange API (53-04)', () => {
     }
   });
 
+  it('clears a previous range highlight when selectSourceRange is called with an empty range (53 IN-02)', async () => {
+    const ref = createRef<CodeEditorRef>();
+    const { container } = render(
+      <CodeEditor ref={ref} value="alpha beta" onChange={vi.fn()} theme="light" />
+    );
+    await waitFor(() => expect(ref.current?.getView()).not.toBeNull());
+    ref.current!.selectSourceRange(0, 5);
+    expect(container.querySelector('.cm-source-range-highlight')).toBeInTheDocument();
+    ref.current!.selectSourceRange(2, 2);
+    expect(container.querySelector('.cm-source-range-highlight')).not.toBeInTheDocument();
+  });
+
   it('keeps highlightLine functional alongside selectSourceRange', async () => {
     const ref = createRef<CodeEditorRef>();
     const { container } = render(
