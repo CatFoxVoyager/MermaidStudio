@@ -4127,15 +4127,52 @@ export function bodyHasUnparsedAtDirective(content: string): boolean {
 
 /**
  * FEAT-04 embedded-diagram gate: detects an engine-accepted embedded block
- * (`mermaid id {` or `mermaid id["Title"] {`) at line start in the body after
- * frontmatter is stripped. The mermaid parser stays the syntax authority — this
- * helper only feeds read-only gating, so a miss never changes rendering.
+ * (`mermaid id {` or `mermaid id["Title"] {`) at the start of a statement in
+ * the body after frontmatter is stripped. Statement starts are line starts and
+ * positions after a `;` separator (mermaid accepts `A --> B; mermaid seq {`);
+ * text inside double-quoted labels and `%%` comments is ignored because a
+ * multiline quoted label can carry a line beginning with `mermaid ... {`
+ * without being an embedded block. The mermaid parser stays the syntax
+ * authority — this helper only feeds read-only gating, so a miss never changes
+ * rendering.
  */
-const EMBEDDED_BLOCK_RE = /^\s*mermaid\s+[^\s{[]+(?:\s*\[[^\n\]]*\])?\s*\{/m;
+const EMBEDDED_STATEMENT_RE = /^mermaid\s+[^\s{[]+(?:\s*\[[^\n\]]*\])?\s*\{/;
 
 export function bodyHasEmbeddedDiagram(content: string): boolean {
   const body = parseFrontmatter(content).body;
-  return EMBEDDED_BLOCK_RE.test(body);
+  let inQuote = false;
+  for (const line of body.split('\n')) {
+    let atStatementStart = !inQuote;
+    let i = 0;
+    while (i < line.length) {
+      const ch = line[i];
+      if (inQuote) {
+        if (ch === '\\') { i += 2; continue; }
+        if (ch === '"') { inQuote = false; }
+        i++;
+        continue;
+      }
+      if (ch === '"') {
+        inQuote = true;
+        atStatementStart = false;
+        i++;
+        continue;
+      }
+      if (ch === '%' && line[i + 1] === '%') { break; } // comment to end of line
+      if (ch === ';') {
+        atStatementStart = true;
+        i++;
+        continue;
+      }
+      if (/\s/.test(ch)) { i++; continue; }
+      if (atStatementStart) {
+        if (EMBEDDED_STATEMENT_RE.test(line.slice(i))) { return true; }
+        atStatementStart = false;
+      }
+      i++;
+    }
+  }
+  return false;
 }
 
 /**

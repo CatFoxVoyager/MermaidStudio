@@ -2702,6 +2702,19 @@ describe('bodyHasEmbeddedDiagram (FEAT-04 embedded-block gate)', () => {
     expect(bodyHasEmbeddedDiagram(source)).toBe(true);
   });
 
+  it('detects a semicolon-separated embedded block on a shared line', () => {
+    expect(
+      bodyHasEmbeddedDiagram(
+        'flowchart TD\n  A --> B; mermaid seq {\n    sequenceDiagram\n      A->>B: hi\n  }',
+      ),
+    ).toBe(true);
+  });
+
+  it('ignores embedded-looking lines inside multiline quoted node labels', () => {
+    const source = 'flowchart TD\n  A["first line\nmermaid seq {\nlast line"] --> B';
+    expect(bodyHasEmbeddedDiagram(source)).toBe(false);
+  });
+
   it('returns false when the block text only sits inside frontmatter', () => {
     const source = `---
 title: Host
