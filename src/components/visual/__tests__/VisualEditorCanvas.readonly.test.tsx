@@ -35,7 +35,10 @@ vi.mock('react-i18next', async () => {
   // en.json copy — the button titles these tests query are production labels.
   const { CANONICAL_SHAPES } = await import('@/lib/mermaid/shapes');
   const enMod = await import('../../../i18n/locales/en.json');
-  const en = (enMod.default ?? enMod) as { visual: { shapes: Record<string, string> } };
+  const en = (enMod.default ?? enMod) as {
+    visual: { shapes: Record<string, string> };
+    preview: { readOnlyJsonYaml: string; readOnlyEmbedded: string; readOnlyBadge: string };
+  };
   const shapeLabels: Record<string, string> = Object.fromEntries(
     CANONICAL_SHAPES.map((s) => [`visual.shapes.${s.shortName}`, en.visual.shapes[s.shortName] ?? s.shortName]),
   );
@@ -50,6 +53,9 @@ vi.mock('react-i18next', async () => {
           'visual.deleteSelected': 'Delete',
           'visual.shapesTitle': 'SHAPES',
           'visual.shapeAddHint': 'Add {{shape}} (tap to add, drag to canvas)',
+          'preview.readOnlyJsonYaml': en.preview.readOnlyJsonYaml,
+          'preview.readOnlyEmbedded': en.preview.readOnlyEmbedded,
+          'preview.readOnlyBadge': en.preview.readOnlyBadge,
           ...shapeLabels,
         };
         return (map[key] ?? key).replace(/\{\{(\w+)\}\}/g, (_, k: string) => String(args?.[k] ?? `{{${k}}}`));
@@ -109,6 +115,19 @@ const IMG_METADATA_CONTENT =
 // cannot fully consume keeps the whole-document read-only behavior (T-39-01).
 const IMG_MALFORMED_METADATA_CONTENT =
   'flowchart TD\n  A[Start] --> B\n  B@{ img: "data:image/png;base64,AAA';
+
+// Phase 53 (FEAT-03/04) read-only fixtures: JSON/YAML families and embedded blocks.
+const JSON_CONTENT = 'json\n{\n  "id": "ord_1042",\n  "status": "shipped"\n}';
+const YAML_CONTENT = 'yaml\nservice: web-app\nreplicas: 3';
+const EMBEDDED_FLOWCHART_CONTENT =
+  'flowchart TD\n  A --> seq\n  mermaid seq["Request Flow"] {\n    sequenceDiagram\n      U->>A: ping\n  }';
+// JSON body carrying at-brace-looking text: the json-yaml family must win the
+// reason priority over the D6 metadata fence.
+const JSON_WITH_AT_BRACE = 'json\n{\n  "note": "@{ view: collapsed",\n  "count": 2\n}';
+const READONLY_JSON_YAML_COPY = 'Read-only — JSON/YAML diagrams cannot be edited visually';
+const READONLY_EMBEDDED_COPY =
+  'Read-only — diagrams with embedded blocks cannot be edited visually';
+const READONLY_METADATA_COPY = 'Read-only — v12 metadata syntax (@{...}) cannot be edited here';
 
 describe('bodyHasUnparsedAtDirective — D6 parse-completeness helper (via codeUtils)', () => {
   it('keeps the space-separated form fenced (invalid mermaid 12.1.0)', async () => {
@@ -425,6 +444,134 @@ describe('VisualEditorCanvas — D6 body-metadata read-only gate', () => {
     });
 
     expect(screen.queryByTestId('visual-editor-readonly')).not.toBeInTheDocument();
+    expect(container.querySelector('button[title="Select tool (V)"]')).toBeInTheDocument();
+  });
+});
+
+describe('VisualEditorCanvas — Phase 53 read-only reasons (FEAT-03/04)', () => {
+  beforeEach(() => {
+    if (!Element.prototype.setPointerCapture) {
+      Element.prototype.setPointerCapture = vi.fn();
+    }
+    if (!Element.prototype.releasePointerCapture) {
+      Element.prototype.releasePointerCapture = vi.fn();
+    }
+    if (!Element.prototype.hasPointerCapture) {
+      Element.prototype.hasPointerCapture = vi.fn(() => false);
+    }
+    vi.clearAllMocks();
+  });
+
+  it.each([
+    ['json', JSON_CONTENT],
+    ['yaml', YAML_CONTENT],
+  ] as const)(
+    '%s content opens read-only with reason json-yaml, localized banner, zero parse and zero onChange',
+    async (_label, content) => {
+      const { parseDiagram } = await import('@/lib/mermaid/codeUtils');
+      const onChange = vi.fn();
+      const { container } = render(
+        <VisualEditorCanvas content={content} theme="light" onChange={onChange} />,
+      );
+
+      await waitFor(() => {
+        expect(container.querySelector('svg')).toBeInTheDocument();
+      });
+
+      const banner = screen.getByTestId('visual-editor-readonly');
+      expect(banner).toHaveAttribute('data-readonly-reason', 'json-yaml');
+      expect(banner).toHaveTextContent(READONLY_JSON_YAML_COPY);
+      expect(banner.className).toContain('max-w-[calc(100%-1rem)]');
+      expect(banner.className).toContain('whitespace-normal');
+      expect(banner.className).toContain('break-words');
+
+      expect(vi.mocked(parseDiagram)).not.toHaveBeenCalled();
+      expect(onChange).not.toHaveBeenCalled();
+      expect(container.querySelector('button[title="Select tool (V)"]')).not.toBeInTheDocument();
+
+      // Zoom and pan controls stay available in read-only mode.
+      expect(screen.getByTitle('Zoom out')).toBeInTheDocument();
+      expect(screen.getByTitle('Zoom in')).toBeInTheDocument();
+
+      const canvasArea = container.querySelector('.preview-grid') as HTMLElement;
+      fireEvent.drop(canvasArea);
+      fireEvent.keyDown(window, { key: 'Delete' });
+      expect(onChange).not.toHaveBeenCalled();
+    }
+  );
+
+  it('embedded flowchart content opens read-only with reason embedded and localized banner', async () => {
+    const { parseDiagram } = await import('@/lib/mermaid/codeUtils');
+    const onChange = vi.fn();
+    const { container } = render(
+      <VisualEditorCanvas
+        content={EMBEDDED_FLOWCHART_CONTENT}
+        theme="light"
+        onChange={onChange}
+      />,
+    );
+
+    await waitFor(() => {
+      expect(container.querySelector('svg')).toBeInTheDocument();
+    });
+
+    const banner = screen.getByTestId('visual-editor-readonly');
+    expect(banner).toHaveAttribute('data-readonly-reason', 'embedded');
+    expect(banner).toHaveTextContent(READONLY_EMBEDDED_COPY);
+    expect(vi.mocked(parseDiagram)).not.toHaveBeenCalled();
+    expect(onChange).not.toHaveBeenCalled();
+    expect(screen.getByTitle('Zoom out')).toBeInTheDocument();
+    expect(screen.getByTitle('Zoom in')).toBeInTheDocument();
+  });
+
+  it('keeps json-yaml priority when JSON content contains at-brace text', async () => {
+    const { parseDiagram } = await import('@/lib/mermaid/codeUtils');
+    const { container } = render(
+      <VisualEditorCanvas content={JSON_WITH_AT_BRACE} theme="light" onChange={vi.fn()} />,
+    );
+
+    await waitFor(() => {
+      expect(container.querySelector('svg')).toBeInTheDocument();
+    });
+
+    const banner = screen.getByTestId('visual-editor-readonly');
+    expect(banner).toHaveAttribute('data-readonly-reason', 'json-yaml');
+    expect(banner).toHaveTextContent(READONLY_JSON_YAML_COPY);
+    expect(vi.mocked(parseDiagram)).not.toHaveBeenCalled();
+  });
+
+  it('keeps the metadata reason and existing English copy for D6 metadata content', async () => {
+    const { container } = render(
+      <VisualEditorCanvas
+        content={MALFORMED_METADATA_CONTENT}
+        theme="light"
+        onChange={vi.fn()}
+      />,
+    );
+
+    await waitFor(() => {
+      expect(container.querySelector('svg')).toBeInTheDocument();
+    });
+
+    const banner = screen.getByTestId('visual-editor-readonly');
+    expect(banner).toHaveAttribute('data-readonly-reason', 'metadata');
+    expect(banner).toHaveTextContent(READONLY_METADATA_COPY);
+    expect(screen.getByTitle('Zoom out')).toBeInTheDocument();
+    expect(screen.getByTitle('Zoom in')).toBeInTheDocument();
+  });
+
+  it('keeps a plain flowchart editable with no banner and no read-only reason', async () => {
+    const { parseDiagram } = await import('@/lib/mermaid/codeUtils');
+    const { container } = render(
+      <VisualEditorCanvas content={PLAIN_CONTENT} theme="light" onChange={vi.fn()} />,
+    );
+
+    await waitFor(() => {
+      expect(container.querySelector('svg')).toBeInTheDocument();
+    });
+
+    expect(screen.queryByTestId('visual-editor-readonly')).not.toBeInTheDocument();
+    expect(vi.mocked(parseDiagram)).toHaveBeenCalledWith(PLAIN_CONTENT);
     expect(container.querySelector('button[title="Select tool (V)"]')).toBeInTheDocument();
   });
 });

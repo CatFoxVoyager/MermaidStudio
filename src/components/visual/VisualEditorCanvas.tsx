@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, useCallback, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ZoomIn, ZoomOut, Maximize2, RefreshCw, AlertTriangle, Scan } from 'lucide-react';
 import { renderDiagram } from '@/lib/mermaid/core';
 import { postProcessDiagramSvg } from '@/utils/svgPostProcessing';
@@ -10,7 +11,7 @@ import {
   updateEdgeMetadata, updateEdgeId, assignOrUpdateEdgeId, upsertEdgeMetadataAtIndex, applyEdgeAnimatePreset,
   updateLinkStyle, removeLinkStyles,
   updateSubgraphView, updateSubgraphLabel, removeSubgraph, removeNodeStyles,
-  bodyHasUnparsedAtDirective, updateNodeIcon, updateNodeImg,
+  bodyHasUnparsedAtDirective, bodyHasEmbeddedDiagram, updateNodeIcon, updateNodeImg,
 } from '@/lib/mermaid/codeUtils';
 import type { ParsedDiagram, ParsedEdge, IconConfig, ImgConfig, EdgeMetadata, EdgeStyle } from '@/lib/mermaid/codeUtils';
 import { detectDiagramType } from '@/lib/mermaid/diagramType';
@@ -327,7 +328,10 @@ const EMPTY_PARSED: ParsedDiagram = {
   linkedDirectives: new Map(),
 };
 
+type ReadOnlyReason = 'json-yaml' | 'metadata' | 'embedded';
+
 export function VisualEditorCanvas({ content, diagramKey, theme, themeId, onChange }: Props) {
+  const { t } = useTranslation();
   const [svg, setSvg] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -399,7 +403,23 @@ export function VisualEditorCanvas({ content, diagramKey, theme, themeId, onChan
   // parser is never invoked on un-consumable content — any regeneration-style
   // edit would then corrupt the diagram. Well-formed directive content is
   // editable end-to-end.
-  const readOnly = useMemo(() => bodyHasUnparsedAtDirective(content), [content]);
+  // Priority order (53-05 FEAT-03/04): JSON/YAML family first (their bodies can
+  // contain arbitrary strings that look like at-braces), then the existing D6
+  // metadata fence, then embedded blocks (host-wide for any host).
+  const readOnlyReason = useMemo<ReadOnlyReason | null>(() => {
+    const diagramType = detectDiagramType(content);
+    if (diagramType === 'json' || diagramType === 'yaml') {return 'json-yaml';}
+    if (bodyHasUnparsedAtDirective(content)) {return 'metadata';}
+    if (bodyHasEmbeddedDiagram(content)) {return 'embedded';}
+    return null;
+  }, [content]);
+  const readOnly = readOnlyReason !== null;
+  const readOnlyBannerText =
+    readOnlyReason === 'json-yaml'
+      ? t('preview.readOnlyJsonYaml')
+      : readOnlyReason === 'embedded'
+        ? t('preview.readOnlyEmbedded')
+        : 'Read-only — v12 metadata syntax (@{...}) cannot be edited here';
   const isFlowchart = useMemo(() => detectDiagramType(content) === 'flowchart', [content]);
 
   // Parse once per content change (previously re-parsed on every render, i.e.
@@ -1305,10 +1325,11 @@ export function VisualEditorCanvas({ content, diagramKey, theme, themeId, onChan
           {readOnly && (
             <div
               data-testid="visual-editor-readonly"
+              data-readonly-reason={readOnlyReason}
               aria-live="polite"
-              className="absolute top-2 left-2 z-10 px-2 py-1 rounded-lg border text-[11px] font-medium"
+              className="absolute top-2 left-2 z-10 px-2 py-1 rounded-lg border text-[11px] font-medium max-w-[calc(100%-1rem)] whitespace-normal break-words"
               style={{ background: 'var(--surface-floating)', borderColor: 'var(--border-subtle)', color: 'var(--text-secondary)' }}>
-              {'Read-only — v12 metadata syntax (@{...}) cannot be edited here'}
+              {readOnlyBannerText}
             </div>
           )}
 
