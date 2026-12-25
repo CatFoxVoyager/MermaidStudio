@@ -847,6 +847,69 @@ export async function renderDiagramAscii(content: string): Promise<AsciiRenderRe
   }
 }
 
+export interface AstRange {
+  start: number;
+  end: number;
+}
+
+interface AstNodeLike {
+  id?: unknown;
+  range?: { start?: unknown; end?: unknown };
+  children?: unknown;
+}
+
+/**
+ * Build the AST id -> original-source UTF-16 range map from `mermaid.prepare`
+ * (FEAT-02). Returns null on validation failure, prepare rejection, a missing
+ * AST or an empty map; callers fall back silently and never surface UI.
+ *
+ * Ranges always come from the ORIGINAL content string, never normalized render
+ * content: `normalizeRenderInput` rewrites/trims frontmatter lines and would
+ * shift every offset. The walk is iterative so adversarial AST depth cannot
+ * overflow the stack, and it accepts only string ids with finite in-bounds
+ * half-open ranges (first occurrence wins on duplicate ids).
+ */
+export async function prepareAstMap(content: string): Promise<Map<string, AstRange> | null> {
+  if (content.trim().length === 0) return null;
+  if (!validateDiagramContent(content).valid) return null;
+  try {
+    const prepared = await mermaid.prepare(content);
+    const ast: AstNodeLike | undefined = prepared.parse?.ast;
+    if (!ast) return null;
+    const map = new Map<string, AstRange>();
+    const stack: AstNodeLike[] = [ast];
+    while (stack.length > 0) {
+      const node = stack.pop() as AstNodeLike;
+      const { id, range } = node;
+      if (
+        typeof id === 'string' &&
+        id.length > 0 &&
+        range !== undefined &&
+        typeof range.start === 'number' &&
+        typeof range.end === 'number' &&
+        Number.isFinite(range.start) &&
+        Number.isFinite(range.end) &&
+        range.start >= 0 &&
+        range.end >= range.start &&
+        range.end <= content.length &&
+        !map.has(id)
+      ) {
+        map.set(id, { start: range.start, end: range.end });
+      }
+      if (Array.isArray(node.children)) {
+        for (const child of node.children) {
+          if (child !== null && typeof child === 'object') {
+            stack.push(child as AstNodeLike);
+          }
+        }
+      }
+    }
+    return map.size > 0 ? map : null;
+  } catch {
+    return null;
+  }
+}
+
 // detectDiagramType moved to ./diagramType (29-02, PERF-01): the pure
 // parser must stay importable without the mermaid runtime. Re-exported
 // here so lazy-path consumers (PreviewPanel, DiagramColorsPanel) keep
