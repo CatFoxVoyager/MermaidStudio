@@ -2,7 +2,7 @@
  * Tests for Mermaid core with SVG sanitization and input validation
  */
 
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, beforeAll } from 'vitest';
 import { readFileSync } from 'fs';
 import { resolve } from 'path';
 import {
@@ -1647,6 +1647,170 @@ describe('data-ast emission from doInit (53-02 FEAT-02)', { timeout: 30000 }, ()
     expect(astValues.length).toBeGreaterThan(0);
     expect(astValues).toContain('n:A');
     expect(astValues).toContain('e:A>B');
+  });
+});
+
+describe('embedded diagrams (53-05 FEAT-04)', { timeout: 30000 }, () => {
+  const EMBEDDED_SEQUENCE_HOST = `flowchart TD
+  req[User Request] --> seq
+  mermaid seq["Request Flow"] {
+    sequenceDiagram
+      participant U as User
+      participant A as API
+      U->>A: GET /orders
+      A-->>U: 200 OK
+  }
+  seq --> done[Response Sent]`;
+
+  const EMBEDDED_PIE_STATE_HOST = `stateDiagram-v2
+  [*] --> Idle
+  Idle --> chart
+  mermaid chart["Traffic Share"] {
+    pie title Traffic
+      "Web" : 60
+      "API" : 30
+      "Cache" : 10
+  }
+  chart --> [*]`;
+
+  const EMBEDDED_DEPTH_2 = `flowchart TD
+  mermaid outer["Outer Layer"] {
+    flowchart LR
+      start[Start] --> inner
+      mermaid inner["Inner Layer"] {
+        flowchart TD
+          X[Alpha] --> Y[Beta]
+      }
+  }`;
+
+  const EMBEDDED_DEPTH_5 = `flowchart TD
+  mermaid b1["Level 1"] {
+    flowchart TD
+    mermaid b2["Level 2"] {
+      flowchart TD
+      mermaid b3["Level 3"] {
+        flowchart TD
+        mermaid b4["Level 4"] {
+          flowchart TD
+          mermaid b5["Level 5"] {
+            flowchart TD
+              A --> B
+          }
+        }
+      }
+    }
+  }`;
+
+  const EMBEDDED_SECTION_CONFIG = `flowchart TD
+  A --> seq
+  mermaid seq["Request Flow"] {
+    ---
+    config:
+      sequence:
+        mirrorActors: false
+    ---
+    sequenceDiagram
+      participant U as User
+      participant A as API
+      U->>A: GET /orders
+      A-->>U: 200 OK
+  }`;
+
+  const EMBEDDED_NON_SECTION_CONFIG = `flowchart TD
+  A --> seq
+  mermaid seq["Request Flow"] {
+    ---
+    config:
+      theme: dark
+    ---
+    sequenceDiagram
+      U->>A: ping
+  }`;
+
+  const nestedSvgCount = (svg: string) => (svg.match(/<svg[\s>]/g) ?? []).length;
+
+  beforeAll(() => {
+    initMermaid('light', 'base', null);
+  });
+
+  it('renders a flowchart host with an embedded sequence and keeps nested svg plus data-ast after sanitization', async () => {
+    const { svg, error } = await renderDiagram(EMBEDDED_SEQUENCE_HOST, 'embedded_flowchart');
+    try {
+      expect(error).toBeNull();
+      expect(svg).not.toBe('');
+      expect(nestedSvgCount(svg)).toBeGreaterThanOrEqual(2);
+      expect(svg).toContain('data-ast="n:seq"');
+    } finally {
+      document.getElementById('embedded_flowchart')?.remove();
+      document.getElementById('dembedded_flowchart')?.remove();
+    }
+  });
+
+  it('includes the embedded diagram content in renderDiagramAscii output', async () => {
+    const result = await renderDiagramAscii(EMBEDDED_SEQUENCE_HOST);
+    expect(result.error).toBeNull();
+    expect(result.text.length).toBeGreaterThan(0);
+    expect(result.text).toContain('User');
+    expect(result.text).toContain('API');
+  });
+
+  it('renders a state host with an embedded pie block', async () => {
+    const { svg, error } = await renderDiagram(EMBEDDED_PIE_STATE_HOST, 'embedded_state');
+    try {
+      expect(error).toBeNull();
+      expect(svg).not.toBe('');
+      expect(nestedSvgCount(svg)).toBeGreaterThanOrEqual(2);
+      expect(svg).toMatch(/data-ast="n:chart(?:@\d+)?"/);
+    } finally {
+      document.getElementById('embedded_state')?.remove();
+      document.getElementById('dembedded_state')?.remove();
+    }
+  });
+
+  it('renders a depth-2 embedded host', async () => {
+    const { svg, error } = await renderDiagram(EMBEDDED_DEPTH_2, 'embedded_depth_2');
+    try {
+      expect(error).toBeNull();
+      expect(svg).not.toBe('');
+      expect(nestedSvgCount(svg)).toBeGreaterThanOrEqual(3);
+    } finally {
+      document.getElementById('embedded_depth_2')?.remove();
+      document.getElementById('dembedded_depth_2')?.remove();
+    }
+  });
+
+  it('rejects a depth-5 nested fixture with nested more than 4 deep and a line suffix', async () => {
+    const { svg, error } = await renderDiagram(EMBEDDED_DEPTH_5, 'embedded_depth_5');
+    expect(svg).toBe('');
+    expect(error).not.toBeNull();
+    expect(error).toContain('nested more than 4 deep');
+    expect(error).toMatch(/\(line \d+\)/);
+    expect(error).not.toMatch(/column/i);
+  });
+
+  it('renders a block carrying its own section config', async () => {
+    const { svg, error } = await renderDiagram(EMBEDDED_SECTION_CONFIG, 'embedded_section_config');
+    try {
+      expect(error).toBeNull();
+      expect(svg).toContain('data-ast="n:seq"');
+    } finally {
+      document.getElementById('embedded_section_config')?.remove();
+      document.getElementById('dembedded_section_config')?.remove();
+    }
+  });
+
+  it('renders a block carrying a non-section key without failing', async () => {
+    const { svg, error } = await renderDiagram(
+      EMBEDDED_NON_SECTION_CONFIG,
+      'embedded_non_section_config'
+    );
+    try {
+      expect(error).toBeNull();
+      expect(svg).toContain('data-ast="n:seq"');
+    } finally {
+      document.getElementById('embedded_non_section_config')?.remove();
+      document.getElementById('dembedded_non_section_config')?.remove();
+    }
   });
 });
 

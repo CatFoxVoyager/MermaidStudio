@@ -156,6 +156,28 @@ describe('templates', () => {
     });
   });
 
+  describe('Phase 53 embedded templates (FEAT-04)', () => {
+    it('includes flowchart-embedded and state-embedded with UI-SPEC metadata', () => {
+      const flowchart = TEMPLATES.find(t => t.id === 'flowchart-embedded');
+      expect(flowchart).toBeDefined();
+      expect(flowchart?.title).toBe('Flowchart with Embedded Diagram');
+      expect(flowchart?.description).toBe('A flowchart hosting an embedded sequence diagram');
+      expect(flowchart?.category).toBe('Flowchart');
+      expect(flowchart?.complexity).toBe('advanced');
+      expect(flowchart?.type).toBe('flowchart');
+      expect(detectDiagramType(flowchart!.content)).toBe('flowchart');
+
+      const state = TEMPLATES.find(t => t.id === 'state-embedded');
+      expect(state).toBeDefined();
+      expect(state?.title).toBe('State Diagram with Embedded Chart');
+      expect(state?.description).toBe('A state diagram hosting an embedded pie chart');
+      expect(state?.category).toBe('State Diagram');
+      expect(state?.complexity).toBe('advanced');
+      expect(state?.type).toBe('stateDiagram');
+      expect(detectDiagramType(state!.content)).toBe('stateDiagram');
+    });
+  });
+
   describe('usecase template (D4)', () => {
     it('exists exactly once and starts with the v12 trigger keyword', () => {
       const usecaseTemplates = TEMPLATES.filter(t => t.type === 'usecaseDiagram');

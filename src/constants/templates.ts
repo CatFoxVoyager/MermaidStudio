@@ -1108,6 +1108,50 @@ routes:
   - path: /api/orders
     method: POST`,
   },
+  {
+    id: 'flowchart-embedded',
+    title: 'Flowchart with Embedded Diagram',
+    description: 'A flowchart hosting an embedded sequence diagram',
+    category: 'Flowchart',
+    complexity: 'advanced',
+    type: 'flowchart',
+    content: `---
+config:
+  theme: 'redux-color'
+---
+flowchart TD
+  req[User Request] --> seq
+  mermaid seq["Request Flow"] {
+    sequenceDiagram
+      participant U as User
+      participant A as API
+      U->>A: GET /orders
+      A-->>U: 200 OK
+  }
+  seq --> done[Response Sent]`,
+  },
+  {
+    id: 'state-embedded',
+    title: 'State Diagram with Embedded Chart',
+    description: 'A state diagram hosting an embedded pie chart',
+    category: 'State Diagram',
+    complexity: 'advanced',
+    type: 'stateDiagram',
+    content: `---
+config:
+  theme: 'redux-color'
+---
+stateDiagram-v2
+  [*] --> Idle
+  Idle --> chart
+  mermaid chart["Traffic Share"] {
+    pie title Traffic
+      "Web" : 60
+      "API" : 30
+      "Cache" : 10
+  }
+  chart --> [*]`,
+  },
 ];
 
 export const CATEGORIES = [...new Set(TEMPLATES.map(t => t.category))];
