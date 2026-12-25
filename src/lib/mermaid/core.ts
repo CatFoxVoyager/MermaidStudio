@@ -742,6 +742,106 @@ export async function renderDiagram(
   }
 }
 
+export interface AsciiRenderResult {
+  text: string;
+  warnings: Array<{ code?: string; message?: string }>;
+  error: string | null;
+}
+
+// App DiagramType names that differ from the Mermaid engine id
+// (FEAT-01, 53-02). Any other non-unknown member is passed through as-is.
+const ENGINE_DIAGRAM_TYPE: Partial<Record<DiagramType, string>> = {
+  erDiagram: 'er',
+  requirementDiagram: 'requirement',
+  xyChart: 'xychart',
+  packetDiagram: 'packet',
+  architectureDiagram: 'architecture',
+  usecaseDiagram: 'usecase',
+  blockDiagram: 'block',
+};
+
+let asciiExportCounter = 0;
+
+/**
+ * Synchronous ASCII support check used by ExportModal to decide whether the
+ * ASCII action rows are rendered (FEAT-01).
+ */
+export function supportsAsciiFormat(diagramType: DiagramType): boolean {
+  if (diagramType === 'unknown') return false;
+  return mermaid.supportsFormat(ENGINE_DIAGRAM_TYPE[diagramType] ?? diagramType, 'ascii');
+}
+
+/**
+ * Render diagram content as plain text through the same validated, normalized
+ * and initialized funnel as renderDiagram (FEAT-01). ASCII is produced only by
+ * the engine's `format: 'ascii'` text renderer; the app never draws boxes.
+ */
+export async function renderDiagramAscii(content: string): Promise<AsciiRenderResult> {
+  const validation = validateDiagramContent(content);
+  if (!validation.valid) {
+    return { text: '', warnings: [], error: validation.error ?? 'Invalid content' };
+  }
+
+  const trimmed = content.trimStart();
+  const diagramType = detectDiagramType(content);
+  const { cleanContent, handDrawn, handDrawnSeed, themeOverride } = normalizeRenderInput(trimmed, {
+    isDark: currentTheme === 'dark',
+    diagramType,
+    allowLegacyLookOverride: true,
+    lookDark: currentTheme === 'dark',
+  });
+  const requiredMaxTextSize = Math.max(LIMITS.MAX_DIAGRAM_SIZE, trimmed.length + 1024);
+  // Same plugin-before-initialize ordering as renderDiagram: a failed
+  // registration must not lose the text render.
+  let pluginsAvailable = false;
+  try {
+    await ensureMermaidPlugins(mermaid);
+    pluginsAvailable = true;
+  } catch (error) {
+    log.error(
+      '[Mermaid Core] Optional plugin registration failed; rendering ASCII without plugins',
+      error instanceof Error ? error : undefined
+    );
+  }
+  doInit(
+    currentTheme,
+    false,
+    currentMermaidTheme,
+    diagramType,
+    requiredMaxTextSize,
+    pluginsAvailable && !pluginConfigApplied,
+    handDrawn,
+    handDrawnSeed,
+    themeOverride
+  );
+  if (pluginsAvailable) pluginConfigApplied = true;
+
+  const safeId = `export_ascii_${Date.now()}_${++asciiExportCounter}`;
+  try {
+    const result = await mermaid.render(safeId, cleanContent, { format: 'ascii' });
+    return {
+      text: result.text ?? '',
+      warnings: (result.warnings ?? []).map(w => ({ code: w.code, message: w.message })),
+      error: null,
+    };
+  } catch (e) {
+    if (typeof document !== 'undefined') {
+      const el = document.getElementById(safeId);
+      if (el) el.remove();
+      const container = document.getElementById(`d${safeId}`);
+      if (container) container.remove();
+    }
+    // v13 MermaidError carries a concise single-line shortMessage.
+    const conciseError =
+      e instanceof Error
+        ? 'shortMessage' in e && typeof e.shortMessage === 'string'
+          ? e.shortMessage
+          : e.message
+        : String(e);
+    return { text: '', warnings: [], error: conciseError };
+  }
+}
+
 // detectDiagramType moved to ./diagramType (29-02, PERF-01): the pure
 // parser must stay importable without the mermaid runtime. Re-exported
 // here so lazy-path consumers (PreviewPanel, DiagramColorsPanel) keep

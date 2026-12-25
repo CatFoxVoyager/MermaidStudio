@@ -5,7 +5,15 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { readFileSync } from 'fs';
 import { resolve } from 'path';
-import { renderDiagram, initMermaid, detectDiagramType, setDiagramTheme } from '../core';
+import {
+  renderDiagram,
+  renderDiagramAscii,
+  supportsAsciiFormat,
+  initMermaid,
+  detectDiagramType,
+  setDiagramTheme,
+} from '../core';
+import type { DiagramType } from '@/types';
 import mermaid from 'mermaid';
 import type { RenderResult } from 'mermaid';
 import DOMPurify from 'dompurify';
@@ -1477,6 +1485,148 @@ describe('v13 label behavior under strict + imageLabels false (52-03)', { timeou
     } finally {
       document.getElementById(id)?.remove();
       document.getElementById(`d${id}`)?.remove();
+    }
+  });
+});
+
+describe('renderDiagramAscii and supportsAsciiFormat (53-02 FEAT-01)', { timeout: 30000 }, () => {
+  const ASCII_CHARSET_FIXTURE = `---
+config:
+  ascii:
+    charset: ascii
+---
+flowchart TD
+  A[Alpha] --> B[Beta]`;
+
+  const GRID_JSON_FIXTURE = `---
+config:
+  layout: grid
+---
+json
+{
+  "name": "api",
+  "nested": {
+    "port": 8080
+  }
+}`;
+
+  it('rejects invalid content before rendering', async () => {
+    const result = await renderDiagramAscii(
+      'flowchart TD\n  A --> B\n  C --> D<script>alert("xss")</script>'
+    );
+    expect(result.text).toBe('');
+    expect(result.warnings).toEqual([]);
+    expect(result.error).not.toBeNull();
+    expect(result.error).toContain('malicious');
+  });
+
+  it('renders a flowchart with its node labels in text', async () => {
+    const result = await renderDiagramAscii('flowchart TD\n  A[Alpha] --> B{Beta}');
+    expect(result.error).toBeNull();
+    expect(Array.isArray(result.warnings)).toBe(true);
+    expect(result.text.length).toBeGreaterThan(0);
+    expect(result.text).toContain('Alpha');
+    expect(result.text).toContain('Beta');
+  });
+
+  it('renders json and yaml content as non-empty text', async () => {
+    const json = await renderDiagramAscii('json\n{\n  "name": "api",\n  "port": 8080\n}');
+    expect(json.error).toBeNull();
+    expect(json.text).toContain('name');
+    expect(json.text).toContain('api');
+
+    const yaml = await renderDiagramAscii('yaml\nservice: api\nport: 8080');
+    expect(yaml.error).toBeNull();
+    expect(yaml.text).toContain('service');
+    expect(yaml.text).toContain('api');
+  });
+
+  it('honors authored frontmatter ascii.charset ascii and emits only ASCII glyphs', async () => {
+    const result = await renderDiagramAscii(ASCII_CHARSET_FIXTURE);
+    expect(result.error).toBeNull();
+    expect(result.text).toContain('Alpha');
+    expect(result.text).toContain('+');
+    expect(result.text).toContain('-');
+    expect(Array.from(result.text).every(ch => ch.charCodeAt(0) < 0x80)).toBe(true);
+  });
+
+  it('returns text plus an ASCII_DROPPED warning for a JSON grid layout', async () => {
+    const result = await renderDiagramAscii(GRID_JSON_FIXTURE);
+    expect(result.error).toBeNull();
+    expect(result.text.length).toBeGreaterThan(0);
+    expect(result.text).toContain('api');
+    expect(result.warnings.some(w => w.code === 'ASCII_DROPPED')).toBe(true);
+    expect(
+      result.warnings.every(
+        w => typeof w.code === 'string' && typeof w.message === 'string'
+      )
+    ).toBe(true);
+  });
+
+  it('returns a non-null error for unknown content', async () => {
+    const result = await renderDiagramAscii('not a diagram at all');
+    expect(result.text).toBe('');
+    expect(result.error).not.toBeNull();
+  });
+
+  it('reports ascii support for every non-unknown DiagramType and false for unknown', async () => {
+    // Registration of the optional plugins must have happened before the
+    // synchronous matrix runs (as it does after the first render in the app).
+    await renderDiagramAscii('flowchart TD\n  A --> B');
+    const allTypes: DiagramType[] = [
+      'flowchart',
+      'sequence',
+      'classDiagram',
+      'stateDiagram',
+      'erDiagram',
+      'gantt',
+      'pie',
+      'mindmap',
+      'gitGraph',
+      'journey',
+      'quadrantChart',
+      'requirementDiagram',
+      'timeline',
+      'sankey',
+      'xyChart',
+      'packetDiagram',
+      'kanban',
+      'architectureDiagram',
+      'usecaseDiagram',
+      'zenuml',
+      'blockDiagram',
+      'c4',
+      'ishikawa',
+      'radar',
+      'treemap',
+      'eventmodeling',
+      'venn',
+      'treeView',
+      'wardley',
+      'cynefin',
+      'railroad',
+      'swimlane',
+      'agentflow',
+      'json',
+      'yaml',
+    ];
+    expect(allTypes).toHaveLength(35);
+    for (const type of allTypes) {
+      expect(supportsAsciiFormat(type), `expected ascii support for ${type}`).toBe(true);
+    }
+    expect(supportsAsciiFormat('unknown')).toBe(false);
+    for (const legacy of [
+      'json',
+      'yaml',
+      'erDiagram',
+      'requirementDiagram',
+      'xyChart',
+      'packetDiagram',
+      'architectureDiagram',
+      'usecaseDiagram',
+      'blockDiagram',
+    ] as DiagramType[]) {
+      expect(supportsAsciiFormat(legacy), `expected ascii support for ${legacy}`).toBe(true);
     }
   });
 });
