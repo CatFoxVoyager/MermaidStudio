@@ -2748,6 +2748,76 @@ export function applyStyleToContent(
     }
   }
 
+  // 4c. Grid layout sub-options (FEAT-05): authored-only config.grid.*
+  // Separate from the layout branch above so ELK-capable grid families also
+  // persist sub-options while unknown authored grid keys are preserved.
+  if (supportsGridLayout(diagramType)) {
+    const existingGrid =
+      newConfig.grid && typeof newConfig.grid === 'object'
+        ? (newConfig.grid as Record<string, unknown>)
+        : {};
+    const gridCfg: Record<string, unknown> = { ...existingGrid };
+    let hasGridChanges = false;
+
+    const syncGridNumber = (
+      optKey: keyof DiagramStyleOptions,
+      cfgKey: string,
+      opts: { min: number; integer?: boolean; omitZero?: boolean }
+    ) => {
+      const val = styleOptions[optKey];
+      if (
+        typeof val === 'number' &&
+        Number.isFinite(val) &&
+        val >= opts.min &&
+        (!opts.integer || Number.isInteger(val))
+      ) {
+        if (opts.omitZero && val === 0) {
+          if (cfgKey in gridCfg) {
+            delete gridCfg[cfgKey];
+            hasGridChanges = true;
+          }
+        } else if (gridCfg[cfgKey] !== val) {
+          gridCfg[cfgKey] = val;
+          hasGridChanges = true;
+        }
+      } else if (optKey in styleOptions && val === undefined && cfgKey in gridCfg) {
+        delete gridCfg[cfgKey];
+        hasGridChanges = true;
+      }
+    };
+
+    const syncGridEnum = (
+      optKey: keyof DiagramStyleOptions,
+      cfgKey: string,
+      allowed: ReadonlySet<string>
+    ) => {
+      const val = styleOptions[optKey];
+      if (typeof val === 'string' && allowed.has(val) && gridCfg[cfgKey] !== val) {
+        gridCfg[cfgKey] = val;
+        hasGridChanges = true;
+      } else if (optKey in styleOptions && val === undefined && cfgKey in gridCfg) {
+        delete gridCfg[cfgKey];
+        hasGridChanges = true;
+      }
+    };
+
+    syncGridNumber('gridColumns', 'columns', { min: 0, integer: true, omitZero: true });
+    syncGridNumber('gridRowGap', 'rowGap', { min: 0 });
+    syncGridNumber('gridColumnGap', 'columnGap', { min: 0 });
+    syncGridNumber('gridCellGap', 'cellGap', { min: 0 });
+    syncGridEnum('gridHorizontalAlign', 'horizontalAlign', new Set(['left', 'center', 'right']));
+    syncGridEnum('gridVerticalAlign', 'verticalAlign', new Set(['top', 'center', 'bottom']));
+
+    if (hasGridChanges) {
+      if (Object.keys(gridCfg).length === 0) {
+        delete newConfig.grid;
+      } else {
+        newConfig.grid = gridCfg;
+      }
+      hasChanges = true;
+    }
+  }
+
   // Only proceed if there are changes
   const themeVars = newConfig.themeVariables;
   const hasThemeVars = themeVars && Object.keys(themeVars).length > 0;
@@ -2774,6 +2844,7 @@ export function applyStyleToContent(
     !newConfig.gitGraph &&
     !newConfig.kanban &&
     !newConfig.treemap &&
+    !newConfig.grid &&
     !newConfig.elk &&
     !newConfig.layout &&
     !newConfig.theme &&
@@ -3144,6 +3215,35 @@ export function extractStyleOptionsFromContent(
         const diagramPadding = parseFiniteNumber(tm.diagramPadding);
         if (diagramPadding !== undefined && diagramPadding >= 0) {
           options.diagramPadding = diagramPadding;
+        }
+      }
+
+      // Extract grid layout sub-options (FEAT-05)
+      if (config.grid && typeof config.grid === 'object') {
+        const grid = config.grid as Record<string, any>;
+        const columns = parseFiniteNumber(grid.columns);
+        if (columns !== undefined && Number.isInteger(columns) && columns > 0) {
+          options.gridColumns = columns;
+        }
+        const rowGap = parseFiniteNumber(grid.rowGap);
+        if (rowGap !== undefined && rowGap >= 0) options.gridRowGap = rowGap;
+        const columnGap = parseFiniteNumber(grid.columnGap);
+        if (columnGap !== undefined && columnGap >= 0) options.gridColumnGap = columnGap;
+        const cellGap = parseFiniteNumber(grid.cellGap);
+        if (cellGap !== undefined && cellGap >= 0) options.gridCellGap = cellGap;
+        if (
+          grid.horizontalAlign === 'left' ||
+          grid.horizontalAlign === 'center' ||
+          grid.horizontalAlign === 'right'
+        ) {
+          options.gridHorizontalAlign = grid.horizontalAlign;
+        }
+        if (
+          grid.verticalAlign === 'top' ||
+          grid.verticalAlign === 'center' ||
+          grid.verticalAlign === 'bottom'
+        ) {
+          options.gridVerticalAlign = grid.verticalAlign;
         }
       }
 

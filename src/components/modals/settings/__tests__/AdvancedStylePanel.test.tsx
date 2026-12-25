@@ -55,6 +55,20 @@ vi.mock('react-i18next', () => ({
         'advancedStyle.stepNumbers': 'Show step numbers',
         'advancedStyle.themeCSS': 'Custom CSS',
         'advancedStyle.themeCSSPlaceholder': ':root { --mermaid-primaryColor: #2563eb; }\n.node rect { rx: 8px; }',
+        // Phase 53 53-06 grid options block.
+        'advancedStyle.gridOptions': 'Grid options',
+        'advancedStyle.gridColumns': 'Columns',
+        'advancedStyle.gridColumnsAuto': 'Auto',
+        'advancedStyle.gridRowGap': 'Row gap',
+        'advancedStyle.gridColumnGap': 'Column gap',
+        'advancedStyle.gridCellGap': 'Cell gap',
+        'advancedStyle.gridHorizontalAlign': 'Horizontal alignment',
+        'advancedStyle.gridVerticalAlign': 'Vertical alignment',
+        'advancedStyle.gridAlignLeft': 'Left',
+        'advancedStyle.gridAlignCenter': 'Center',
+        'advancedStyle.gridAlignRight': 'Right',
+        'advancedStyle.gridAlignTop': 'Top',
+        'advancedStyle.gridAlignBottom': 'Bottom',
       };
       return map[key] ?? (typeof fallbackOrOpts === 'string' ? fallbackOrOpts : key);
     },
@@ -526,6 +540,91 @@ describe('AdvancedStylePanel Phase 45 LAY-01/02/03 layout controls', () => {
     expect(
       screen.getByRole('button', { name: 'advancedStyle.layoutTree' }).getAttribute('aria-pressed')
     ).toBe('true');
+  });
+});
+
+describe('AdvancedStylePanel Phase 53 53-06 grid layout sub-options (FEAT-05)', () => {
+  const GRID_FLOW = "---\nconfig:\n  layout: 'grid'\n---\nflowchart TD\n  A-->B";
+
+  it('hides the grid options block for dagre and shows it when layoutEngine is grid', () => {
+    const first = renderPanel(FLOWCHART_CONTENT);
+    expect(screen.queryByText('Grid options')).toBeNull();
+    expect(screen.queryByLabelText('Columns')).toBeNull();
+    first.unmount();
+
+    renderPanel(GRID_FLOW);
+    expect(screen.getByText('Grid options')).toBeTruthy();
+    expect(screen.getByLabelText('Columns')).toBeTruthy();
+  });
+
+  it('renders the six controls with labels and placeholders and Center active when unset', () => {
+    renderPanel(GRID_FLOW);
+    expect((screen.getByLabelText('Columns') as HTMLInputElement).placeholder).toBe('Auto');
+    expect((screen.getByLabelText('Row gap') as HTMLInputElement).placeholder).toBe('50');
+    expect((screen.getByLabelText('Column gap') as HTMLInputElement).placeholder).toBe('50');
+    expect((screen.getByLabelText('Cell gap') as HTMLInputElement).placeholder).toBe('20');
+    expect(screen.getByText('Horizontal alignment')).toBeTruthy();
+    expect(screen.getByText('Vertical alignment')).toBeTruthy();
+    const centers = screen.getAllByRole('button', { name: 'Center' });
+    expect(centers).toHaveLength(2);
+    centers.forEach(btn => expect(btn.getAttribute('aria-pressed')).toBe('true'));
+  });
+
+  it('writes columns and gaps through applyStyleToContent', () => {
+    const { onContentChange } = renderPanel(GRID_FLOW);
+    fireEvent.change(screen.getByLabelText('Columns'), { target: { value: '3' } });
+    fireEvent.change(screen.getByLabelText('Row gap'), { target: { value: '40' } });
+    fireEvent.change(screen.getByLabelText('Column gap'), { target: { value: '30' } });
+    fireEvent.change(screen.getByLabelText('Cell gap'), { target: { value: '10' } });
+    const content = lastAppliedContent(onContentChange);
+    expect(content).toContain('columns: 3');
+    expect(content).toContain('rowGap: 40');
+    expect(content).toContain('columnGap: 30');
+    expect(content).toContain('cellGap: 10');
+  });
+
+  it('clearing a gap deletes its key', () => {
+    const source =
+      "---\nconfig:\n  layout: 'grid'\n  grid:\n    rowGap: 40\n---\nflowchart TD\n  A-->B";
+    const { onContentChange } = renderPanel(source);
+    const rowGap = screen.getByLabelText('Row gap') as HTMLInputElement;
+    expect(rowGap.value).toBe('40');
+    fireEvent.change(rowGap, { target: { value: '' } });
+    expect(lastAppliedContent(onContentChange)).not.toContain('rowGap');
+    expect((screen.getByLabelText('Row gap') as HTMLInputElement).value).toBe('');
+  });
+
+  it('entering 0 for columns clears the value (Auto)', () => {
+    const source =
+      "---\nconfig:\n  layout: 'grid'\n  grid:\n    columns: 3\n---\nflowchart TD\n  A-->B";
+    const { onContentChange } = renderPanel(source);
+    const columns = screen.getByLabelText('Columns') as HTMLInputElement;
+    expect(columns.value).toBe('3');
+    fireEvent.change(columns, { target: { value: '0' } });
+    expect(lastAppliedContent(onContentChange)).not.toContain('columns:');
+    expect((screen.getByLabelText('Columns') as HTMLInputElement).value).toBe('');
+  });
+
+  it('ignores negative and non-integer grid input on commit', () => {
+    const { onContentChange } = renderPanel(GRID_FLOW);
+    fireEvent.change(screen.getByLabelText('Row gap'), { target: { value: '-5' } });
+    fireEvent.change(screen.getByLabelText('Columns'), { target: { value: '2.5' } });
+    expect(onContentChange).not.toHaveBeenCalled();
+  });
+
+  it('clicking Right or Bottom writes the alignment with Center active when unset', () => {
+    const { onContentChange } = renderPanel(GRID_FLOW);
+    const centers = screen.getAllByRole('button', { name: 'Center' });
+    expect(centers).toHaveLength(2);
+    centers.forEach(btn => expect(btn.getAttribute('aria-pressed')).toBe('true'));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Right' }));
+    expect(lastAppliedContent(onContentChange)).toContain("horizontalAlign: 'right'");
+    expect(screen.getByRole('button', { name: 'Right' }).getAttribute('aria-pressed')).toBe('true');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Bottom' }));
+    expect(lastAppliedContent(onContentChange)).toContain("verticalAlign: 'bottom'");
+    expect(screen.getByRole('button', { name: 'Bottom' }).getAttribute('aria-pressed')).toBe('true');
   });
 });
 

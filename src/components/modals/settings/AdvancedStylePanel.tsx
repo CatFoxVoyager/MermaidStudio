@@ -762,6 +762,151 @@ end`}
           </div>
         )}
 
+        {/* Grid layout sub-options (FEAT-05: config.grid.*), only while grid layout is active */}
+        {styleOptions.layoutEngine === 'grid' && supportsGridLayout(diagramType) && (
+          <div
+            className="space-y-2.5 p-2.5 rounded-lg border"
+            style={{ background: 'var(--surface-base)', borderColor: 'var(--border-subtle)' }}
+          >
+            <div className="flex items-center gap-1.5">
+              <LayoutGrid size={11} style={{ color: 'var(--text-tertiary)' }} />
+              <span className="text-[11px] font-medium" style={{ color: 'var(--text-secondary)' }}>
+                {t('advancedStyle.gridOptions')}
+              </span>
+            </div>
+
+            {(
+              [
+                {
+                  key: 'gridColumns',
+                  labelKey: 'advancedStyle.gridColumns',
+                  placeholder: t('advancedStyle.gridColumnsAuto'),
+                  columns: true,
+                },
+                {
+                  key: 'gridRowGap',
+                  labelKey: 'advancedStyle.gridRowGap',
+                  placeholder: '50',
+                  columns: false,
+                },
+                {
+                  key: 'gridColumnGap',
+                  labelKey: 'advancedStyle.gridColumnGap',
+                  placeholder: '50',
+                  columns: false,
+                },
+                {
+                  key: 'gridCellGap',
+                  labelKey: 'advancedStyle.gridCellGap',
+                  placeholder: '20',
+                  columns: false,
+                },
+              ] as const
+            ).map(row => (
+              <div key={row.key} className="flex items-center justify-between gap-2">
+                <span className="text-[11px] font-medium" style={{ color: 'var(--text-secondary)' }}>
+                  {t(row.labelKey)}
+                </span>
+                <input
+                  type="number"
+                  min={0}
+                  step={1}
+                  placeholder={row.placeholder}
+                  aria-label={t(row.labelKey)}
+                  value={styleOptions[row.key] ?? ''}
+                  onChange={e => {
+                    const raw = e.target.value;
+                    if (raw === '') {
+                      update({ [row.key]: undefined } as Partial<DiagramStyleOptions>);
+                      return;
+                    }
+                    const n = Number(raw);
+                    if (!Number.isFinite(n) || n < 0) return;
+                    if (row.columns) {
+                      if (!Number.isInteger(n)) return;
+                      update({ [row.key]: n === 0 ? undefined : n } as Partial<DiagramStyleOptions>);
+                      return;
+                    }
+                    update({ [row.key]: n } as Partial<DiagramStyleOptions>);
+                  }}
+                  className={`w-20 text-xs px-2 py-1.5 rounded-sm border text-right tabular-nums outline-hidden ${FOCUS_RING_CLASSES}`}
+                  style={{
+                    background: 'var(--surface-base)',
+                    borderColor: 'var(--border-subtle)',
+                    color: 'var(--text-primary)',
+                  }}
+                />
+              </div>
+            ))}
+
+            <div className="space-y-1">
+              <span className="text-[11px] font-medium" style={{ color: 'var(--text-secondary)' }}>
+                {t('advancedStyle.gridHorizontalAlign')}
+              </span>
+              <div className="grid grid-cols-3 gap-1">
+                {(
+                  [
+                    { value: 'left', labelKey: 'advancedStyle.gridAlignLeft' },
+                    { value: 'center', labelKey: 'advancedStyle.gridAlignCenter' },
+                    { value: 'right', labelKey: 'advancedStyle.gridAlignRight' },
+                  ] as const
+                ).map(opt => {
+                  const active = (styleOptions.gridHorizontalAlign ?? 'center') === opt.value;
+                  return (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => update({ gridHorizontalAlign: opt.value })}
+                      className={`py-1.5 rounded-sm border transition-all text-center ${FOCUS_RING_CLASSES}`}
+                      style={{
+                        background: active ? 'var(--accent-dim)' : 'transparent',
+                        borderColor: active ? 'var(--accent)' : 'var(--border-subtle)',
+                        color: active ? 'var(--accent)' : 'var(--text-secondary)',
+                      }}
+                    >
+                      <span className="text-[11px] font-medium">{t(opt.labelKey)}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="space-y-1">
+              <span className="text-[11px] font-medium" style={{ color: 'var(--text-secondary)' }}>
+                {t('advancedStyle.gridVerticalAlign')}
+              </span>
+              <div className="grid grid-cols-3 gap-1">
+                {(
+                  [
+                    { value: 'top', labelKey: 'advancedStyle.gridAlignTop' },
+                    { value: 'center', labelKey: 'advancedStyle.gridAlignCenter' },
+                    { value: 'bottom', labelKey: 'advancedStyle.gridAlignBottom' },
+                  ] as const
+                ).map(opt => {
+                  const active = (styleOptions.gridVerticalAlign ?? 'center') === opt.value;
+                  return (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => update({ gridVerticalAlign: opt.value })}
+                      className={`py-1.5 rounded-sm border transition-all text-center ${FOCUS_RING_CLASSES}`}
+                      style={{
+                        background: active ? 'var(--accent-dim)' : 'transparent',
+                        borderColor: active ? 'var(--accent)' : 'var(--border-subtle)',
+                        color: active ? 'var(--accent)' : 'var(--text-secondary)',
+                      }}
+                    >
+                      <span className="text-[11px] font-medium">{t(opt.labelKey)}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        )}
+
         {/* Flowchart/State/Class/ER/C4 controls */}
         {isFlowchart && (
           <>

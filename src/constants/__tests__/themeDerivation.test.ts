@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { deriveThemeVariables, deriveThemeVariablesForDiagramType, applyThemeToFrontmatter, applyC4FromTheme, applyStyleToContent, extractStyleOptionsFromContent, stripThemeDirective, removeThemeColorsFromFrontmatter, DEFAULT_LIGHT_THEME, DEFAULT_DARK_THEME } from '../themeDerivation';
 import { NATIVE_MERMAID_THEMES } from '../themes';
+import { parseFrontmatter } from '@/lib/mermaid/codeUtils';
 import { sanitizeThemeCss } from '@/lib/mermaid/themeCss';
 import { toHex } from '@/utils/colorConversion';
 import type { ThemeCoreColors } from '@/types';
@@ -2047,6 +2048,175 @@ ${flowchartSource}`;
     expect(styled).toMatch(/^---\nthemeCSS: '\.sibling \{ fill: green; \}'\n/);
     expect(styled).toContain("curve: 'linear'");
     expect(extractStyleOptionsFromContent(styled).themeCSS).toBe('.sibling { fill: green; }');
+  });
+});
+
+describe('Phase 53 53-06 — grid layout sub-options (FEAT-05)', () => {
+  const FLOW = 'flowchart TD\n  A-->B';
+
+  it('writes all six grid sub-options and extracts them back', () => {
+    const written = applyStyleToContent(FLOW, {
+      gridColumns: 3,
+      gridRowGap: 40,
+      gridColumnGap: 30,
+      gridCellGap: 10,
+      gridHorizontalAlign: 'right',
+      gridVerticalAlign: 'bottom',
+    });
+    const { frontmatter } = parseFrontmatter(written);
+    expect(frontmatter.config?.grid).toEqual({
+      columns: 3,
+      rowGap: 40,
+      columnGap: 30,
+      cellGap: 10,
+      horizontalAlign: 'right',
+      verticalAlign: 'bottom',
+    });
+    const extracted = extractStyleOptionsFromContent(written);
+    expect(extracted.gridColumns).toBe(3);
+    expect(extracted.gridRowGap).toBe(40);
+    expect(extracted.gridColumnGap).toBe(30);
+    expect(extracted.gridCellGap).toBe(10);
+    expect(extracted.gridHorizontalAlign).toBe('right');
+    expect(extracted.gridVerticalAlign).toBe('bottom');
+  });
+
+  it('preserves authored placements, lineHops, curve and other unknown grid keys on write', () => {
+    const source = `---
+config:
+  grid:
+    placements:
+      A: 1
+    containerPadding: 12
+    lineHops: 'arc'
+    curve: 'rounded'
+    columns: 2
+---
+flowchart TD
+  A-->B`;
+    const written = applyStyleToContent(source, { gridRowGap: 40 });
+    const { frontmatter } = parseFrontmatter(written);
+    expect(frontmatter.config?.grid).toMatchObject({
+      placements: { A: 1 },
+      containerPadding: 12,
+      lineHops: 'arc',
+      curve: 'rounded',
+      columns: 2,
+      rowGap: 40,
+    });
+  });
+
+  it('clearing one grid option deletes only that key', () => {
+    const written = applyStyleToContent(FLOW, { gridRowGap: 40, gridColumnGap: 30 });
+    const cleared = applyStyleToContent(written, {
+      ...extractStyleOptionsFromContent(written),
+      gridRowGap: undefined,
+    });
+    const { frontmatter } = parseFrontmatter(cleared);
+    expect(frontmatter.config?.grid).toEqual({ columnGap: 30 });
+  });
+
+  it('clearing all six grid options removes the grid section', () => {
+    const written = applyStyleToContent(FLOW, {
+      gridColumns: 3,
+      gridRowGap: 40,
+      gridColumnGap: 30,
+      gridCellGap: 10,
+      gridHorizontalAlign: 'left',
+      gridVerticalAlign: 'top',
+    });
+    const cleared = applyStyleToContent(written, {
+      gridColumns: undefined,
+      gridRowGap: undefined,
+      gridColumnGap: undefined,
+      gridCellGap: undefined,
+      gridHorizontalAlign: undefined,
+      gridVerticalAlign: undefined,
+    });
+    const { frontmatter } = parseFrontmatter(cleared);
+    expect(frontmatter.config?.grid).toBeUndefined();
+    expect(cleared).not.toContain('grid:');
+  });
+
+  it('columns 0 is omitted on write and read back as undefined (Auto)', () => {
+    const written = applyStyleToContent(FLOW, { gridColumns: 0, gridRowGap: 40 });
+    const { frontmatter } = parseFrontmatter(written);
+    const grid = frontmatter.config?.grid as Record<string, unknown> | undefined;
+    expect(grid?.columns).toBeUndefined();
+    expect(grid?.rowGap).toBe(40);
+
+    const sourceZero = `---
+config:
+  grid:
+    columns: 0
+---
+flowchart TD
+  A-->B`;
+    expect(extractStyleOptionsFromContent(sourceZero).gridColumns).toBeUndefined();
+
+    const authored = `---
+config:
+  grid:
+    columns: 3
+---
+flowchart TD
+  A-->B`;
+    const cleared = applyStyleToContent(authored, { gridColumns: 0 });
+    expect(parseFrontmatter(cleared).frontmatter.config?.grid).toBeUndefined();
+  });
+
+  it('gap values of 0 are preserved as authored', () => {
+    const written = applyStyleToContent(FLOW, {
+      gridRowGap: 0,
+      gridColumnGap: 0,
+      gridCellGap: 0,
+    });
+    const { frontmatter } = parseFrontmatter(written);
+    expect(frontmatter.config?.grid).toEqual({ rowGap: 0, columnGap: 0, cellGap: 0 });
+    const extracted = extractStyleOptionsFromContent(written);
+    expect(extracted.gridRowGap).toBe(0);
+    expect(extracted.gridColumnGap).toBe(0);
+    expect(extracted.gridCellGap).toBe(0);
+  });
+
+  it('ignores negative, non-finite, non-integer and invalid-enum grid values', () => {
+    const written = applyStyleToContent(FLOW, {
+      gridColumns: 2.5,
+      gridRowGap: -1,
+      gridColumnGap: Number.NaN,
+      gridCellGap: Number.POSITIVE_INFINITY,
+      gridHorizontalAlign: 'diagonal' as any,
+      gridVerticalAlign: 'middle' as any,
+    });
+    expect(parseFrontmatter(written).frontmatter.config?.grid).toBeUndefined();
+  });
+
+  it('extracts only valid grid values and rejects negative, non-integer or invalid enum values', () => {
+    const source = `---
+config:
+  grid:
+    columns: -2
+    rowGap: -1
+    columnGap: 12.5
+    cellGap: 0
+    horizontalAlign: diagonal
+    verticalAlign: middle
+---
+flowchart TD
+  A-->B`;
+    const extracted = extractStyleOptionsFromContent(source);
+    expect(extracted.gridColumns).toBeUndefined();
+    expect(extracted.gridRowGap).toBeUndefined();
+    expect(extracted.gridColumnGap).toBe(12.5);
+    expect(extracted.gridCellGap).toBe(0);
+    expect(extracted.gridHorizontalAlign).toBeUndefined();
+    expect(extracted.gridVerticalAlign).toBeUndefined();
+  });
+
+  it('writes no config.grid for non-grid-capable types such as swimlane', () => {
+    const swim = 'swimlane-beta\n  subgraph A\n    N1[Step]\n  end';
+    const written = applyStyleToContent(swim, { gridColumns: 3, gridRowGap: 40 });
+    expect(written).not.toContain('grid');
   });
 });
 
