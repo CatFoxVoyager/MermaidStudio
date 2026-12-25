@@ -3052,3 +3052,65 @@ describe('Phase 53 embedded read-only Preview gate (FEAT-04)', () => {
     expect(container.querySelector('button[title^="Add Rectangle"]')).toBeInTheDocument();
   });
 });
+
+// ===== Phase 53 WR-05: JSON/YAML preview mutation fence =====
+describe('Phase 53 json/yaml visual mutation fence (WR-05)', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.mocked(detectDiagramType).mockReturnValue('flowchart');
+  });
+
+  it('clears a flowchart node selection and ignores Delete after switching to json', async () => {
+    const onChange = vi.fn();
+    const { container, rerender } = await mountPhase53Preview({
+      content: 'flowchart TD\nA --> B',
+      props: { onChange },
+    });
+    await waitFor(() => expect(container.querySelectorAll('.node-overlay').length).toBe(1));
+    fireEvent.click(container.querySelector('.node-overlay')!);
+    expect(container.querySelector('.node-overlay.selected')).not.toBeNull();
+
+    vi.mocked(detectDiagramType).mockReturnValue('json');
+    rerender(
+      <PreviewPanel
+        content={'json\n{\n  "items": [1]\n}'}
+        theme="light"
+        onChange={onChange}
+      />
+    );
+    await act(async () => {
+      await Promise.resolve();
+    });
+
+    fireEvent.keyDown(document, { key: 'Delete' });
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it('ignores a canvas drop after switching to yaml even with a stale dragged node', async () => {
+    const onChange = vi.fn();
+    const { container, rerender } = await mountPhase53Preview({
+      content: 'flowchart TD\nA --> B',
+      props: { onChange },
+    });
+    await waitFor(() => expect(container.querySelectorAll('.node-overlay').length).toBe(1));
+    fireEvent.dragStart(container.querySelector('.node-overlay')!);
+
+    vi.mocked(detectDiagramType).mockReturnValue('yaml');
+    rerender(
+      <PreviewPanel
+        content={'yaml\nitems:\n  - one'}
+        theme="light"
+        onChange={onChange}
+      />
+    );
+    await act(async () => {
+      await Promise.resolve();
+    });
+
+    const canvas = container.querySelector('.preview-grid') as HTMLElement;
+    fireEvent.drop(canvas, {
+      dataTransfer: { getData: () => 'A', dropEffect: 'move' },
+    });
+    expect(onChange).not.toHaveBeenCalled();
+  });
+});
