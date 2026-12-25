@@ -2636,7 +2636,7 @@ const PHASE53_AST_SVG = [
 const PHASE53_EMBED_SVG = [
   '<svg id="phase53-embed-svg" viewBox="0 0 400 300">',
   '<g class="node embed" data-id="seq" data-ast="n:seq"><rect/>',
-  '<g class="embedded"><svg><g data-ast="p:Alice"><rect/></g></svg></g>',
+  '<g class="embedded"><svg><g class="participant" data-id="Alice" data-ast="p:Alice"><rect/></g><g class="node" data-id="A" data-ast="n:A"><rect/></g></svg></g>',
   '</g>',
   '</svg>',
 ].join('');
@@ -2767,10 +2767,26 @@ describe('Phase 53 AST click-to-source mapping (FEAT-02)', () => {
     expect(onSourceSelect).not.toHaveBeenCalled();
   });
 
-  it('falls back to onNodeSelect for a data-id click when the AST map has no entry', async () => {
+  it('stays silent for a data-ast element when the loaded AST map has no entry', async () => {
     const onSourceSelect = vi.fn();
     const onNodeSelect = vi.fn();
     const svg = '<svg viewBox="0 0 400 300"><g class="node" data-id="A" data-ast="n:missing"><rect/></g></svg>';
+    const { container } = await mountPhase53Preview({
+      svg,
+      parsed: { ...PHASE53_AST_PARSED, nodes: [] },
+      props: { onSourceSelect, onNodeSelect },
+    });
+    const host = container.querySelector('[data-shadow-host]') as HTMLDivElement;
+    const rect = host.shadowRoot!.querySelector('g[data-id="A"] rect')!;
+    fireEvent.click(rect);
+    expect(onNodeSelect).not.toHaveBeenCalled();
+    expect(onSourceSelect).not.toHaveBeenCalled();
+  });
+
+  it('falls back to onNodeSelect for a data-id-only element when the AST map is loaded', async () => {
+    const onSourceSelect = vi.fn();
+    const onNodeSelect = vi.fn();
+    const svg = '<svg viewBox="0 0 400 300"><g class="node" data-id="A"><rect/></g></svg>';
     const { container } = await mountPhase53Preview({
       svg,
       parsed: { ...PHASE53_AST_PARSED, nodes: [] },

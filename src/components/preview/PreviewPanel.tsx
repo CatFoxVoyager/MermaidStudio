@@ -1430,11 +1430,19 @@ function PreviewPanelInner({ content, diagramKey, theme, themeId, onChange, onEx
     const path = getComposedEventPath(e);
     const astTarget = resolveAstTargetFromPath(path);
     if (astTarget) {
+      const astMap = getCurrentAstMap();
       if (astTarget.astId) {
-        const range = getCurrentAstMap()?.get(astTarget.astId);
+        const range = astMap?.get(astTarget.astId);
         if (range) {
           onSourceSelect?.(range);
           applyPreviewHighlight(astTarget.element);
+          return;
+        }
+        if (astMap) {
+          // T-53-15: the AST map is loaded but has no entry for this
+          // data-ast id (e.g. an inner embedded SVG element that carries
+          // data-id too) — stay silent instead of falling back to
+          // line-based data-id matching.
           return;
         }
       }
@@ -1443,7 +1451,7 @@ function PreviewPanelInner({ content, diagramKey, theme, themeId, onChange, onEx
         return;
       }
       if (astTarget.astId) {
-        // A data-ast element with no AST entry and no data-id is a silent
+        // A data-ast element with no AST map and no data-id is a silent
         // no-op: leave the existing selection untouched.
         return;
       }
