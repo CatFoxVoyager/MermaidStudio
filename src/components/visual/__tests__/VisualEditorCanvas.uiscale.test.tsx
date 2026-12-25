@@ -13,7 +13,10 @@ const twoNodesOneEdgeSvg = `
     <g class="node" id="flowchart-A-1" transform="translate(100,100)"><rect /></g>
     <g class="node" id="flowchart-B-2" transform="translate(300,100)"><rect /></g>
     <g class="edgePaths">
-      <path class="flowchart-link" id="L_A_B_0" d="M 100 100 L 300 100" />
+      <g class="edge flowchart-link" data-id="L_A_B_0">
+        <path d="M 100 100 L 300 100" />
+        <path class="marker" d="M 0 0 L 8 4 L 0 8 Z" />
+      </g>
     </g>
   </svg>`;
 

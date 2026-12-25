@@ -21,6 +21,16 @@ afterEach(() => {
   cleanup();
 });
 
+// jsdom 31 implements the Pointer Capture API natively, but it only accepts
+// pointers it tracks as active from browser-dispatched input; fireEvent's
+// synthetic pointerdown is not one of them, so setPointerCapture /
+// releasePointerCapture throw `NotFoundError: No active pointer with the
+// given id`. Polyfill them as no-ops globally so pointer handlers in tests
+// proceed past capture (a test may still spy on an element's method).
+Element.prototype.setPointerCapture = vi.fn();
+Element.prototype.releasePointerCapture = vi.fn();
+Element.prototype.hasPointerCapture = vi.fn(() => false);
+
 // Mock Vite define constants
 (global as any).__APP_VERSION__ = '0.5.1';
 
