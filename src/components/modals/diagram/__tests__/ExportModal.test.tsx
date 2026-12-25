@@ -8,7 +8,7 @@ import {
   MAX_CANVAS_SIDE,
   PNG_EXPORT_SCALE_STORAGE_KEY,
 } from '../pngExportScale';
-import { renderDiagram } from '@/lib/mermaid/core';
+import { renderDiagram, renderDiagramAscii, supportsAsciiFormat } from '@/lib/mermaid/core';
 
 // 39-03 copy pins: byte-verbatim from the UI-SPEC copywriting table
 // (transplanted mechanically — the em-dashes and FR accents are exact).
@@ -57,6 +57,8 @@ vi.mock('react-i18next', () => {
 
 vi.mock('@/lib/mermaid/core', () => ({
   renderDiagram: vi.fn(async () => ({ svg: TEST_SVG, error: null })),
+  renderDiagramAscii: vi.fn(async () => ({ text: 'flow text', warnings: [], error: null })),
+  supportsAsciiFormat: vi.fn(() => true),
 }));
 
 vi.mock('@/utils/svgPostProcessing', () => ({
@@ -667,5 +669,205 @@ describe('desktop PNG resolution scale slider', () => {
     expect(frExport.pngScaleDesc).toBe(
       "Facteur d'échelle pour un export PNG plus net"
     );
+  });
+});
+
+// 53-03 FEAT-01 (Surface 1): ASCII export actions. ASCII text comes only
+// from renderDiagramAscii through the core funnel; rows are gated on
+// supportsAsciiFormat; errors and warnings use the localized alert/status
+// channels (never raw engine text).
+describe('ASCII export actions (53-03 FEAT-01)', () => {
+  let cleanupStubs: () => void;
+  let anchorDownloads: string[];
+  let anchorClickSpy: ReturnType<typeof vi.spyOn>;
+
+  const ASCII_FAILED_COPY =
+    'Could not generate ASCII output — try the SVG export instead.';
+  const ASCII_NOTICE_COPY =
+    'Some details are omitted in the ASCII output; SVG and PNG exports keep them.';
+
+  beforeEach(() => {
+    cleanupStubs = setupDomStubs();
+    anchorDownloads = [];
+    anchorClickSpy = vi
+      .spyOn(HTMLAnchorElement.prototype, 'click')
+      .mockImplementation(function (this: HTMLAnchorElement) {
+        anchorDownloads.push(this.download);
+      });
+    vi.mocked(renderDiagramAscii).mockReset();
+    vi.mocked(renderDiagramAscii).mockResolvedValue({
+      text: 'flow text',
+      warnings: [],
+      error: null,
+    });
+    vi.mocked(supportsAsciiFormat).mockReset();
+    vi.mocked(supportsAsciiFormat).mockReturnValue(true);
+  });
+
+  afterEach(() => {
+    anchorClickSpy.mockRestore();
+    cleanupStubs();
+    vi.mocked(renderDiagramAscii).mockReset();
+    vi.mocked(renderDiagramAscii).mockResolvedValue({
+      text: 'flow text',
+      warnings: [],
+      error: null,
+    });
+    vi.mocked(supportsAsciiFormat).mockReset();
+    vi.mocked(supportsAsciiFormat).mockReturnValue(true);
+  });
+
+  function renderModalWithTitle(title: string) {
+    return render(
+      <ExportModal
+        diagramTitle={title}
+        diagramContent={'flowchart TD\n  A --> B'}
+        onClose={() => {}}
+        onCopyLink={() => {}}
+      />
+    );
+  }
+
+  it('renders both ASCII rows after Export PNG and before Copy as Markdown with EN copy', () => {
+    renderModal();
+
+    expect(screen.getByText('Export ASCII')).toBeInTheDocument();
+    expect(screen.getByText('Plain-text diagram (.txt)')).toBeInTheDocument();
+    expect(screen.getByText('Copy ASCII')).toBeInTheDocument();
+    expect(
+      screen.getByText('Plain-text diagram for terminals or docs')
+    ).toBeInTheDocument();
+
+    const labels = Array.from(document.querySelectorAll('button')).map(
+      b => b.textContent ?? ''
+    );
+    const pngIdx = labels.findIndex(l => l.includes('Export PNG'));
+    const exportAsciiIdx = labels.findIndex(l => l.includes('Export ASCII'));
+    const copyAsciiIdx = labels.findIndex(l => l.includes('Copy ASCII'));
+    const mdIdx = labels.findIndex(l => l.includes('Copy as Markdown'));
+    expect(pngIdx).toBeGreaterThan(-1);
+    expect(exportAsciiIdx).toBe(pngIdx + 1);
+    expect(copyAsciiIdx).toBe(exportAsciiIdx + 1);
+    expect(mdIdx).toBe(copyAsciiIdx + 1);
+    expect(supportsAsciiFormat).toHaveBeenCalledWith('flowchart');
+  });
+
+  it('adds FOCUS_RING_CLASSES to the two ASCII rows only', () => {
+    renderModal();
+
+    const exportAsciiBtn = screen
+      .getByText('Export ASCII')
+      .closest('button')!;
+    const copyAsciiBtn = screen.getByText('Copy ASCII').closest('button')!;
+    const svgBtn = screen.getByText('Export SVG').closest('button')!;
+
+    for (const btn of [exportAsciiBtn, copyAsciiBtn]) {
+      expect(btn.className).toContain('focus-visible:ring-2');
+      expect(btn.className).toContain(
+        'focus-visible:ring-[color:var(--focus-ring-color)]'
+      );
+      expect(btn.className).toContain('focus-visible:ring-offset-2');
+    }
+    expect(svgBtn.className).not.toContain('focus-visible:ring-2');
+  });
+
+  it('export-ascii renders ASCII, downloads a .txt Blob with the exact text and shows the Check state', async () => {
+    vi.mocked(renderDiagramAscii).mockResolvedValueOnce({
+      text: 'A ─▶ B',
+      warnings: [],
+      error: null,
+    });
+    renderModalWithTitle('My Test Diagram');
+
+    fireEvent.click(screen.getByText('Export ASCII'));
+
+    await waitFor(() => {
+      expect(anchorDownloads).toEqual(['My_Test_Diagram.txt']);
+    });
+    expect(renderDiagramAscii).toHaveBeenCalledWith(
+      'flowchart TD\n  A --> B'
+    );
+    const blob = createObjectURLMock.mock.calls[0][0] as Blob;
+    expect(blob.type).toBe('text/plain;charset=utf-8');
+    expect(await blob.text()).toBe('A ─▶ B');
+    expect(revokeObjectURLMock).toHaveBeenCalledWith('blob:mock-url');
+    const exportBtn = screen.getByText('Export ASCII').closest('button')!;
+    expect(exportBtn.querySelector('.lucide-check')).not.toBeNull();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+  });
+
+  it('shows the localized alert and clears the done check when the ASCII render errors', async () => {
+    vi.mocked(renderDiagramAscii).mockResolvedValueOnce({
+      text: '',
+      warnings: [],
+      error: 'RAW_ENGINE_ERROR_TOKEN',
+    });
+    renderModal();
+
+    fireEvent.click(screen.getByText('Export ASCII'));
+
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent(ASCII_FAILED_COPY);
+    expect(alert).not.toHaveTextContent('RAW_ENGINE_ERROR_TOKEN');
+    expect(anchorDownloads).toEqual([]);
+    expect(
+      screen.getByText('Export ASCII').closest('button')!.querySelector('.lucide-check')
+    ).toBeNull();
+  });
+
+  it('treats empty ASCII text as a failure', async () => {
+    vi.mocked(renderDiagramAscii).mockResolvedValueOnce({
+      text: '',
+      warnings: [],
+      error: null,
+    });
+    renderModal();
+
+    fireEvent.click(screen.getByText('Export ASCII'));
+
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent(ASCII_FAILED_COPY);
+    expect(anchorDownloads).toEqual([]);
+    expect(
+      screen.getByText('Export ASCII').closest('button')!.querySelector('.lucide-check')
+    ).toBeNull();
+  });
+
+  it('shows one localized status notice for warnings, never raw engine text, and keeps it after the action resolves', async () => {
+    vi.mocked(renderDiagramAscii).mockResolvedValueOnce({
+      text: 'flow text',
+      warnings: [{ code: 'ASCII_DROPPED', message: 'RAW_WARNING_TOKEN' }],
+      error: null,
+    });
+    renderModal();
+
+    fireEvent.click(screen.getByText('Export ASCII'));
+
+    const status = await screen.findByRole('status');
+    expect(status).toHaveTextContent(ASCII_NOTICE_COPY);
+    expect(status).not.toHaveTextContent('RAW_WARNING_TOKEN');
+    expect(screen.getAllByRole('status')).toHaveLength(1);
+    await waitFor(() => {
+      expect(anchorDownloads).toEqual(['Test_Diagram.txt']);
+    });
+    // The notice survives markDone's clear: it is still rendered after the
+    // download completed and the Check state is shown.
+    expect(screen.getByRole('status')).toHaveTextContent(ASCII_NOTICE_COPY);
+    expect(
+      screen.getByText('Export ASCII').closest('button')!.querySelector('.lucide-check')
+    ).not.toBeNull();
+  });
+
+  it('hides both ASCII rows when supportsAsciiFormat returns false', () => {
+    vi.mocked(supportsAsciiFormat).mockReturnValue(false);
+    renderModal();
+
+    expect(supportsAsciiFormat).toHaveBeenCalledWith('flowchart');
+    expect(screen.queryByText('Export ASCII')).not.toBeInTheDocument();
+    expect(screen.queryByText('Copy ASCII')).not.toBeInTheDocument();
+    expect(screen.getByText('Export SVG')).toBeInTheDocument();
+    expect(screen.getByText('Export PNG')).toBeInTheDocument();
+    expect(screen.getByText('Copy as Markdown')).toBeInTheDocument();
   });
 });

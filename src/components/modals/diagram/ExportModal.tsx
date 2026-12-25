@@ -1,4 +1,4 @@
-import { useId, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   Image as ImageIcon,
@@ -8,10 +8,13 @@ import {
   Check,
   Braces,
   TriangleAlert,
+  Terminal,
+  Copy,
 } from 'lucide-react';
 import { SUPPORTED_GOOGLE_FONTS, findGoogleFont } from '@/constants/fonts';
 import { postProcessDiagramSvg } from '@/utils/svgPostProcessing';
-import { renderDiagram } from '@/lib/mermaid/core';
+import { renderDiagram, renderDiagramAscii, supportsAsciiFormat } from '@/lib/mermaid/core';
+import { detectDiagramType } from '@/lib/mermaid/diagramType';
 import { parseFrontmatter, parseDiagram, generateFrontmatter } from '@/lib/mermaid/codeUtils';
 import { sanitizeCssValue } from '@/utils/sanitization';
 import { oklchToHex } from '@/utils/oklch';
@@ -22,6 +25,7 @@ import {
 import { buildMermaidEmbedSnippet } from '@/constants/cdnEmbed';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { Modal } from '@/components/shared/Modal';
+import { FOCUS_RING_CLASSES } from '@/components/shared/touchTargets';
 import {
   PNG_EXPORT_SCALE_MIN,
   PNG_EXPORT_SCALE_MAX,
@@ -169,10 +173,23 @@ interface Props {
   onCopyLink: () => void;
 }
 
+interface ExportOption {
+  id: string;
+  icon: ReactNode;
+  label: string;
+  desc: string;
+  action: () => void | Promise<void>;
+  focusRing?: boolean;
+}
+
 export function ExportModal({ isOpen = true, diagramTitle, diagramContent, onClose, onCopyLink }: Props) {
   const { t } = useTranslation();
   const [done, setDone] = useState<string | null>(null);
   const [exportError, setExportError] = useState<string | null>(null);
+  // ASCII advisory notice (FEAT-01, Surface 1): true when the last ASCII
+  // render returned engine warnings. Mapped to localized copy only — raw
+  // engine warning messages are never rendered.
+  const [asciiNotice, setAsciiNotice] = useState(false);
   // Sibling advisory notice (Surface 5): how many external images could not
   // be fetched during the last PNG export. 0 = no warning rendered.
   const [inlineFailedCount, setInlineFailedCount] = useState(0);
@@ -185,6 +202,17 @@ export function ExportModal({ isOpen = true, diagramTitle, diagramContent, onClo
   const [pngScale, setPngScale] = useState<number>(() => readStoredPngExportScale());
   // Same parse as the preview, passed to the shared post-processing pipeline.
   const parsedDiagram = useMemo(() => parseDiagram(diagramContent), [diagramContent]);
+  // ASCII rows are only offered when the detected family supports ASCII
+  // (T-53-13): unknown/unsupported content shows no dead control.
+  const asciiSupported = useMemo(
+    () => supportsAsciiFormat(detectDiagramType(diagramContent)),
+    [diagramContent]
+  );
+
+  // Clear a previous ASCII notice when the modal opens (Surface 1).
+  useEffect(() => {
+    if (isOpen) setAsciiNotice(false);
+  }, [isOpen]);
 
   function handlePngScaleChange(nextScale: number) {
     setPngScale(writeStoredPngExportScale(nextScale));
@@ -193,6 +221,7 @@ export function ExportModal({ isOpen = true, diagramTitle, diagramContent, onClo
   function markDone(id: string) {
     setDone(id);
     setExportError(null);
+    setAsciiNotice(false);
     setTimeout(() => setDone(null), 2000);
   }
 
@@ -420,9 +449,46 @@ export function ExportModal({ isOpen = true, diagramTitle, diagramContent, onClo
     markDone('link');
   }
 
-  const options = [
+  /** Surface 1 (FEAT-01): render ASCII text through the core funnel and
+   *  download it as plain text. Warnings map to one localized status notice
+   *  (never raw engine text); a failed/empty render uses the alert channel. */
+  async function exportAscii() {
+    const { text, warnings, error } = await renderDiagramAscii(diagramContent);
+    if (error || !text) {
+      setDone(null);
+      setAsciiNotice(false);
+      setExportError(t('export.asciiFailed'));
+      return;
+    }
+    const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${diagramTitle.replace(/\s+/g, '_')}.txt`;
+    a.click();
+    URL.revokeObjectURL(url);
+    markDone('export-ascii');
+    // Written after markDone's clear so this action's own notice stays shown.
+    setAsciiNotice(warnings.length > 0);
+  }
+
+  async function copyAscii() {
+    const { text, error } = await renderDiagramAscii(diagramContent);
+    if (error || !text) {
+      setDone(null);
+      setAsciiNotice(false);
+      setExportError(t('export.asciiFailed'));
+      return;
+    }
+    await navigator.clipboard.writeText(text);
+    markDone('copy-ascii');
+  }
+
+  const options: ExportOption[] = [
     { id: 'svg', icon: <FileText size={18} />, label: t('export.exportSvg'), desc: t('export.exportSvgDesc'), action: exportSvg },
     { id: 'png', icon: <ImageIcon size={18} />, label: t('export.exportPng'), desc: t('export.exportPngDesc'), action: exportPng },
+    { id: 'export-ascii', icon: <Terminal size={18} />, label: t('export.exportAscii'), desc: t('export.exportAsciiDesc'), action: exportAscii, focusRing: true },
+    { id: 'copy-ascii', icon: <Copy size={18} />, label: t('export.copyAscii'), desc: t('export.copyAsciiDesc'), action: copyAscii, focusRing: true },
     { id: 'md', icon: <Code size={18} />, label: t('export.copyMarkdown'), desc: t('export.copyMarkdownDesc'), action: copyMarkdown },
     { id: 'embed', icon: <Braces size={18} />, label: t('export.copyEmbedCode'), desc: t('export.copyEmbedDesc'), action: copyEmbedCode },
     { id: 'link', icon: <Share2 size={18} />, label: t('export.copyShareLink'), desc: t('export.copyShareLinkDesc'), action: handleCopyLink },
@@ -433,7 +499,10 @@ export function ExportModal({ isOpen = true, diagramTitle, diagramContent, onClo
   // most-wanted tap dead-ended into clipboard-only actions. The canvas
   // rasterizer and blob download below work on mobile browsers; the mobile
   // rendering is a bottom sheet (position below), not a feature cut.
-  const visibleOptions = options;
+  // ASCII rows are filtered out only when the family cannot render ASCII.
+  const visibleOptions = asciiSupported
+    ? options
+    : options.filter(opt => opt.id !== 'export-ascii' && opt.id !== 'copy-ascii');
 
   if (!isOpen) {return null;}
 
@@ -467,11 +536,20 @@ export function ExportModal({ isOpen = true, diagramTitle, diagramContent, onClo
             <span>{t('export.pngImageWarning', { count: inlineFailedCount })}</span>
           </p>
         )}
+        {/* ASCII advisory notice (FEAT-01, Surface 1): one localized status
+            line when the ASCII render returned engine warnings. Raw engine
+            warning text is never rendered (T-53-12). */}
+        {asciiNotice && (
+          <p className="flex items-center gap-2 px-3 py-2 rounded-lg text-xs" role="status" style={{ background: 'var(--surface-floating)', color: 'var(--text-secondary)' }}>
+            <TriangleAlert size={14} aria-hidden="true" className="shrink-0" />
+            <span>{t('export.asciiNotice')}</span>
+          </p>
+        )}
         {/* Actions first, options after (iter-22 P2: the PNG-only transparent
             toggle owned the first slot of the sheet's most-used moment). */}
         {visibleOptions.map(opt => (
           <button key={opt.id} onClick={opt.action}
-            className="w-full flex items-center gap-3 px-4 py-3 min-h-[52px] rounded-xl text-left border border-[var(--border-subtle)] hover:border-[var(--accent)] active:bg-[var(--state-pressed)] transition-all duration-150"
+            className={`w-full flex items-center gap-3 px-4 py-3 min-h-[52px] rounded-xl text-left border border-[var(--border-subtle)] hover:border-[var(--accent)] active:bg-[var(--state-pressed)] transition-all duration-150${opt.focusRing ? ` ${FOCUS_RING_CLASSES}` : ''}`}
             style={{ background: 'var(--surface-floating)', color: 'var(--text-primary)' }}>
             <span className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0"
               style={{ background: 'var(--accent-dim)', color: done === opt.id ? '#22c55e' : 'var(--accent)' }}>
