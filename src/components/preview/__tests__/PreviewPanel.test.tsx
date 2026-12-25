@@ -3,12 +3,12 @@
  */
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import { fireEvent } from '@testing-library/react';
 import { useState } from 'react';
 import { PreviewPanel, highlightSelectedEdge } from '../PreviewPanel';
 import { parseDiagram } from '@/lib/mermaid/codeUtils';
-import { renderDiagram } from '@/lib/mermaid/core';
+import { renderDiagram, detectDiagramType, prepareAstMap } from '@/lib/mermaid/core';
 import { applyScale } from '@/utils/uiScale';
 
 // Mock i18n
@@ -69,6 +69,10 @@ vi.mock('@/lib/mermaid/core', () => ({
   renderDiagram: vi.fn(() => Promise.resolve({ svg: '<svg>test</svg>', error: null })),
   detectDiagramType: vi.fn(() => 'flowchart'),
   bindRenderedSvgIn: vi.fn(),
+  prepareAstMap: vi.fn(async () => new Map([
+    ['n:A', { start: 0, end: 5 }],
+    ['n:A>B', { start: 0, end: 12 }],
+  ])),
 }));
 
 // Mock sanitization
@@ -2612,5 +2616,122 @@ describe('v13 DOM selectors — node data-id, edge groups, cluster data-id (52-0
     expect(selected.classList.contains('marker')).toBe(false);
     expect(selected.parentElement?.getAttribute('data-id')).toBe('L_A_B_0');
     expect(host.shadowRoot!.querySelectorAll('.marker[data-selected-edge]').length).toBe(0);
+  });
+});
+
+// ===== Phase 53 (FEAT-02 / FEAT-04): AST click-to-source, fallback chain and
+// embedded read-only Preview gate =====
+
+const PHASE53_AST_SVG = [
+  '<svg id="phase53-ast-svg" viewBox="0 0 400 300">',
+  '<g class="node default" id="flowchart-A-0" data-id="A" data-ast="n:A"><rect/><text class="nodeLabel">A</text></g>',
+  '</svg>',
+].join('');
+
+const PHASE53_AST_PARSED = {
+  nodes: [{ id: 'A', label: 'A', shape: 'rect', raw: 'A' }],
+  edges: [],
+  styles: new Map(),
+  classDefs: new Map(),
+  nodeClasses: new Map(),
+  linkStyles: new Map(),
+  subgraphs: [],
+  linkedDirectives: new Map(),
+};
+
+const PHASE53_DEFAULT_MAP = new Map<string, { start: number; end: number }>([
+  ['n:A', { start: 0, end: 5 }],
+  ['n:A>B', { start: 0, end: 12 }],
+]);
+
+interface Phase53MountOptions {
+  content?: string;
+  svg?: string;
+  parsed?: unknown;
+  detectType?: ReturnType<typeof detectDiagramType>;
+  map?: Map<string, { start: number; end: number }> | null;
+  prepareImpl?: () => Promise<Map<string, { start: number; end: number }> | null>;
+  props?: Record<string, unknown>;
+}
+
+async function mountPhase53Preview(options: Phase53MountOptions = {}) {
+  const { parseDiagram } = await import('@/lib/mermaid/codeUtils');
+  vi.mocked(renderDiagram).mockReset();
+  vi.mocked(renderDiagram).mockResolvedValue({ svg: options.svg ?? PHASE53_AST_SVG, error: null });
+  vi.mocked(parseDiagram).mockReset();
+  vi.mocked(parseDiagram).mockReturnValue(
+    (options.parsed ?? PHASE53_AST_PARSED) as Awaited<ReturnType<typeof parseDiagram>>
+  );
+  vi.mocked(detectDiagramType).mockReset();
+  vi.mocked(detectDiagramType).mockReturnValue(options.detectType ?? 'flowchart');
+  vi.mocked(prepareAstMap).mockReset();
+  const resolvedMap = options.map === undefined ? PHASE53_DEFAULT_MAP : options.map;
+  vi.mocked(prepareAstMap).mockImplementation(
+    options.prepareImpl ?? (() => Promise.resolve(resolvedMap))
+  );
+  const utils = render(
+    <PreviewPanel
+      content={options.content ?? 'flowchart TD\nA --> B'}
+      theme="light"
+      {...(options.props as Record<string, never>)}
+    />
+  );
+  await waitFor(
+    () => {
+      const host = utils.container.querySelector('[data-shadow-host]');
+      expect(host?.shadowRoot?.querySelector('svg')).toBeTruthy();
+    },
+    { timeout: 3000 }
+  );
+  await act(async () => {
+    await Promise.resolve();
+  });
+  return utils;
+}
+
+describe('Phase 53 AST click-to-source mapping (FEAT-02)', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.mocked(detectDiagramType).mockReturnValue('flowchart');
+  });
+
+  it('resolves a data-ast ancestor click through composedPath to onSourceSelect', async () => {
+    const onSourceSelect = vi.fn();
+    const { container } = await mountPhase53Preview({ props: { onSourceSelect } });
+    const host = container.querySelector('[data-shadow-host]') as HTMLDivElement;
+    const rect = host.shadowRoot!.querySelector('g[data-ast="n:A"] rect')!;
+    fireEvent.click(rect);
+    expect(onSourceSelect).toHaveBeenCalledWith({ start: 0, end: 5 });
+  });
+
+  it('discards an AST map result for older content before it can resolve a click on newer content', async () => {
+    let resolveOld!: (value: Map<string, { start: number; end: number }>) => void;
+    const oldMapPromise = new Promise<Map<string, { start: number; end: number }>>(resolve => {
+      resolveOld = resolve;
+    });
+    const onSourceSelect = vi.fn();
+    const onNodeSelect = vi.fn();
+    const { container, rerender } = await mountPhase53Preview({
+      content: 'flowchart TD\nA --> B',
+      prepareImpl: () => oldMapPromise,
+      props: { onSourceSelect, onNodeSelect },
+    });
+    const host = container.querySelector('[data-shadow-host]') as HTMLDivElement;
+    const rect = host.shadowRoot!.querySelector('g[data-ast="n:A"] rect')!;
+
+    rerender(
+      <PreviewPanel
+        content={'flowchart TD\nA --> C'}
+        theme="light"
+        onSourceSelect={onSourceSelect}
+        onNodeSelect={onNodeSelect}
+      />
+    );
+    await act(async () => {
+      resolveOld(new Map([['n:A', { start: 0, end: 5 }]]));
+      await Promise.resolve();
+    });
+    fireEvent.click(rect);
+    expect(onSourceSelect).not.toHaveBeenCalled();
   });
 });

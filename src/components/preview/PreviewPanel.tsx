@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState, useCallback, useMemo } from 'react';
 import { ZoomIn, ZoomOut, Maximize2, RefreshCw, AlertTriangle, Copy, Check, Download, Scan, Group, Hand } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { renderDiagram, detectDiagramType, bindRenderedSvgIn } from '@/lib/mermaid/core';
+import { renderDiagram, detectDiagramType, bindRenderedSvgIn, prepareAstMap } from '@/lib/mermaid/core';
 import { FOCUS_RING_CLASSES } from '@/components/shared/touchTargets';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { extractThemeIdFromContent } from '@/constants/themeDerivation';
@@ -382,6 +382,38 @@ export function highlightSelectedEdge(shadowHost: HTMLDivElement, edgeIndex: num
   });
 }
 
+type AstMapEntry = {
+  content: string;
+  renderId: number;
+  map: Map<string, { start: number; end: number }> | null;
+};
+
+const EMPTY_EVENT_PATH: EventTarget[] = [];
+
+function getComposedEventPath(event: { nativeEvent?: Event }): EventTarget[] {
+  const native = event.nativeEvent;
+  if (!native) return EMPTY_EVENT_PATH;
+  const composedPath = (native as Event & { composedPath?: () => EventTarget[] }).composedPath;
+  if (typeof composedPath === 'function') {
+    try {
+      const path = composedPath.call(native);
+      if (Array.isArray(path) && path.length > 0) return path;
+    } catch {
+      // fall through to the retargeted event target
+    }
+  }
+  return native.target ? [native.target] : EMPTY_EVENT_PATH;
+}
+
+function resolveAstTargetFromPath(path: readonly EventTarget[]): { element: Element; astId: string } | null {
+  for (const node of path) {
+    if (typeof Element === 'undefined' || !(node instanceof Element)) continue;
+    const astId = node.getAttribute('data-ast');
+    if (astId) return { element: node, astId };
+  }
+  return null;
+}
+
 interface Props {
   content: string;
   /** Stable identifier of the active diagram/tab so switching diagrams auto-fits & centers cleanly */
@@ -393,6 +425,8 @@ interface Props {
   onRenderTime?: (ms: number) => void;
   onFullscreen?: () => void;
   onNodeSelect?: (nodeId: string) => void;
+  /** FEAT-02: exact source range for a clicked preview element resolved through the AST map */
+  onSourceSelect?: (range: { start: number; end: number }) => void;
   /** Called when a style panel opens (node/edge/subgraph selected) */
   onSelectionOpen?: () => void;
   /** When true, clears any local selection (e.g. diagram colors panel opened) */
@@ -404,7 +438,7 @@ interface Props {
   onOpenCode?: () => void;
 }
 
-function PreviewPanelInner({ content, diagramKey, theme, themeId, onChange, onExport, onRenderTime, onFullscreen, onNodeSelect, onSelectionOpen, externalPanelOpen, onError, onOpenCode }: Props) {
+function PreviewPanelInner({ content, diagramKey, theme, themeId, onChange, onExport, onRenderTime, onFullscreen, onNodeSelect, onSourceSelect, onSelectionOpen, externalPanelOpen, onError, onOpenCode }: Props) {
   const { t } = useTranslation();
   // Mobile preview drops the Copy-SVG toolbar action (redundant with the
   // Export sheet's copy actions and the toolbar's overflow casualty).
@@ -482,6 +516,7 @@ function PreviewPanelInner({ content, diagramKey, theme, themeId, onChange, onEx
   const selectedEdgeIndexRef = useRef<number | null>(null);
   const renderedSnapshotRef = useRef<RenderedSnapshot | null>(null);
   const onRenderTimeRef = useRef(onRenderTime);
+  const astMapRef = useRef<AstMapEntry | null>(null);
 
   // Keep refs in sync without accessing them during render
   useEffect(() => { contentRef.current = content; }, [content]);
@@ -518,6 +553,14 @@ function PreviewPanelInner({ content, diagramKey, theme, themeId, onChange, onEx
   // which is already in every handler's dependency array — the closures can
   // never see a stale fence.)
   const bodyHasMetadata = useMemo(() => bodyHasUnparsedAtDirective(content), [content]);
+
+  const getCurrentAstMap = useCallback(() => {
+    const entry = astMapRef.current;
+    if (!entry || !entry.map) return null;
+    if (entry.content !== content) return null;
+    if (entry.renderId !== renderIdRef.current) return null;
+    return entry.map;
+  }, [content]);
 
   // Resolve effective theme, preset button swatches, and preset colors once per content/themeId change
   const { nodePresets, currentThemeColors, effectiveThemeId } = useMemo(() => {
@@ -667,11 +710,33 @@ function PreviewPanelInner({ content, diagramKey, theme, themeId, onChange, onEx
 
   const render = useCallback(async () => {
     const id = ++renderIdRef.current;
+    const renderContent = content;
+    astMapRef.current = null;
     setLoading(true);
     const start = performance.now();
 
+    // FEAT-02: build the AST range map from the original content in parallel
+    // with the render. Results for a superseded render or content are discarded.
+    let astPromise: Promise<Map<string, { start: number; end: number }> | null>;
     try {
-      const { svg: s, error: e } = await renderDiagram(content, `preview_${id}_${Date.now()}`, themeId);
+      astPromise = prepareAstMap(renderContent);
+    } catch {
+      astPromise = Promise.resolve(null);
+    }
+    astPromise
+      .then(map => {
+        if (id === renderIdRef.current && contentRef.current === renderContent) {
+          astMapRef.current = { content: renderContent, renderId: id, map };
+        }
+      })
+      .catch(() => {
+        if (id === renderIdRef.current && contentRef.current === renderContent) {
+          astMapRef.current = { content: renderContent, renderId: id, map: null };
+        }
+      });
+
+    try {
+      const { svg: s, error: e } = await renderDiagram(renderContent, `preview_${id}_${Date.now()}`, themeId);
 
       // Check if this render is still the latest one
       if (id !== renderIdRef.current) {return;}
@@ -685,6 +750,7 @@ function PreviewPanelInner({ content, diagramKey, theme, themeId, onChange, onEx
       }, 0);
 
       if (e) {
+        astMapRef.current = null;
         // Clear the shadow root while the canvas branch is still mounted —
         // once React swaps to the error branch, the host div is REUSED for
         // the error card's own divs (same element type at the same ternary
@@ -1302,7 +1368,7 @@ function PreviewPanelInner({ content, diagramKey, theme, themeId, onChange, onEx
     onChange(updateSubgraphView(content, selectedSubgraphId, view));
   }, [onChange, content, selectedSubgraphId, bodyHasMetadata]);
 
-  const handleCanvasClick = useCallback(() => {
+  const handleCanvasClick = useCallback((e: React.MouseEvent) => {
     if (didPanRef.current) {
       didPanRef.current = false;
       return;
@@ -1310,6 +1376,15 @@ function PreviewPanelInner({ content, diagramKey, theme, themeId, onChange, onEx
     if (toolMode === 'connect') {
       setConnectFirst(null);
       return;
+    }
+    const path = getComposedEventPath(e);
+    const astTarget = resolveAstTargetFromPath(path);
+    if (astTarget) {
+      const range = getCurrentAstMap()?.get(astTarget.astId);
+      if (range) {
+        onSourceSelect?.(range);
+        return;
+      }
     }
     if (selectedNodeIds.size > 0) {
       setSelectedNodeIds(new Set());
@@ -1320,7 +1395,7 @@ function PreviewPanelInner({ content, diagramKey, theme, themeId, onChange, onEx
     if (selectedSubgraphId !== null) {
       setSelectedSubgraphId(null);
     }
-  }, [selectedNodeIds, selectedEdgeIndex, selectedSubgraphId, toolMode]);
+  }, [getCurrentAstMap, onSourceSelect, selectedNodeIds, selectedEdgeIndex, selectedSubgraphId, toolMode]);
 
   // Style change handler: writes classDef/class lines to code via onChange
   const handleStyleChange = useCallback((nodeIds: string[], styleUpdate: Partial<NodeStyle>) => {

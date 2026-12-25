@@ -3,7 +3,7 @@
  */
 
 import { describe, it, expect, vi } from 'vitest';
-import { render, waitFor } from '@testing-library/react';
+import { act, render, waitFor } from '@testing-library/react';
 import { createRef } from 'react';
 import { CodeEditor } from '../CodeEditor';
 import type { CodeEditorRef } from '../CodeEditor';
@@ -109,5 +109,58 @@ describe('CodeEditor forwardRef API', () => {
       <CodeEditor value="test" onChange={vi.fn()} theme="light" />
     );
     expect(container.querySelector('.h-full.overflow-hidden')).toBeInTheDocument();
+  });
+});
+
+describe('CodeEditor selectSourceRange API (53-04)', () => {
+  it('exposes selectSourceRange and clamps out-of-bounds ranges while swapping inverted bounds', async () => {
+    const ref = createRef<CodeEditorRef>();
+    render(<CodeEditor ref={ref} value="abcde" onChange={vi.fn()} theme="light" />);
+    await waitFor(() => expect(ref.current?.getView()).not.toBeNull());
+    expect(typeof ref.current!.selectSourceRange).toBe('function');
+    const view = ref.current!.getView()!;
+
+    ref.current!.selectSourceRange(-10, 999);
+    expect(view.state.selection.main.from).toBe(0);
+    expect(view.state.selection.main.to).toBe(5);
+
+    ref.current!.selectSourceRange(4, 1);
+    expect(view.state.selection.main.from).toBe(1);
+    expect(view.state.selection.main.to).toBe(4);
+  });
+
+  it('paints the range highlight, clears it after 2 seconds and never focuses the view', async () => {
+    const ref = createRef<CodeEditorRef>();
+    const { container } = render(
+      <CodeEditor ref={ref} value="alpha beta" onChange={vi.fn()} theme="light" />
+    );
+    await waitFor(() => expect(ref.current?.getView()).not.toBeNull());
+    const view = ref.current!.getView()!;
+    const focusSpy = vi.spyOn(view, 'focus');
+    vi.useFakeTimers();
+    try {
+      ref.current!.selectSourceRange(0, 5);
+      expect(view.state.selection.main.from).toBe(0);
+      expect(view.state.selection.main.to).toBe(5);
+      expect(container.querySelector('.cm-source-range-highlight')).toBeInTheDocument();
+      expect(focusSpy).not.toHaveBeenCalled();
+      act(() => {
+        vi.advanceTimersByTime(2000);
+      });
+      expect(container.querySelector('.cm-source-range-highlight')).not.toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+      focusSpy.mockRestore();
+    }
+  });
+
+  it('keeps highlightLine functional alongside selectSourceRange', async () => {
+    const ref = createRef<CodeEditorRef>();
+    const { container } = render(
+      <CodeEditor ref={ref} value={'graph TD\nA-->B'} onChange={vi.fn()} theme="light" />
+    );
+    await waitFor(() => expect(ref.current?.getView()).not.toBeNull());
+    ref.current!.highlightLine(2);
+    expect(container.querySelector('.cm-active-line-highlight')).toBeInTheDocument();
   });
 });

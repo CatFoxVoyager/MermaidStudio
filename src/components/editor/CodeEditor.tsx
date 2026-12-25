@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, useCallback, forwardRef, useImperativeHandle } from 'react';
 import { EditorView, basicSetup } from 'codemirror';
 import { Decoration, keymap, type DecorationSet } from '@codemirror/view';
-import { EditorState, Prec, StateEffect, StateField } from '@codemirror/state';
+import { EditorSelection, EditorState, Prec, StateEffect, StateField } from '@codemirror/state';
 import { oneDark } from '@codemirror/theme-one-dark';
 import { undo, defaultKeymap, indentWithTab, redo } from '@codemirror/commands';
 import { bracketMatching } from '@codemirror/language';
@@ -45,6 +45,7 @@ export interface CodeEditorRef {
   getView: () => EditorView | null;
   highlightLine: (line: number) => void;
   scrollToLine: (line: number) => void;
+  selectSourceRange: (from: number, to: number) => void;
   openSearch: (options?: SearchOpenOptions) => void;
 }
 
@@ -77,6 +78,34 @@ const highlightField = StateField.define<DecorationSet>({
   provide: f => EditorView.decorations.from(f),
 });
 
+// Phase 53 (FEAT-02): temporary source-range highlight for preview click-to-source.
+const rangeHighlightEffect = StateEffect.define<{ from: number; to: number }>();
+const clearRangeHighlightEffect = StateEffect.define<void>();
+
+const rangeHighlightField = StateField.define<DecorationSet>({
+  create() { return Decoration.none; },
+  update(decorations, tr) {
+    decorations = decorations.map(tr.changes);
+    for (const effect of tr.effects) {
+      if (effect.is(rangeHighlightEffect)) {
+        const max = tr.state.doc.length;
+        const from = Math.max(0, Math.min(effect.value.from, max));
+        const to = Math.max(0, Math.min(effect.value.to, max));
+        decorations = from < to
+          ? Decoration.set([
+              Decoration.mark({ class: 'cm-source-range-highlight' }).range(from, to),
+            ])
+          : Decoration.none;
+      }
+      if (effect.is(clearRangeHighlightEffect)) {
+        decorations = Decoration.none;
+      }
+    }
+    return decorations;
+  },
+  provide: f => EditorView.decorations.from(f),
+});
+
 const agentflowLinter = linter(
   async (view): Promise<Diagnostic[]> => {
     const doc = view.state.doc;
@@ -100,6 +129,7 @@ const agentflowLinter = linter(
 export const CodeEditor = forwardRef<CodeEditorRef, Props>(function CodeEditor({ value, onChange, onSave, theme }, ref) {
   const containerRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<EditorView | null>(null);
+  const rangeHighlightTimerRef = useRef<number | null>(null);
   // Latest-ref pattern: assign DURING RENDER. CodeMirror's updateListener
   // fires synchronously inside view.dispatch(); syncing these refs in a
   // passive useEffect left a window (render committed, effect not yet run)
@@ -313,6 +343,29 @@ export const CodeEditor = forwardRef<CodeEditorRef, Props>(function CodeEditor({
         effects: EditorView.scrollIntoView(lineInfo.from),
       });
     },
+    selectSourceRange(from: number, to: number) {
+      const view = viewRef.current;
+      if (!view) return;
+      const len = view.state.doc.length;
+      let a = Math.max(0, Math.min(from, len));
+      let b = Math.max(0, Math.min(to, len));
+      if (b < a) {[a, b] = [b, a];}
+      view.dispatch({
+        selection: EditorSelection.range(a, b),
+        effects: a < b
+          ? [rangeHighlightEffect.of({ from: a, to: b }), EditorView.scrollIntoView(a)]
+          : [EditorView.scrollIntoView(a)],
+      });
+      if (rangeHighlightTimerRef.current !== null) {
+        window.clearTimeout(rangeHighlightTimerRef.current);
+      }
+      rangeHighlightTimerRef.current = window.setTimeout(() => {
+        rangeHighlightTimerRef.current = null;
+        if (viewRef.current) {
+          viewRef.current.dispatch({ effects: clearRangeHighlightEffect.of(undefined) });
+        }
+      }, 2000);
+    },
   }), []);
 
   useEffect(() => {
@@ -331,6 +384,7 @@ export const CodeEditor = forwardRef<CodeEditorRef, Props>(function CodeEditor({
         lintGutter(),
         bracketMatching(),
         highlightField,
+        rangeHighlightField,
         ...(theme === 'dark' ? [oneDark] : []),
         Prec.high(
           keymap.of([
@@ -424,6 +478,10 @@ export const CodeEditor = forwardRef<CodeEditorRef, Props>(function CodeEditor({
       unregisterCodeViewAccessor(viewAccessor);
       unregisterHistoryCommands(historyCmds);
       unregisterSearchOpener(searchOpener);
+      if (rangeHighlightTimerRef.current !== null) {
+        window.clearTimeout(rangeHighlightTimerRef.current);
+        rangeHighlightTimerRef.current = null;
+      }
       view.destroy();
       viewRef.current = null;
     };

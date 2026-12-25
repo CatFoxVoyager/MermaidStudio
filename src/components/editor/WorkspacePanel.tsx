@@ -196,6 +196,10 @@ export function WorkspacePanel({
     setTimeout(() => setCopiedCode(false), 2000);
   }
 
+  const handleSourceSelect = useCallback((range: { start: number; end: number }) => {
+    codeEditorRef.current?.selectSourceRange(range.start, range.end);
+  }, []);
+
   const handleNodeSelect = useCallback(
     (nodeId: string) => {
       if (!activeTab) return;
@@ -694,6 +698,7 @@ export function WorkspacePanel({
                   onRenderTime={onRenderTime}
                   onFullscreen={handleFullscreen}
                   onNodeSelect={handleNodeSelect}
+                  onSourceSelect={handleSourceSelect}
                   onSelectionOpen={handleSelectionOpen}
                   externalPanelOpen={showDiagramColors || showAdvancedStyle}
                   onError={onPreviewError}
