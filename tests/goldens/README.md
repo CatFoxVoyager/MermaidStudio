@@ -457,21 +457,31 @@ node -p "require('./node_modules/mermaid/package.json').version"
 | `polygon.arrowhead` | sequence | **2** (asserted exactly) |
 | `marker` elements / `[marker-end]` | sequence | **0** / **0** |
 
-### Deferred to Phase 55 (tracked gap — Phase 52 WR-04)
+### Re-based on mermaid 13 (was deferred to Phase 55 — Phase 52 WR-04)
 
-Three skipped suites are explicitly owned by Phase 55 until they are re-based
-on the mermaid 13 pipeline; the skips are tracked in `52-VALIDATION.md`:
+The three suites that Phase 52 deferred are now re-based on the mermaid 13
+pipeline and run unskipped (no `describe.skip` remains):
 
 - `src/utils/__tests__/postProcessDiagramSvg.test.ts` — the rendered/export
   parity describes (6 tests: linkStyle fill cleanup, export parity, indexed
-  stroke, determinism, content-idempotency, 3-edge structural invariants) stay
-  under `describe.skip`; v13 differs in `g.flowchart-link > path:not(.marker)`,
-  top-level layers without `g.root`, and sparse edge labels.
+  stroke, determinism, content-idempotency, 3-edge structural invariants) use
+  the v13 contract: `g.flowchart-link > path:not(.marker)` primary paths,
+  `path.marker` inline arrowheads, 3 labels in `g.edgeLabels`, top-level layers
+  without `g.root` (nodes, edgePaths, edgeLabels). The re-base also fixed the
+  label-background `rect` check to use a tagName test so the pipeline styles
+  the v13 `<rect>` instead of adding a duplicate background rect (which broke
+  content-idempotency).
 - `src/utils/__tests__/svgPostProcessing.test.ts` — the 39-04 special-shape
-  label parity suite (4 tests) stays skipped; v13 media labels render as
-  `<image>` with no `.image-shape` group.
+  label parity suite (4 tests) covers the v13 media shape DOM: img and icon
+  nodes are plain `g.node[data-id]` groups with the label `<text>` as a direct
+  child (no `.image-shape` / `.icon-shape` groups); the image node keeps its
+  `<image>` carrier, and the icon node (rect + path) is label-centered.
 - `src/lib/mermaid/__tests__/shapes.test.ts` — the dist-drift battery (5 tests)
-  stays skipped; v13 exposes positional alias arrays (see 52-02).
+  parses the mermaid 13 oracle: 44 grouped defs (`Object.freeze([[...]])`,
+  99 raw alias entries) plus the extras names string. The registry table was
+  re-extracted to the v13 aliases (e.g. `rect` gains `squareRect`/`note`,
+  `hourglass`/`doc`/`tag-doc`/`bang`/`cloud` self-aliases are dropped,
+  `odd` gains `rect_left_inv_arrow`); `ALIAS_TO_CANONICAL` now holds 105 keys.
 
 ### v12 archive
 

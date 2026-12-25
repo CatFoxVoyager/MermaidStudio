@@ -2,17 +2,18 @@
  * Tests for the canonical 53-shape SSOT registry (38-01, SHP-01).
  *
  * The load-bearing instrument is the DIST DRIFT battery: it re-runs the
- * research Instrument A/B extraction commands against the live mermaid
- * dist chunk at test time and asserts the registry exports equal the
- * extraction (same 53 names, same declaration order, same 92-entry alias
- * catalog). This is the test that goes red the day mermaid is bumped —
- * the registry must be re-extracted, never hand-patched.
+ * shape-table extraction against the live mermaid 13 dist chunk at test time
+ * and asserts the registry exports equal the extraction (44 grouped defs +
+ * 9 flowchart extras = 53 canonical names, their alias arrays verbatim
+ * — 99 raw alias entries). This is the test that goes red the day mermaid
+ * is bumped — the registry must be re-extracted, never hand-patched.
  *
- * Oracle: the mermaid dist chunk exposing shapesDefs (the parse/render
- * engine's own shape table), discovered dynamically at runtime — chunk
- * filenames are content-hashed per release (chunk-AXFCVDMN.mjs in 12.3.0,
- * chunk-GZTWQ64R.mjs in 12.4.1) with no data change, so only the table
- * itself is tracked, never the hash.
+ * Oracle (mermaid 13.0.0): the chunk exposes a frozen array of shape-def
+ * groups — Object.freeze([["rect","proc",...], ...]) — where the first
+ * element is the canonical shortName and the rest are aliases, plus a
+ * space-separated extras string that lists the remaining known names across
+ * every diagram family. Chunk filenames are content-hashed per release, so
+ * the oracle is discovered dynamically at runtime, never by hash.
  */
 import { describe, it, expect } from 'vitest';
 // Bare 'fs'/'path' + __dirname: the repo's ambient node shims
@@ -36,8 +37,14 @@ import {
 // instead of pinning a hash that every bump would invalidate.
 const MERMAID_CHUNKS_ROOT = resolve(__dirname, '../../../..', 'node_modules/mermaid/dist/chunks');
 
+// The v13 shape-def group table starts with [["rect","proc",...; the extras
+// string rides the same chunk next to the [...flat()] vocabulary combine.
+const SHAPES_TABLE_MARKER = /Object\.freeze\(\[\["rect",\s*"proc"/;
+const EXTRAS_STRING_RE =
+  /="([^"]+)",[A-Za-z0-9_$]+=Object\.freeze\(\[\.\.\.[A-Za-z0-9_$]+\.flat\(\)/;
+
 function findShapesChunk(): string {
-  const candidates: Array<{ path: string; hits: number }> = [];
+  const candidates: string[] = [];
   const walk = (dir: string): void => {
     for (const entry of readdirSync(dir, { withFileTypes: true })) {
       const full = resolve(dir, entry.name);
@@ -46,109 +53,126 @@ function findShapesChunk(): string {
         continue;
       }
       if (!/^chunk-.*\.mjs$/.test(entry.name)) continue;
-      const hits = (readFileSync(full, 'utf8').match(/shortName:\s*['"]/g) ?? []).length;
-      if (hits > 0) candidates.push({ path: full, hits });
+      const chunk = readFileSync(full, 'utf8');
+      if (SHAPES_TABLE_MARKER.test(chunk) && EXTRAS_STRING_RE.test(chunk)) {
+        candidates.push(full);
+      }
     }
   };
   walk(MERMAID_CHUNKS_ROOT);
-  candidates.sort((a, b) => b.hits - a.hits || a.path.localeCompare(b.path));
+  candidates.sort((a, b) => a.localeCompare(b));
   const [best] = candidates;
   if (!best) {
     throw new Error(
-      `no mermaid dist chunk exposes shapesDefs (shortName:) under ${MERMAID_CHUNKS_ROOT}`
+      `no mermaid dist chunk exposes the v13 shape-def groups and extras list under ${MERMAID_CHUNKS_ROOT}`
     );
   }
-  return best.path;
+  return best;
 }
 
-// Phase 55 owns the dist-drift battery re-base (re-deferred from Phase 52,
-// ENG-08 carryover). v13's dist exposes positional alias arrays (44 entries,
-// e.g. ["rect", "proc", "process", ...]) instead of the v12 shortName: /
-// aliases: objects, while the registry holds 53 canonical entries plus a
-// separate symbol list — so the v12 shortName: oracle finds no table and the
-// drift battery stays skipped until the Phase 55 gate re-bases its instrument.
-// Do not delete these describes: they are the can-fail instrument awaiting
-// that re-base. The registry unit tests below stay green meanwhile.
-let MERMAID_CHUNK: string | null = null;
-try {
-  MERMAID_CHUNK = findShapesChunk();
-} catch {
-  MERMAID_CHUNK = null;
-}
+// No skip fallback: the mermaid version is pinned (13.0.0), so a missing
+// oracle is a real drift/format change that must fail loudly.
+const MERMAID_CHUNK = findShapesChunk();
 
 function driftChunk(): string {
-  if (!MERMAID_CHUNK) throw new Error('v13 dist exposes no shortName shape table');
   return MERMAID_CHUNK;
 }
 
-interface ExtractedDef {
-  shortName: string;
+interface ShapesDef {
+  name: string;
   aliases: string[];
 }
 
-/**
- * Instrument A + B in one walk: scan the dist chunk for `shortName:` and
- * `aliases:[...]` occurrences in document order, pairing each aliases array
- * with the most recent shortName (shapesDefs entries are shortName-first).
- * Same commands the research used to derive the registry — kept verbatim in
- * spirit so the test fails when the dist layout or the data changes.
- */
-function extractShapesDefs(chunkPath: string): ExtractedDef[] {
-  const chunk = readFileSync(chunkPath, 'utf8');
-  const re = /shortName:\s*['"]([^'"]+)['"]|aliases:\s*\[([^\]]*)\]/g;
-  const defs: ExtractedDef[] = [];
-  let current: ExtractedDef | null = null;
-  let m: RegExpExecArray | null;
-  while ((m = re.exec(chunk)) !== null) {
-    if (m[1] !== undefined) {
-      current = { shortName: m[1], aliases: [] };
-      defs.push(current);
-    } else if (current) {
-      const aliases = m[2]
-        .split(',')
-        .map(raw => raw.trim().replace(/^['"]|['"]$/g, ''))
-        .filter(alias => alias.length > 0);
-      current.aliases.push(...aliases);
-    }
-  }
-  return defs;
+interface ShapesOracle {
+  /** The 44 grouped defs, in dist declaration order. */
+  defs: ShapesDef[];
+  /** The 43 extra names (space-separated list in the dist chunk). */
+  extras: string[];
 }
 
-const describeDrift = MERMAID_CHUNK ? describe : describe.skip;
+/**
+ * Parse the mermaid 13 dist oracle: slice the frozen groups array and
+ * JSON.parse it (the table is plain JSON arrays of strings), then capture the
+ * extras string that follows. Fails loudly if the chunk layout changes.
+ */
+function extractShapesOracle(chunkPath: string): ShapesOracle {
+  const chunk = readFileSync(chunkPath, 'utf8');
+  const freezeIdx = chunk.search(SHAPES_TABLE_MARKER);
+  if (freezeIdx < 0) throw new Error('mermaid dist shape-def group table not found');
+  const start = chunk.indexOf('[[', freezeIdx);
+  let depth = 0;
+  let end = -1;
+  for (let i = start; i < chunk.length; i += 1) {
+    if (chunk[i] === '[') depth += 1;
+    else if (chunk[i] === ']') {
+      depth -= 1;
+      if (depth === 0) {
+        end = i;
+        break;
+      }
+    }
+  }
+  if (end < 0) throw new Error('unterminated mermaid dist shape-def group table');
+  const groups = JSON.parse(chunk.slice(start, end + 1)) as string[][];
+  const extrasMatch = chunk.slice(end).match(EXTRAS_STRING_RE);
+  if (!extrasMatch) throw new Error('mermaid dist shape extras list not found');
+  return {
+    defs: groups.map(g => ({ name: g[0], aliases: g.slice(1) })),
+    extras: extrasMatch[1].split(' '),
+  };
+}
 
-describeDrift('shapes registry — dist drift (can-fail instrument)', () => {
-  it('exports exactly the dist shapesDefs shortNames, in dist declaration order', () => {
-    const extracted = extractShapesDefs(driftChunk());
-    const extractedNames = extracted.map(d => d.shortName);
+const extrasOnlyNames = (oracle: ShapesOracle): string[] => {
+  const grouped = new Set(oracle.defs.map(d => d.name));
+  return CANONICAL_SHAPES.map(s => s.shortName).filter(name => !grouped.has(name));
+};
 
-    expect(extractedNames, 'dist oracle itself must expose exactly 53 defs').toHaveLength(53);
+describe('shapes registry — dist drift (can-fail instrument, v13 oracle)', () => {
+  it('exports the dist shape names in v13 order: 44 grouped defs then 9 extras', () => {
+    const oracle = extractShapesOracle(driftChunk());
+    const groupedNames = oracle.defs.map(d => d.name);
+
+    expect(groupedNames, 'dist oracle must expose exactly 44 grouped defs').toHaveLength(44);
     expect(CANONICAL_SHAPES).toHaveLength(53);
-    expect(CANONICAL_SHAPES.map(s => s.shortName)).toEqual(extractedNames);
+    expect(CANONICAL_SHORT_NAMES.size).toBe(53);
+
+    const extras = extrasOnlyNames(oracle);
+    expect(extras).toHaveLength(9);
+    for (const extra of extras) {
+      expect(oracle.extras, `extra ${extra} must be listed in the dist extras string`).toContain(
+        extra
+      );
+    }
+    const extrasInDistOrder = oracle.extras.filter(e => extras.includes(e));
+    expect(CANONICAL_SHAPES.map(s => s.shortName)).toEqual([...groupedNames, ...extrasInDistOrder]);
   });
 
-  it('carries each dist def aliases array verbatim (92 raw entries total)', () => {
-    const extracted = extractShapesDefs(driftChunk());
-    const byShortName = new Map<string, (typeof CANONICAL_SHAPES)[number]>(
+  it('carries each dist group aliases array verbatim (99 raw entries total)', () => {
+    const oracle = extractShapesOracle(driftChunk());
+    const byName = new Map<string, (typeof CANONICAL_SHAPES)[number]>(
       CANONICAL_SHAPES.map(s => [s.shortName, s] as [string, (typeof CANONICAL_SHAPES)[number]])
     );
 
-    const rawTotal = extracted.reduce((acc, d) => acc + d.aliases.length, 0);
-    expect(rawTotal).toBe(92);
-    for (const def of extracted) {
-      const entry = byShortName.get(def.shortName);
-      expect(entry, `registry entry for ${def.shortName}`).toBeDefined();
+    const rawTotal = oracle.defs.reduce((acc, d) => acc + d.aliases.length, 0);
+    expect(rawTotal).toBe(99);
+    for (const def of oracle.defs) {
+      const entry = byName.get(def.name);
+      expect(entry, `registry entry for ${def.name}`).toBeDefined();
       expect(entry?.aliases).toEqual(def.aliases);
+    }
+    for (const extra of extrasOnlyNames(oracle)) {
+      expect(byName.get(extra)?.aliases, `extras entry ${extra} has no aliases`).toEqual([]);
     }
   });
 
   it('resolves every dist alias to the shape that declares it', () => {
-    const extracted = extractShapesDefs(driftChunk());
-    for (const def of extracted) {
+    const oracle = extractShapesOracle(driftChunk());
+    for (const def of oracle.defs) {
       for (const alias of def.aliases) {
         expect(
           ALIAS_TO_CANONICAL.get(alias),
-          `alias ${alias} must resolve to ${def.shortName}`
-        ).toBe(def.shortName);
+          `alias ${alias} must resolve to ${def.name}`
+        ).toBe(def.name);
       }
     }
   });
@@ -161,12 +185,12 @@ describe('shapes registry — count locks', () => {
     expect(CANONICAL_SHORT_NAMES.size).toBe(53);
   });
 
-  it('holds the measured alias map: 92 raw entries + 6 net-new legacy keys = 98', () => {
-    // 92 unique dist entries + 9 legacy mappings, of which exactly 3
+  it('holds the measured alias map: 99 raw entries + 6 net-new legacy keys = 105', () => {
+    // 99 unique dist entries + 9 legacy mappings, of which exactly 3
     // (subroutine, cylinder, trapezoid) land on identical existing targets.
-    // Any other collision shrinks the map below 98 — a silent override is
+    // Any other collision shrinks the map below 105 — a silent override is
     // forbidden, so the exact size IS the uniqueness lock.
-    expect(ALIAS_TO_CANONICAL.size).toBe(98);
+    expect(ALIAS_TO_CANONICAL.size).toBe(105);
   });
 
   it('is a frozen build-time constant (no runtime mutation path)', () => {
@@ -178,36 +202,37 @@ describe('shapes registry — count locks', () => {
   });
 });
 
-describeDrift('shapes registry — mapping uniqueness', () => {
-  it('raw dist alias set is duplicate-free (92 entries, 92 unique)', () => {
-    const extracted = extractShapesDefs(driftChunk());
-    const all = extracted.flatMap(d => d.aliases);
-    expect(all).toHaveLength(92);
-    expect(new Set(all).size).toBe(92);
+describe('shapes registry — mapping uniqueness', () => {
+  it('raw dist alias set is duplicate-free (99 entries, 99 unique)', () => {
+    const oracle = extractShapesOracle(driftChunk());
+    const all = oracle.defs.flatMap(d => d.aliases);
+    expect(all).toHaveLength(99);
+    expect(new Set(all).size).toBe(99);
   });
 
   it('every alias resolves to exactly one target — no key was overwritten', () => {
-    const extracted = extractShapesDefs(driftChunk());
+    const oracle = extractShapesOracle(driftChunk());
     const expected = new Map<string, string>();
-    for (const def of extracted) {
+    for (const def of oracle.defs) {
       for (const alias of def.aliases) {
-        expected.set(alias, def.shortName);
+        expected.set(alias, def.name);
       }
     }
     // Expected derived independently from the same extraction — sizes must
-    // agree (92 raw unique) and every key must carry its extraction target.
-    expect(expected.size).toBe(92);
+    // agree (99 raw unique) and every key must carry its extraction target.
+    expect(expected.size).toBe(99);
     for (const [alias, target] of expected) {
       expect(ALIAS_TO_CANONICAL.get(alias)).toBe(target);
     }
   });
 });
 
-describe('shapes registry — self-aliases', () => {
-  it('the 5 self-aliases map to themselves in the alias map', () => {
-    const SELF_ALIASES = ['bang', 'cloud', 'hourglass', 'doc', 'tag-doc'] as const;
-    for (const self of SELF_ALIASES) {
-      expect(ALIAS_TO_CANONICAL.get(self), `${self} is its own alias`).toBe(self);
+describe('shapes registry — self-named canonical tokens (v13 drops self-aliases)', () => {
+  it('the 5 previously self-aliased tokens resolve through canonical pass-through', () => {
+    const SELF_NAMES = ['bang', 'cloud', 'hourglass', 'doc', 'tag-doc'] as const;
+    for (const self of SELF_NAMES) {
+      expect(toDirectiveShapeName(self), `${self} resolves as a canonical shape`).toBe(self);
+      expect(ALIAS_TO_CANONICAL.has(self), `${self} is no longer a dist alias`).toBe(false);
     }
   });
 });
@@ -292,7 +317,7 @@ describe('shapes registry — border-radius capability', () => {
     'text',
   ];
 
-  it('contains exactly the 7 rect-backed Mermaid 12.3 shapes', () => {
+  it('contains exactly the 7 rect-backed shapes', () => {
     expect(BORDER_RADIUS_SHAPES.size).toBe(7);
     for (const s of EXPECTED_BORDER_RADIUS) {
       expect(shapeSupportsBorderRadius(s)).toBe(true);
@@ -314,22 +339,5 @@ describe('shapes registry — border-radius capability', () => {
     expect(shapeSupportsBorderRadius('browser', true)).toBe(false);
     expect(shapeSupportsBorderRadius(undefined)).toBe(false);
     expect(shapeSupportsBorderRadius('not-a-shape')).toBe(false);
-  });
-});
-
-// ===== 52-02 (ENG-08): the dist-drift carryover is owned by Phase 55, not
-// silently dropped. Source pin scoped to the rationale block above
-// MERMAID_CHUNK so this assertion's own literals cannot satisfy it.
-describe('shapes registry — dist-drift ownership note (52-02)', () => {
-  it('the MERMAID_CHUNK skip rationale names Phase 55 as owner and the v13 alias-array difference', () => {
-    const src = readFileSync(resolve(__dirname, 'shapes.test.ts'), 'utf8').replace(/\r\n/g, '\n');
-    const anchor = src.indexOf('let MERMAID_CHUNK');
-    expect(anchor).toBeGreaterThan(0);
-    const blockStart = src.lastIndexOf('\n\n', anchor);
-    const rationale = src.slice(blockStart + 2, anchor);
-    expect(rationale).toContain('Phase 55');
-    expect(rationale).toContain('alias arrays');
-    expect(rationale).toContain('44 entries');
-    expect(rationale).toContain('53 canonical entries');
   });
 });

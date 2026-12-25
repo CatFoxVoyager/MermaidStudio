@@ -2235,8 +2235,8 @@ describe('full-domain round-trip battery (38-02 Task 2)', () => {
     expect(new Set(CANONICAL_SHAPES.map(s => s.shortName)).size).toBe(53);
   });
 
-  it('the alias sweep enumerates the full catalog (98 measured entries)', () => {
-    expect(ALIAS_TO_CANONICAL.size).toBe(98);
+  it('the alias sweep enumerates the full catalog (105 measured entries)', () => {
+    expect(ALIAS_TO_CANONICAL.size).toBe(105);
   });
 
   // (1) Canonical sweep: every canonical shortName parses from its directive
