@@ -3114,3 +3114,73 @@ describe('Phase 53 json/yaml visual mutation fence (WR-05)', () => {
     expect(onChange).not.toHaveBeenCalled();
   });
 });
+
+// ===== Phase 53 WR-06: stale connect tool mode =====
+describe('Phase 53 stale connect mode (WR-06)', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.mocked(detectDiagramType).mockReturnValue('flowchart');
+  });
+
+  it('resets connect mode when supportsVisualEditing flips false so click-to-source resumes', async () => {
+    const onSourceSelect = vi.fn();
+    const { container, rerender } = await mountPhase53Preview({
+      content: 'flowchart TD\nA --> B',
+      props: { onSourceSelect },
+    });
+    const connectButton = container.querySelector('button[title^="Connect tool"]') as HTMLElement;
+    fireEvent.click(connectButton);
+
+    const map = new Map([['n:seq', { start: 25, end: 87 }]]);
+    vi.mocked(renderDiagram).mockResolvedValue({ svg: PHASE53_EMBED_SVG, error: null });
+    vi.mocked(parseDiagram).mockReturnValue({
+      ...PHASE53_AST_PARSED,
+      nodes: [],
+    } as unknown as ReturnType<typeof parseDiagram>);
+    vi.mocked(prepareAstMap).mockResolvedValue(map);
+    rerender(
+      <PreviewPanel
+        content={PHASE53_EMBEDDED_FLOWCHART_CONTENT}
+        theme="light"
+        onSourceSelect={onSourceSelect}
+      />
+    );
+
+    const host = container.querySelector('[data-shadow-host]') as HTMLDivElement;
+    await waitFor(
+      () => expect(host.shadowRoot!.querySelector('g[data-ast="n:seq"]')).toBeTruthy(),
+      { timeout: 3000 }
+    );
+    await act(async () => {
+      await Promise.resolve();
+    });
+    const frame = host.shadowRoot!.querySelector('g[data-ast="n:seq"]')!;
+    fireEvent.click(frame.querySelector('rect')!);
+    await waitFor(() =>
+      expect(onSourceSelect).toHaveBeenCalledWith({ start: 25, end: 87 })
+    );
+  });
+
+  it('resets connect mode when the diagram key changes', async () => {
+    const onSourceSelect = vi.fn();
+    const { container, rerender } = await mountPhase53Preview({
+      content: 'flowchart TD\nA --> B',
+      props: { onSourceSelect, diagramKey: 'tab-1' },
+    });
+    const connectButton = container.querySelector('button[title^="Connect tool"]') as HTMLElement;
+    fireEvent.click(connectButton);
+
+    rerender(
+      <PreviewPanel
+        content={'flowchart TD\nA --> B'}
+        diagramKey="tab-2"
+        theme="light"
+        onSourceSelect={onSourceSelect}
+      />
+    );
+    const host = container.querySelector('[data-shadow-host]') as HTMLDivElement;
+    const rect = host.shadowRoot!.querySelector('g[data-ast="n:A"] rect')!;
+    fireEvent.click(rect);
+    expect(onSourceSelect).toHaveBeenCalledWith({ start: 0, end: 5 });
+  });
+});

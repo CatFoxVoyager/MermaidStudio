@@ -575,6 +575,16 @@ function PreviewPanelInner({ content, diagramKey, theme, themeId, onChange, onEx
     setSelectedSubgraphId(null);
   }, [type, supportsVisualEditing]);
 
+  // WR-06: leaving visual editing (embedded block added, json/yaml switch)
+  // must not strand the hidden connect tool — reset to select so canvas
+  // click-to-source keeps working.
+  useEffect(() => {
+    if (!supportsVisualEditing) {
+      setToolMode('select');
+      setConnectFirst(null);
+    }
+  }, [supportsVisualEditing]);
+
   const restorePreviewHighlight = useCallback(() => {
     const active = previewHighlightRef.current;
     if (active) {
@@ -746,6 +756,8 @@ function PreviewPanelInner({ content, diagramKey, theme, themeId, onChange, onEx
       setSelectedNodeIds(new Set());
       setSelectedEdgeIndex(null);
       setSelectedSubgraphId(null);
+      setToolMode('select');
+      setConnectFirst(null);
     }
   }, [diagramKey]);
 
@@ -1431,7 +1443,7 @@ function PreviewPanelInner({ content, diagramKey, theme, themeId, onChange, onEx
       didPanRef.current = false;
       return;
     }
-    if (toolMode === 'connect') {
+    if (supportsVisualEditing && toolMode === 'connect') {
       setConnectFirst(null);
       return;
     }
@@ -1473,7 +1485,7 @@ function PreviewPanelInner({ content, diagramKey, theme, themeId, onChange, onEx
     if (selectedSubgraphId !== null) {
       setSelectedSubgraphId(null);
     }
-  }, [applyPreviewHighlight, getCurrentAstMap, onNodeSelect, onSourceSelect, selectedNodeIds, selectedEdgeIndex, selectedSubgraphId, toolMode]);
+  }, [applyPreviewHighlight, getCurrentAstMap, onNodeSelect, onSourceSelect, selectedNodeIds, selectedEdgeIndex, selectedSubgraphId, toolMode, supportsVisualEditing]);
 
   // Style change handler: writes classDef/class lines to code via onChange
   const handleStyleChange = useCallback((nodeIds: string[], styleUpdate: Partial<NodeStyle>) => {
