@@ -1631,6 +1631,25 @@ json
   });
 });
 
+describe('data-ast emission from doInit (53-02 FEAT-02)', { timeout: 30000 }, () => {
+  it('emits decoded data-ast ids on flowchart nodes and edges after sanitization', async () => {
+    initMermaid('light', 'base', null);
+    const { svg, error } = await renderDiagram(
+      'flowchart TD\n  A[Alpha] --> B{Beta}',
+      'data_ast_flowchart'
+    );
+    expect(error).toBeNull();
+    expect(svg).toContain('data-ast=');
+    const doc = new DOMParser().parseFromString(svg, 'image/svg+xml');
+    const astValues = Array.from(doc.querySelectorAll('[data-ast]')).map(el =>
+      el.getAttribute('data-ast')
+    );
+    expect(astValues.length).toBeGreaterThan(0);
+    expect(astValues).toContain('n:A');
+    expect(astValues).toContain('e:A>B');
+  });
+});
+
 describe('user-guide label behavior documentation (52 WR-03)', () => {
   const doc = readFileSync(
     resolve(__dirname, '../../../../docs/user-guide/README.md'),

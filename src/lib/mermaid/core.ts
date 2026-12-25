@@ -369,6 +369,11 @@ function doInit(
     // working.
     imageLabels: false,
     limits: { maxSourceLength: resolvedMaxTextSize },
+    // FEAT-02 (53-02): drawn elements carry `data-ast` for preview click-to-source.
+    // sanitizeMermaidSVG preserves data attributes (DOMPurify default) and
+    // MERMAID_FORBIDDEN_ATTRS does not list `data-ast`. The option is a constant
+    // `true`, so it deliberately does not enter initSignature.
+    output: { dataAst: true },
     // v13 theme specs own the default font family and size (Arimo stack for
     // classic/indigo/neo, Recursive for redux; 16px classic family vs 14px).
     // Inter remains available as an explicit themeVariables fontFamily choice.
