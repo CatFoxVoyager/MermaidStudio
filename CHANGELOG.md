@@ -1,5 +1,29 @@
 # Changelog
 
+## [4.0.0](https://github.com/CatFoxVoyager/MermaidStudio/compare/mermaid-studio-v3.6.0...mermaid-studio-v4.0.0) (2026-12-25)
+
+
+### ⚠ BREAKING CHANGES
+
+* **engine:** diagrams now render with Mermaid 13 — layouts, themes and edge styling follow the new engine
+* **themes:** default and dark are the redesigned Mermaid 13 themes; the previous look is kept as Classic / Classic dark
+* **edges:** the d3 curve variants (bumpX, cardinal, natural…) draw as the single Smooth curve; CSS animation in classDef/linkStyle is ignored — use the edge's Animate option
+
+### Features
+
+* **engine:** upgrade to Mermaid 13 with its plugins (icons, math, HTML labels, hand-drawn, interactions) loaded on demand
+* **layouts:** grid and tidy-tree layouts next to the ELK algorithms
+* **diagrams:** JSON and YAML diagrams, and diagrams embedded in other diagrams (read-only, with templates)
+* **export:** ASCII export — copy or download a text rendering of supported diagrams
+* **preview:** click a node in the preview to select its source in the code editor
+* **release-notes:** a Mermaid 13 card in the release notes
+
+### Bug Fixes
+
+* **edges:** inline-label links (A -- text --> B) are edited as one labelled link instead of corrupting the target
+* **edges:** animated edges and step playback play again (Mermaid 13 SMIL animation kept by the sanitizer)
+* **edges:** the Animate preset writes animate: true instead of a CSS classDef Mermaid 13 drops
+
 ## [3.6.0](https://github.com/CatFoxVoyager/MermaidStudio/compare/mermaid-studio-v3.5.0...mermaid-studio-v3.6.0) (2026-12-14)
 
 

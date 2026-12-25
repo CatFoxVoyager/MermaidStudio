@@ -966,6 +966,18 @@
     "valueProp2": "Éditeur visuel — glissez-déposez les nœuds sur l'aperçu live, avec dossiers, tags et historique de versions.",
     "valueProp3": "Gratuit & privé — open source (MIT), sans compte, local-first, analytique sans cookies, fonctionne hors ligne.",
     "changelogLink": "Nouveautés de la v{{version}}",
+    "mermaid13": {
+      "title": "MermaidStudio 4 passe à Mermaid 13",
+      "intro": "Le plus gros changement de moteur depuis les débuts de MermaidStudio : chaque diagramme est désormais rendu par le nouveau moteur de Mermaid 13.",
+      "engine": "Nouveau moteur de rendu, avec animation native des liens et lecture des étapes",
+      "themes": "Thèmes par défaut et sombre redessinés — l'ancien rendu reste disponible en Classique",
+      "layouts": "Dispositions grille et arbre (tidy-tree) en plus des algorithmes ELK",
+      "formats": "Diagrammes JSON et YAML, et diagrammes imbriqués dans d'autres diagrammes",
+      "ascii": "Export ASCII : copiez ou téléchargez un rendu texte",
+      "clickToSource": "Cliquez sur un nœud de l'aperçu pour aller à son code",
+      "compat": "Vos diagrammes s'ouvrent comme avant. Quelques anciennes options de style s'affichent différemment — voir les changements majeurs ci-dessous.",
+      "link": "Notes de version de Mermaid 13"
+    },
     "breakingChanges": "Changements majeurs",
     "features": "Nouveautés",
     "bugFixes": "Corrections",

@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { AlertTriangle, ExternalLink, History, Sparkles, Wrench } from 'lucide-react';
+import { AlertTriangle, Check, ExternalLink, History, Sparkles, Wrench } from 'lucide-react';
 import { Modal } from '@/components/shared/Modal';
 import { SupportLinks } from '@/components/shared/SupportLinks';
 import { APP_VERSION } from '@/constants/app';
@@ -8,6 +8,14 @@ import { RECENT_RELEASES, type ReleaseEntry, type ReleaseSection } from '@/utils
 export const GITHUB_URL = 'https://github.com/CatFoxVoyager/MermaidStudio';
 export const RELEASES_URL = `${GITHUB_URL}/releases`;
 export const CHANGELOG_URL = RELEASES_URL;
+export const MERMAID13_URL = 'https://github.com/mermaid-js/mermaid/releases';
+
+/** The app major that shipped the Mermaid 13 engine: the announcement card
+ * shows while the newest CHANGELOG release (= package.json version, pinned by
+ * releaseNotes.test) is a 4.x and retires on its own at 5.0. */
+export const MERMAID13_APP_MAJOR = 4;
+
+const MERMAID13_HIGHLIGHT_KEYS = ['engine', 'themes', 'layouts', 'formats', 'ascii', 'clickToSource'] as const;
 
 export function GitHubIcon({ size = 18 }: { size?: number }) {
   return (
@@ -107,6 +115,61 @@ function ReleaseSections({
   );
 }
 
+/** Announcement card for the Mermaid 13 engine (MermaidStudio 4). */
+function Mermaid13Card({ t }: { t: TranslateFn }) {
+  return (
+    <section
+      data-testid="mermaid13-card"
+      aria-labelledby="mermaid13-card-title"
+      className="rounded-xl border p-4 space-y-3"
+      style={{ borderColor: 'var(--accent)', background: 'var(--accent-dim)' }}
+    >
+      <div className="flex items-start gap-3">
+        <span
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-base font-bold tabular-nums"
+          style={{ background: 'var(--accent)', color: 'var(--on-accent)' }}
+          aria-hidden="true"
+        >
+          13
+        </span>
+        <div className="min-w-0 space-y-1">
+          <h3 id="mermaid13-card-title" className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>
+            {t('welcome.mermaid13.title')}
+          </h3>
+          <p className="text-xs leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+            {t('welcome.mermaid13.intro')}
+          </p>
+        </div>
+      </div>
+      <ul className="grid gap-x-4 gap-y-1.5 sm:grid-cols-2">
+        {MERMAID13_HIGHLIGHT_KEYS.map(key => (
+          <li
+            key={key}
+            className="flex items-start gap-2 text-xs leading-relaxed"
+            style={{ color: 'var(--text-primary)' }}
+          >
+            <Check size={13} className="mt-0.5 shrink-0" style={{ color: 'var(--accent)' }} aria-hidden="true" />
+            <span>{t(`welcome.mermaid13.${key}`)}</span>
+          </li>
+        ))}
+      </ul>
+      <p className="text-xs leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+        {t('welcome.mermaid13.compat')}
+      </p>
+      <a
+        href={MERMAID13_URL}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="inline-flex items-center gap-1.5 text-xs font-medium transition-colors hover:opacity-80"
+        style={{ color: 'var(--accent)' }}
+      >
+        {t('welcome.mermaid13.link')}
+        <ExternalLink size={12} aria-hidden="true" />
+      </a>
+    </section>
+  );
+}
+
 /**
  * Release Notes modal — displays the current and recent release entries parsed
  * directly from CHANGELOG.md at build time, plus links to GitHub Releases and
@@ -117,6 +180,7 @@ function ReleaseSections({
 export function WelcomeModal({ onClose }: Props) {
   const { t } = useTranslation();
   const [latest, ...previous] = RECENT_RELEASES;
+  const showMermaid13 = Number(latest?.version.split('.')[0]) === MERMAID13_APP_MAJOR;
 
   return (
     <Modal
@@ -127,6 +191,8 @@ export function WelcomeModal({ onClose }: Props) {
       size="lg"
     >
       <div className="p-6 space-y-5 max-h-[calc(70vh/var(--ui-scale))] overflow-y-auto">
+        {showMermaid13 && <Mermaid13Card t={t} />}
+
         {latest && (
           <div
             data-testid="release-notes-latest"

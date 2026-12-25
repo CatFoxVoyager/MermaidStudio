@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
-import { WelcomeModal, RELEASES_URL } from '../WelcomeModal';
+import { WelcomeModal, RELEASES_URL, MERMAID13_URL, MERMAID13_APP_MAJOR } from '../WelcomeModal';
 import { APP_VERSION } from '@/constants/app';
 import { RECENT_RELEASES } from '@/utils/releaseNotes';
 
@@ -45,5 +45,20 @@ describe('WelcomeModal (Release Notes)', () => {
     const links = screen.getAllByRole('link').map(a => a.getAttribute('href'));
     expect(links).toContain('https://github.com/CatFoxVoyager/MermaidStudio');
     expect(links).toContain('https://liberapay.com/Jeremie/');
+  });
+
+  it('leads with the Mermaid 13 card for the 4.x release family', () => {
+    render(<WelcomeModal onClose={onClose} />);
+    const card = screen.getByTestId('mermaid13-card');
+    expect(screen.getByRole('region', { name: 'welcome.mermaid13.title' })).toBe(card);
+    for (const key of ['engine', 'themes', 'layouts', 'formats', 'ascii', 'clickToSource', 'compat']) {
+      expect(card).toHaveTextContent(`welcome.mermaid13.${key}`);
+    }
+    const link = screen.getByRole('link', { name: /welcome\.mermaid13\.link/ });
+    expect(link).toHaveAttribute('href', MERMAID13_URL);
+    expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+    // the card sits above the latest release entry
+    const latest = screen.getByTestId('release-notes-latest');
+    expect(card.compareDocumentPosition(latest) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 });

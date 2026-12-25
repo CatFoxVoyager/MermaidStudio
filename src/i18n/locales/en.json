@@ -966,6 +966,18 @@
     "valueProp2": "Visual editor — drag and drop nodes over the live preview, with folders, tags and version history.",
     "valueProp3": "Free & private — open source (MIT), no accounts, local-first, cookieless analytics, works offline.",
     "changelogLink": "What's new in v{{version}}?",
+    "mermaid13": {
+      "title": "MermaidStudio 4 runs on Mermaid 13",
+      "intro": "The biggest engine change since MermaidStudio began: every diagram now renders with Mermaid 13's new renderer.",
+      "engine": "New rendering engine, with native edge animation and step playback",
+      "themes": "Redesigned default and dark themes — the previous look stays available as Classic",
+      "layouts": "Grid and tidy-tree layouts next to the ELK algorithms",
+      "formats": "JSON and YAML diagrams, plus diagrams embedded in other diagrams",
+      "ascii": "ASCII export: copy or download a text rendering",
+      "clickToSource": "Click a node in the preview to jump to its code",
+      "compat": "Your diagrams open as before. A few legacy styling options now render differently — see the breaking changes below.",
+      "link": "Mermaid 13 release notes"
+    },
     "breakingChanges": "Breaking changes",
     "features": "Features",
     "bugFixes": "Bug fixes",
