@@ -92,6 +92,29 @@ describe('prepareAstMap (53-02 FEAT-02)', { timeout: 30000 }, () => {
     }
   });
 
+  it('maps n:seq to the embedded block even when the host mentions seq earlier', async () => {
+    // CR-01: the flowchart-embedded template references seq before declaring
+    // the block. mermaid's AST assigns n:seq to that 3-char mention and
+    // n:seq@2 to the block, but the renderer emits data-ast="n:seq" on the
+    // embed frame — the base id must resolve to the whole block.
+    const host = `flowchart TD
+  req[User Request] --> seq
+  mermaid seq["Request Flow"] {
+    sequenceDiagram
+      Alice->>Bob: Hi
+  }
+  seq --> done[Response Sent]`;
+    const block = `mermaid seq["Request Flow"] {
+    sequenceDiagram
+      Alice->>Bob: Hi
+  }`;
+    const map = await prepareAstMap(host);
+    expect(map).not.toBeNull();
+    expect(sliceOf(host, map, 'n:seq')).toBe(block);
+    expect(sliceOf(host, map, 'n:req')).toBe('req[User Request]');
+    expect(sliceOf(host, map, 'n:done')).toBe('done[Response Sent]');
+  });
+
   it('computes frontmatter offsets against the original source string', async () => {
     const map = await prepareAstMap(FRONTMATTER);
     expect(map).not.toBeNull();

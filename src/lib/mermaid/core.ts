@@ -858,6 +858,12 @@ interface AstNodeLike {
   children?: unknown;
 }
 
+// Opener of an embedded diagram block (`mermaid seq {` or
+// `mermaid seq["Title"] {`). Recognizes the AST node that owns the block so
+// its base id — the id the renderer emits on the embed frame — can override
+// an earlier mention of the same id.
+const EMBEDDED_BLOCK_OPENING_RE = /^\s*mermaid\s+[^\s{[]+(?:\s*\[[^\n\]]*\])?\s*\{/;
+
 /**
  * Build the AST id -> original-source UTF-16 range map from `mermaid.prepare`
  * (FEAT-02). Returns null on validation failure, prepare rejection, a missing
@@ -867,7 +873,10 @@ interface AstNodeLike {
  * content: `normalizeRenderInput` rewrites/trims frontmatter lines and would
  * shift every offset. The walk is iterative so adversarial AST depth cannot
  * overflow the stack, and it accepts only string ids with finite in-bounds
- * half-open ranges (first occurrence wins on duplicate ids).
+ * half-open ranges (first occurrence wins on duplicate ids; an embedded-block
+ * node additionally maps its base id to the block range, because the renderer
+ * emits the base id on the embed frame even when the host mentioned the id
+ * earlier — CR-01).
  */
 export async function prepareAstMap(content: string): Promise<Map<string, AstRange> | null> {
   if (content.trim().length === 0) return null;
@@ -891,10 +900,18 @@ export async function prepareAstMap(content: string): Promise<Map<string, AstRan
         Number.isFinite(range.end) &&
         range.start >= 0 &&
         range.end >= range.start &&
-        range.end <= content.length &&
-        !map.has(id)
+        range.end <= content.length
       ) {
-        map.set(id, { start: range.start, end: range.end });
+        const entry = { start: range.start, end: range.end };
+        if (EMBEDDED_BLOCK_OPENING_RE.test(content.slice(range.start, range.end))) {
+          // The renderer emits the embedded frame under the base id (e.g.
+          // n:seq), which mermaid's AST may instead assign to an earlier
+          // mention of that id; the block range must win.
+          map.set(id.replace(/@\d+$/, ''), entry);
+        }
+        if (!map.has(id)) {
+          map.set(id, entry);
+        }
       }
       if (Array.isArray(node.children)) {
         for (const child of node.children) {
