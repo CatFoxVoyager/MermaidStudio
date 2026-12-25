@@ -2220,3 +2220,46 @@ flowchart TD
   });
 });
 
+describe('Phase 53 53-06 — JSON/YAML grid-only layout write (FEAT-03/05)', () => {
+  const JSON_SRC = 'json\n{\n  "name": "MermaidStudio"\n}';
+  const YAML_SRC = 'yaml\nservice: web-app\nport: 8080';
+
+  it.each([
+    ['json', JSON_SRC],
+    ['yaml', YAML_SRC],
+  ])('%s writes layout grid and removes layout for dagre or explicit undefined', (_name, source) => {
+    const grid = applyStyleToContent(source, { layoutEngine: 'grid' });
+    expect(parseFrontmatter(grid).frontmatter.config?.layout).toBe('grid');
+
+    const back = applyStyleToContent(grid, { layoutEngine: 'dagre' });
+    expect(parseFrontmatter(back).frontmatter.config?.layout).toBeUndefined();
+    expect(back).not.toContain('layout:');
+
+    const cleared = applyStyleToContent(grid, { layoutEngine: undefined });
+    expect(parseFrontmatter(cleared).frontmatter.config?.layout).toBeUndefined();
+    expect(cleared).not.toContain('layout:');
+  });
+
+  it('writes both layout grid and grid sub-options on a json diagram', () => {
+    const written = applyStyleToContent(JSON_SRC, {
+      layoutEngine: 'grid',
+      gridColumns: 3,
+      gridRowGap: 40,
+    });
+    const { frontmatter } = parseFrontmatter(written);
+    expect(frontmatter.config?.layout).toBe('grid');
+    expect(frontmatter.config?.grid).toEqual({ columns: 3, rowGap: 40 });
+  });
+
+  it('does not write a dagre layout key on json without an authored layout', () => {
+    const written = applyStyleToContent(JSON_SRC, { layoutEngine: 'dagre' });
+    expect(written).not.toContain('layout:');
+  });
+
+  it('keeps ELK-capable class diagram dagre behavior (grid -> dagre writes layout dagre)', () => {
+    const grid = applyStyleToContent('classDiagram\n  class A', { layoutEngine: 'grid' });
+    const back = applyStyleToContent(grid, { layoutEngine: 'dagre' });
+    expect(back).toContain("layout: 'dagre'");
+  });
+});
+

@@ -628,4 +628,56 @@ describe('AdvancedStylePanel Phase 53 53-06 grid layout sub-options (FEAT-05)', 
   });
 });
 
+describe('AdvancedStylePanel Phase 53 53-06 JSON/YAML layout selector (FEAT-03/05)', () => {
+  const JSON_CONTENT = 'json\n{\n  "name": "MermaidStudio"\n}';
+  const YAML_CONTENT = 'yaml\nservice: web-app\nport: 8080';
+
+  it.each([
+    ['json', JSON_CONTENT],
+    ['yaml', YAML_CONTENT],
+  ])('%s renders Dagre and Grid layout options only (no ELK)', (_name, content) => {
+    renderPanel(content);
+    const layoutSelect = screen.getByLabelText('advancedStyle.layoutEngine') as HTMLSelectElement;
+    const optionValues = Array.from(layoutSelect.options).map(o => o.value);
+    expect(optionValues).toEqual(['dagre', 'grid']);
+    expect(optionValues.some(v => v.startsWith('elk'))).toBe(false);
+  });
+
+  it('selecting Grid writes config.layout grid and reveals the grid options block', () => {
+    const { onContentChange } = renderPanel(JSON_CONTENT);
+    const layoutSelect = screen.getByLabelText('advancedStyle.layoutEngine') as HTMLSelectElement;
+    expect(layoutSelect.value).toBe('dagre');
+    fireEvent.change(layoutSelect, { target: { value: 'grid' } });
+    expect(lastAppliedContent(onContentChange)).toContain("layout: 'grid'");
+    expect(screen.getByText('Grid options')).toBeTruthy();
+  });
+
+  it('starting from layout grid, selecting Dagre removes config.layout and falls back to Dagre', () => {
+    const source =
+      '---\nconfig:\n  layout: \'grid\'\n---\njson\n{\n  "name": "MermaidStudio"\n}';
+    const { onContentChange } = renderPanel(source);
+    const layoutSelect = screen.getByLabelText('advancedStyle.layoutEngine') as HTMLSelectElement;
+    expect(layoutSelect.value).toBe('grid');
+    fireEvent.change(layoutSelect, { target: { value: 'dagre' } });
+    expect(lastAppliedContent(onContentChange)).not.toContain('layout:');
+    expect(
+      (screen.getByLabelText('advancedStyle.layoutEngine') as HTMLSelectElement).value
+    ).toBe('dagre');
+  });
+
+  it('JSON content renders neither the theme-only card nor the style-keyword hint card', () => {
+    renderPanel(JSON_CONTENT);
+    expect(screen.queryByText(/support styling through/)).toBeNull();
+    expect(screen.queryByText('advancedStyle.noOptions')).toBeNull();
+    expect(screen.queryByText(/keyword for individual elements/)).toBeNull();
+  });
+
+  it('mindmap renders only its existing picker and no layoutEngine select', () => {
+    renderPanel('mindmap\n  root((Root))\n    Child A');
+    expect(screen.queryByLabelText('advancedStyle.layoutEngine')).toBeNull();
+    expect(screen.getByRole('button', { name: 'advancedStyle.layoutMindmapDefault' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'advancedStyle.layoutGrid' })).toBeTruthy();
+  });
+});
+
 

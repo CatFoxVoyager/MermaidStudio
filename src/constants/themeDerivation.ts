@@ -2746,6 +2746,23 @@ export function applyStyleToContent(
       delete newConfig.layout;
       hasChanges = true;
     }
+  } else if (supportsGridLayout(diagramType)) {
+    // Grid-only families (json/yaml): grid writes config.layout grid; dagre and
+    // an explicit undefined remove the key so the engine default applies.
+    const requestedLayout = styleOptions.layoutEngine;
+    if (requestedLayout === 'grid') {
+      if (newConfig.layout !== 'grid') {
+        newConfig.layout = 'grid';
+        hasChanges = true;
+      }
+    } else if (
+      (requestedLayout === 'dagre' ||
+        ('layoutEngine' in styleOptions && requestedLayout === undefined)) &&
+      'layout' in newConfig
+    ) {
+      delete newConfig.layout;
+      hasChanges = true;
+    }
   }
 
   // 4c. Grid layout sub-options (FEAT-05): authored-only config.grid.*

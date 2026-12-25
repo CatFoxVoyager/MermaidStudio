@@ -301,6 +301,11 @@ export function AdvancedStylePanel({ isOpen, onClose, currentContent, onContentC
   const LAYOUT_OPTIONS = ALL_LAYOUT_OPTIONS.filter(
     opt => opt.value !== 'grid' || supportsGridLayout(diagramType)
   );
+  const isJsonYaml = diagramType === 'json' || diagramType === 'yaml';
+  const canUseGridOnly = supportsGridLayout(diagramType) && isJsonYaml;
+  const GRID_ONLY_LAYOUT_OPTIONS = ALL_LAYOUT_OPTIONS.filter(
+    opt => opt.value === 'dagre' || opt.value === 'grid'
+  );
 
   const stylingCapabilities = getStylingCapabilities(diagramType);
   const isFlowchart = stylingCapabilities.supportsFlowchartConfig;
@@ -343,7 +348,9 @@ export function AdvancedStylePanel({ isOpen, onClose, currentContent, onContentC
     isKanban ||
     isTreemap ||
     canUseElk ||
-    canUseTidyTree;
+    canUseTidyTree ||
+    isJsonYaml;
+  const layoutSelectOptions = canUseElk ? LAYOUT_OPTIONS : GRID_ONLY_LAYOUT_OPTIONS;
   const isElkLayout = isElkLayoutEngine(styleOptions.layoutEngine);
   // diagramType is a DiagramType; detectDiagramType normalizes `graph …`
   // sources to 'flowchart', so no separate 'graph' branch exists.
@@ -601,7 +608,7 @@ end`}
         )}
 
         {/* Shared ELK / Dagre layout engine & ELK sub-options (LAY-01/02: all ELK-capable diagram types, never swimlane) */}
-        {canUseElk && (
+        {(canUseElk || canUseGridOnly) && (
           <div className="space-y-2">
             <div className="space-y-1.5">
               <div className="flex items-center gap-1.5">
@@ -611,7 +618,7 @@ end`}
               <select
                 aria-label={t('advancedStyle.layoutEngine')}
                 value={
-                  LAYOUT_OPTIONS.some(opt => opt.value === styleOptions.layoutEngine)
+                  layoutSelectOptions.some(opt => opt.value === styleOptions.layoutEngine)
                     ? styleOptions.layoutEngine
                     : 'dagre'
                 }
@@ -623,7 +630,7 @@ end`}
                   color: 'var(--text-primary)',
                 }}
               >
-                {LAYOUT_OPTIONS.map(opt => (
+                {layoutSelectOptions.map(opt => (
                   <option key={opt.value} value={opt.value} title={opt.description}>
                     {opt.label}
                   </option>
@@ -631,7 +638,7 @@ end`}
               </select>
             </div>
 
-            {isElkLayout && (
+            {canUseElk && isElkLayout && (
               <div className="space-y-2.5 p-2.5 rounded-lg border"
                 style={{ background: 'var(--surface-base)', borderColor: 'var(--border-subtle)' }}>
                 <span className="block text-[10px] font-semibold uppercase tracking-wider" style={{ color: 'var(--text-tertiary)' }}>
