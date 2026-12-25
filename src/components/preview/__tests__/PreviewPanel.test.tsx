@@ -20,7 +20,10 @@ vi.mock('react-i18next', async () => {
   // button titles these tests query are production labels.
   const { CANONICAL_SHAPES } = await import('@/lib/mermaid/shapes');
   const enMod = await import('../../../i18n/locales/en.json');
-  const en = (enMod.default ?? enMod) as { visual: { shapes: Record<string, string> } };
+  const en = (enMod.default ?? enMod) as {
+    visual: { shapes: Record<string, string> };
+    preview: { readOnlyBadge: string; readOnlyEmbedded: string };
+  };
   const shapeLabels: Record<string, string> = Object.fromEntries(
     CANONICAL_SHAPES.map(s => [
       `visual.shapes.${s.shortName}`,
@@ -45,6 +48,8 @@ vi.mock('react-i18next', async () => {
           'preview.addSubgraph': 'Add subgraph',
           'preview.copySvg': 'Copy SVG',
           'preview.export': 'Export',
+          'preview.readOnlyBadge': en.preview.readOnlyBadge,
+          'preview.readOnlyEmbedded': en.preview.readOnlyEmbedded,
           // ShapeToolbar (i18n-ified iter-9): the toolbar resolves its labels
           // through visual.*, so the mock must cover them or getByText('Box')
           // finds nothing.
@@ -2628,6 +2633,14 @@ const PHASE53_AST_SVG = [
   '</svg>',
 ].join('');
 
+const PHASE53_EMBED_SVG = [
+  '<svg id="phase53-embed-svg" viewBox="0 0 400 300">',
+  '<g class="node embed" data-id="seq" data-ast="n:seq"><rect/>',
+  '<g class="embedded"><svg><g data-ast="p:Alice"><rect/></g></svg></g>',
+  '</g>',
+  '</svg>',
+].join('');
+
 const PHASE53_AST_PARSED = {
   nodes: [{ id: 'A', label: 'A', shape: 'rect', raw: 'A' }],
   edges: [],
@@ -2644,20 +2657,22 @@ const PHASE53_DEFAULT_MAP = new Map<string, { start: number; end: number }>([
   ['n:A>B', { start: 0, end: 12 }],
 ]);
 
-const PHASE53_EMBED_SVG = [
-  '<svg id="phase53-embed-svg" viewBox="0 0 400 300">',
-  '<g class="node embed" data-id="seq" data-ast="n:seq"><rect/>',
-  '<g class="embedded"><svg><g data-ast="p:Alice"><rect/></g></svg></g>',
-  '</g>',
-  '</svg>',
-].join('');
-
 const PHASE53_EMBEDDED_FLOWCHART_CONTENT = [
   'flowchart TD',
   '  A[Start] --> B[End]',
   '  mermaid seq["Flow"] {',
   '    sequenceDiagram',
   '    Alice->>Bob: Hi',
+  '  }',
+].join('\n');
+
+const PHASE53_EMBEDDED_STATE_CONTENT = [
+  'stateDiagram-v2',
+  '  [*] --> Idle',
+  '  Idle --> [*]',
+  '  mermaid pie {',
+  '    "A": 10',
+  '    "B": 20',
   '  }',
 ].join('\n');
 
@@ -2918,5 +2933,106 @@ describe('Phase 53 AST click-to-source mapping (FEAT-02)', () => {
     const rect = g.querySelector('rect')!;
     expect(rect.getAttribute('tabindex')).toBeNull();
     expect(rect.getAttribute('role')).toBeNull();
+  });
+});
+
+describe('Phase 53 embedded read-only Preview gate (FEAT-04)', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.mocked(detectDiagramType).mockReturnValue('flowchart');
+  });
+
+  it('renders the neutral Read-only pill for embedded flowchart content and hides visual editing', async () => {
+    const onChange = vi.fn();
+    const { container } = await mountPhase53Preview({
+      content: PHASE53_EMBEDDED_FLOWCHART_CONTENT,
+      svg: PHASE53_EMBED_SVG,
+      parsed: { ...PHASE53_AST_PARSED, nodes: [] },
+      props: { onChange },
+    });
+    await act(async () => {
+      await Promise.resolve();
+    });
+    const pill = screen.getByTestId('preview-readonly-badge');
+    expect(pill).toHaveTextContent('Read-only');
+    expect(pill).toHaveAttribute(
+      'title',
+      'Read-only — diagrams with embedded blocks cannot be edited visually'
+    );
+    expect(pill.className).toContain('shrink-0');
+    expect(pill.className).toContain('whitespace-nowrap');
+    expect(pill.className).not.toContain('accent');
+    expect(pill.style.background).toBe('var(--surface-floating)');
+    expect(pill.style.color).toBe('var(--text-secondary)');
+    expect(pill.style.borderColor).toBe('var(--border-subtle)');
+
+    expect(container.querySelector('button[data-testid="add-subgraph-button"]')).not.toBeInTheDocument();
+    expect(container.querySelector('button[title^="Add Rectangle"]')).not.toBeInTheDocument();
+    expect(container.querySelectorAll('.node-overlay').length).toBe(0);
+  });
+
+  it('fences mutation paths on embedded content (zero onChange calls)', async () => {
+    const onChange = vi.fn();
+    const contentWithPreset = `${PHASE53_EMBEDDED_FLOWCHART_CONTENT}\n  classDef presetPrimary fill:#123456`;
+    const { container, rerender } = await mountPhase53Preview({
+      content: contentWithPreset,
+      svg: PHASE53_EMBED_SVG,
+      parsed: { ...PHASE53_AST_PARSED, nodes: [] },
+      props: { onChange, themeId: 'theme-a' },
+    });
+    const canvas = container.querySelector('.preview-grid') as HTMLElement;
+    fireEvent.drop(canvas, {
+      dataTransfer: { getData: () => 'A', dropEffect: 'move' },
+    });
+    rerender(
+      <PreviewPanel
+        content={contentWithPreset}
+        theme="light"
+        themeId="theme-b"
+        onChange={onChange}
+      />
+    );
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it('renders no pill for a stateDiagram embedded host and keeps zoom, Export and click-to-source', async () => {
+    const onSourceSelect = vi.fn();
+    const onExport = vi.fn();
+    const map = new Map([['n:seq', { start: 25, end: 87 }]]);
+    const { container } = await mountPhase53Preview({
+      content: PHASE53_EMBEDDED_STATE_CONTENT,
+      svg: PHASE53_EMBED_SVG,
+      parsed: { ...PHASE53_AST_PARSED, nodes: [] },
+      detectType: 'stateDiagram',
+      map,
+      props: { onSourceSelect, onExport },
+    });
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(screen.queryByTestId('preview-readonly-badge')).not.toBeInTheDocument();
+    expect(container.querySelector('button[title="Zoom in"]')).toBeInTheDocument();
+    expect(container.querySelector('button[title="Export"]')).toBeInTheDocument();
+    expect(container.querySelector('button[title="Copy SVG"]')).toBeInTheDocument();
+
+    const host = container.querySelector('[data-shadow-host]') as HTMLDivElement;
+    const frame = host.shadowRoot!.querySelector('g[data-ast="n:seq"]')!;
+    fireEvent.click(frame.querySelector('rect')!);
+    expect(onSourceSelect).toHaveBeenCalledWith({ start: 25, end: 87 });
+  });
+
+  it('renders no pill for plain flowchart content and keeps visual editing tools', async () => {
+    const onChange = vi.fn();
+    const { container } = await mountPhase53Preview({
+      content: 'flowchart TD\nA --> B',
+      props: { onChange },
+    });
+    await waitFor(() => expect(container.querySelectorAll('.node-overlay').length).toBe(1));
+    expect(screen.queryByTestId('preview-readonly-badge')).not.toBeInTheDocument();
+    expect(container.querySelector('button[data-testid="add-subgraph-button"]')).toBeInTheDocument();
+    expect(container.querySelector('button[title^="Add Rectangle"]')).toBeInTheDocument();
   });
 });

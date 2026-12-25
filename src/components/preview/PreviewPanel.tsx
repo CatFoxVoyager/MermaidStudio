@@ -9,7 +9,7 @@ import { getThemeById } from '@/constants/themes';
 import { sanitizeCssValue } from '@/utils/sanitization';
 import * as svgPostProcessing from '@/utils/svgPostProcessing';
 import { buildSvgToParsedEdgeMap, collectFlowchartEdgePaths, resolveSvgNodeId } from '@/utils/svgEdgeMatching';
-import { parseDiagram, getNodeStyle, removeNodeStyles, parseFrontmatter, updateLinkStyle, removeLinkStyles, updateEdgeArrowType, updateEdgeLabel, assignOrUpdateEdgeId, upsertEdgeMetadataAtIndex, applyEdgeAnimatePreset, parseLinkStyles, edgeStyleToString, updateNodeStyle, updateNodeShape, addNode, addEdge, generateNodeId, removeNode, removeEdge, removeSubgraph, updateNodeLabel, updateSubgraphLabel, updateSubgraphView, addSubgraph, moveNodeToSubgraph, applyNodePreset, updatePresetColors, bodyHasUnparsedAtDirective, updateNodeIcon, updateNodeImg } from '@/lib/mermaid/codeUtils';
+import { parseDiagram, getNodeStyle, removeNodeStyles, parseFrontmatter, updateLinkStyle, removeLinkStyles, updateEdgeArrowType, updateEdgeLabel, assignOrUpdateEdgeId, upsertEdgeMetadataAtIndex, applyEdgeAnimatePreset, parseLinkStyles, edgeStyleToString, updateNodeStyle, updateNodeShape, addNode, addEdge, generateNodeId, removeNode, removeEdge, removeSubgraph, updateNodeLabel, updateSubgraphLabel, updateSubgraphView, addSubgraph, moveNodeToSubgraph, applyNodePreset, updatePresetColors, bodyHasUnparsedAtDirective, bodyHasEmbeddedDiagram, updateNodeIcon, updateNodeImg } from '@/lib/mermaid/codeUtils';
 import type { NodeStyle, EdgeStyle, EdgeMetadata, ParsedEdge, NodeShape, PresetType, PresetColors, IconConfig, ImgConfig } from '@/lib/mermaid/codeUtils';
 import { shapeSupportsBorderRadius } from '@/lib/mermaid/shapes';
 import { NodeStylePanel } from './NodeStylePanel';
@@ -561,6 +561,7 @@ function PreviewPanelInner({ content, diagramKey, theme, themeId, onChange, onEx
   // which is already in every handler's dependency array — the closures can
   // never see a stale fence.)
   const bodyHasMetadata = useMemo(() => bodyHasUnparsedAtDirective(content), [content]);
+  const hasEmbedded = useMemo(() => bodyHasEmbeddedDiagram(content), [content]);
 
   const restorePreviewHighlight = useCallback(() => {
     const active = previewHighlightRef.current;
@@ -670,18 +671,18 @@ function PreviewPanelInner({ content, diagramKey, theme, themeId, onChange, onEx
     // Check if any preset classDef exists
     const hasPresets = /\bclassDef\s+preset(?:Primary|Success|Warning|Danger|Info)\b/.test(content);
     // D6 fence: body-metadata content is never rewritten, even automatically.
-    if (!hasPresets || bodyHasMetadata) return;
+    if (!hasPresets || bodyHasMetadata || hasEmbedded) return;
 
     // Update all preset classDef colors in the diagram
     const updated = updatePresetColors(content, currentThemeColors);
     if (updated !== content && onChange) {
       onChange(updated);
     }
-  }, [effectiveThemeId, content, currentThemeColors]);
+  }, [effectiveThemeId, content, currentThemeColors, bodyHasMetadata, hasEmbedded]);
 
   const type = useMemo(() => detectDiagramType(content), [content]);
   const stylingCapabilities = getStylingCapabilities(type);
-  const supportsVisualEditing = stylingCapabilities.supportsVisualEditing;
+  const supportsVisualEditing = stylingCapabilities.supportsVisualEditing && !hasEmbedded;
 
   const parsedEdges = parsedDiagram.edges;
   const parsedLinkStyles = parsedDiagram.linkStyles;
@@ -1299,7 +1300,7 @@ function PreviewPanelInner({ content, diagramKey, theme, themeId, onChange, onEx
       // D6 fence: body-metadata content never reaches a codeUtils mutator.
       // Same inline onChange guard as the subgraph edge path below — the
       // prop is optional in this component's Props.
-      if (!bodyHasMetadata && connectFirst !== nodeId && onChange) {
+      if (!bodyHasMetadata && !hasEmbedded && connectFirst !== nodeId && onChange) {
         onChange(addEdge(content, connectFirst, nodeId));
       }
       setConnectFirst(null);
@@ -1337,9 +1338,9 @@ function PreviewPanelInner({ content, diagramKey, theme, themeId, onChange, onEx
   const handleAddSubgraph = useCallback(() => {
     if (!onChange) return;
     // D6 fence: body-metadata content is never rewritten.
-    if (bodyHasMetadata) return;
+    if (bodyHasMetadata || hasEmbedded) return;
     onChange(addSubgraph(content, undefined, t('preview.subgraph')));
-  }, [onChange, content, t, bodyHasMetadata]);
+  }, [onChange, content, t, bodyHasMetadata, hasEmbedded]);
 
   const handleSubgraphClick = useCallback((e: React.MouseEvent, subgraphId: string) => {
     e.stopPropagation();
@@ -1354,7 +1355,7 @@ function PreviewPanelInner({ content, diagramKey, theme, themeId, onChange, onEx
         return;
       }
       // D6 fence: body-metadata content never reaches a codeUtils mutator.
-      if (connectFirst !== subgraphId && onChange && !bodyHasMetadata) {
+      if (connectFirst !== subgraphId && onChange && !bodyHasMetadata && !hasEmbedded) {
         onChange(addEdge(content, connectFirst, subgraphId));
       }
       setConnectFirst(null);
@@ -1374,31 +1375,31 @@ function PreviewPanelInner({ content, diagramKey, theme, themeId, onChange, onEx
       }
       return willSelect ? subgraphId : null;
     });
-  }, [supportsVisualEditing, onSelectionOpen, toolMode, connectFirst, onChange, content, bodyHasMetadata]);
+  }, [supportsVisualEditing, onSelectionOpen, toolMode, connectFirst, onChange, content, bodyHasMetadata, hasEmbedded]);
 
   const handleSubgraphStyleChange = useCallback((subgraphId: string, styleUpdate: Partial<NodeStyle>) => {
     if (!onChange) return;
-    if (bodyHasMetadata) return; // D6 fence
+    if (bodyHasMetadata || hasEmbedded) return; // D6 fence
     const existingStyle = parsedStyles.get(subgraphId) ?? {};
     const mergedStyle = { ...existingStyle, ...styleUpdate };
     const result = updateNodeStyle(content, subgraphId, mergedStyle);
     onChange(result);
-  }, [onChange, content, parsedStyles, bodyHasMetadata]);
+  }, [onChange, content, parsedStyles, bodyHasMetadata, hasEmbedded]);
 
   const handleSubgraphLabelChange = useCallback((subgraphId: string, newLabel: string) => {
     if (!onChange) return;
-    if (bodyHasMetadata) return; // D6 fence
+    if (bodyHasMetadata || hasEmbedded) return; // D6 fence
     const result = updateSubgraphLabel(content, subgraphId, newLabel);
     onChange(result);
-  }, [onChange, content, bodyHasMetadata]);
+  }, [onChange, content, bodyHasMetadata, hasEmbedded]);
 
   const handleSubgraphReset = useCallback((subgraphId: string) => {
     if (!onChange) return;
-    if (bodyHasMetadata) return; // D6 fence
+    if (bodyHasMetadata || hasEmbedded) return; // D6 fence
     const result = removeNodeStyles(content, [subgraphId]);
     onChange(result);
     setSelectedSubgraphId(null);
-  }, [onChange, content, bodyHasMetadata]);
+  }, [onChange, content, bodyHasMetadata, hasEmbedded]);
 
   // 40-04 (EDGE-05): the selected subgraph's parsed view — read-only
   // derivation from the parseDiagram result (components never re-parse code
@@ -1413,9 +1414,9 @@ function PreviewPanelInner({ content, diagramKey, theme, themeId, onChange, onEx
   // well-formed view documents).
   const handleSubgraphViewChange = useCallback((view: 'collapsed' | 'expanded') => {
     if (selectedSubgraphId === null || !onChange) return;
-    if (bodyHasMetadata) return; // D6 fence
+    if (bodyHasMetadata || hasEmbedded) return; // D6 fence
     onChange(updateSubgraphView(content, selectedSubgraphId, view));
-  }, [onChange, content, selectedSubgraphId, bodyHasMetadata]);
+  }, [onChange, content, selectedSubgraphId, bodyHasMetadata, hasEmbedded]);
 
   const handleCanvasClick = useCallback((e: React.MouseEvent) => {
     if (didPanRef.current) {
@@ -1461,7 +1462,7 @@ function PreviewPanelInner({ content, diagramKey, theme, themeId, onChange, onEx
   // Style change handler: writes classDef/class lines to code via onChange
   const handleStyleChange = useCallback((nodeIds: string[], styleUpdate: Partial<NodeStyle>) => {
     if (!onChange) return;
-    if (bodyHasMetadata) return; // D6 fence — also skips the panelStyles update below
+    if (bodyHasMetadata || hasEmbedded) return; // D6 fence — also skips the panelStyles update below
 
     // Update optimistic panelStyles immediately so UI reflects the change
     setPanelStyleOverride(prev => {
@@ -1519,30 +1520,30 @@ function PreviewPanelInner({ content, diagramKey, theme, themeId, onChange, onEx
     }
 
     onChange(result);
-  }, [onChange, content, panelStyles, parsedDiagram, basePanelStyles, bodyHasMetadata]);
+  }, [onChange, content, panelStyles, parsedDiagram, basePanelStyles, bodyHasMetadata, hasEmbedded]);
 
   // Reset handler: removes all classDef/class lines for selected nodes
   const handleResetStyles = useCallback((nodeIds: string[]) => {
     if (!onChange) return;
-    if (bodyHasMetadata) return; // D6 fence
+    if (bodyHasMetadata || hasEmbedded) return; // D6 fence
     setPanelStyleOverride(null);
     const result = removeNodeStyles(content, nodeIds);
     onChange(result);
     setSelectedNodeIds(new Set());
-  }, [onChange, content, bodyHasMetadata]);
+  }, [onChange, content, bodyHasMetadata, hasEmbedded]);
 
   // Subgraph change handler: moves a node to a different subgraph
   const handleSubgraphChange = useCallback((nodeId: string, subgraphId: string | null) => {
     if (!onChange) return;
-    if (bodyHasMetadata) return; // D6 fence
+    if (bodyHasMetadata || hasEmbedded) return; // D6 fence
     const result = moveNodeToSubgraph(content, nodeId, subgraphId);
     onChange(result);
-  }, [onChange, content, bodyHasMetadata]);
+  }, [onChange, content, bodyHasMetadata, hasEmbedded]);
 
   // Preset handler: applies a preset using classDef
   const handlePresetApply = useCallback((nodeIds: string[], presetType: PresetType) => {
     if (!onChange) return;
-    if (bodyHasMetadata) return; // D6 fence — also skips the panelStyles update below
+    if (bodyHasMetadata || hasEmbedded) return; // D6 fence — also skips the panelStyles update below
     setPanelStyleOverride(null);
 
     // Remove old styles for these nodes first
@@ -1552,86 +1553,86 @@ function PreviewPanelInner({ content, diagramKey, theme, themeId, onChange, onEx
     result = applyNodePreset(result, nodeIds, presetType, currentThemeColors);
 
     onChange(result);
-  }, [onChange, content, currentThemeColors, bodyHasMetadata]);
+  }, [onChange, content, currentThemeColors, bodyHasMetadata, hasEmbedded]);
 
   // Edge style change handler
   const handleEdgeStyleChange = useCallback((edgeIndex: number, styleUpdate: Partial<EdgeStyle>) => {
     if (!onChange) return;
-    if (bodyHasMetadata) return; // D6 fence
+    if (bodyHasMetadata || hasEmbedded) return; // D6 fence
     const existingStyle = parsedLinkStyles.get(edgeIndex) ?? {};
     const mergedStyle = { ...existingStyle, ...styleUpdate };
     const result = updateLinkStyle(content, edgeIndex, mergedStyle);
     onChange(result);
-  }, [onChange, content, parsedLinkStyles, bodyHasMetadata]);
+  }, [onChange, content, parsedLinkStyles, bodyHasMetadata, hasEmbedded]);
 
   // Edge arrow type change handler
   const handleEdgeArrowChange = useCallback((source: string, target: string, arrowType: string) => {
     if (!onChange) return;
-    if (bodyHasMetadata) return; // D6 fence
+    if (bodyHasMetadata || hasEmbedded) return; // D6 fence
     const edge = parsedEdges[selectedEdgeIndex ?? -1];
     const length = edge && edge.source === source && edge.target === target
       ? (edge.length ?? 1)
       : 1;
     const result = updateEdgeArrowType(content, source, target, arrowType, length, selectedEdgeIndex ?? undefined);
     onChange(result);
-  }, [onChange, content, parsedEdges, selectedEdgeIndex, bodyHasMetadata]);
+  }, [onChange, content, parsedEdges, selectedEdgeIndex, bodyHasMetadata, hasEmbedded]);
 
   // Animate toggle delegate — automatically mints an edge id when the selected edge has none.
   const handleEdgeAnimateChange = useCallback((animate: boolean) => {
     if (!onChange) return;
-    if (bodyHasMetadata) return; // D6 fence
+    if (bodyHasMetadata || hasEmbedded) return; // D6 fence
     const idx = selectedEdgeIndex ?? -1;
     const edge = parsedEdges[idx];
     if (!edge) return;
     const { unknownParams: _fenced, ...typed } = edge.metadata ?? {};
     const result = upsertEdgeMetadataAtIndex(content, idx, { ...typed, animate }, edge.source, edge.target);
     onChange(result);
-  }, [onChange, content, parsedEdges, selectedEdgeIndex, bodyHasMetadata]);
+  }, [onChange, content, parsedEdges, selectedEdgeIndex, bodyHasMetadata, hasEmbedded]);
 
   // Inspector-row delegates — auto-assigns an edge id on id-less edges when setting metadata or id.
   const handleEdgeMetaChange = useCallback((meta: EdgeMetadata) => {
     if (!onChange) return;
-    if (bodyHasMetadata) return; // D6 fence
+    if (bodyHasMetadata || hasEmbedded) return; // D6 fence
     const idx = selectedEdgeIndex ?? -1;
     const edge = parsedEdges[idx];
     if (!edge) return;
     onChange(upsertEdgeMetadataAtIndex(content, idx, meta, edge.source, edge.target));
-  }, [onChange, content, parsedEdges, selectedEdgeIndex, bodyHasMetadata]);
+  }, [onChange, content, parsedEdges, selectedEdgeIndex, bodyHasMetadata, hasEmbedded]);
 
   const handleEdgeIdChange = useCallback((newId: string) => {
     if (!onChange) return;
-    if (bodyHasMetadata) return; // D6 fence
+    if (bodyHasMetadata || hasEmbedded) return; // D6 fence
     const idx = selectedEdgeIndex ?? -1;
     const edge = parsedEdges[idx];
     if (!edge) return;
     onChange(assignOrUpdateEdgeId(content, idx, newId, edge.source, edge.target));
-  }, [onChange, content, parsedEdges, selectedEdgeIndex, bodyHasMetadata]);
+  }, [onChange, content, parsedEdges, selectedEdgeIndex, bodyHasMetadata, hasEmbedded]);
 
   const handleEdgeLengthChange = useCallback((token: string, length: number) => {
     if (!onChange) return;
-    if (bodyHasMetadata) return; // D6 fence
+    if (bodyHasMetadata || hasEmbedded) return; // D6 fence
     const idx = selectedEdgeIndex ?? -1;
     const edge = parsedEdges[idx];
     if (!edge) return;
     onChange(updateEdgeArrowType(content, edge.source, edge.target, token, length, idx));
-  }, [onChange, content, parsedEdges, selectedEdgeIndex, bodyHasMetadata]);
+  }, [onChange, content, parsedEdges, selectedEdgeIndex, bodyHasMetadata, hasEmbedded]);
 
   const handleAnimatePreset = useCallback(() => {
     if (!onChange) return;
-    if (bodyHasMetadata) return; // D6 fence
+    if (bodyHasMetadata || hasEmbedded) return; // D6 fence
     const idx = selectedEdgeIndex ?? -1;
     const edge = parsedEdges[idx];
     if (!edge) return;
     onChange(applyEdgeAnimatePreset(content, edge.source, edge.target, idx));
-  }, [onChange, content, parsedEdges, selectedEdgeIndex, bodyHasMetadata]);
+  }, [onChange, content, parsedEdges, selectedEdgeIndex, bodyHasMetadata, hasEmbedded]);
 
   // Node label change handler
   const handleNodeLabelChange = useCallback((nodeId: string, newLabel: string) => {
     if (!onChange) return;
-    if (bodyHasMetadata) return; // D6 fence
+    if (bodyHasMetadata || hasEmbedded) return; // D6 fence
     const result = updateNodeLabel(content, nodeId, newLabel);
     onChange(result);
-  }, [onChange, content, bodyHasMetadata]);
+  }, [onChange, content, bodyHasMetadata, hasEmbedded]);
 
   // 39-04 (ICON-03, T-39-09): media-mutation delegates — the ONLY write
   // path is the 39-01 updateNodeIcon/updateNodeImg mutators (components
@@ -1654,7 +1655,7 @@ function PreviewPanelInner({ content, diagramKey, theme, themeId, onChange, onEx
   // geometric shape compose synchronously without lost updates.
   const handleNodeShapeChange = useCallback((nodeIds: string[], shape: NodeShape) => {
     if (!onChange) return;
-    if (bodyHasMetadata) return; // D6 fence
+    if (bodyHasMetadata || hasEmbedded) return; // D6 fence
     let result = mediaContentRef.current;
     for (const id of nodeIds) {
       result = updateNodeShape(result, id, shape);
@@ -1662,11 +1663,11 @@ function PreviewPanelInner({ content, diagramKey, theme, themeId, onChange, onEx
     mediaContentRef.current = result;
     setPendingSpecialShape(null);
     onChange(result);
-  }, [onChange, bodyHasMetadata]);
+  }, [onChange, bodyHasMetadata, hasEmbedded]);
 
   const handleNodeIconChange = useCallback((nodeIds: string[], icon: IconConfig | null) => {
     if (!onChange) return;
-    if (bodyHasMetadata) return; // D6 fence
+    if (bodyHasMetadata || hasEmbedded) return; // D6 fence
     let result = mediaContentRef.current;
     for (const id of nodeIds) {
       result = updateNodeIcon(result, id, icon);
@@ -1674,10 +1675,10 @@ function PreviewPanelInner({ content, diagramKey, theme, themeId, onChange, onEx
     mediaContentRef.current = result;
     setPendingSpecialShape(null);
     onChange(result);
-  }, [onChange, bodyHasMetadata]);
+  }, [onChange, bodyHasMetadata, hasEmbedded]);
   const handleNodeImageChange = useCallback((nodeIds: string[], img: ImgConfig | null) => {
     if (!onChange) return;
-    if (bodyHasMetadata) return; // D6 fence
+    if (bodyHasMetadata || hasEmbedded) return; // D6 fence
     let result = mediaContentRef.current;
     for (const id of nodeIds) {
       result = updateNodeImg(result, id, img);
@@ -1685,7 +1686,7 @@ function PreviewPanelInner({ content, diagramKey, theme, themeId, onChange, onEx
     mediaContentRef.current = result;
     setPendingSpecialShape(null);
     onChange(result);
-  }, [onChange, bodyHasMetadata]);
+  }, [onChange, bodyHasMetadata, hasEmbedded]);
 
   // 39-04: the selection's shared media data for the NodeStylePanel tabs —
   // a config when every selected node carries that kind, null when none
@@ -1709,24 +1710,24 @@ function PreviewPanelInner({ content, diagramKey, theme, themeId, onChange, onEx
   // Edge label change handler
   const handleEdgeLabelChange = useCallback((source: string, target: string, label: string) => {
     if (!onChange) return;
-    if (bodyHasMetadata) return; // D6 fence
+    if (bodyHasMetadata || hasEmbedded) return; // D6 fence
     const result = updateEdgeLabel(content, source, target, label, selectedEdgeIndex ?? undefined);
     onChange(result);
-  }, [onChange, content, selectedEdgeIndex, bodyHasMetadata]);
+  }, [onChange, content, selectedEdgeIndex, bodyHasMetadata, hasEmbedded]);
 
   // Edge reset handler
   const handleEdgeReset = useCallback((edgeIndex: number) => {
     if (!onChange) return;
-    if (bodyHasMetadata) return; // D6 fence
+    if (bodyHasMetadata || hasEmbedded) return; // D6 fence
     const result = removeLinkStyles(content, [edgeIndex]);
     onChange(result);
     setSelectedEdgeIndex(null);
-  }, [onChange, content, bodyHasMetadata]);
+  }, [onChange, content, bodyHasMetadata, hasEmbedded]);
 
   // Shape insertion handler: adds a new node to the diagram
   const handleAddShape = useCallback((shape: NodeShape) => {
     if (!onChange) return;
-    if (bodyHasMetadata) return; // D6 fence
+    if (bodyHasMetadata || hasEmbedded) return; // D6 fence
     const existingIds = parsedDiagram.nodes.map(n => n.id);
     const id = generateNodeId(existingIds);
     const result = addNode(content, id, 'New Node', shape);
@@ -1735,13 +1736,13 @@ function PreviewPanelInner({ content, diagramKey, theme, themeId, onChange, onEx
     onChange(result);
     setSelectedNodeIds(new Set([id]));
     setSelectedEdgeIndex(null);
-  }, [onChange, content, parsedDiagram, bodyHasMetadata]);
+  }, [onChange, content, parsedDiagram, bodyHasMetadata, hasEmbedded]);
 
   // Media shape insertion handler: Icon inserts a ready-to-render fa:star node;
   // Image inserts a node and arms the inspector directly on Image upload.
   const handleAddSpecialShape = useCallback((kind: SpecialMediaShape) => {
     if (!onChange) return;
-    if (bodyHasMetadata) return; // D6 fence
+    if (bodyHasMetadata || hasEmbedded) return; // D6 fence
     const existingIds = parsedDiagram.nodes.map(n => n.id);
     const id = generateNodeId(existingIds);
     let result = addNode(content, id, 'New Node', 'rect');
@@ -1755,35 +1756,35 @@ function PreviewPanelInner({ content, diagramKey, theme, themeId, onChange, onEx
     onChange(result);
     setSelectedNodeIds(new Set([id]));
     setSelectedEdgeIndex(null);
-  }, [onChange, content, parsedDiagram, bodyHasMetadata]);
+  }, [onChange, content, parsedDiagram, bodyHasMetadata, hasEmbedded]);
 
   // Delete selected nodes handler
   const handleDeleteSelected = useCallback(() => {
     if (!onChange) return;
-    if (bodyHasMetadata) return; // D6 fence
+    if (bodyHasMetadata || hasEmbedded) return; // D6 fence
     let updated = content;
     selectedNodeIds.forEach(id => { updated = removeNode(updated, id); });
     setSelectedNodeIds(new Set());
     setSelectedEdgeIndex(null);
     onChange(updated);
-  }, [onChange, content, selectedNodeIds, bodyHasMetadata]);
+  }, [onChange, content, selectedNodeIds, bodyHasMetadata, hasEmbedded]);
 
   // Delete selected edge handler
   const handleDeleteSelectedEdge = useCallback(() => {
     if (!onChange) return;
-    if (bodyHasMetadata) return; // D6 fence
+    if (bodyHasMetadata || hasEmbedded) return; // D6 fence
     const idx = selectedEdgeIndex ?? -1;
     const edge = parsedEdges[idx];
     if (!edge) return;
     const updated = removeEdge(content, edge.source, edge.target, idx);
     setSelectedEdgeIndex(null);
     onChange(updated);
-  }, [onChange, content, parsedEdges, selectedEdgeIndex, bodyHasMetadata]);
+  }, [onChange, content, parsedEdges, selectedEdgeIndex, bodyHasMetadata, hasEmbedded]);
 
   // Delete selected subgraph handler (children de-nest to the root)
   const handleDeleteSelectedSubgraph = useCallback(() => {
     if (!onChange) return;
-    if (bodyHasMetadata) return; // D6 fence
+    if (bodyHasMetadata || hasEmbedded) return; // D6 fence
     if (selectedSubgraphId === null) return;
     // addSubgraph seeds every new subgraph with a placeholder node carrying
     // the subgraph's own label — it exists so the empty subgraph is visible
@@ -1802,7 +1803,7 @@ function PreviewPanelInner({ content, diagramKey, theme, themeId, onChange, onEx
     updated = removeSubgraph(updated, selectedSubgraphId);
     setSelectedSubgraphId(null);
     onChange(updated);
-  }, [onChange, content, parsedDiagram, selectedSubgraphId, bodyHasMetadata]);
+  }, [onChange, content, parsedDiagram, selectedSubgraphId, bodyHasMetadata, hasEmbedded]);
 
   // Keyboard: Delete/Backspace removes the current selection (nodes first,
   // then edge, then subgraph). Skipped while typing in any editable element —
@@ -1831,7 +1832,7 @@ function PreviewPanelInner({ content, diagramKey, theme, themeId, onChange, onEx
   const handleDropOnCanvas = useCallback((e: React.DragEvent) => {
     e.preventDefault();
     // D6 fence: body-metadata content is never rewritten.
-    if (bodyHasMetadata) return;
+    if (bodyHasMetadata || hasEmbedded) return;
     // If dragging a node over the canvas (not a shape from toolbar), move to root
     if (dragNodeId && onChange) {
       onChange(moveNodeToSubgraph(content, dragNodeId, null));
@@ -1847,7 +1848,7 @@ function PreviewPanelInner({ content, diagramKey, theme, themeId, onChange, onEx
     if (!dragShape) return;
     handleAddShape(dragShape);
     setDragShape(null);
-  }, [dragShape, dragSpecialShape, dragNodeId, handleAddShape, handleAddSpecialShape, onChange, content, bodyHasMetadata]);
+  }, [dragShape, dragSpecialShape, dragNodeId, handleAddShape, handleAddSpecialShape, onChange, content, bodyHasMetadata, hasEmbedded]);
 
   // Pan handlers for unlimited drag navigation in all directions (up, down, left, right)
   const handlePanMouseDown = useCallback((e: React.MouseEvent) => {
@@ -2040,6 +2041,20 @@ function PreviewPanelInner({ content, diagramKey, theme, themeId, onChange, onEx
             style={{ background: 'var(--accent-dim)', color: 'var(--accent)', borderColor: 'rgba(var(--accent-rgb),0.2)' }}>
             {DIAGRAM_LABELS[type]}
           </span>
+          {type === 'flowchart' && hasEmbedded && (
+            <span
+              data-testid="preview-readonly-badge"
+              title={t('preview.readOnlyEmbedded')}
+              className="px-1.5 py-0.5 rounded-sm text-xs font-medium border shrink-0 whitespace-nowrap"
+              style={{
+                background: 'var(--surface-floating)',
+                color: 'var(--text-secondary)',
+                borderColor: 'var(--border-subtle)',
+              }}
+            >
+              {t('preview.readOnlyBadge')}
+            </span>
+          )}
           {loading && <RefreshCw size={11} style={{ color: 'var(--text-tertiary)' }} className="animate-spin" />}
         </div>
         <div className="flex items-center gap-1 min-w-0 max-md:flex-1 max-md:justify-between overflow-x-auto max-md:overflow-hidden">
@@ -2317,7 +2332,7 @@ function PreviewPanelInner({ content, diagramKey, theme, themeId, onChange, onEx
                       const droppedId = dragNodeId || e.dataTransfer.getData('text/plain');
                       console.log('SUBGRAPH DROP - state dragNodeId:', dragNodeId, 'dt droppedId:', droppedId, 'target sgId:', sg.id);
 
-                      if (droppedId && onChange && !bodyHasMetadata) {
+                      if (droppedId && onChange && !bodyHasMetadata && !hasEmbedded) {
                         // (D6 fence: body-metadata content is never rewritten)
                         onChange(moveNodeToSubgraph(content, droppedId, sg.id));
                       }
