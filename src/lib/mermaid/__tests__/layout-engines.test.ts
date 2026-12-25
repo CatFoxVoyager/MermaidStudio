@@ -287,6 +287,8 @@ const GRID_FIXTURES: Record<string, string> = {
   architectureDiagram:
     'architecture-beta\n  service a(server)[A]\n  service b(database)[B]\n  service c(disk)[C]\n  a:R -- L:b\n  b:B -- T:c',
   mindmap: 'mindmap\n  root((R))\n    A\n      A1\n    B',
+  json: 'json\n{\n  "name": "MermaidStudio",\n  "nested": { "alpha": 1, "beta": "two" },\n  "items": ["one", "two"]\n}',
+  yaml: 'yaml\nservice: web-app\nnested:\n  host: db.internal\n  port: 5432\nitems:\n  - first\n  - second',
 };
 
 const withConfigLayout = (source: string, layout: string): string =>
@@ -324,7 +326,7 @@ describe('50-04 — every offered layout renders with no layout warning', { time
     expect(layoutProblems(codes)).toEqual([]);
   });
 
-  it('the grid-capable set and the fixtures are the same nine types', () => {
+  it('the grid-capable set and the fixtures are the same eleven types', () => {
     expect([...GRID_CAPABLE_DIAGRAM_TYPES].sort()).toEqual(Object.keys(GRID_FIXTURES).sort());
   });
 

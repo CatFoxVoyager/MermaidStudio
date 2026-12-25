@@ -21,6 +21,9 @@ const CYNEFIN_RE = /^cynefin-beta(?:[\s:]|$)/;
 const RAILROAD_RE = /^railroad(?:-(?:ebnf|abnf|peg))?-beta(?:\s|$)/i;
 const SWIMLANE_RE = /^swimlane-beta\b/;
 const AGENTFLOW_RE = /^agentflow(?:-beta)?(?:\s|$)/i;
+// Mermaid 13 diagram-json plugin header tokens (case-sensitive, whole word).
+const JSON_HEADER_RE = /^\s*json(?:-beta)?(?![\w-])/;
+const YAML_HEADER_RE = /^\s*yaml(?:-beta)?(?![\w-])/;
 
 function skipWs(s: string, i: number): number {
   const len = s.length;
@@ -127,6 +130,7 @@ export function detectDiagramType(content: string): DiagramType {
       return 'unknown';
 
     case 106: // 'j'
+      if (JSON_HEADER_RE.test(rawFirst)) return 'json';
       if (first.startsWith('journey')) return 'journey';
       return 'unknown';
 
@@ -180,6 +184,10 @@ export function detectDiagramType(content: string): DiagramType {
 
     case 120: // 'x'
       if (XYCHART_RE.test(first)) return 'xyChart';
+      return 'unknown';
+
+    case 121: // 'y'
+      if (YAML_HEADER_RE.test(rawFirst)) return 'yaml';
       return 'unknown';
 
     case 122: // 'z'

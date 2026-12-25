@@ -35,6 +35,8 @@ export type DiagramType =
   | 'railroad'
   | 'swimlane'
   | 'agentflow'
+  | 'json'
+  | 'yaml'
   | 'unknown';
 
 export interface Template {
@@ -102,7 +104,7 @@ export function supportsTidyTreeLayout(diagramType: DiagramType): boolean {
 
 // Families whose Mermaid 13 plugin declares layoutKind 'graph' and drew different
 // geometry under layout: grid (measured, Phase 50). swimlane keeps its native
-// layout by project decision; json waits for FEAT-03 (Phase 53).
+// layout by project decision; json/yaml join in Phase 53 (FEAT-03/FEAT-05).
 export const GRID_CAPABLE_DIAGRAM_TYPES: ReadonlySet<DiagramType> = new Set<DiagramType>([
   'flowchart',
   'classDiagram',
@@ -113,6 +115,8 @@ export const GRID_CAPABLE_DIAGRAM_TYPES: ReadonlySet<DiagramType> = new Set<Diag
   'agentflow',
   'architectureDiagram',
   'mindmap',
+  'json',
+  'yaml',
 ]);
 
 export function supportsGridLayout(diagramType: DiagramType): boolean {
@@ -230,6 +234,18 @@ export interface DiagramStyleOptions extends BaseStyleOptions {
   elkNodePlacementStrategy?: ElkNodePlacementStrategy;
   elkNodePlacementAlignment?: ElkNodePlacementAlignment;
   elkPreset?: ElkPreset;
+
+  // Grid layout sub-options (FEAT-05: config.grid.*; authored-only, no defaults)
+  gridColumns?: number;
+  gridRowGap?: number;
+  gridColumnGap?: number;
+  gridCellGap?: number;
+  gridHorizontalAlign?: 'left' | 'center' | 'right';
+  gridVerticalAlign?: 'top' | 'center' | 'bottom';
+
+  // JSON/YAML diagram options (FEAT-03: config.json.*; authored-only, no defaults)
+  jsonMaxValueWidth?: number;
+  jsonCollapseDepth?: number;
 
   // Sequence diagram options
   diagramMarginX?: number;
@@ -867,6 +883,23 @@ export function getStylingCapabilities(diagramType: DiagramType): StylingCapabil
           'diagramPadding',
           'layoutEngine',
         ],
+      };
+
+    case 'json':
+    case 'yaml':
+      return {
+        supportsClassDef: true, // grammar supports classDef/class statements
+        supportsVisualEditing: false,
+        supportsStyleKeyword: false,
+        supportsRectBlocks: false,
+        supportsFlowchartConfig: false,
+        supportsSequenceConfig: false,
+        supportsGanttConfig: false,
+        supportsSwimlaneConfig: false,
+        supportsAgentflowConfig: false,
+        supportsC4Style: false,
+        supportsThemeVariablesOnly: false,
+        availableConfigOptions: ['layoutEngine', 'jsonMaxValueWidth', 'jsonCollapseDepth'],
       };
 
     case 'ishikawa':

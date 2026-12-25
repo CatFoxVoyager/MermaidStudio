@@ -1,5 +1,5 @@
-// DIA-01 sweep fixtures (Phase 24, plan 24-04) — one fixture per supported
-// DiagramType union entry (22 = the 21 legacy entries + usecaseDiagram),
+// DIA-01 sweep fixtures (Phase 24, plan 24-04; extended Phase 53) — one fixture
+// per supported DiagramType union entry (35 incl. json and yaml),
 // shared by the jsdom lock-in sweep (diagram-type-sweep.test.ts) and the
 // local-only chromium capture spec
 // (tests/e2e/tests/visual/type-sweep-captures.spec.ts), so the human
@@ -18,6 +18,8 @@
 //      (grammar-corrected against the installed package and render-validated
 //      there — NOT the 24-RESEARCH.md candidate, which was found not
 //      parse-valid): usecaseDiagram.
+//   4. Phase 53 JSON/YAML families: nested document forms verified against
+//      @mermaid-js/diagram-json@13.0.0 (header token + nested body).
 //
 // expectedError is pre-authorized for zenuml ONLY. Any further entry requires
 // observing the failure first and classifying it per D2 (app-side fix /
@@ -344,15 +346,36 @@ export const SWEEP_FIXTURES: Record<SweepFixtureKey, SweepFixture> = {
     inp --> t1 --> tool1
   end`,
   },
+  json: {
+    type: 'json',
+    content: `json
+{
+  "name": "MermaidStudio",
+  "version": 13,
+  "nested": { "alpha": 1, "beta": "two" },
+  "items": ["one", "two"]
+}`,
+  },
+  yaml: {
+    type: 'yaml',
+    content: `yaml
+service: web-app
+nested:
+  host: db.internal
+  port: 5432
+items:
+  - first
+  - second`,
+  },
 };
 
-// DIA-01 / DIAG-05 / AGF-01 grid integrity: exactly 33 fixtures. A future type adoption
+// DIA-01 / DIAG-05 / AGF-01 grid integrity: exactly 35 fixtures. A future type adoption
 // must extend the sweep consciously — the Record<SweepFixtureKey, ...> typing
 // already forces the key set at compile time; this guards the runtime count
 // against silent erosion.
 const SWEEP_KEYS = Object.keys(SWEEP_FIXTURES);
-if (SWEEP_KEYS.length !== 33) {
+if (SWEEP_KEYS.length !== 35) {
   throw new Error(
-    `DIAG-05 grid integrity: expected 33 sweep fixtures, found ${SWEEP_KEYS.length} — a type adoption must extend the sweep consciously, never silently`
+    `DIAG-05 grid integrity: expected 35 sweep fixtures, found ${SWEEP_KEYS.length} — a type adoption must extend the sweep consciously, never silently`
   );
 }

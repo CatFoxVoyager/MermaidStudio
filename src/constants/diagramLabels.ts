@@ -38,5 +38,7 @@ export const DIAGRAM_LABELS: Record<DiagramType, string> = {
   railroad: 'Railroad',
   swimlane: 'Swimlane',
   agentflow: 'Agentflow',
+  json: 'JSON',
+  yaml: 'YAML',
   unknown: 'Diagram',
 };

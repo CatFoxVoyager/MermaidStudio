@@ -4,6 +4,12 @@ import { describe, it, expect } from 'vitest';
 // test runtime would show it (slow load, side effects). The module must stay
 // import-free apart from the erased `import type` (PERF-01 parser purity).
 import { detectDiagramType } from '@/lib/mermaid/diagramType';
+import { DIAGRAM_LABELS } from '@/constants/diagramLabels';
+import {
+  getStylingCapabilities,
+  supportsGridLayout,
+  type DiagramStyleOptions,
+} from '@/types';
 
 /**
  * Parity suite for the detectDiagramType relocation (29-02, PERF-01).
@@ -99,6 +105,88 @@ describe('detectDiagramType (core-free module parity)', () => {
       expect(detectDiagramType('xychart-beta\n  bar [1, 2]')).toBe('xyChart');
       expect(detectDiagramType('packet\n  0-7: "Header"')).toBe('packetDiagram');
       expect(detectDiagramType('block\n  a["Box"]')).toBe('blockDiagram');
+    });
+  });
+
+  describe('FEAT-03 JSON and YAML diagram families (Phase 53)', () => {
+    it.each([
+      ['json\n{\n  "a": 1\n}', 'json'],
+      ['json-beta\n{\n  "a": 1\n}', 'json'],
+      ['yaml\nkey: value', 'yaml'],
+      ['yaml-beta\nkey: value', 'yaml'],
+    ] as const)('detects %s cleanly', (content, expected) => {
+      expect(detectDiagramType(content)).toBe(expected);
+    });
+
+    it('enforces case-sensitive headers and whole-word boundaries', () => {
+      expect(detectDiagramType('JSON\n{\n  "a": 1\n}')).toBe('unknown');
+      expect(detectDiagramType('YAML\nkey: value')).toBe('unknown');
+      expect(detectDiagramType('jsonfoo\n{}')).toBe('unknown');
+      expect(detectDiagramType('yamlfoo\nkey: value')).toBe('unknown');
+      expect(detectDiagramType('json-betaX\n{}')).toBe('unknown');
+      expect(detectDiagramType('yaml-betaX\nkey: value')).toBe('unknown');
+    });
+
+    it('detects json/yaml behind frontmatter, init directives and comments', () => {
+      expect(
+        detectDiagramType('---\ntitle: Payload\n---\njson\n{\n  "a": 1\n}'),
+      ).toBe('json');
+      expect(
+        detectDiagramType("%%{init: {'theme': 'dark'}}%%\nyaml-beta\nkey: value"),
+      ).toBe('yaml');
+      expect(
+        detectDiagramType('%% leading comment\njson-beta\n{\n  "a": 1\n}'),
+      ).toBe('json');
+      expect(
+        detectDiagramType('%% another comment\n%% second\nyaml\nkey: value'),
+      ).toBe('yaml');
+    });
+
+    it('returns unknown for empty and whitespace-only content', () => {
+      expect(detectDiagramType('')).toBe('unknown');
+      expect(detectDiagramType('   \n\t  ')).toBe('unknown');
+    });
+
+    it('adopts json and yaml in labels, capabilities, grid support and style options', () => {
+      expect(DIAGRAM_LABELS.json).toBe('JSON');
+      expect(DIAGRAM_LABELS.yaml).toBe('YAML');
+
+      const expectedCapabilities = {
+        supportsClassDef: true,
+        supportsVisualEditing: false,
+        supportsStyleKeyword: false,
+        supportsRectBlocks: false,
+        supportsFlowchartConfig: false,
+        supportsSequenceConfig: false,
+        supportsGanttConfig: false,
+        supportsSwimlaneConfig: false,
+        supportsAgentflowConfig: false,
+        supportsC4Style: false,
+        supportsThemeVariablesOnly: false,
+        availableConfigOptions: ['layoutEngine', 'jsonMaxValueWidth', 'jsonCollapseDepth'],
+      };
+      expect(getStylingCapabilities('json')).toEqual(expectedCapabilities);
+      expect(getStylingCapabilities('yaml')).toEqual(expectedCapabilities);
+      expect(getStylingCapabilities('json').supportsAgentflowConfig).toBe(false);
+      expect(getStylingCapabilities('yaml').supportsAgentflowConfig).toBe(false);
+
+      expect(supportsGridLayout('json')).toBe(true);
+      expect(supportsGridLayout('yaml')).toBe(true);
+
+      const options: DiagramStyleOptions = {
+        fontFamily: 'Inter, system-ui, sans-serif',
+        fontSize: 14,
+        gridColumns: 3,
+        gridRowGap: 50,
+        gridColumnGap: 50,
+        gridCellGap: 20,
+        gridHorizontalAlign: 'center',
+        gridVerticalAlign: 'center',
+        jsonMaxValueWidth: 300,
+        jsonCollapseDepth: 2,
+      };
+      expect(options.jsonMaxValueWidth).toBe(300);
+      expect(options.jsonCollapseDepth).toBe(2);
     });
   });
 });

@@ -322,7 +322,7 @@ describe('Phase 47 CFG-04: EN/FR i18n Key Parity', () => {
 import { supportsGridLayout, isElkLayoutEngine, ELK_LAYOUT_ALGORITHMS } from '@/types';
 
 describe('grid and tree layouts (50-04)', () => {
-  it('supportsGridLayout is true for exactly the nine graph families', () => {
+  it('supportsGridLayout is true for exactly the eleven graph families', () => {
     for (const type of [
       'flowchart',
       'classDiagram',
@@ -333,6 +333,8 @@ describe('grid and tree layouts (50-04)', () => {
       'agentflow',
       'architectureDiagram',
       'mindmap',
+      'json',
+      'yaml',
     ] as const) {
       expect(supportsGridLayout(type), type).toBe(true);
     }

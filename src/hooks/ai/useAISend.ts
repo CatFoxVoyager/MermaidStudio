@@ -122,6 +122,8 @@ const HUMAN_DIAGRAM_LABELS: Record<DiagramType, string> = {
   railroad: 'railroad diagram',
   swimlane: 'swimlane diagram',
   agentflow: 'agentflow diagram',
+  json: 'json diagram',
+  yaml: 'yaml diagram',
   unknown: 'diagram',
 };
 
