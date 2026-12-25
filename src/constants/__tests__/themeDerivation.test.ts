@@ -2263,3 +2263,96 @@ describe('Phase 53 53-06 — JSON/YAML grid-only layout write (FEAT-03/05)', () 
   });
 });
 
+describe('Phase 53 53-06 — JSON/YAML config.json options (FEAT-03)', () => {
+  const JSON_SRC = 'json\n{\n  "name": "MermaidStudio"\n}';
+  const YAML_SRC = 'yaml\nservice: web-app\nport: 8080';
+
+  it.each([
+    ['json', JSON_SRC],
+    ['yaml', YAML_SRC],
+  ])('%s writes both keys, preserves authored useMaxWidth and extracts them back', (_name, source) => {
+    const withUseMaxWidth = `---
+config:
+  json:
+    useMaxWidth: false
+---
+${source}`;
+    const written = applyStyleToContent(withUseMaxWidth, {
+      jsonMaxValueWidth: 240,
+      jsonCollapseDepth: 2,
+    });
+    const { frontmatter } = parseFrontmatter(written);
+    expect(frontmatter.config?.json).toEqual({
+      useMaxWidth: false,
+      maxValueWidth: 240,
+      collapseDepth: 2,
+    });
+    const extracted = extractStyleOptionsFromContent(written);
+    expect(extracted.jsonMaxValueWidth).toBe(240);
+    expect(extracted.jsonCollapseDepth).toBe(2);
+  });
+
+  it('clearing both json options deletes the json section', () => {
+    const written = applyStyleToContent(JSON_SRC, {
+      jsonMaxValueWidth: 240,
+      jsonCollapseDepth: 2,
+    });
+    const cleared = applyStyleToContent(written, {
+      jsonMaxValueWidth: undefined,
+      jsonCollapseDepth: undefined,
+    });
+    expect(parseFrontmatter(cleared).frontmatter.config?.json).toBeUndefined();
+    expect(cleared).not.toContain('json:');
+  });
+
+  it('ignores negative, non-finite and fractional collapseDepth inputs on write', () => {
+    const written = applyStyleToContent(JSON_SRC, {
+      jsonMaxValueWidth: -1,
+      jsonCollapseDepth: 2.5,
+    });
+    expect(parseFrontmatter(written).frontmatter.config?.json).toBeUndefined();
+
+    const nonFinite = applyStyleToContent(JSON_SRC, {
+      jsonMaxValueWidth: Number.NaN,
+      jsonCollapseDepth: Number.POSITIVE_INFINITY,
+    });
+    expect(parseFrontmatter(nonFinite).frontmatter.config?.json).toBeUndefined();
+  });
+
+  it('extracts valid values and rejects negative or fractional collapseDepth', () => {
+    const valid = `---
+config:
+  json:
+    maxValueWidth: 240
+    collapseDepth: 2
+---
+json
+{"a": 1}`;
+    expect(extractStyleOptionsFromContent(valid)).toMatchObject({
+      jsonMaxValueWidth: 240,
+      jsonCollapseDepth: 2,
+    });
+
+    const invalid = `---
+config:
+  json:
+    maxValueWidth: -5
+    collapseDepth: 1.5
+---
+json
+{"a": 1}`;
+    const extracted = extractStyleOptionsFromContent(invalid);
+    expect(extracted.jsonMaxValueWidth).toBeUndefined();
+    expect(extracted.jsonCollapseDepth).toBeUndefined();
+  });
+
+  it('writing json options on a flowchart leaves the frontmatter unchanged', () => {
+    const flow = 'flowchart TD\n  A-->B';
+    const written = applyStyleToContent(flow, {
+      jsonMaxValueWidth: 240,
+      jsonCollapseDepth: 2,
+    });
+    expect(written).toBe(flow);
+  });
+});
+

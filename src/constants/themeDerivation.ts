@@ -2645,6 +2645,17 @@ export function applyStyleToContent(
         return changed;
       });
     }
+
+    if (diagramType === 'json' || diagramType === 'yaml') {
+      syncSection('json', cfg => {
+        let changed = false;
+        changed = syncNumber(cfg, 'jsonMaxValueWidth', 'maxValueWidth', { min: 0 }) || changed;
+        changed =
+          syncNumber(cfg, 'jsonCollapseDepth', 'collapseDepth', { min: 0, integer: true }) ||
+          changed;
+        return changed;
+      });
+    }
   }
 
   // 4b. Layout engine & ELK options (LAY-01/02/03)
@@ -2862,6 +2873,7 @@ export function applyStyleToContent(
     !newConfig.kanban &&
     !newConfig.treemap &&
     !newConfig.grid &&
+    !newConfig.json &&
     !newConfig.elk &&
     !newConfig.layout &&
     !newConfig.theme &&
@@ -3232,6 +3244,23 @@ export function extractStyleOptionsFromContent(
         const diagramPadding = parseFiniteNumber(tm.diagramPadding);
         if (diagramPadding !== undefined && diagramPadding >= 0) {
           options.diagramPadding = diagramPadding;
+        }
+      }
+
+      // Extract JSON/YAML config options (FEAT-03)
+      if (config.json && typeof config.json === 'object') {
+        const jsonCfg = config.json as Record<string, any>;
+        const maxValueWidth = parseFiniteNumber(jsonCfg.maxValueWidth);
+        if (maxValueWidth !== undefined && maxValueWidth >= 0) {
+          options.jsonMaxValueWidth = maxValueWidth;
+        }
+        const collapseDepth = parseFiniteNumber(jsonCfg.collapseDepth);
+        if (
+          collapseDepth !== undefined &&
+          collapseDepth >= 0 &&
+          Number.isInteger(collapseDepth)
+        ) {
+          options.jsonCollapseDepth = collapseDepth;
         }
       }
 

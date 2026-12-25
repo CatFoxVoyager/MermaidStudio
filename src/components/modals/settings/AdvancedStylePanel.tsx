@@ -914,6 +914,77 @@ end`}
           </div>
         )}
 
+        {/* JSON / YAML config options (FEAT-03: config.json.*) */}
+        {isJsonYaml && (
+          <div
+            className="space-y-2.5 p-2.5 rounded-lg border"
+            style={{ background: 'var(--surface-base)', borderColor: 'var(--border-subtle)' }}
+          >
+            <span className="block text-[11px] font-medium" style={{ color: 'var(--text-secondary)' }}>
+              {t('advancedStyle.jsonYamlOptions')}
+            </span>
+
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[11px] font-medium" style={{ color: 'var(--text-secondary)' }}>
+                {t('advancedStyle.jsonMaxValueWidth')}
+              </span>
+              <input
+                type="number"
+                min={0}
+                step={1}
+                placeholder="300"
+                aria-label={t('advancedStyle.jsonMaxValueWidth')}
+                value={styleOptions.jsonMaxValueWidth ?? ''}
+                onChange={e => {
+                  const raw = e.target.value;
+                  if (raw === '') {
+                    update({ jsonMaxValueWidth: undefined });
+                    return;
+                  }
+                  const n = Number(raw);
+                  if (!Number.isFinite(n) || n < 0) return;
+                  update({ jsonMaxValueWidth: n });
+                }}
+                className={`w-20 text-xs px-2 py-1.5 rounded-sm border text-right tabular-nums outline-hidden ${FOCUS_RING_CLASSES}`}
+                style={{
+                  background: 'var(--surface-base)',
+                  borderColor: 'var(--border-subtle)',
+                  color: 'var(--text-primary)',
+                }}
+              />
+            </div>
+
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[11px] font-medium" style={{ color: 'var(--text-secondary)' }}>
+                {t('advancedStyle.jsonCollapseDepth')}
+              </span>
+              <input
+                type="number"
+                min={0}
+                step={1}
+                aria-label={t('advancedStyle.jsonCollapseDepth')}
+                value={styleOptions.jsonCollapseDepth ?? ''}
+                onChange={e => {
+                  const raw = e.target.value;
+                  if (raw === '') {
+                    update({ jsonCollapseDepth: undefined });
+                    return;
+                  }
+                  const n = Number(raw);
+                  if (!Number.isFinite(n) || n < 0 || !Number.isInteger(n)) return;
+                  update({ jsonCollapseDepth: n });
+                }}
+                className={`w-20 text-xs px-2 py-1.5 rounded-sm border text-right tabular-nums outline-hidden ${FOCUS_RING_CLASSES}`}
+                style={{
+                  background: 'var(--surface-base)',
+                  borderColor: 'var(--border-subtle)',
+                  color: 'var(--text-primary)',
+                }}
+              />
+            </div>
+          </div>
+        )}
+
         {/* Flowchart/State/Class/ER/C4 controls */}
         {isFlowchart && (
           <>

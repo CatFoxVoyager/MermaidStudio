@@ -69,6 +69,10 @@ vi.mock('react-i18next', () => ({
         'advancedStyle.gridAlignRight': 'Right',
         'advancedStyle.gridAlignTop': 'Top',
         'advancedStyle.gridAlignBottom': 'Bottom',
+        // Phase 53 53-06 JSON/YAML options block.
+        'advancedStyle.jsonYamlOptions': 'JSON / YAML options',
+        'advancedStyle.jsonMaxValueWidth': 'Max value width',
+        'advancedStyle.jsonCollapseDepth': 'Collapse depth',
       };
       return map[key] ?? (typeof fallbackOrOpts === 'string' ? fallbackOrOpts : key);
     },
@@ -677,6 +681,62 @@ describe('AdvancedStylePanel Phase 53 53-06 JSON/YAML layout selector (FEAT-03/0
     expect(screen.queryByLabelText('advancedStyle.layoutEngine')).toBeNull();
     expect(screen.getByRole('button', { name: 'advancedStyle.layoutMindmapDefault' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'advancedStyle.layoutGrid' })).toBeTruthy();
+  });
+});
+
+describe('AdvancedStylePanel Phase 53 53-06 JSON/YAML options block (FEAT-03)', () => {
+  const JSON_CONTENT = 'json\n{\n  "name": "MermaidStudio"\n}';
+  const YAML_CONTENT = 'yaml\nservice: web-app\nport: 8080';
+
+  it.each([
+    ['json', JSON_CONTENT],
+    ['yaml', YAML_CONTENT],
+  ])('%s renders the JSON / YAML options block', (_name, content) => {
+    renderPanel(content);
+    expect(screen.getByText('JSON / YAML options')).toBeTruthy();
+    expect(screen.getByLabelText('Max value width')).toBeTruthy();
+    expect(screen.getByLabelText('Collapse depth')).toBeTruthy();
+  });
+
+  it('is absent for flowchart content', () => {
+    renderPanel(FLOWCHART_CONTENT);
+    expect(screen.queryByText('JSON / YAML options')).toBeNull();
+    expect(screen.queryByLabelText('Max value width')).toBeNull();
+  });
+
+  it('max value width has placeholder 300 and both rows write config.json synchronously', () => {
+    const { onContentChange } = renderPanel(JSON_CONTENT);
+    const width = screen.getByLabelText('Max value width') as HTMLInputElement;
+    const depth = screen.getByLabelText('Collapse depth') as HTMLInputElement;
+    expect(width.placeholder).toBe('300');
+    expect(depth.placeholder).toBe('');
+
+    fireEvent.change(width, { target: { value: '240' } });
+    expect(onContentChange).toHaveBeenCalledTimes(1);
+    fireEvent.change(depth, { target: { value: '2' } });
+    expect(onContentChange).toHaveBeenCalledTimes(2);
+    const content = lastAppliedContent(onContentChange);
+    expect(content).toContain('json:');
+    expect(content).toContain('maxValueWidth: 240');
+    expect(content).toContain('collapseDepth: 2');
+    expect(width.disabled).toBe(false);
+    expect(depth.disabled).toBe(false);
+  });
+
+  it('clearing a field deletes its config.json key', () => {
+    const source = '---\nconfig:\n  json:\n    maxValueWidth: 240\n---\njson\n{"a": 1}';
+    const { onContentChange } = renderPanel(source);
+    const width = screen.getByLabelText('Max value width') as HTMLInputElement;
+    expect(width.value).toBe('240');
+    fireEvent.change(width, { target: { value: '' } });
+    expect(lastAppliedContent(onContentChange)).not.toContain('maxValueWidth');
+  });
+
+  it('ignores negative values and fractional collapse depth', () => {
+    const { onContentChange } = renderPanel(JSON_CONTENT);
+    fireEvent.change(screen.getByLabelText('Max value width'), { target: { value: '-5' } });
+    fireEvent.change(screen.getByLabelText('Collapse depth'), { target: { value: '2.5' } });
+    expect(onContentChange).not.toHaveBeenCalled();
   });
 });
 
