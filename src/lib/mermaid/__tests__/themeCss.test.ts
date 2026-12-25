@@ -185,6 +185,40 @@ ${FLOWCHART_BODY}`;
     expect(out.cleanContent.split('\n').length).toBe(content.split('\n').length);
   });
 
+  it('decodes look, handDrawnSeed and themeCSS values carrying trailing YAML comments (51 IN-03)', () => {
+    const content = `---
+themeCSS: '.a { fill: red; }' # trailing note
+config:
+  look: classic # keep classic
+  handDrawnSeed: 42 # seed note
+---
+${FLOWCHART_BODY}`;
+    const out = normalizeRenderInput(content, { isDark: false, diagramType: 'flowchart' });
+    expect(out.themeOverride).toBe('classic');
+    expect(out.css).toBe('.a { fill: red; }');
+    expect(out.cleanContent).not.toMatch(/\blook\s*:/);
+    expect(out.cleanContent.split('\n').length).toBe(content.split('\n').length);
+
+    const handDrawn = `---
+config:
+  look: handDrawn # sketch style
+---
+${FLOWCHART_BODY}`;
+    expect(
+      normalizeRenderInput(handDrawn, { isDark: false, diagramType: 'flowchart' }).handDrawn
+    ).toBe(true);
+
+    const seed = `---
+config:
+  handDrawn: true
+  handDrawnSeed: 7 # explicit seed
+---
+${FLOWCHART_BODY}`;
+    expect(
+      normalizeRenderInput(seed, { isDark: false, diagramType: 'flowchart' }).handDrawnSeed
+    ).toBe(7);
+  });
+
   it('ignores a negative or fractional handDrawnSeed', () => {
     const negative = `---\nconfig:\n  handDrawnSeed: -3\n---\n${FLOWCHART_BODY}`;
     const fractional = `---\nconfig:\n  handDrawnSeed: 1.5\n---\n${FLOWCHART_BODY}`;

@@ -484,6 +484,24 @@ flowchart TD
       expect(extractStyleOptionsFromContent(result).fontFamily).toBeUndefined();
     });
 
+    it('decodes frontmatter config scalars carrying trailing YAML comments (51 IN-03)', () => {
+      const content = `---
+config:
+  theme: forest # keep forest
+  look: handDrawn # sketch style
+  handDrawnSeed: 7 # explicit seed
+---
+flowchart TD
+    A[Start] --> B[End]
+`;
+
+      const extracted = extractStyleOptionsFromContent(content);
+
+      expect(extracted.theme).toBe('forest');
+      expect(extracted.look).toBe('handDrawn');
+      expect(extracted.handDrawnSeed).toBe(7);
+    });
+
     it('treats an empty fontFamily string as clearing the authored font family', () => {
       const content = `---
 config:

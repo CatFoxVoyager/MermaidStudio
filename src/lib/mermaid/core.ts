@@ -17,7 +17,7 @@ import {
   extractPathIdSuffix,
   resolveEdgeDataId,
 } from '@/utils/svgEdgeMatching';
-import type { DiagramLook, DiagramType, MermaidBuiltinTheme, MermaidTheme } from '@/types';
+import type { DiagramType, MermaidBuiltinTheme, MermaidTheme } from '@/types';
 
 // The html-labels plugin aliases v12's `htmlLabels` key at runtime (its config
 // fragment owns `html.labels`), but the published InitializeConfig type does not
@@ -48,7 +48,6 @@ const FAMILY_SCOPED_THEME_TYPES: ReadonlySet<DiagramType> = new Set<DiagramType>
 
 let currentTheme: 'dark' | 'light' = 'light';
 let currentMermaidTheme: MermaidBuiltinTheme = 'base';
-let currentDefaultLook: DiagramLook = 'neo';
 let defaultTheme: MermaidTheme | null = null;
 let diagramTheme: MermaidTheme | null = null;
 let lastInitSignature: string | null = null;
@@ -319,10 +318,6 @@ function doInit(
       ? activeTheme!.baseTheme!
       : (mermaidTheme ?? (useBase ? 'base' : isDark ? 'dark' : 'default')));
 
-  // Mermaid Wardley maps do not support handDrawn look; gracefully fall back to 'neo'.
-  const effectiveLook: DiagramLook =
-    diagramType === 'wardley' && currentDefaultLook === 'handDrawn' ? 'neo' : currentDefaultLook;
-
   const resolvedMaxTextSize = maxTextSize ?? LIMITS.MAX_DIAGRAM_SIZE;
   const useCustomThemeVars = Boolean(!useBase && activeTheme && !isNative);
   const themeFamilyKey =
@@ -332,7 +327,7 @@ function doInit(
   const coreColorsKey =
     useCustomThemeVars && activeTheme ? JSON.stringify(activeTheme.coreColors) : '';
 
-  const initSignature = `${isDark ? 1 : 0}|${resolvedMermaidTheme}|${effectiveLook}|${resolvedMaxTextSize}|${useCustomThemeVars ? 1 : 0}|${themeFamilyKey}|${coreColorsKey}|${handDrawn ? 1 : 0}|${handDrawnSeed ?? ''}`;
+  const initSignature = `${isDark ? 1 : 0}|${resolvedMermaidTheme}|${resolvedMaxTextSize}|${useCustomThemeVars ? 1 : 0}|${themeFamilyKey}|${coreColorsKey}|${handDrawn ? 1 : 0}|${handDrawnSeed ?? ''}`;
   if (!force && initSignature === lastInitSignature) {
     return;
   }
@@ -386,15 +381,6 @@ function doInit(
   };
   mermaid.initialize(initConfig);
   lastInitSignature = initSignature;
-}
-
-export function setDefaultLook(look: DiagramLook): void {
-  currentDefaultLook = look;
-  doInit(currentTheme, false, currentMermaidTheme, undefined, undefined, true);
-}
-
-export function getDefaultLook(): DiagramLook {
-  return currentDefaultLook;
 }
 
 export function initMermaid(

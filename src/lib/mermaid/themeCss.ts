@@ -130,12 +130,60 @@ function parseKeyLine(
 }
 
 /**
+ * Strip a trailing YAML comment from a scalar's raw source text (IN-03).
+ * A `#` starts a comment only at the start or after whitespace and only
+ * outside quotes; `a#b` stays a value. Quoted scalars keep their quotes so
+ * the decoder below can unquote them; an unterminated quote returns the
+ * input untouched.
+ */
+function stripYamlTrailingComment(raw: string): string {
+  const s = raw.trim();
+  if (s.startsWith("'")) {
+    let i = 1;
+    while (i < s.length) {
+      if (s[i] === "'") {
+        if (s[i + 1] === "'") {
+          i += 2;
+          continue;
+        }
+        const rest = s.slice(i + 1);
+        return /^\s*(?:#.*)?$/.test(rest) ? s.slice(0, i + 1) : s;
+      }
+      i += 1;
+    }
+    return s;
+  }
+  if (s.startsWith('"')) {
+    let i = 1;
+    while (i < s.length) {
+      if (s[i] === '\\') {
+        i += 2;
+        continue;
+      }
+      if (s[i] === '"') {
+        const rest = s.slice(i + 1);
+        return /^\s*(?:#.*)?$/.test(rest) ? s.slice(0, i + 1) : s;
+      }
+      i += 1;
+    }
+    return s;
+  }
+  for (let i = 0; i < s.length; i += 1) {
+    if (s[i] === '#' && (i === 0 || s[i - 1] === ' ' || s[i - 1] === '\t')) {
+      return s.slice(0, i).trimEnd();
+    }
+  }
+  return s;
+}
+
+/**
  * Decode a YAML scalar the way `objectToYaml` writes it: single-quoted values
  * unescape `''` to `'`, and JSON double-quoted values (used for strings with
  * newlines) are decoded with JSON.parse with a quote-stripping fallback.
+ * Trailing YAML comments (`value # note`) are stripped first (IN-03).
  */
 function decodeYamlScalar(raw: string): string {
-  const trimmed = raw.trim();
+  const trimmed = stripYamlTrailingComment(raw);
   if (trimmed.startsWith("'") && trimmed.endsWith("'") && trimmed.length >= 2) {
     return trimmed.slice(1, -1).replace(/''/g, "'");
   }

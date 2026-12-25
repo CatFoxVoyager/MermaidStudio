@@ -1361,8 +1361,51 @@ interface YamlConfig {
   [key: string]: YamlScalar | YamlConfig | undefined;
 }
 
+// Strip a trailing YAML comment from raw scalar text (51 IN-03): a `#` starts
+// a comment only at start or after whitespace and only outside quotes; `a#b`
+// stays a value. Quoted scalars keep their quotes for parseYamlScalar.
+function stripYamlTrailingComment(raw: string): string {
+  const s = raw.trim();
+  if (s.startsWith("'")) {
+    let i = 1;
+    while (i < s.length) {
+      if (s[i] === "'") {
+        if (s[i + 1] === "'") {
+          i += 2;
+          continue;
+        }
+        const rest = s.slice(i + 1);
+        return /^\s*(?:#.*)?$/.test(rest) ? s.slice(0, i + 1) : s;
+      }
+      i += 1;
+    }
+    return s;
+  }
+  if (s.startsWith('"')) {
+    let i = 1;
+    while (i < s.length) {
+      if (s[i] === '\\') {
+        i += 2;
+        continue;
+      }
+      if (s[i] === '"') {
+        const rest = s.slice(i + 1);
+        return /^\s*(?:#.*)?$/.test(rest) ? s.slice(0, i + 1) : s;
+      }
+      i += 1;
+    }
+    return s;
+  }
+  for (let i = 0; i < s.length; i += 1) {
+    if (s[i] === '#' && (i === 0 || s[i - 1] === ' ' || s[i - 1] === '\t')) {
+      return s.slice(0, i).trimEnd();
+    }
+  }
+  return s;
+}
+
 function parseYamlScalar(raw: string): YamlScalar {
-  const trimmed = raw.trim();
+  const trimmed = stripYamlTrailingComment(raw);
   if (trimmed.startsWith("'") && trimmed.endsWith("'") && trimmed.length >= 2) {
     return trimmed.slice(1, -1).replace(/''/g, "'");
   }

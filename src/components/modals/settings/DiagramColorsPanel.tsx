@@ -249,7 +249,7 @@ export function DiagramColorsPanel({ isOpen, onClose, currentContent, onContentC
           </button>
         )}
 
-        {/* Official Mermaid v12 Native Themes (with redux-color first) + Studio & Custom Palettes */}
+        {/* Official Mermaid v13 Native Themes (13 entries, v13 order) + Studio & Custom Palettes */}
         {(
           [
             {
