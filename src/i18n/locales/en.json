@@ -245,7 +245,14 @@
     "stepNumbers": "Step numbers",
     "stepNumbersDesc": "Freeze step-number badges into the exported PNG",
     "pngScale": "PNG resolution",
-    "pngScaleDesc": "Scale factor for sharper raster exports"
+    "pngScaleDesc": "Scale factor for sharper raster exports",
+    "exportAscii": "Export ASCII",
+    "exportAsciiDesc": "Plain-text diagram (.txt)",
+    "copyAscii": "Copy ASCII",
+    "copyAsciiDesc": "Plain-text diagram for terminals or docs",
+    "asciiFailed": "Could not generate ASCII output — try the SVG export instead.",
+    "copyFailed": "Copy failed — try again, or use Export ASCII to save the file.",
+    "asciiNotice": "Some details are omitted in the ASCII output; SVG and PNG exports keep them."
   },
   "backup": {
     "title": "Backup & Import",
@@ -738,6 +745,22 @@
     "layoutMindmapDefault": "Default (Dagre)",
     "layoutTree": "Tree",
     "layoutTidyTree": "Tidy Tree",
+    "gridOptions": "Grid options",
+    "gridColumns": "Columns",
+    "gridColumnsAuto": "Auto",
+    "gridRowGap": "Row gap",
+    "gridColumnGap": "Column gap",
+    "gridCellGap": "Cell gap",
+    "gridHorizontalAlign": "Horizontal alignment",
+    "gridVerticalAlign": "Vertical alignment",
+    "gridAlignLeft": "Left",
+    "gridAlignCenter": "Center",
+    "gridAlignRight": "Right",
+    "gridAlignTop": "Top",
+    "gridAlignBottom": "Bottom",
+    "jsonYamlOptions": "JSON / YAML options",
+    "jsonMaxValueWidth": "Max value width",
+    "jsonCollapseDepth": "Collapse depth",
     "seqCurveNatural": "Natural",
     "seqCurveBasis": "Basis",
     "seqCurveLinear": "Linear",
@@ -892,7 +915,10 @@
     "addSubgraph": "Add subgraph",
     "selectSubgraph": "Select subgraph",
     "editSubgraph": "Edit subgraph",
-    "deleteSubgraph": "Delete subgraph"
+    "deleteSubgraph": "Delete subgraph",
+    "readOnlyJsonYaml": "Read-only — JSON/YAML diagrams cannot be edited visually",
+    "readOnlyEmbedded": "Read-only — diagrams with embedded blocks cannot be edited visually",
+    "readOnlyBadge": "Read-only"
   },
   "theme": {
     "groups": {

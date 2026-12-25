@@ -401,3 +401,73 @@ describe('grid and tree layouts (50-04)', () => {
     expect(ELK_LAYOUT_ALGORITHMS).toHaveLength(7);
   });
 });
+
+describe('Phase 53 FEAT-01/03/04/05: approved copy pins for new locale keys', () => {
+  const byPath = (obj: Record<string, unknown>, path: string): unknown =>
+    path.split('.').reduce<unknown>((acc, part) => (acc as Record<string, unknown> | undefined)?.[part], obj);
+
+  const NEW_COPY: Array<[string, string, string]> = [
+    ['export.exportAscii', 'Export ASCII', 'Exporter en ASCII'],
+    ['export.exportAsciiDesc', 'Plain-text diagram (.txt)', 'Diagramme en texte brut (.txt)'],
+    ['export.copyAscii', 'Copy ASCII', 'Copier en ASCII'],
+    ['export.copyAsciiDesc', 'Plain-text diagram for terminals or docs', 'Diagramme texte pour terminaux ou docs'],
+    [
+      'export.asciiFailed',
+      'Could not generate ASCII output — try the SVG export instead.',
+      "Impossible de générer la sortie ASCII — essayez plutôt l'export SVG.",
+    ],
+    [
+      'export.copyFailed',
+      'Copy failed — try again, or use Export ASCII to save the file.',
+      "Échec de la copie — réessayez ou utilisez Exporter en ASCII pour enregistrer le fichier.",
+    ],
+    [
+      'export.asciiNotice',
+      'Some details are omitted in the ASCII output; SVG and PNG exports keep them.',
+      'Certains détails sont omis dans la sortie ASCII ; les exports SVG et PNG les conservent.',
+    ],
+    [
+      'preview.readOnlyJsonYaml',
+      'Read-only — JSON/YAML diagrams cannot be edited visually',
+      'Lecture seule — les diagrammes JSON/YAML ne peuvent pas être modifiés visuellement',
+    ],
+    [
+      'preview.readOnlyEmbedded',
+      'Read-only — diagrams with embedded blocks cannot be edited visually',
+      'Lecture seule — les diagrammes avec blocs imbriqués ne peuvent pas être modifiés visuellement',
+    ],
+    ['preview.readOnlyBadge', 'Read-only', 'Lecture seule'],
+    ['advancedStyle.gridOptions', 'Grid options', 'Options de grille'],
+    ['advancedStyle.gridColumns', 'Columns', 'Colonnes'],
+    ['advancedStyle.gridColumnsAuto', 'Auto', 'Auto'],
+    ['advancedStyle.gridRowGap', 'Row gap', 'Écart entre lignes'],
+    ['advancedStyle.gridColumnGap', 'Column gap', 'Écart entre colonnes'],
+    ['advancedStyle.gridCellGap', 'Cell gap', 'Écart dans une cellule'],
+    ['advancedStyle.gridHorizontalAlign', 'Horizontal alignment', 'Alignement horizontal'],
+    ['advancedStyle.gridVerticalAlign', 'Vertical alignment', 'Alignement vertical'],
+    ['advancedStyle.gridAlignLeft', 'Left', 'Gauche'],
+    ['advancedStyle.gridAlignCenter', 'Center', 'Centre'],
+    ['advancedStyle.gridAlignRight', 'Right', 'Droite'],
+    ['advancedStyle.gridAlignTop', 'Top', 'Haut'],
+    ['advancedStyle.gridAlignBottom', 'Bottom', 'Bas'],
+    ['advancedStyle.jsonYamlOptions', 'JSON / YAML options', 'Options JSON / YAML'],
+    ['advancedStyle.jsonMaxValueWidth', 'Max value width', 'Largeur max. des valeurs'],
+    ['advancedStyle.jsonCollapseDepth', 'Collapse depth', 'Profondeur de repli'],
+  ];
+
+  it.each(NEW_COPY)('%s matches the approved EN and FR copy', (key, en, fr) => {
+    expect(byPath(enLocale as Record<string, unknown>, key), `EN ${key}`).toBe(en);
+    expect(byPath(frLocale as Record<string, unknown>, key), `FR ${key}`).toBe(fr);
+  });
+
+  it('pins the contract-highlighted values', () => {
+    expect(enLocale.export.exportAscii).toBe('Export ASCII');
+    expect(frLocale.export.exportAscii).toBe('Exporter en ASCII');
+    expect(enLocale.preview.readOnlyBadge).toBe('Read-only');
+    expect(frLocale.preview.readOnlyBadge).toBe('Lecture seule');
+    expect(enLocale.advancedStyle.gridAlignCenter).toBe('Center');
+    expect(frLocale.advancedStyle.gridAlignCenter).toBe('Centre');
+    expect(enLocale.advancedStyle.jsonCollapseDepth).toBe('Collapse depth');
+    expect(frLocale.advancedStyle.jsonCollapseDepth).toBe('Profondeur de repli');
+  });
+});

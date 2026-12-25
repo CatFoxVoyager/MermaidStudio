@@ -245,7 +245,14 @@
     "stepNumbers": "Numéros d'étapes",
     "stepNumbersDesc": "Graver les badges de numéros d'étapes dans le PNG exporté",
     "pngScale": "Résolution PNG",
-    "pngScaleDesc": "Facteur d'échelle pour un export PNG plus net"
+    "pngScaleDesc": "Facteur d'échelle pour un export PNG plus net",
+    "exportAscii": "Exporter en ASCII",
+    "exportAsciiDesc": "Diagramme en texte brut (.txt)",
+    "copyAscii": "Copier en ASCII",
+    "copyAsciiDesc": "Diagramme texte pour terminaux ou docs",
+    "asciiFailed": "Impossible de générer la sortie ASCII — essayez plutôt l'export SVG.",
+    "copyFailed": "Échec de la copie — réessayez ou utilisez Exporter en ASCII pour enregistrer le fichier.",
+    "asciiNotice": "Certains détails sont omis dans la sortie ASCII ; les exports SVG et PNG les conservent."
   },
   "backup": {
     "title": "Sauvegarde et importation",
@@ -738,6 +745,22 @@
     "layoutMindmapDefault": "Par défaut (Dagre)",
     "layoutTree": "Arbre",
     "layoutTidyTree": "Arbre compact (Tidy Tree)",
+    "gridOptions": "Options de grille",
+    "gridColumns": "Colonnes",
+    "gridColumnsAuto": "Auto",
+    "gridRowGap": "Écart entre lignes",
+    "gridColumnGap": "Écart entre colonnes",
+    "gridCellGap": "Écart dans une cellule",
+    "gridHorizontalAlign": "Alignement horizontal",
+    "gridVerticalAlign": "Alignement vertical",
+    "gridAlignLeft": "Gauche",
+    "gridAlignCenter": "Centre",
+    "gridAlignRight": "Droite",
+    "gridAlignTop": "Haut",
+    "gridAlignBottom": "Bas",
+    "jsonYamlOptions": "Options JSON / YAML",
+    "jsonMaxValueWidth": "Largeur max. des valeurs",
+    "jsonCollapseDepth": "Profondeur de repli",
     "seqCurveNatural": "Naturel",
     "seqCurveBasis": "Base",
     "seqCurveLinear": "Linéaire",
@@ -892,7 +915,10 @@
     "addSubgraph": "Ajouter un sous-graphe",
     "selectSubgraph": "Sélectionner le sous-graphe",
     "editSubgraph": "Modifier le sous-graphe",
-    "deleteSubgraph": "Supprimer le sous-graphe"
+    "deleteSubgraph": "Supprimer le sous-graphe",
+    "readOnlyJsonYaml": "Lecture seule — les diagrammes JSON/YAML ne peuvent pas être modifiés visuellement",
+    "readOnlyEmbedded": "Lecture seule — les diagrammes avec blocs imbriqués ne peuvent pas être modifiés visuellement",
+    "readOnlyBadge": "Lecture seule"
   },
   "theme": {
     "groups": {
