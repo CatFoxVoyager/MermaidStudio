@@ -18,6 +18,11 @@ import {
 export type ParsedDiagramStyles = Pick<ParsedDiagram, 'styles' | 'linkStyles' | 'edges'>;
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
+
+/** True for a <rect> element (tagName check works in browser, jsdom and across realms). */
+function isSvgRectElement(el: Element | null | undefined): el is SVGRectElement {
+  return Boolean(el && el.tagName.toLowerCase() === 'rect');
+}
 const SVG_OPEN_TAG_RE = /<svg[\s>]/i;
 const XML_ONLY_SYNTAX_RE = /<!\[CDATA\[|<!DOCTYPE/i;
 const HTML_VOID_TAG_RE =
@@ -930,8 +935,9 @@ function fixNodeLabels(svg: SVGSVGElement, fontFamily: string): boolean {
   const lowerFont = fontFamily.toLowerCase();
   const dyValue = lowerFont.includes('impact') || lowerFont.includes('oswald') ? '0.15em' : '0.1em';
 
-  // 39-04 (ICON-03, UI-SPEC Surface 4): cover mermaid 12.3 special-shape groups
-  // (.icon-shape, .image-shape) alongside .node across all nested subgraphs and fixtures.
+  // 39-04 (ICON-03, UI-SPEC Surface 4): v13 renders img/icon nodes as plain
+  // g.node groups keyed by data-id (no .icon-shape/.image-shape classes); the
+  // collector keeps the legacy class coverage for older-shaped inputs too.
   const nodeList = collectNodeElements(svg);
   for (let i = 0; i < nodeList.length; i++) {
     const node = nodeList[i];
@@ -1443,7 +1449,7 @@ function applyEdgeFontStylesInSvg(
             rectEl =
               nextSibling.querySelector('rect.background') ||
               nextSibling.querySelector('rect') ||
-              (nextSibling instanceof SVGRectElement ? nextSibling : null);
+              (isSvgRectElement(nextSibling) ? nextSibling : null);
           }
         }
 
@@ -1508,8 +1514,12 @@ function applyEdgeFontStylesInSvg(
           });
         }
 
-        // Background color and opacity
-        if (rectEl instanceof SVGRectElement) {
+        // Background color and opacity. Use a tagName check (not instanceof):
+        // jsdom does not define SVGRectElement, and cross-realm/DOMParser nodes
+        // would fail the constructor test too, while v13 emits a plain <rect>
+        // as the label background. A false negative here creates a duplicate
+        // background rect instead of styling the existing one.
+        if (isSvgRectElement(rectEl)) {
           // Mark this rect as styled by post-processing for testing
           rectEl.setAttribute('data-styled-by-post-processing', 'true');
 

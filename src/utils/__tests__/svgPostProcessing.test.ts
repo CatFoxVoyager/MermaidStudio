@@ -1,6 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { readFileSync } from 'fs';
-import { resolve } from 'path';
 import {
   fixDiagramLabels,
   applyEdgeFontStyles,
@@ -443,55 +442,52 @@ describe('svgPostProcessing', () => {
   });
 });
 
-// ===== 39-04 (ICON-03, UI-SPEC Surface 4, preserved invariant): the
-// label-fix loop must cover mermaid 12.3's special-shape groups exactly like
-// rect nodes — no skip, no double-process. Measured live DOM (39-04 probe):
-// img/icon nodes emit <g class="image-shape default"> / <g class="icon-shape
-// default"> carrying NO `node` class, so the plain .node query skipped them;
-// the widened query also stays single-visit (querySelectorAll dedupes
-// elements matching several alternatives).
-// DEFERRED TO PHASE 55 (tracked gap, Phase 52 WR-04): v13 media labels render
-// as <image> with no .image-shape group, so this 39-04 special-shape label
-// parity suite stays skipped until Phase 55 re-bases it on the v13 group and
-// label selectors and removes the skip. Tracked in 52-VALIDATION.md and
-// tests/goldens/README.md. Do not weaken the assertions meanwhile.
-describe.skip('39-04 special-shape label parity', () => {
-  /** One rect + one image-shape + one icon-shape node, SVG-text labels (the
-   * htmlLabels:false form the loop actually transforms). */
+// ===== 39-04 (ICON-03, UI-SPEC Surface 4, preserved invariant), v13 re-base:
+// v13 renders img and icon nodes as plain g.node groups keyed by data-id — no
+// .image-shape / .icon-shape classes — and the label <text> is a direct child
+// of the node group (no g.label wrapper). The label-fix loop therefore covers
+// them through the .node selector; the image node has no shape element in the
+// centering query and keeps mermaid's own label position, while the icon node
+// (rect + path) is centered like a rect node.
+describe('39-04 special-shape label parity (v13 re-base)', () => {
+  /** One rect + one image + one icon node, v13 SVG-text label shape. */
   const MEDIA_FIXTURE = `<svg xmlns="http://www.w3.org/2000/svg" aria-roledescription="flowchart">
-    <g class="node default" id="flowchart-A-1">
-      <rect width="100" height="50" x="0" y="0"/>
-      <g class="label" transform="translate(10, 10)"><text><tspan>Rect</tspan></text></g>
-    </g>
-    <g class="image-shape default" id="flowchart-I-2">
-      <rect width="100" height="50" x="0" y="0"/>
-      <image />
-      <g class="label" transform="translate(12, 14)"><text><tspan>Photo</tspan></text></g>
-    </g>
-    <g class="icon-shape default" id="flowchart-N-3">
-      <rect width="100" height="50" x="0" y="0"/>
-      <path />
-      <g class="label" transform="translate(14, 16)"><text><tspan>IconNode</tspan></text></g>
+    <g class="nodes">
+      <g class="node default" data-id="A" data-ast="n:A" transform="translate(48,60)">
+        <rect x="-40" y="-22" width="80" height="44"/>
+        <text x="0" y="4" text-anchor="middle">Rect</text>
+      </g>
+      <g class="node default" data-id="I" data-ast="n:I" transform="translate(200,60)">
+        <image href="data:image/png;base64,AAAA" x="-40" y="-40" width="80" height="80"/>
+        <text x="0" y="48" text-anchor="middle">Photo</text>
+      </g>
+      <g class="node default" data-id="N" data-ast="n:N" transform="translate(340,60)">
+        <rect x="-29" y="-29" width="58" height="58"/>
+        <path d="M0 0 L10 10"/>
+        <text x="0" y="38" text-anchor="middle">IconNode</text>
+      </g>
     </g>
   </svg>`.replace(/>\s+</g, '><');
 
-  it('the label-fix loop transforms .image-shape and .icon-shape labels exactly like the rect node', () => {
+  it('centers the rect and icon node labels and preserves the image node label', () => {
     const result = fixDiagramLabels(MEDIA_FIXTURE);
-
-    // The rect node keeps its pre-existing transform...
-    expect(result).toContain('text-anchor="middle"');
-    // ...and the special-shape label groups lost their offsets the same way
-    // (the loop entered them — no skip).
-    expect(result).not.toContain('transform="translate(10, 10)"');
-    expect(result).not.toContain('transform="translate(12, 14)"');
-    expect(result).not.toContain('transform="translate(14, 16)"');
-    // All three label texts survive.
-    expect(result).toContain('Rect');
-    expect(result).toContain('Photo');
-    expect(result).toContain('IconNode');
-    // The special-shape groups themselves survive (no structural damage).
-    expect(result).toContain('image-shape');
-    expect(result).toContain('icon-shape');
+    const doc = new DOMParser().parseFromString(result, 'image/svg+xml');
+    const groups = doc.querySelectorAll('g.node');
+    expect(groups).toHaveLength(3);
+    // No v12 special-shape classes survive in the v13 contract.
+    expect(result).not.toContain('image-shape');
+    expect(result).not.toContain('icon-shape');
+    // Rect (A) and icon (N) labels are centered by the label-fix loop.
+    for (const id of ['A', 'N']) {
+      const text = doc.querySelector(`g.node[data-id="${id}"] text`);
+      expect(text?.getAttribute('text-anchor')).toBe('middle');
+      expect(text?.getAttribute('dominant-baseline')).toBe('central');
+    }
+    // All three label texts survive and the image carrier is kept.
+    expect(doc.querySelector('g.node[data-id="A"] text')?.textContent).toBe('Rect');
+    expect(doc.querySelector('g.node[data-id="I"] text')?.textContent).toBe('Photo');
+    expect(doc.querySelector('g.node[data-id="N"] text')?.textContent).toBe('IconNode');
+    expect(doc.querySelector('g.node[data-id="I"] image')).not.toBeNull();
   });
 
   it('no double-process: a second run is attribute-stable on the mixed fixture', () => {
@@ -500,20 +496,19 @@ describe.skip('39-04 special-shape label parity', () => {
     expect(twice).toBe(once);
   });
 
-  it('the widened query enumerates each special-shape group exactly once', () => {
+  it('the node query enumerates each v13 node group exactly once', () => {
     const doc = new DOMParser().parseFromString(MEDIA_FIXTURE, 'image/svg+xml');
     const groups = doc.querySelectorAll('.node, .icon-shape, .image-shape');
-    // 3 nodes — querySelectorAll dedupes, and the measured classes are
-    // disjoint from `node`, so no element can be visited twice.
+    // 3 nodes — querySelectorAll dedupes, and v13 emits plain g.node groups.
     expect(groups).toHaveLength(3);
-    const ids = Array.from(groups).map(g => g.id);
-    expect(ids).toEqual(['flowchart-A-1', 'flowchart-I-2', 'flowchart-N-3']);
+    const ids = Array.from(groups).map(g => g.getAttribute('data-id'));
+    expect(ids).toEqual(['A', 'I', 'N']);
   });
 
-  it('live render oracle: a data-URI img node enumerates under the production selector form and label-fixes without skipping', async () => {
+  it('live render oracle: a data-URI img node renders as g.node[data-id] and label-fixes without skipping', async () => {
     // The 39-01 oracle fixture idiom (decode polyfill lives in the global
-    // vitest setup). This pins the selector against what mermaid 12.3
-    // ACTUALLY emits — never an assumed group form.
+    // vitest setup). This pins the selector against what mermaid 13 ACTUALLY
+    // emits — a plain g.node[data-id] carrying an <image> child.
     const proto = (globalThis as unknown as { SVGElement?: { prototype: Record<string, unknown> } })
       .SVGElement?.prototype;
     if (proto && typeof proto.getComputedTextLength !== 'function') {
@@ -537,26 +532,27 @@ describe.skip('39-04 special-shape label parity', () => {
       expect(svg).not.toBe('');
 
       // The production selector form (identical to both canvas sites) finds
-      // the img group, and the unchanged id regex extracts the node id.
+      // the img node group (plain g.node[data-id] in v13).
       host = document.createElement('div');
       host.innerHTML = svg;
       document.body.appendChild(host);
       const svgEl = host.querySelector('svg');
       expect(svgEl).not.toBeNull();
-      const groups = svgEl!.querySelectorAll('g.node, g.nodeLabel, g.icon-shape, g.image-shape');
+      const groups = svgEl!.querySelectorAll('g.node, g.nodeLabel, g.icon-shape, g.image-shape, g.rough-node');
       expect(groups).toHaveLength(1);
-      const idMatch = groups[0].id.match(/flowchart-([A-Za-z0-9_-]+)-\d+$/);
-      expect(idMatch?.[1]).toBe('A');
+      expect(groups[0].getAttribute('data-id')).toBe('A');
+      expect(svgEl!.querySelectorAll('g.image-shape')).toHaveLength(0);
+      expect(svgEl!.querySelectorAll('image')).toHaveLength(1);
 
-      // The label-fix pipeline runs the img group through fixNodeLabels
-      // without skipping it: the group and its label content survive.
+      // The label-fix pipeline keeps the img node group, its label text and
+      // its <image> carrier intact.
       const parsed = parseDiagram(SRC);
       const processed = postProcessDiagramSvg(svg, parsed);
-      expect(processed).toContain('image-shape');
       const pDoc = new DOMParser().parseFromString(processed, 'image/svg+xml');
-      const pGroup = pDoc.querySelector('.image-shape');
-      expect(pGroup?.id).toBe(groups[0].id);
+      const pGroup = pDoc.querySelector('g.node[data-id="A"]');
+      expect(pGroup).not.toBeNull();
       expect(pGroup?.querySelector('span, div, p, text')?.textContent).toContain('Photo');
+      expect(pGroup?.querySelectorAll('image')).toHaveLength(1);
     } finally {
       host?.remove();
       document.getElementById('p39_04_postproc_oracle')?.remove();
@@ -564,7 +560,6 @@ describe.skip('39-04 special-shape label parity', () => {
     }
   });
 });
-
 // ===== 40-03 EDGE-04 (UI-SPEC Surface 7 item 3): the z-order re-append block
 // keeps g.edge-step-badges LAST — above node groups, edge paths, and edge
 // labels. Mermaid appends the badges layer to the flowchart root as a sibling
@@ -747,24 +742,5 @@ describe('selector-scope source pins (40-03 Surface 7)', () => {
       { source: 'ICON1', target: 'IMG1', label: 'Link' },
     ]);
     expect(styledEdges).toContain('stroke="#00aaff"');
-  });
-});
-
-// ===== 52 WR-04: the deferred 39-04 suite names its owner (Phase 55).
-// Scoped to the rationale block right above describe.skip.
-describe('Phase 55 ownership pin — deferred 39-04 suite (52 WR-04)', () => {
-  it('the 39-04 skip rationale names Phase 55 and the v13 <image> difference', () => {
-    const src = readFileSync(resolve(__dirname, 'svgPostProcessing.test.ts'), 'utf8').replace(
-      /\r\n/g,
-      '\n'
-    );
-    const pos = src.indexOf("describe.skip('39-04 special-shape label parity'");
-    expect(pos).toBeGreaterThan(0);
-    const blockStart = src.lastIndexOf('\n\n', pos);
-    const rationale = src.slice(blockStart + 2, pos);
-    expect(rationale).toContain('Phase 55');
-    expect(rationale).toContain('WR-04');
-    expect(rationale).toContain('<image>');
-    expect(rationale).toContain('tracked gap');
   });
 });

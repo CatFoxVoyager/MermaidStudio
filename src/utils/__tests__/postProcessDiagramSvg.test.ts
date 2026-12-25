@@ -1,6 +1,4 @@
 import { describe, it, expect } from 'vitest';
-import { readFileSync } from 'fs';
-import { resolve } from 'path';
 import { renderDiagram } from '@/lib/mermaid/core';
 import { parseDiagram } from '@/lib/mermaid/codeUtils';
 import { fixDiagramLabels, postProcessDiagramSvg } from '../svgPostProcessing';
@@ -133,13 +131,11 @@ linkStyle 0 stroke:#ff0000,stroke-width:3px`;
   });
 });
 
-// DEFERRED TO PHASE 55 (tracked gap, Phase 52 WR-04): v13 edge/label DOM
-// differs (var() fills, inline markers, sparse labels); these rendered/export
-// parity locks stay skipped until Phase 55 re-bases them on the v13 pipeline
-// (g.flowchart-link > path:not(.marker), top-level layers without g.root).
-// Do not weaken or delete the assertions: Phase 55 owns the re-base and the
-// skip removal. Tracked in 52-VALIDATION.md and tests/goldens/README.md.
-describe.skip('postProcessDiagramSvg — rendered diagrams', { timeout: 30000 }, () => {
+// Re-based on the mermaid 13 pipeline: primary edge paths live under
+// g.flowchart-link > path:not(.marker), markers are inline path.marker
+// siblings, and there is no g.root wrapper (top-level layers are direct svg
+// children).
+describe('postProcessDiagramSvg — rendered diagrams', { timeout: 30000 }, () => {
   it('forces fill:none on edge paths when linkStyle default carries a fill', async () => {
     const { svg, error } = await renderDiagram(DIAGRAM_WITH_EDGE_FILL, 'test_export_edge_fill');
     if (error && !error.includes('getBBox')) {
@@ -165,18 +161,21 @@ describe.skip('postProcessDiagramSvg — rendered diagrams', { timeout: 30000 },
       throw new Error(`Unexpected render error: ${error}`);
     }
 
-    // Sanity check: mermaid DOES emit a fill on the edge paths before post-processing
-    // (this is the source of the white wedges seen in exported PNGs).
+    // v13 emits fill="none" on primary edge paths by default, and the shared
+    // pipeline still writes the important-flagged inline declaration so no
+    // export surface can inherit a white wedge from linkStyle's fill.
     const rawFills = getEdgePathFills(fixDiagramLabels(svg));
-    const hasActiveFill = rawFills.some(
-      f => (f.fillAttr && f.fillAttr !== 'none') || /fill\s*:\s*(?!none)[^;]+/.test(f.styleAttr)
-    );
-    expect(hasActiveFill).toBe(true);
+    expect(rawFills.length).toBe(3);
+    for (const f of rawFills) {
+      expect(f.fillAttr ?? 'none').toBe('none');
+    }
 
     const processed = postProcessDiagramSvg(svg, parseDiagram(DIAGRAM_WITH_EDGE_FILL));
     const fills = getEdgePathFills(processed);
+    expect(fills.length).toBe(3);
     for (const f of fills) {
       expect(f.fillAttr).toBe('none');
+      expect(f.styleAttr).toContain('fill: none !important');
     }
   });
 
@@ -192,23 +191,16 @@ linkStyle 1 stroke:#ff0000,stroke-width:3px`;
 
     const processed = postProcessDiagramSvg(svg, parseDiagram(code));
     const doc = parseDoc(processed);
-    const strokes = Array.from(doc.querySelectorAll('.edgePaths path')).map(p =>
-      p.getAttribute('stroke')
-    );
+    const primaryPaths = doc.querySelectorAll('.edgePaths g.flowchart-link > path:not(.marker)');
+    expect(primaryPaths.length).toBe(2);
+    const strokes = Array.from(primaryPaths).map(p => p.getAttribute('stroke'));
     expect(strokes).toContain('#ff0000');
-    doc
-      .querySelectorAll('.edgePaths path')
-      .forEach(p => expect(p.getAttribute('fill')).toBe('none'));
+    primaryPaths.forEach(p => expect(p.getAttribute('fill')).toBe('none'));
   });
 });
 
-// DEFERRED TO PHASE 55 (tracked gap, Phase 52 WR-04): determinism,
-// content-idempotency and the 3-edge structural invariants stay skipped with
-// the v12 parity block above; Phase 55 owns the v13 re-base (the fixture's
-// 3 edges are sparse-labelled in v13, so the 1:1 3-label count must first be
-// re-derived) and removes the skip. Do not weaken the assertions meanwhile.
-describe.skip(
-  'postProcessDiagramSvg — v12 rendered parity, idempotency, invariants (PIPE-02)',
+describe(
+  'postProcessDiagramSvg — rendered parity, idempotency, invariants (v13, PIPE-02)',
   { timeout: 30000 },
   () => {
     // Why ONE function-level test covers every render/export surface: all five
@@ -219,7 +211,7 @@ describe.skip(
     // pipeline runs on the same input proves preview and export processing are
     // the same deterministic transform — whatever one surface shows, all five show.
     it('is deterministic: two pipeline runs on the same rendered svg produce exactly equal strings (preview/export parity)', async () => {
-      const { svg, error } = await renderDiagram(DIAGRAM_WITH_EDGE_FILL, 'test_v12_parity');
+      const { svg, error } = await renderDiagram(DIAGRAM_WITH_EDGE_FILL, 'test_v13_parity');
       if (error && !error.includes('getBBox')) {
         throw new Error(`Unexpected render error: ${error}`);
       }
@@ -251,7 +243,7 @@ describe.skip(
     // structure, and count mutations fail loudly, and a future
     // byte-idempotent pipeline stays green.
     it('is content-idempotent: re-processing already-processed output changes nothing but whitespace', async () => {
-      const { svg, error } = await renderDiagram(DIAGRAM_WITH_EDGE_FILL, 'test_v12_idempotent');
+      const { svg, error } = await renderDiagram(DIAGRAM_WITH_EDGE_FILL, 'test_v13_idempotent');
       if (error && !error.includes('getBBox')) {
         throw new Error(`Unexpected render error: ${error}`);
       }
@@ -271,8 +263,8 @@ describe.skip(
       expect(twice.replace(/\s+/g, '')).toBe(once.replace(/\s+/g, ''));
     });
 
-    it('preserves the post-pipeline structural invariants (count-first: 3 edge paths, 3 edge labels, FINAL CLEANUP fill, enforced .root order)', async () => {
-      const { svg, error } = await renderDiagram(DIAGRAM_WITH_EDGE_FILL, 'test_v12_invariants');
+    it('preserves the post-pipeline structural invariants (count-first: 3 primary edge paths, 4 inline markers, 3 edge labels, FINAL CLEANUP fill, layer order)', async () => {
+      const { svg, error } = await renderDiagram(DIAGRAM_WITH_EDGE_FILL, 'test_v13_invariants');
       if (error && !error.includes('getBBox')) {
         throw new Error(`Unexpected render error: ${error}`);
       }
@@ -281,20 +273,29 @@ describe.skip(
       const processed = postProcessDiagramSvg(svg, parseDiagram(DIAGRAM_WITH_EDGE_FILL));
       const doc = parseDoc(processed);
 
-      // Count-first (D2): exact counts on BOTH sides of the 1:1 edge↔label
+      // Count-first (D2): exact counts on BOTH sides of the edge↔label
       // correlation the pipeline's edge map depends on — observed on mermaid
-      // 12.0.0 (2026-09-13): 3 and 3 for this fixture. Asserting each number
-      // explicitly (not just their equality) keeps a 0-match failing loudly.
-      const pathCount = doc.querySelectorAll('.edgePaths path').length;
+      // 13.0.0: 3 primary edge paths (one per edge group), 4 inline markers
+      // (the bidirectional <--> edge carries two), 3 edge labels. Asserting
+      // each number explicitly (not just their equality) keeps a 0-match
+      // failing loudly.
+      const primaryPaths = doc.querySelectorAll(
+        '.edgePaths g.flowchart-link > path:not(.marker)'
+      );
+      const markers = doc.querySelectorAll('.edgePaths path.marker');
+      const edgeGroups = doc.querySelectorAll('.edgePaths g.flowchart-link');
       const labels = doc.querySelector('g.edgeLabels');
       expect(labels).not.toBeNull();
       const labelCount = labels!.children.length;
-      expect(pathCount).toBe(3);
+      expect(edgeGroups.length).toBe(3);
+      expect(primaryPaths.length).toBe(3);
+      expect(markers.length).toBe(4);
+      expect(doc.querySelectorAll('.edgePaths path').length).toBe(7);
       expect(labelCount).toBe(3);
 
-      // FINAL CLEANUP contract (svgPostProcessing.ts:863-883): every edge path
-      // carries the fill="none" attribute AND the important-flagged inline
-      // fill:none declaration (the white-wedge export fix).
+      // FINAL CLEANUP contract: every primary edge path carries the fill="none"
+      // attribute AND the important-flagged inline fill:none declaration (the
+      // white-wedge export fix).
       const fills = getEdgePathFills(processed);
       expect(fills.length).toBe(3);
       for (const f of fills) {
@@ -302,53 +303,18 @@ describe.skip(
         expect(f.styleAttr).toContain('fill: none !important');
       }
 
-      // Enforced .root child order (locked in structure-goldens.test.ts,
-      // PIPE-02/D3): clusters first (never moved), then nodes, edgePaths,
-      // edgeLabels — edge labels painted last, on top.
-      const root = doc.querySelector('.root');
-      expect(root).not.toBeNull();
-      expect(root!.children.length).toBe(4);
-      const classes = Array.from(root!.children).map(c => c.getAttribute('class') ?? '');
-      expect(classes).toEqual(['clusters', 'nodes', 'edgePaths', 'edgeLabels']);
+      // Enforced layer order (locked in structure-goldens.test.ts,
+      // PIPE-02/D3): clusters first (absent for this fixture), then nodes,
+      // edgePaths, edgeLabels — edge labels painted last, on top. v13 has no
+      // g.root wrapper: the layers are direct svg children.
+      const root = doc.querySelector('.root') ?? doc.documentElement;
+      const classes = Array.from(root.children)
+        .map(c => c.getAttribute('class') ?? '')
+        .filter(cl => ['clusters', 'nodes', 'edgePaths', 'edgeLabels'].includes(cl));
+      expect(classes).toEqual(['nodes', 'edgePaths', 'edgeLabels']);
     });
   }
 );
-
-// ===== 52 WR-04: both deferred suites name their owner (Phase 55) so the
-// skip cannot silently lose its re-base rationale. Scoped to the comment right
-// above each describe.skip so the assertion literals cannot satisfy it.
-describe('Phase 55 ownership pin — deferred rendered suites (52 WR-04)', () => {
-  const src = readFileSync(resolve(__dirname, 'postProcessDiagramSvg.test.ts'), 'utf8').replace(
-    /\r\n/g,
-    '\n'
-  );
-
-  it('both skipped describes carry a Phase 55 re-base rationale', () => {
-    const positions = [
-      src.indexOf("describe.skip('postProcessDiagramSvg — rendered diagrams'"),
-      src.indexOf("describe.skip(\n  'postProcessDiagramSvg — v12 rendered parity"),
-    ];
-    for (const pos of positions) {
-      expect(pos).toBeGreaterThan(0);
-      const blockStart = src.lastIndexOf('\n\n', pos);
-      const rationale = src.slice(blockStart + 2, pos);
-      expect(rationale).toContain('Phase 55');
-      expect(rationale).toContain('WR-04');
-      expect(rationale).toContain('re-base');
-      expect(rationale).toContain('tracked gap');
-    }
-  });
-
-  it('records the deferral as a tracked gap in tests/goldens/README.md', () => {
-    const readme = readFileSync(
-      resolve(__dirname, '../../../tests/goldens/README.md'),
-      'utf8'
-    );
-    expect(readme).toContain('Deferred to Phase 55 (tracked gap');
-    expect(readme).toContain('postProcessDiagramSvg.test.ts');
-    expect(readme).toContain('svgPostProcessing.test.ts');
-  });
-});
 
 // ===== 52 WR-06: v13 edge paths carry their class on the enclosing
 // g.flowchart-link, not on the <path>; they must never be hoisted.
