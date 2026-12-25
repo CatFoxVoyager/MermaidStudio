@@ -27,25 +27,21 @@ export const OFFICIAL_EXAMPLE_ID_PREFIX = 'official-';
  * a pinned package version, and never persisted — selecting a template copies
  * its title/content into a new diagram.
  */
-// v13 ships JSON/YAML examples, but the app detector/type union does not
-// support those families yet (FEAT-03, Phase 53). Skip them here so the
-// template library never offers a card the app cannot render/detect.
-const DEFERRED_EXAMPLE_TYPES: Record<string, true> = { json: true, yaml: true };
-
+// The full package surface is mapped (Phase 53 FEAT-03 included json and
+// yaml): the app detector/type union and renderer handle every packaged
+// example, so no diagram type is deferred here.
 export function toOfficialTemplates(data: readonly OfficialDiagramMetadata[]): Template[] {
-  return data
-    .filter(diagram => !DEFERRED_EXAMPLE_TYPES[diagram.id])
-    .flatMap(diagram =>
-      diagram.examples.map((example, index) => ({
-        id: `${OFFICIAL_EXAMPLE_ID_PREFIX}${diagram.id}-${index}`,
-        title: example.title,
-        description: diagram.description,
-        category: diagram.name,
-        complexity: example.isDefault ? 'simple' : 'moderate',
-        type: detectDiagramType(example.code),
-        content: example.code,
-      }))
-    );
+  return data.flatMap(diagram =>
+    diagram.examples.map((example, index) => ({
+      id: `${OFFICIAL_EXAMPLE_ID_PREFIX}${diagram.id}-${index}`,
+      title: example.title,
+      description: diagram.description,
+      category: diagram.name,
+      complexity: example.isDefault ? 'simple' : 'moderate',
+      type: detectDiagramType(example.code),
+      content: example.code,
+    }))
+  );
 }
 
 let pending: Promise<Template[]> | null = null;

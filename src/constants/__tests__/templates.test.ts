@@ -131,6 +131,31 @@ describe('templates', () => {
     );
   });
 
+  describe('Phase 53 JSON/YAML templates (FEAT-03)', () => {
+    it('includes json-api-response and yaml-service-config with UI-SPEC metadata and unique ids', () => {
+      const json = TEMPLATES.find(t => t.id === 'json-api-response');
+      expect(json).toBeDefined();
+      expect(json?.title).toBe('API Response');
+      expect(json?.description).toBe('A JSON document drawn as connected key-value boxes');
+      expect(json?.category).toBe('JSON Diagram');
+      expect(json?.complexity).toBe('simple');
+      expect(json?.type).toBe('json');
+      expect(detectDiagramType(json!.content)).toBe('json');
+
+      const yaml = TEMPLATES.find(t => t.id === 'yaml-service-config');
+      expect(yaml).toBeDefined();
+      expect(yaml?.title).toBe('Service Configuration');
+      expect(yaml?.description).toBe('A YAML service definition drawn as connected boxes');
+      expect(yaml?.category).toBe('YAML Diagram');
+      expect(yaml?.complexity).toBe('simple');
+      expect(yaml?.type).toBe('yaml');
+      expect(detectDiagramType(yaml!.content)).toBe('yaml');
+
+      const ids = TEMPLATES.map(t => t.id);
+      expect(new Set(ids).size).toBe(ids.length);
+    });
+  });
+
   describe('usecase template (D4)', () => {
     it('exists exactly once and starts with the v12 trigger keyword', () => {
       const usecaseTemplates = TEMPLATES.filter(t => t.type === 'usecaseDiagram');

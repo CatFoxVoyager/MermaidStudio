@@ -1058,6 +1058,56 @@ agentflow-beta TB
 
     triage --x fallback`,
   },
+  {
+    id: 'json-api-response',
+    title: 'API Response',
+    description: 'A JSON document drawn as connected key-value boxes',
+    category: 'JSON Diagram',
+    complexity: 'simple',
+    type: 'json',
+    content: `---
+config:
+  theme: 'redux-color'
+---
+json
+{
+  "id": "ord_1042",
+  "status": "shipped",
+  "customer": {
+    "name": "Ada Lovelace",
+    "email": "ada@example.com"
+  },
+  "items": [
+    { "sku": "BOOK-01", "qty": 1, "price": 29.99 },
+    { "sku": "PEN-04", "qty": 2, "price": 4.5 }
+  ],
+  "paid": true
+}`,
+  },
+  {
+    id: 'yaml-service-config',
+    title: 'Service Configuration',
+    description: 'A YAML service definition drawn as connected boxes',
+    category: 'YAML Diagram',
+    complexity: 'simple',
+    type: 'yaml',
+    content: `---
+config:
+  theme: 'redux-color'
+---
+yaml
+service: web-app
+replicas: 3
+database:
+  host: db.internal
+  port: 5432
+  ssl: true
+routes:
+  - path: /api/health
+    method: GET
+  - path: /api/orders
+    method: POST`,
+  },
 ];
 
 export const CATEGORIES = [...new Set(TEMPLATES.map(t => t.category))];

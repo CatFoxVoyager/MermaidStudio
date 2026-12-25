@@ -13,9 +13,9 @@ import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import type { DiagramType } from '@/types';
 import { diagramData } from '@mermaid-js/examples';
 
-// v13 ships json/yaml example sets that the app cannot detect/render yet
-// (FEAT-03, Phase 53); lock the supported 34-type package surface only.
-const SUPPORTED_DIAGRAM_DATA = diagramData.filter(d => !['json', 'yaml'].includes(d.id));
+// The full package surface is locked: Phase 53 FEAT-03 added json/yaml to the
+// app's DiagramType union, detector, localization and renderer, so no diagram
+// type is deferred from the official example mapping anymore.
 import {
   loadOfficialExamples,
   localizeOfficialExamples,
@@ -38,14 +38,15 @@ const JSDOM_TEXT_MEASUREMENT_LIMITATION =
   /\b(getBBox|getComputedTextLength)\b[^\n]*\bnot a function\b/;
 
 describe('official examples', () => {
-  const templates = toOfficialTemplates(SUPPORTED_DIAGRAM_DATA);
-  const exampleCount = SUPPORTED_DIAGRAM_DATA.reduce((n, d) => n + d.examples.length, 0);
+  const templates = toOfficialTemplates(diagramData);
+  const exampleCount = diagramData.reduce((n, d) => n + d.examples.length, 0);
 
   it('maps every package example to one template', () => {
-    // Non-vacuity guard: examples 2.1.0 ships 33 diagram types / 81 examples.
-    expect(SUPPORTED_DIAGRAM_DATA.length).toBeGreaterThanOrEqual(33);
+    // Non-vacuity guard: @mermaid-js/examples 13.0.0 ships 35 diagram types /
+    // 83 examples, json and yaml included.
+    expect(diagramData.length).toBeGreaterThanOrEqual(35);
     expect(templates.length).toBe(exampleCount);
-    expect(templates.length).toBeGreaterThanOrEqual(70);
+    expect(templates.length).toBeGreaterThanOrEqual(80);
   });
 
   it('gives every template a unique prefixed id that cannot collide with built-in templates', () => {
@@ -111,13 +112,13 @@ describe('official examples', () => {
     railroadEbnf: 'railroad',
     railroadAbnf: 'railroad',
     railroadPeg: 'railroad',
+    json: 'json',
+    yaml: 'yaml',
   };
 
   it('maps every official diagram to its pinned app-side type', () => {
-    expect(Object.keys(EXPECTED_TYPES).sort()).toEqual(
-      SUPPORTED_DIAGRAM_DATA.map(d => d.id).sort()
-    );
-    for (const diagram of SUPPORTED_DIAGRAM_DATA) {
+    expect(Object.keys(EXPECTED_TYPES).sort()).toEqual(diagramData.map(d => d.id).sort());
+    for (const diagram of diagramData) {
       diagram.examples.forEach((_example, index) => {
         const template = templates.find(
           t => t.id === `${OFFICIAL_EXAMPLE_ID_PREFIX}${diagram.id}-${index}`
@@ -144,9 +145,9 @@ describe('official examples', () => {
     const missingTitles = templates
       .filter(t => !(t.id in OFFICIAL_EXAMPLE_FR_TITLES))
       .map(t => t.id);
-    const missingDescriptions = SUPPORTED_DIAGRAM_DATA.map(d => d.id).filter(
-      id => !(id in OFFICIAL_DIAGRAM_FR_DESCRIPTIONS)
-    );
+    const missingDescriptions = diagramData
+      .map(d => d.id)
+      .filter(id => !(id in OFFICIAL_DIAGRAM_FR_DESCRIPTIONS));
     expect(missingTitles, `untranslated titles: ${missingTitles.join(', ')}`).toEqual([]);
     expect(
       missingDescriptions,
@@ -158,6 +159,34 @@ describe('official examples', () => {
       id => !templateIds.has(id)
     );
     expect(deadTitleKeys, `dead FR title keys: ${deadTitleKeys.join(', ')}`).toEqual([]);
+  });
+
+  it('maps the four official json/yaml examples with EN titles and FR localization', () => {
+    const jsonTemplates = templates.filter(t => t.id.startsWith('official-json-'));
+    const yamlTemplates = templates.filter(t => t.id.startsWith('official-yaml-'));
+    expect(jsonTemplates.map(t => t.id)).toEqual(['official-json-0', 'official-json-1']);
+    expect(yamlTemplates.map(t => t.id)).toEqual(['official-yaml-0', 'official-yaml-1']);
+    expect(jsonTemplates.map(t => t.title)).toEqual(['API Response', 'Styled Configuration']);
+    expect(yamlTemplates.map(t => t.title)).toEqual([
+      'Service Configuration',
+      'CI Pipeline with Styling',
+    ]);
+    expect(jsonTemplates.map(t => t.category)).toEqual(['JSON Diagram', 'JSON Diagram']);
+    expect(yamlTemplates.map(t => t.category)).toEqual(['YAML Diagram', 'YAML Diagram']);
+    expect(jsonTemplates.map(t => t.type)).toEqual(['json', 'json']);
+    expect(yamlTemplates.map(t => t.type)).toEqual(['yaml', 'yaml']);
+
+    const fr = localizeOfficialExamples(templates, 'fr');
+    expect(fr.find(t => t.id === 'official-json-0')?.title).toBe('Réponse d’API');
+    expect(fr.find(t => t.id === 'official-json-1')?.title).toBe('Configuration stylisée');
+    expect(fr.find(t => t.id === 'official-yaml-0')?.title).toBe('Configuration de service');
+    expect(fr.find(t => t.id === 'official-yaml-1')?.title).toBe('Pipeline CI avec styles');
+    expect(fr.find(t => t.id === 'official-json-0')?.description).toBe(
+      'Visualiser des documents JSON sous forme de boîtes connectées de paires clé-valeur'
+    );
+    expect(fr.find(t => t.id === 'official-yaml-0')?.description).toBe(
+      'Visualiser des documents YAML sous forme de boîtes connectées de mappings et de séquences'
+    );
   });
 
   it('localizes titles and descriptions for French, falls back to English otherwise', () => {
