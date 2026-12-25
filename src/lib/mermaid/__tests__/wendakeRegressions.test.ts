@@ -125,7 +125,8 @@ describe('Wendake complex diagram regressions (B1..B14)', () => {
     const parsedParallel = parseDiagram(withPreset);
     expect(parsedParallel.edges[0].edgeId).toBeUndefined();
     expect(parsedParallel.edges[1].edgeId).toBe('e1');
-    expect(withPreset).toContain('class e1 eDashAnim');
+    expect(parsedParallel.edges[1].metadata?.animate).toBe(true);
+    expect(parsedParallel.edges[0].metadata?.animate).toBeUndefined();
   });
 
   it('B5 & B9: stepNumbers toggle cleans frontmatter when turned off and solid edgeDasharray clears strokeDasharray', () => {

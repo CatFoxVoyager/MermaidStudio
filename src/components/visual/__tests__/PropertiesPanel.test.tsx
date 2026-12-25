@@ -741,7 +741,9 @@ describe('PropertiesPanel EdgePanel — motion rows + preset (40-02 EDGE-03)', (
     const stepInput = container.querySelector('[data-edge-step-input]') as HTMLInputElement;
     expect(stepInput.value).toBe('4');
     const curveSelect = container.querySelector('[data-edge-curve-select]') as HTMLSelectElement;
+    // a legacy d3 curve Mermaid 13 draws as Smooth surfaces as an extra row
     expect(curveSelect.value).toBe('natural');
+    expect(curveSelect.querySelector('option[value="natural"]')?.hasAttribute('disabled')).toBe(true);
     const box = container.querySelector('.font-mono');
     expect(box?.textContent).toContain('e7 · ');
   });
@@ -769,15 +771,12 @@ describe('PropertiesPanel EdgePanel — motion rows + preset (40-02 EDGE-03)', (
     expect(onMeta).toHaveBeenCalledWith(expect.objectContaining({ animation: 'slow' }));
   });
 
-  it('curve select: Default first + exactly 13 in config-union order; empty pick omits the param', () => {
+  it('curve select: Default first + the 6 Mermaid 13 curves; empty pick omits the param', () => {
     const onMeta = vi.fn<(meta: Record<string, unknown>) => void>();
     const { container } = renderRows(EDGE, { onEdgeMetaChange: onMeta }, { curve: 'basis' });
     const select = container.querySelector('[data-edge-curve-select]') as HTMLSelectElement;
     const values = Array.from(select.querySelectorAll('option')).map(o => o.value);
-    expect(values).toEqual([
-      '', 'basis', 'bumpX', 'bumpY', 'cardinal', 'catmullRom', 'linear',
-      'monotoneX', 'monotoneY', 'natural', 'step', 'stepAfter', 'stepBefore', 'rounded',
-    ]);
+    expect(values).toEqual(['', 'basis', 'linear', 'rounded', 'step', 'stepBefore', 'stepAfter']);
     fireEvent.change(select, { target: { value: '' } });
     expect(onMeta).toHaveBeenCalledWith({});
   });
@@ -808,7 +807,7 @@ describe('PropertiesPanel EdgePanel — motion rows + preset (40-02 EDGE-03)', (
     const onPreset = vi.fn();
     const { container } = renderRows(EDGE, { onAnimatePreset: onPreset });
     const btn = container.querySelector('[data-edge-animate-preset]') as HTMLElement;
-    expect(btn.getAttribute('title')).toBe('Adds a dash-animation classDef and applies it to this edge');
+    expect(btn.getAttribute('title')).toBe("Turns on Mermaid's native dash animation for this edge (animate: true)");
     expect(btn.style.background).toBe('var(--accent-dim)');
     fireEvent.click(btn);
     expect(onPreset).toHaveBeenCalled();

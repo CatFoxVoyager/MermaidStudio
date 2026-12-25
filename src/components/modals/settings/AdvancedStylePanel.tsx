@@ -150,9 +150,8 @@ export function AdvancedStylePanel({ isOpen, onClose, currentContent, onContentC
   const styleOptions: DiagramStyleOptions = { ...DEFAULT_STYLE_OPTIONS, ...authoredOptions };
   const [sankeyNodeColorsText, setSankeyNodeColorsText] = useState('');
 
-  // The 13 mermaid config-union curves (EDGE-04, Surface 4) come from the ONE
-  // shared EDGE_CURVE_OPTIONS const (40-02) — no second hand-listed copy —
-  // with labels from the 40-01 `advancedStyle.curve*` key table.
+  // The curves Mermaid 13 draws differently come from the ONE shared
+  // EDGE_CURVE_OPTIONS const — no second hand-listed copy.
   const CURVE_OPTIONS: { value: DiagramStyleOptions['curveStyle']; label: string }[] =
     EDGE_CURVE_OPTIONS.map(opt => ({
       value: opt.value as DiagramStyleOptions['curveStyle'],

@@ -17,16 +17,9 @@ vi.mock('react-i18next', () => ({
         return `Default (${String(opts.theme)})`;
       }
       const map: Record<string, string> = {
-        // The 13 curve pill labels (40-01 key table, EN copy).
+        // The curve pill labels (EN copy).
         'advancedStyle.curveSmooth': 'Smooth',
-        'advancedStyle.curveBumpX': 'Bump X',
-        'advancedStyle.curveBumpY': 'Bump Y',
-        'advancedStyle.curveCardinal': 'Cardinal',
-        'advancedStyle.curveCatmullRom': 'Catmull-Rom',
         'advancedStyle.curveStraight': 'Straight',
-        'advancedStyle.curveMonotoneX': 'Monotone X',
-        'advancedStyle.curveMonotoneY': 'Monotone Y',
-        'advancedStyle.curveNatural': 'Natural',
         'advancedStyle.curveStep': 'Step',
         'advancedStyle.curveStepAfter': 'Step After',
         'advancedStyle.curveStepBefore': 'Step Before',
@@ -96,22 +89,15 @@ const SEQUENCE_CONTENT = `sequenceDiagram
     A->>B: hello
 `;
 
-// The 13 mermaid config-union curves in the dist-declared order (40-UI-SPEC
-// Surface 4) with their EN labels from the 40-01 key table.
+// The curves Mermaid 13 draws differently, in EDGE_CURVE_OPTIONS order, with
+// their EN labels.
 const CURVE_LABELS_IN_ORDER = [
   'Smooth',
-  'Bump X',
-  'Bump Y',
-  'Cardinal',
-  'Catmull-Rom',
   'Straight',
-  'Monotone X',
-  'Monotone Y',
-  'Natural',
-  'Step',
-  'Step After',
-  'Step Before',
   'Rounded',
+  'Step',
+  'Step Before',
+  'Step After',
 ];
 
 const renderPanel = (
@@ -141,7 +127,7 @@ describe('AdvancedStylePanel (40-03 EDGE-04)', () => {
     vi.clearAllMocks();
   });
 
-  it('renders exactly the 13 curve pills in the dist union order with the active accent', () => {
+  it('renders exactly the 6 Mermaid 13 curve pills in order with the active accent', () => {
     const { container } = renderPanel(FLOWCHART_CONTENT);
 
     // All 13 labels present in declared DOM order.
@@ -157,8 +143,8 @@ describe('AdvancedStylePanel (40-03 EDGE-04)', () => {
     // every other pill carries the subtle border.
     const smooth = screen.getByRole('button', { name: 'Smooth' });
     expect(smooth.style.borderColor).toBe('var(--accent)');
-    const bumpX = screen.getByRole('button', { name: 'Bump X' });
-    expect(bumpX.style.borderColor).toBe('var(--border-subtle)');
+    const straight = screen.getByRole('button', { name: 'Straight' });
+    expect(straight.style.borderColor).toBe('var(--border-subtle)');
   });
 
   it('clicking a new curve pill re-accents it and writes flowchart.curve into the frontmatter', () => {

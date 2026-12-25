@@ -290,6 +290,66 @@ function installAnchorHrefAllowlist(): void {
 
 installAnchorHrefAllowlist();
 
+// Mermaid 13 animates edges with SMIL instead of CSS: `animate`/`animation`
+// edges carry <animate attributeName="stroke-dashoffset">, and `step`
+// playback adds <animate attributeName="opacity"> plus an <animateMotion
+// calcMode="linear"> dot. DOMPurify drops <animate> by default because SMIL
+// can retarget any attribute (e.g. an href to `javascript:`): it is re-admitted
+// (MERMAID_SVG_ADD_TAGS) only in these exact shapes, with numeric values — any
+// other <animate> loses every attribute and stays inert. `from`, `to` and
+// `calcMode` are admitted (MERMAID_SVG_ADD_ATTRS) for that carrier only, plus
+// a validated `calcMode` on <animateMotion>; every other element keeps the
+// DOMPurify defaults it had before (animateMotion / animateTransform from
+// icon packs survive as they did, without from/to).
+const SMIL_NUMBER = /^-?\d+(?:\.\d+)?(?:e[-+]?\d+)?$/i;
+const SMIL_NUMBER_LIST = /^-?\d+(?:\.\d+)?(?:e[-+]?\d+)?(?:\s*;\s*-?\d+(?:\.\d+)?(?:e[-+]?\d+)?)*;?$/i;
+const SMIL_CALC_MODE = /^(?:discrete|linear|paced)$/;
+const ANIMATE_ALLOWED_ATTRS: Record<string, RegExp> = {
+  attributename: /^(?:stroke-dashoffset|opacity)$/,
+  from: SMIL_NUMBER,
+  to: SMIL_NUMBER,
+  values: SMIL_NUMBER_LIST,
+  keytimes: SMIL_NUMBER_LIST,
+  calcmode: SMIL_CALC_MODE,
+  dur: /^\d+(?:\.\d+)?(?:ms|s)?$/,
+  repeatcount: /^(?:indefinite|\d+(?:\.\d+)?)$/,
+};
+const SMIL_ONLY_ATTRS: Record<string, true> = { from: true, to: true, calcmode: true };
+
+function stripAllAttributes(el: Element): void {
+  for (const attr of Array.from(el.attributes)) el.removeAttribute(attr.name);
+}
+
+let smilHookInstalled = false;
+
+function installSmilAllowlist(): void {
+  if (smilHookInstalled) return;
+  smilHookInstalled = true;
+  DOMPurify.addHook('afterSanitizeAttributes', node => {
+    const el = node as Element;
+    if (!el.tagName || !el.attributes) return;
+    const tag = el.tagName.toLowerCase();
+    if (tag === 'animate') {
+      const valid =
+        el.hasAttribute('attributeName') &&
+        Array.from(el.attributes).every(attr => {
+          const pattern = ANIMATE_ALLOWED_ATTRS[attr.name.toLowerCase()];
+          return pattern !== undefined && pattern.test(attr.value.trim());
+        });
+      if (!valid) stripAllAttributes(el);
+      return;
+    }
+    for (const attr of Array.from(el.attributes)) {
+      const name = attr.name.toLowerCase();
+      if (!SMIL_ONLY_ATTRS[name]) continue;
+      const keep = tag === 'animatemotion' && name === 'calcmode' && SMIL_CALC_MODE.test(attr.value.trim());
+      if (!keep) el.removeAttribute(attr.name);
+    }
+  });
+}
+
+installSmilAllowlist();
+
 // FORBID_TAGS/FORBID_ATTR must be plain string[] arrays: DOMPurify's
 // _resolveSetOption falls back to an empty set for any non-array value, so
 // non-array shapes would silently disable the forbid lists. The html
@@ -328,7 +388,10 @@ const MERMAID_FORBIDDEN_ATTRS: string[] = [
   'onrepeat',
 ];
 
-const MERMAID_SVG_ADD_TAGS: string[] = ['foreignObject'];
+// `animate` + `from`/`to`/`calcMode`: Mermaid 13's SMIL edge animation,
+// constrained by the SMIL allowlist hook above.
+const MERMAID_SVG_ADD_TAGS: string[] = ['foreignObject', 'animate'];
+const MERMAID_SVG_ADD_ATTRS: string[] = ['from', 'to', 'calcmode'];
 
 // Strictly non-URI SVG geometric, numeric, typography, and marker-geometry
 // attributes verified never to accept URLs, CSS url(), or executable payloads.
@@ -616,6 +679,7 @@ export function sanitizeMermaidSVG(svg: string): string {
     const sanitized = DOMPurify.sanitize(hoistedSvg, {
       USE_PROFILES: { html: true, svg: true, svgFilters: true, mathMl: true },
       ADD_TAGS: MERMAID_SVG_ADD_TAGS,
+      ADD_ATTR: MERMAID_SVG_ADD_ATTRS,
       ADD_URI_SAFE_ATTR: MERMAID_URI_SAFE_SVG_ATTRS,
       FORBID_TAGS: MERMAID_FORBIDDEN_TAGS,
       FORBID_ATTR: MERMAID_FORBIDDEN_ATTRS,
@@ -665,6 +729,7 @@ export function sanitizeMermaidSVG(svg: string): string {
   const sanitized = DOMPurify.sanitize(outerInput, {
     USE_PROFILES: { html: true, svg: true, svgFilters: true, mathMl: true },
     ADD_TAGS: MERMAID_SVG_ADD_TAGS,
+    ADD_ATTR: MERMAID_SVG_ADD_ATTRS,
     ADD_URI_SAFE_ATTR: MERMAID_URI_SAFE_SVG_ATTRS,
     FORBID_TAGS: MERMAID_FORBIDDEN_TAGS,
     FORBID_ATTR: MERMAID_FORBIDDEN_ATTRS,

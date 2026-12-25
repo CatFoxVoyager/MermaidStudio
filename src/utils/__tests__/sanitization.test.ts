@@ -319,30 +319,37 @@ describe('sanitizeMermaidSVG', () => {
       }
     });
 
-    it('strips onbegin/onend/onrepeat from a surviving animateTransform element', () => {
-      // Carrier is animateTransform, NOT animate: DOMPurify 3.4.17's defaults
-      // strip plain <animate> outright (measured at 39-03 HEAD), so an animate
-      // carrier would make these attribute assertions pass vacuously — the
-      // element must SURVIVE the pipeline for an attribute-strip pin to prove
-      // anything. animateTransform/animateMotion are the SMIL carriers
-      // mermaid's step: edges actually emit and they survive (measured).
+    it('strips onbegin/onend/onrepeat from a surviving Mermaid 13 animate element', () => {
+      // The carrier must SURVIVE the pipeline for an attribute-strip pin to
+      // prove anything: Mermaid 13's animated-edge <animate> on
+      // stroke-dashoffset is the allowlisted SMIL shape.
       const out = sanitizeMermaidSVG(
-        '<svg><animateTransform attributeName="transform" onbegin="alert(1)" onend="alert(2)" onrepeat="alert(3)"/></svg>'
+        '<svg><animate attributeName="stroke-dashoffset" from="900" to="0" dur="20" onbegin="alert(1)" onend="alert(2)" onrepeat="alert(3)"/></svg>'
       );
-      expect(out).toContain('<animateTransform');
-      expect(out).toContain('attributeName="transform"');
+      expect(out).toContain('<animate');
+      expect(out).toContain('attributeName="stroke-dashoffset"');
       expect(out).not.toContain('onbegin');
       expect(out).not.toContain('onend');
       expect(out).not.toContain('onrepeat');
     });
 
-    it('keeps benign SMIL carriers (step: edges) intact', () => {
+    it('keeps the Mermaid 13 step carriers intact', () => {
       const out = sanitizeMermaidSVG(
-        '<svg><animateTransform attributeName="transform"/><animateMotion path="M0,0 L10,10"/></svg>'
+        '<svg><animate attributeName="opacity" values="0;1" dur="2"/><animateMotion path="M0,0 L10,10"/></svg>'
+      );
+      expect(out).toContain('<animate');
+      expect(out).toContain('<animateMotion');
+      expect(out).toContain('attributeName="opacity"');
+      expect(out).toContain('path="M0,0 L10,10"');
+    });
+
+    it('keeps icon-pack animateTransform carriers as before, minus on* handlers', () => {
+      const out = sanitizeMermaidSVG(
+        '<svg><animateTransform attributeName="transform" type="rotate" dur="1s" onbegin="alert(1)"/></svg>'
       );
       expect(out).toContain('<animateTransform');
-      expect(out).toContain('<animateMotion');
       expect(out).toContain('attributeName="transform"');
+      expect(out).not.toContain('onbegin');
     });
   });
 
@@ -761,5 +768,74 @@ describe('mermaid 13 sanitizer dependency contract (SAN-01, 52-03)', () => {
       expect(Object.keys(mermaidPkg[field] ?? {})).not.toContain('dompurify');
     }
     expect(pluginPkg.dependencies?.dompurify).toBeDefined();
+  });
+});
+
+describe('mermaid 13 SMIL edge animation allowlist', () => {
+  const wrap = (inner: string) =>
+    `<svg xmlns="http://www.w3.org/2000/svg"><g class="edge flowchart-link"><path d="M0,0L10,10">${inner}</path></g></svg>`;
+  const parse = (svg: string) => new DOMParser().parseFromString(svg, 'text/html');
+
+  it('keeps the stroke-dashoffset animation Mermaid 13 emits for animated edges', () => {
+    const out = sanitizeMermaidSVG(
+      wrap('<animate attributeName="stroke-dashoffset" from="900" to="0" dur="20" repeatCount="indefinite"/>')
+    );
+    const animate = parse(out).querySelector('animate');
+    expect(animate?.getAttribute('attributeName')).toBe('stroke-dashoffset');
+    expect(animate?.getAttribute('from')).toBe('900');
+    expect(animate?.getAttribute('to')).toBe('0');
+    expect(animate?.getAttribute('dur')).toBe('20');
+  });
+
+  it('keeps the step highlight and the moving step dot', () => {
+    const out = sanitizeMermaidSVG(
+      wrap(
+        '<animate attributeName="opacity" values="0;1" keyTimes="0;0.5" calcMode="discrete" dur="2" repeatCount="indefinite"/>' +
+          '<animateMotion path="M0,0L0,36.5" keyPoints="0;0;1" keyTimes="0;0.5;1" calcMode="linear" dur="2" repeatCount="indefinite"/>'
+      )
+    );
+    const doc = parse(out);
+    expect(doc.querySelector('animate')?.getAttribute('values')).toBe('0;1');
+    expect(doc.querySelector('animate')?.getAttribute('calcMode')).toBe('discrete');
+    expect(doc.querySelector('animateMotion')?.getAttribute('path')).toBe('M0,0L0,36.5');
+  });
+
+  it('neutralises an animate that retargets an href to javascript:', () => {
+    const out = sanitizeMermaidSVG(
+      '<svg xmlns="http://www.w3.org/2000/svg"><a href="#"><text>x</text><animate attributeName="href" to="javascript:alert(1)" dur="1s"/></a></svg>'
+    );
+    expect(out).not.toContain('javascript');
+    expect(parse(out).querySelector('animate')?.attributes.length ?? 0).toBe(0);
+  });
+
+  it('neutralises an animate carrying a non-numeric value or an extra attribute', () => {
+    for (const inner of [
+      '<animate attributeName="stroke-dashoffset" from="url(#x)" to="0" dur="2"/>',
+      '<animate attributeName="stroke-dashoffset" from="900" to="0" dur="2" begin="click"/>',
+      '<animate attributeName="fill" values="red;blue" dur="2"/>',
+    ]) {
+      const animate = parse(sanitizeMermaidSVG(wrap(inner))).querySelector('animate');
+      expect(animate?.attributes.length ?? 0, inner).toBe(0);
+    }
+  });
+
+  it('keeps from/to/calcMode off every element but the allowlisted carriers', () => {
+    const out = sanitizeMermaidSVG(
+      '<svg xmlns="http://www.w3.org/2000/svg"><rect from="1" to="2" calcMode="linear" width="5"/>' +
+        '<g><animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="1s"/></g>' +
+        '<animateMotion path="M0,0L5,5" calcMode="linear" keyPoints="0;1" keyTimes="0;1" dur="2"/>' +
+        '<animateMotion path="M0,0L5,5" calcMode="bogus" dur="2"/></svg>'
+    );
+    const doc = parse(out);
+    const rect = doc.querySelector('rect');
+    expect(rect?.hasAttribute('from')).toBe(false);
+    expect(rect?.hasAttribute('calcmode')).toBe(false);
+    expect(rect?.getAttribute('width')).toBe('5');
+    const transform = doc.querySelector('animateTransform');
+    expect(transform?.getAttribute('attributeName')).toBe('transform');
+    expect(transform?.hasAttribute('from')).toBe(false);
+    const [motion, bogus] = Array.from(doc.querySelectorAll('animateMotion'));
+    expect(motion.getAttribute('calcMode')).toBe('linear');
+    expect(bogus.hasAttribute('calcMode')).toBe(false);
   });
 });

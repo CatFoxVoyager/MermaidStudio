@@ -58,24 +58,28 @@ export function extraArrowOption(arrowType: string): { value: string; label: str
 }
 
 /**
- * The 13 mermaid per-edge curve values in config-union order
- * (`config.type.d.ts:415`) with their label keys — the `advancedStyle.curve*`
- * keys landed with the 40-01 phase table; this plan consumes keys only.
- * Both inspectors render the same leading `edgeStyle.curveDefault` (value ''
- * = param omitted, Grey Area 8) before these 13.
+ * The curve values Mermaid 13 draws differently, with their label keys.
+ * Mermaid 13's renderer collapses every d3 smoothing curve (basis, bumpX,
+ * bumpY, cardinal, catmullRom, monotoneX, monotoneY, natural) onto one
+ * "curved" router (`curveKind`, mermaid dist chunk-AFUJHNO5), so offering
+ * them separately showed eight identical choices — `basis` stands for all.
+ * Both inspectors render a leading `edgeStyle.curveDefault` (value '' =
+ * param omitted) before these; an authored legacy value surfaces through
+ * extraCurveOption instead of displaying as a lie.
  */
 export const EDGE_CURVE_OPTIONS: { value: string; labelKey: string }[] = [
   { value: 'basis', labelKey: 'advancedStyle.curveSmooth' },
-  { value: 'bumpX', labelKey: 'advancedStyle.curveBumpX' },
-  { value: 'bumpY', labelKey: 'advancedStyle.curveBumpY' },
-  { value: 'cardinal', labelKey: 'advancedStyle.curveCardinal' },
-  { value: 'catmullRom', labelKey: 'advancedStyle.curveCatmullRom' },
   { value: 'linear', labelKey: 'advancedStyle.curveStraight' },
-  { value: 'monotoneX', labelKey: 'advancedStyle.curveMonotoneX' },
-  { value: 'monotoneY', labelKey: 'advancedStyle.curveMonotoneY' },
-  { value: 'natural', labelKey: 'advancedStyle.curveNatural' },
-  { value: 'step', labelKey: 'advancedStyle.curveStep' },
-  { value: 'stepAfter', labelKey: 'advancedStyle.curveStepAfter' },
-  { value: 'stepBefore', labelKey: 'advancedStyle.curveStepBefore' },
   { value: 'rounded', labelKey: 'advancedStyle.curveRounded' },
+  { value: 'step', labelKey: 'advancedStyle.curveStep' },
+  { value: 'stepBefore', labelKey: 'advancedStyle.curveStepBefore' },
+  { value: 'stepAfter', labelKey: 'advancedStyle.curveStepAfter' },
 ];
+
+/** The extra option an inspector renders for an authored curve outside
+ * EDGE_CURVE_OPTIONS (e.g. `natural`, drawn as Smooth by Mermaid 13).
+ * Null for '' (Default) and for listed values. */
+export function extraCurveOption(curve: string | undefined): string | null {
+  if (!curve || EDGE_CURVE_OPTIONS.some(opt => opt.value === curve)) {return null;}
+  return curve;
+}

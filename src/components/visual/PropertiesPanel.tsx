@@ -15,7 +15,7 @@ import type { ShapePickerAnchor, SpecialMediaShape } from '@/components/shared/S
 // the hardcoded-EN local ARROW_OPTIONS (which carried the Sequence-only
 // double-arrow entry) is deleted; this panel and EdgeStylePanel consume the
 // same const (Grey Area 9).
-import { EDGE_ARROW_OPTIONS, EDGE_CURVE_OPTIONS, extraArrowOption } from '@/components/shared/edgeArrowOptions';
+import { EDGE_ARROW_OPTIONS, EDGE_CURVE_OPTIONS, extraArrowOption, extraCurveOption } from '@/components/shared/edgeArrowOptions';
 import type { EdgeMetadata, EdgeStyle } from '@/lib/mermaid/codeUtils';
 // 39-05 Task 3 (ICON-03, Surface 2): the lazy FA6 picker mounts from the
 // icon trigger — the fixed-position sibling recipe, never a nested popover.
@@ -1308,6 +1308,9 @@ function EdgePanel({
                 {EDGE_CURVE_OPTIONS.map(cv => (
                   <option key={cv.value} value={cv.value}>{t(cv.labelKey)}</option>
                 ))}
+                {extraCurveOption(typedMeta?.curve) && (
+                  <option value={typedMeta?.curve} disabled>{typedMeta?.curve}</option>
+                )}
               </select>
               <ChevronDown size={11} className="absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" style={{ color: 'var(--text-tertiary)' }} />
             </div>

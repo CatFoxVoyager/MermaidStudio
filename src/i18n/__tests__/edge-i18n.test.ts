@@ -35,7 +35,7 @@ const LOCKED_EDGE_STYLE: Array<[string, string, string]> = [
   ['curve', 'Curve', 'Courbe'],
   ['curveDefault', 'Default', 'Par défaut'],
   ['animatePreset', 'Animate (preset)', 'Animer (préréglage)'],
-  ['animatePresetHint', 'Adds a dash-animation classDef and applies it to this edge', "Ajoute un classDef avec animation de pointillés et l'applique à ce lien"],
+  ['animatePresetHint', "Turns on Mermaid's native dash animation for this edge (animate: true)", "Active l'animation native des pointillés de Mermaid sur ce lien (animate: true)"],
   ['arrowDottedOpen', 'Dotted line (-.-)', 'Pointillé simple (-.-)'],
   ['arrowThickOpen', 'Thick line (===)', 'Ligne épaisse (===)'],
   ['arrowInvisible', 'Invisible (~~~)', 'Invisible (~~~)'],
@@ -48,11 +48,6 @@ const LOCKED_EDGE_STYLE: Array<[string, string, string]> = [
 ];
 
 const LOCKED_ADVANCED_STYLE: Array<[string, string, string]> = [
-  ['curveBumpX', 'Bump X', 'Bump X'],
-  ['curveBumpY', 'Bump Y', 'Bump Y'],
-  ['curveMonotoneX', 'Monotone X', 'Monotone X'],
-  ['curveMonotoneY', 'Monotone Y', 'Monotone Y'],
-  ['curveNatural', 'Natural', 'Naturelle'],
   ['curveStep', 'Step', 'Palier'],
   ['curveRounded', 'Rounded', 'Arrondi'],
   ['stepDuration', 'Step duration', 'Durée des étapes'],
@@ -87,8 +82,8 @@ const ARROW_TOKEN_KEYS: Array<[string, string]> = [
 describe('edge i18n parity battery (40-01)', () => {
   const total = LOCKED_EDGE_STYLE.length + LOCKED_ADVANCED_STYLE.length + LOCKED_EXPORT.length + LOCKED_SUBGRAPH_STYLE.length;
 
-  it('carries exactly the 35 declared keys in both locales (no more, no fewer per table)', () => {
-    expect(total).toBe(35);
+  it('carries exactly the 30 declared keys in both locales (no more, no fewer per table)', () => {
+    expect(total).toBe(30);
     const tables: Array<[Record<string, string>, Record<string, string>, Array<[string, string, string]>]> = [
       [enEdge, frEdge, LOCKED_EDGE_STYLE],
       [enAdvanced, frAdvanced, LOCKED_ADVANCED_STYLE],
@@ -136,7 +131,6 @@ describe('edge i18n parity battery (40-01)', () => {
     expect(frEdge['step']).toContain('É');
     expect(frEdge['animatePreset']).toContain('préréglage');
     expect(frEdge['animatePreset']).toContain('é');
-    expect(frAdvanced['curveNatural']).toBe('Naturelle');
     expect(frAdvanced['curveStep']).toBe('Palier');
     expect(frAdvanced['curveRounded']).toBe('Arrondi');
     expect(frAdvanced['stepDuration']).toBe('Durée des étapes');
@@ -150,7 +144,7 @@ describe('edge i18n parity battery (40-01)', () => {
 
   it("keeps the FR apostrophes exact (d'étapes, l'applique, subgraph's view)", () => {
     expect(frExport['stepNumbersDesc']).toContain("d'étapes");
-    expect(frEdge['animatePresetHint']).toContain("l'applique");
+    expect(frEdge['animatePresetHint']).toContain("l'animation");
     expect(enSubgraph['viewHint']).toContain("subgraph's view: collapsed");
     expect(frSubgraph['viewHint']).toContain('view: collapsed');
   });

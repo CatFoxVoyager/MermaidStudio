@@ -55,17 +55,10 @@ vi.mock('react-i18next', () => ({
         'edgeStyle.curve': 'Curve',
         'edgeStyle.curveDefault': 'Default',
         'edgeStyle.animatePreset': 'Animate (preset)',
-        'edgeStyle.animatePresetHint': 'Adds a dash-animation classDef and applies it to this edge',
-        // the 13-curve labels ride the advancedStyle.* keys (40-01 table)
+        'edgeStyle.animatePresetHint': "Turns on Mermaid's native dash animation for this edge (animate: true)",
+        // the curve labels ride the advancedStyle.* keys
         'advancedStyle.curveSmooth': 'Smooth',
-        'advancedStyle.curveBumpX': 'Bump X',
-        'advancedStyle.curveBumpY': 'Bump Y',
-        'advancedStyle.curveCardinal': 'Cardinal',
-        'advancedStyle.curveCatmullRom': 'Catmull-Rom',
         'advancedStyle.curveStraight': 'Straight',
-        'advancedStyle.curveMonotoneX': 'Monotone X',
-        'advancedStyle.curveMonotoneY': 'Monotone Y',
-        'advancedStyle.curveNatural': 'Natural',
         'advancedStyle.curveStep': 'Step',
         'advancedStyle.curveStepAfter': 'Step After',
         'advancedStyle.curveStepBefore': 'Step Before',
@@ -383,17 +376,14 @@ describe('EdgeStylePanel', () => {
       );
     });
 
-    it('curve select renders Default first + exactly 13 in config-union order; a pick writes metadata.curve', () => {
+    it('curve select renders Default first + the 6 Mermaid 13 curves; a pick writes metadata.curve', () => {
       const onEdgeMetaChange = vi.fn();
       const { container } = render(
         <EdgeStylePanel {...defaultProps} {...rowProps} onEdgeMetaChange={onEdgeMetaChange} />,
       );
       const select = container.querySelector('[data-edge-curve-select]') as HTMLSelectElement;
       const values = Array.from(select.querySelectorAll('option')).map(o => o.value);
-      expect(values).toEqual([
-        '', 'basis', 'bumpX', 'bumpY', 'cardinal', 'catmullRom', 'linear',
-        'monotoneX', 'monotoneY', 'natural', 'step', 'stepAfter', 'stepBefore', 'rounded',
-      ]);
+      expect(values).toEqual(['', 'basis', 'linear', 'rounded', 'step', 'stepBefore', 'stepAfter']);
       expect(select.value).toBe('linear');
       fireEvent.change(select, { target: { value: '' } });
       expect(onEdgeMetaChange).toHaveBeenCalledWith(
@@ -407,7 +397,7 @@ describe('EdgeStylePanel', () => {
         <EdgeStylePanel {...defaultProps} onAnimatePreset={onAnimatePreset} />,
       );
       const btn = container.querySelector('[data-edge-animate-preset]') as HTMLElement;
-      expect(btn.getAttribute('aria-label')).toBe('Adds a dash-animation classDef and applies it to this edge');
+      expect(btn.getAttribute('aria-label')).toBe("Turns on Mermaid's native dash animation for this edge (animate: true)");
       expect(btn.style.background).toBe('var(--accent-dim)');
       fireEvent.click(btn);
       expect(onAnimatePreset).toHaveBeenCalled();

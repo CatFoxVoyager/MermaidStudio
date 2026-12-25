@@ -1580,6 +1580,79 @@ function extractTrailingBareEdgeId(raw: string): { span: string; edgeId: string 
   return { span: trim.slice(0, m.index).trimEnd(), edgeId: m[1] };
 }
 
+/**
+ * Mermaid's inline-text link form: `A -- text --> B`, `A -. text .-> B`,
+ * `A == text ==> B`, optionally with a `<` / `o` / `x` head on the opener
+ * (`A <-- text --> B`). The family table only matches the CLOSING token, so
+ * without this the opener and the label text were read as part of the
+ * source/target span: the panel showed no label and every edge mutation
+ * spliced at the closer (`A -- go -.-> B`, `A -- go e1@--> B`).
+ */
+interface InlineLabelOpener {
+  /** Opener start (head included) within the scanned string. */
+  start: number;
+  /** Raw label text between the opener and the closing token. */
+  text: string;
+  /** The combined link spelled as one token (`-. x .->` → `-.->`). */
+  arrowSpan: string;
+  arrowType: string;
+  arrowLength: number;
+}
+
+const INLINE_OPENER_BODIES: Record<string, true> = { '--': true, '==': true, '-.': true };
+
+/**
+ * Find the last top-level inline-label opener in `s[from, closerIndex)`.
+ * `allowGluedId` accepts an opener glued to a preceding id character
+ * (`A-- text -->B`, the first hop only — a glued head letter stays part of
+ * the id there). The opener must be followed by whitespace and non-empty
+ * text, and the combined link must be a known arrow family.
+ */
+function findInlineLabelOpener(
+  s: string,
+  from: number,
+  closerIndex: number,
+  closerSpan: string,
+  allowGluedId: boolean,
+): InlineLabelOpener | null {
+  const st: EdgeScanState = { depth: 0, quote: 0, inBackticks: false };
+  let found: { start: number; end: number; head: string; body: string } | null = null;
+  for (let i = 0; i < closerIndex; i++) {
+    if (i >= from && edgeScanAtHopLevel(st)) {
+      const prev = i === 0 ? ' ' : s[i - 1];
+      const separated = /[\s@\])}"']/.test(prev);
+      const head = /[<ox]/.test(s[i]) && separated ? s[i] : '';
+      const bodyAt = i + head.length;
+      const body = s.slice(bodyAt, bodyAt + 2);
+      const after = s[bodyAt + 2] ?? '';
+      if (
+        INLINE_OPENER_BODIES[body] &&
+        /\s/.test(after) &&
+        (separated || head !== '' || (allowGluedId && isIdCharCode(prev.charCodeAt(0))))
+      ) {
+        found = { start: i, end: bodyAt + 2, head, body };
+      }
+    }
+    edgeScanUpdate(st, s.charCodeAt(i));
+  }
+  if (!found) {return null;}
+  const text = s.slice(found.end, closerIndex).trim();
+  if (!text) {return null;}
+  // `-. x .->` closes with the leading-dot token; spell the whole link the
+  // way the family table knows it (`-.->`), head included (`<-- x -->` → `<-->`).
+  const closer = found.body === '-.' && closerSpan.startsWith('.') ? `-${closerSpan}` : closerSpan;
+  const combined = `${found.head}${closer}`;
+  const token = matchArrowToken(`${combined}  `, 0);
+  if (!token || token.span !== combined) {return null;}
+  return {
+    start: found.start,
+    text,
+    arrowSpan: combined,
+    arrowType: token.family.canonical,
+    arrowLength: token.family.lengthOf(combined),
+  };
+}
+
 type NextHopArrow = {
   span: string;
   canonical: string;
@@ -1681,8 +1754,13 @@ interface EdgeHop {
   arrowType: string;
   /** User-facing length 1..10 (1 = plain token). */
   arrowLength: number;
-  /** Absolute index of the arrow span within the trimmed line. */
+  /** Absolute index of the arrow span within the trimmed line (the CLOSING
+   * token for an inline-text link). */
   arrowIndex: number;
+  /** Inline-text link (`-- text -->`): absolute [start, end) of the whole
+   * link — opener, text and closer. Mutators canonicalize it to the pipe
+   * form first (canonicalizeInlineHop). */
+  inlineSpan?: { start: number; end: number };
   /** Bare 12.3 edge id attached directly before this hop's arrow (`e1@-->`). */
   edgeId: string;
   /** Trimmed label content ('' when none). */
@@ -1768,8 +1846,14 @@ function formatPipeEdgeLabel(newLabel: string, previousRaw: string): string {
 export function matchEdgeChain(trimmed: string): EdgeChain | null {
   const first = matchArrowLine(trimmed);
   if (!first) {return null;}
-  const sourceId = first.id;
-  const sourceRawAll = first.sourceRaw;
+  // Inline-text link (`A -- text --> B`): the opener and the text sit before
+  // the closer the arrow walk matched — peel them off the source span (and
+  // off a glued source id: `A-- text -->B`).
+  const inline0 = first.edgeLabel === undefined
+    ? findInlineLabelOpener(trimmed, 1, first.arrowIndex, first.arrowSpan, true)
+    : null;
+  const sourceId = inline0 && inline0.start < first.id.length ? trimmed.slice(0, inline0.start) : first.id;
+  const sourceRawAll = inline0 ? trimmed.slice(sourceId.length, inline0.start) : first.sourceRaw;
   const extractedEdgeId = extractTrailingBareEdgeId(sourceRawAll);
   let sourceEdgeId = extractedEdgeId.edgeId;
   let sourceShapeRaw = sourceEdgeId ? extractedEdgeId.span : sourceRawAll;
@@ -1787,12 +1871,15 @@ export function matchEdgeChain(trimmed: string): EdgeChain | null {
   // `A & B e1@--> C` carries the id on the shared hop0, not on member B.
   const sourceGroup = splitAmpGroup(sourceId, sourceEdgeId ? extractedEdgeId.span : sourceRawAll);
   const hops: EdgeHop[] = [];
-  let arrowSpan = first.arrowSpan;
-  let arrowType = first.arrowType;
-  let arrowLength = first.arrowLength;
+  let arrowSpan = inline0?.arrowSpan ?? first.arrowSpan;
+  let arrowType = inline0?.arrowType ?? first.arrowType;
+  let arrowLength = inline0?.arrowLength ?? first.arrowLength;
   let arrowIndex = first.arrowIndex;
+  let inlineSpan: EdgeHop['inlineSpan'] = inline0
+    ? { start: inline0.start, end: first.arrowIndex + first.arrowSpan.length }
+    : undefined;
   let edgeId = '';
-  let labelRaw = first.edgeLabel ?? '';
+  let labelRaw = inline0 ? inline0.text : (first.edgeLabel ?? '');
   let label = unwrapPipeEdgeLabel(labelRaw);
   let targetId = first.targetId;
   // text after the current hop's target id (a suffix of the trimmed line —
@@ -1802,6 +1889,7 @@ export function matchEdgeChain(trimmed: string): EdgeChain | null {
     let targetSpan: string;
     let nextArrow: NextHopArrow | null = null;
     let nextEdgeId = '';
+    let nextInline: InlineLabelOpener | null = null;
     if (rest.length === 0) {
       targetSpan = '';
     } else {
@@ -1810,6 +1898,16 @@ export function matchEdgeChain(trimmed: string): EdgeChain | null {
       nextArrow = split.next;
       if (split.hopPrefix) {
         nextEdgeId = split.hopPrefix.trim().replace(/@$/, '');
+      }
+      // Inline-text next hop (`--> B -- text --> C`): the opener + text are
+      // not the target's shape; a bare id before the opener is the hop's id.
+      if (nextArrow && nextArrow.tail[0] === undefined) {
+        nextInline = findInlineLabelOpener(rest, 0, nextArrow.index, nextArrow.span, false);
+        if (nextInline) {
+          const pre = extractTrailingBareEdgeId(rest.slice(0, nextInline.start));
+          targetSpan = pre.edgeId ? pre.span : rest.slice(0, nextInline.start);
+          nextEdgeId = pre.edgeId;
+        }
       }
     }
     // 40-02: the hop's target group splits on the span BEFORE the next hop
@@ -1820,6 +1918,7 @@ export function matchEdgeChain(trimmed: string): EdgeChain | null {
       arrowType,
       arrowLength,
       arrowIndex,
+      ...(inlineSpan ? { inlineSpan } : {}),
       edgeId,
       label,
       labelRaw,
@@ -1831,14 +1930,18 @@ export function matchEdgeChain(trimmed: string): EdgeChain | null {
     });
     if (!nextArrow) { break; }
     const [nextLabel, nextId, nextRaw] = nextArrow.tail;
-    arrowSpan = nextArrow.span;
-    arrowType = nextArrow.canonical;
-    arrowLength = nextArrow.length;
     // rest is a suffix of the trimmed line; nextArrow.index is relative to
     // rest — the sum is the absolute arrow position.
-    arrowIndex = (trimmed.length - rest.length) + nextArrow.index;
+    const restOffset = trimmed.length - rest.length;
+    arrowSpan = nextInline?.arrowSpan ?? nextArrow.span;
+    arrowType = nextInline?.arrowType ?? nextArrow.canonical;
+    arrowLength = nextInline?.arrowLength ?? nextArrow.length;
+    arrowIndex = restOffset + nextArrow.index;
+    inlineSpan = nextInline
+      ? { start: restOffset + nextInline.start, end: arrowIndex + nextArrow.span.length }
+      : undefined;
     edgeId = nextEdgeId;
-    labelRaw = nextLabel ?? '';
+    labelRaw = nextInline ? nextInline.text : (nextLabel ?? '');
     label = unwrapPipeEdgeLabel(labelRaw);
     targetId = nextId;
     rest = nextRaw;
@@ -2216,11 +2319,51 @@ function stripLinkedDirectiveLines(
 }
 
 /**
+ * Rewrite an inline-text hop (`-- text -->`) in place to the canonical pipe
+ * form (`-->|text|`) — same link, same label — so the surgical mutators can
+ * splice the arrow, the label or a new `id@` exactly as for any other hop.
+ */
+function canonicalizeInlineHop(line: string, hop: EdgeHop): string {
+  if (!hop.inlineSpan) {return line;}
+  const indent = line.match(/^\s*/)?.[0] ?? '';
+  const start = indent.length + hop.inlineSpan.start;
+  const end = indent.length + hop.inlineSpan.end;
+  return `${line.slice(0, start)}${hop.arrowSpan}${formatPipeEdgeLabel(hop.label, hop.labelRaw)}${line.slice(end)}`;
+}
+
+/** Every inline-text hop of an edge line in the pipe form (last hop first,
+ * so earlier offsets stay valid). Lines with no inline hop come back as is. */
+function canonicalizeInlineLine(line: string): string {
+  const chain = matchEdgeChain(line.trim());
+  if (!chain) {return line;}
+  let out = line;
+  for (let h = chain.hops.length - 1; h >= 0; h--) {
+    out = canonicalizeInlineHop(out, chain.hops[h]);
+  }
+  return out;
+}
+
+/**
  * Locate a target hop in `lines`, supporting optional `edgeIndex` disambiguation
  * for parallel edges sharing `(srcId, tgtId)` (e.g. MCLAG / redundant links).
  * Falls back to the first `(srcId, tgtId)` match when `edgeIndex` is omitted.
+ * An inline-text hop is canonicalized in `lines` first (callers mutate the
+ * returned line), so every splice offset refers to the pipe form.
  */
 function locateEdgeHopInLines(
+  lines: string[],
+  srcId?: string,
+  tgtId?: string,
+  edgeIndex?: number,
+): { lineIndex: number; chain: EdgeChain; hopIdx: number } | null {
+  const found = findEdgeHopInLines(lines, srcId, tgtId, edgeIndex);
+  if (!found || !found.chain.hops[found.hopIdx].inlineSpan) {return found;}
+  lines[found.lineIndex] = canonicalizeInlineHop(lines[found.lineIndex], found.chain.hops[found.hopIdx]);
+  const chain = matchEdgeChain(lines[found.lineIndex].trim());
+  return chain ? { ...found, chain } : null;
+}
+
+function findEdgeHopInLines(
   lines: string[],
   srcId?: string,
   tgtId?: string,
@@ -2524,7 +2667,8 @@ export function updateEdgeId(source: string, oldId: string, newId: string): stri
     if (hopIdx === -1) {continue; }
     const hop = chain.hops[hopIdx];
     const indent = lines[i].match(/^\s*/)?.[0] ?? '';
-    const tokenStart = indent.length + hop.arrowIndex - (oldId.length + 1);
+    // An inline-text hop carries its id before the opener (`A e1@-- x --> B`).
+    const tokenStart = indent.length + (hop.inlineSpan?.start ?? hop.arrowIndex) - (oldId.length + 1);
     lines[i] = lines[i].slice(0, tokenStart) + `${newId}@` + lines[i].slice(tokenStart + oldId.length + 1);
     renamed = true;
     break;
@@ -2575,21 +2719,15 @@ export function generateEdgeId(source: string): string {
   return `e${i}`;
 }
 
-/** The preset's planner-owned classDef CSS (40-UI-SPEC Surface 3) — mermaid
- * marks an edge animated when its applied class carries `animation` (styles
- * route, chunk-DQASFODM.mjs:1378); the comma-separated declarations carry no
- * value commas, so no escaping is needed. */
-const ANIMATE_PRESET_CLASS = 'eDashAnim';
-const ANIMATE_PRESET_CLASSDEF = `classDef ${ANIMATE_PRESET_CLASS} stroke-dasharray: 5 5, animation: dash 1s linear infinite;`;
-
 /**
- * 40-02 (EDGE-03): the 1-click animate preset. Assigns the next free edge id
- * when the pair's hop carries none (one click, never two), then emits the
- * fixed `classDef eDashAnim …` statement (once — present-checked against the
- * source) plus the `class <id> eDashAnim` statement targeting THIS edge.
- * Idempotent: a second click emits nothing new. Declines on the fenced
- * amp + multi-hop shape. Statements insert strictly after the edge
- * declaration line (the updateEdgeMetadata emission rule).
+ * The 1-click animate preset. Mermaid 13 drops CSS `animation` from
+ * classDef/linkStyle (STYLE_PROPERTY_DROPPED) and animates edges natively
+ * from `animate: true` metadata (SMIL stroke-dashoffset on a 9,5 dash), so
+ * the preset upserts that param — minting the next free edge id when the hop
+ * carries none, keeping the edge's other typed params. Idempotent: an
+ * already-animated edge returns the source unchanged. Declines on the
+ * fenced amp + multi-hop shape and on metadata the parser cannot fully
+ * consume (upsertEdgeMetadataAtIndex / updateEdgeMetadata D6 contract).
  */
 export function applyEdgeAnimatePreset(
   source: string,
@@ -2597,45 +2735,15 @@ export function applyEdgeAnimatePreset(
   tgtId: string,
   edgeIndex?: number,
 ): string {
-  const lines = source.split('\n');
-  const located = locateEdgeHopInLines(lines, srcId, tgtId, edgeIndex);
-  if (!located) {return source; }
-  const { lineIndex: edgeIdx, chain, hopIdx } = located;
-  if (chain.isAmp && chain.hops.length > 1) {return source; }
-  const hop = chain.hops[hopIdx];
-  let hopEdgeId = hop.edgeId || (hopIdx === 0 ? chain.sourceEdgeId : '');
-  if (!hopEdgeId) {
-    // assign the next free id: insert `e<n>@` immediately before the hop's
-    // arrow (a space pads glued forms so the id never merges the source)
-    const newId = generateEdgeId(source);
-    const indent = lines[edgeIdx].match(/^\s*/)?.[0] ?? '';
-    const at = indent.length + hop.arrowIndex;
-    const pad = at > 0 && !WS_RE.test(lines[edgeIdx][at - 1] ?? '') ? ' ' : '';
-    lines[edgeIdx] = lines[edgeIdx].slice(0, at) + `${pad}${newId}@` + lines[edgeIdx].slice(at);
-    hopEdgeId = newId;
-  }
-  const out: string[] = [...lines];
-  // classDef statement: written once (present-check against the source)
-  const classDefIdx = out.findIndex(line => line.trim().startsWith(`classDef ${ANIMATE_PRESET_CLASS} `));
-  let insertAt = edgeIdx + 1;
-  if (classDefIdx === -1) {
-    const indent = out[edgeIdx].match(/^\s*/)?.[0] ?? '';
-    out.splice(insertAt, 0, `${indent}${ANIMATE_PRESET_CLASSDEF}`);
-    insertAt += 1;
-  } else {
-    insertAt = classDefIdx + 1;
-  }
-  // class statement: idempotent via a whole-token scan of the id lists
-  const hasClass = out.some(line => {
-    const m = line.trim().match(/^class\s+([A-Za-z0-9_,\s-]+?)\s+([^\s;]+)\s*;?\s*$/);
-    return m !== null && m[2] === ANIMATE_PRESET_CLASS
-      && m[1].split(',').map(id => id.trim()).includes(hopEdgeId);
-  });
-  if (!hasClass) {
-    const indent = out[edgeIdx].match(/^\s*/)?.[0] ?? '';
-    out.splice(insertAt, 0, `${indent}class ${hopEdgeId} ${ANIMATE_PRESET_CLASS}`);
-  }
-  return out.join('\n');
+  const edges = parseDiagram(source).edges;
+  const index = edgeIndex !== undefined && edgeIndex >= 0
+    ? edgeIndex
+    : edges.findIndex(e => e.source === srcId && e.target === tgtId);
+  const edge = edges[index];
+  if (!edge || edge.source !== srcId || edge.target !== tgtId) {return source; }
+  if (edge.metadata?.animate === true) {return source; }
+  const { unknownParams: _unknown, ...typed } = edge.metadata ?? {};
+  return upsertEdgeMetadataAtIndex(source, index, { ...typed, animate: true }, srcId, tgtId);
 }
 
 /**
@@ -3358,7 +3466,11 @@ export function updateNodeLabel(source: string, nodeId: string, newLabel: string
       // authored spelling whole (`---->` parses as one length-4 span, which
       // the old lazy `-->` split truncated on rename — the length survived
       // only by accident of group 2, which the rebuild dropped).
-      const arrowMatch = line.match(EDGE_LINE_ARROW_RE);
+      // Inline-text links (`A -- go --> B`) are spelled in the pipe form
+      // first, so the source/target spans below never swallow the opener and
+      // the label text (the rename used to drop the label).
+      const edgeLine = canonicalizeInlineLine(line);
+      const arrowMatch = edgeLine.match(EDGE_LINE_ARROW_RE);
       if (arrowMatch) {
         // Backlog C: a bare 12.3 edge id (`A e1@--> B`) sits in the source
         // span, and a chained tail (`--> C`) trails the target span — both
@@ -3405,7 +3517,7 @@ export function updateNodeLabel(source: string, nodeId: string, newLabel: string
             }
           }
           const targetInMatch = arrowMatch[0].indexOf(arrowMatch[5], searchFrom);
-          const beforeTarget = line.substring(0, (arrowMatch.index ?? 0) + targetInMatch);
+          const beforeTarget = edgeLine.substring(0, (arrowMatch.index ?? 0) + targetInMatch);
 
           if (tailParts.targetSpan.trim()) {
             const tgtRaw = tailParts.targetSpan.trim();

@@ -6,7 +6,7 @@ import { FOCUS_RING_CLASSES } from '@/components/shared/touchTargets';
 // 40-02 (EDGE-01, UI-SPEC Surface 1): the ONE shared 16-token picker list —
 // this panel and PropertiesPanel's EdgePanel consume the same const (Grey
 // Area 9; no per-panel duplicate).
-import { EDGE_ARROW_OPTIONS, EDGE_CURVE_OPTIONS, extraArrowOption } from '@/components/shared/edgeArrowOptions';
+import { EDGE_ARROW_OPTIONS, EDGE_CURVE_OPTIONS, extraArrowOption, extraCurveOption } from '@/components/shared/edgeArrowOptions';
 import type { EdgeStyle, EdgeMetadata, ParsedEdge } from '@/lib/mermaid/codeUtils';
 
 interface EdgeStylePanelProps {
@@ -358,6 +358,7 @@ export function EdgeStylePanel({
                 type="checkbox"
                 checked={edgeMeta?.animate ?? false}
                 onChange={e => onAnimateChange(e.target.checked)}
+                aria-label={t('edgeStyle.animate')}
                 className="peer sr-only"
               />
               <div
@@ -431,8 +432,9 @@ export function EdgeStylePanel({
               />
             </div>
 
-            {/* Curve (Surface 2 / Grey Area 8): leading Default option = param
-                omitted, then the 13 mermaid values in config-union order. */}
+            {/* Curve: leading Default option = param omitted, then the curves
+                Mermaid 13 draws differently (an authored legacy value shows
+                as an extra disabled row). */}
             <div className="flex flex-col gap-1">
               <span
                 className="text-xs font-medium uppercase tracking-wider"
@@ -457,6 +459,9 @@ export function EdgeStylePanel({
                   {EDGE_CURVE_OPTIONS.map(cv => (
                     <option key={cv.value} value={cv.value}>{t(cv.labelKey)}</option>
                   ))}
+                  {extraCurveOption(typedMeta?.curve) && (
+                    <option value={typedMeta?.curve} disabled>{typedMeta?.curve}</option>
+                  )}
                 </select>
                 <ChevronDown
                   size={11}

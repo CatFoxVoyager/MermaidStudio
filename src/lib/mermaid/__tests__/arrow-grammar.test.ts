@@ -16,8 +16,10 @@ import {
   updateEdgeId,
   generateEdgeId,
   applyEdgeAnimatePreset,
+  assignOrUpdateEdgeId,
   removeEdge,
   bodyHasUnparsedAtDirective,
+  updateNodeLabel,
 } from '@/lib/mermaid/codeUtils';
 
 const doc = (...body: string[]): string => `flowchart LR\n${body.join('\n')}`;
@@ -413,45 +415,87 @@ describe('EDGE-03 generateEdgeId', () => {
   });
 });
 
-describe('EDGE-03 applyEdgeAnimatePreset (Surface 3, E4 idempotency)', () => {
-  it('one click on an id-less edge assigns e1 and emits exactly one classDef + one class', () => {
+describe('EDGE-03 applyEdgeAnimatePreset (Mermaid 13 animate metadata, idempotent)', () => {
+  it('one click on an id-less edge assigns e1 and emits `animate: true` metadata', () => {
     const out = applyEdgeAnimatePreset(doc('  A --> B'), 'A', 'B');
-    expect(out).toBe(doc(
-      '  A e1@--> B',
-      '  classDef eDashAnim stroke-dasharray: 5 5, animation: dash 1s linear infinite;',
-      '  class e1 eDashAnim',
-    ));
-    // the emitted statements re-parse cleanly and the class lands on e1
+    expect(out).toBe(doc('  A e1@--> B', '  e1@{ animate: true }'));
     const g = parseDiagram(out);
     expect(g.edges[0].edgeId).toBe('e1');
-    expect(g.nodeClasses.get('e1')).toContain('eDashAnim');
+    expect(g.edges[0].metadata?.animate).toBe(true);
+    // no CSS animation classDef — Mermaid 13 drops it (STYLE_PROPERTY_DROPPED)
+    expect(out).not.toContain('classDef');
   });
   it('a second click changes nothing (idempotent)', () => {
     const first = applyEdgeAnimatePreset(doc('  A --> B'), 'A', 'B');
-    const second = applyEdgeAnimatePreset(first, 'A', 'B');
-    expect(second).toBe(first);
+    expect(applyEdgeAnimatePreset(first, 'A', 'B')).toBe(first);
   });
-  it('an id-bearing edge keeps its id; a present classDef is not duplicated', () => {
-    const src = doc(
-      '  A e5@--> B',
-      '  classDef eDashAnim stroke-dasharray: 5 5, animation: dash 1s linear infinite;',
-    );
-    const out = applyEdgeAnimatePreset(src, 'A', 'B');
-    expect(out).toBe(doc(
-      '  A e5@--> B',
-      '  classDef eDashAnim stroke-dasharray: 5 5, animation: dash 1s linear infinite;',
-      '  class e5 eDashAnim',
-    ));
-    expect(out.match(/classDef eDashAnim/g)).toHaveLength(1);
+  it('an id-bearing edge keeps its id and its other typed params', () => {
+    const out = applyEdgeAnimatePreset(doc('  A e5@--> B', '  e5@{ curve: step }'), 'A', 'B');
+    expect(out).toBe(doc('  A e5@--> B', '  e5@{ animate: true, curve: step }'));
   });
-  it('the preset never emits a second classDef on a second edge (shared statement)', () => {
-    let src = applyEdgeAnimatePreset(doc('  A --> B', '  B --> C'), 'A', 'B');
-    src = applyEdgeAnimatePreset(src, 'B', 'C');
-    expect(src.match(/classDef eDashAnim/g)).toHaveLength(1);
-    expect(src.match(/class e2 eDashAnim/g)).toHaveLength(1);
+  it('targets the selected parallel edge by index', () => {
+    const out = applyEdgeAnimatePreset(doc('  A --> B', '  A --> B'), 'A', 'B', 1);
+    expect(parseDiagram(out).edges.map(e => e.metadata?.animate === true)).toEqual([false, true]);
   });
   it('declines the fenced amp + multi-hop shape', () => {
     const src = doc('  A & B --> C --> D');
     expect(applyEdgeAnimatePreset(src, 'A', 'C')).toBe(src);
+  });
+});
+
+describe('inline-text links (`A -- text --> B`)', () => {
+  it('parses the opener + text as the edge label, not as node text', () => {
+    for (const [line, arrow, label] of [
+      ['A -- go --> B', '-->', 'go'],
+      ['A -. maybe .-> B', '-.->', 'maybe'],
+      ['A == strong ==> B', '==>', 'strong'],
+      ['A <-- both --> B', '<-->', 'both'],
+      ['A-- glued -->B', '-->', 'glued'],
+      ['A -- two words --- B', '---', 'two words'],
+    ] as const) {
+      const g = parseDiagram(doc(`  ${line}`));
+      expect(g.edges, line).toHaveLength(1);
+      expect(g.edges[0], line).toMatchObject({ source: 'A', target: 'B', arrowType: arrow, label });
+      expect(g.nodes.map(n => n.id).sort(), line).toEqual(['A', 'B']);
+    }
+  });
+  it('parses inline text on a chained hop and keeps the target shape', () => {
+    const g = parseDiagram(doc('  A --> B[Box] -- next --> C'));
+    expect(g.edges.map(e => [e.source, e.target, e.label])).toEqual([['A', 'B', ''], ['B', 'C', 'next']]);
+    expect(g.nodes.find(n => n.id === 'B')?.label).toBe('Box');
+  });
+  it('changes the arrow without touching the label (pipe form)', () => {
+    expect(updateEdgeArrowType(doc('  A -- go --> B'), 'A', 'B', '-.->')).toBe(doc('  A -.->|go| B'));
+  });
+  it('relabels and clears the label', () => {
+    expect(updateEdgeLabel(doc('  A -- go --> B'), 'A', 'B', 'Hello')).toBe(doc('  A -->|Hello| B'));
+    expect(updateEdgeLabel(doc('  A -- go --> B'), 'A', 'B', '')).toBe(doc('  A --> B'));
+  });
+  it('assigns an edge id and metadata in front of the link', () => {
+    const withId = assignOrUpdateEdgeId(doc('  A -- go --> B'), 0, 'e9');
+    expect(withId).toBe(doc('  A e9@-->|go| B'));
+    expect(parseDiagram(withId).edges[0]).toMatchObject({ edgeId: 'e9', label: 'go' });
+    expect(applyEdgeAnimatePreset(doc('  A -- go --> B'), 'A', 'B'))
+      .toBe(doc('  A e1@-->|go| B', '  e1@{ animate: true }'));
+  });
+  it('renames an id authored before an inline opener', () => {
+    expect(updateEdgeId(doc('  A e1@-- go --> B'), 'e1', 'main')).toBe(doc('  A main@-- go --> B'));
+  });
+  it('leaves `--` inside node text and plain arrows alone', () => {
+    const g = parseDiagram(doc('  A["a -- b"] --> B'));
+    expect(g.edges[0]).toMatchObject({ source: 'A', target: 'B', label: '' });
+    expect(g.nodes.find(n => n.id === 'A')?.label).toBe('a -- b');
+  });
+  it('edits the glued form and re-parses it', () => {
+    const out = updateEdgeArrowType(doc('  A-- go -->B'), 'A', 'B', '==>');
+    expect(out).toBe(doc('  A==>|go|B'));
+    expect(parseDiagram(out).edges[0]).toMatchObject({ source: 'A', target: 'B', arrowType: '==>', label: 'go' });
+  });
+  it('renaming either end node keeps the link label', () => {
+    for (const [line, id] of [['A -- go --> B', 'A'], ['A -- go --> B', 'B'], ['A --> B -- next --> C', 'B']] as const) {
+      const g = parseDiagram(updateNodeLabel(doc(`  ${line}`), id, 'Renamed'));
+      expect(g.nodes.find(n => n.id === id)?.label, `${line} / ${id}`).toBe('Renamed');
+      expect(g.edges.map(e => e.label).filter(Boolean), `${line} / ${id}`).toEqual([line.includes('next') ? 'next' : 'go']);
+    }
   });
 });
