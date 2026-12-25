@@ -334,6 +334,15 @@ body {
   pointer-events: none;
 }
 
+/* Mermaid 13's html-labels plugin measures labels in its OWN off-screen host
+   appended to <body> (`position:absolute;left:-99999px;…`), outside the
+   sandbox above, so the root zoom shrank every label measurement with the UI
+   scale (preview and exports). Give that host the same counter-zoom. The
+   selector keys on the plugin's inline offset (pinned @mermaid-js/plugin-html-labels 13.0.0). */
+body > div[style*="-99999px"] {
+  zoom: calc(1 / var(--ui-scale));
+}
+
 /* ─── CodeMirror ─────────────────────────────────────────────── */
 /* CodeMirror places fixed/absolute tooltips via viewport coordinates inside
    .cm-editor; root zoom offsets them. Exempt the editor island and scale

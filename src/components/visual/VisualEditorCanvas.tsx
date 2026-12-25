@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { ZoomIn, ZoomOut, Maximize2, RefreshCw, AlertTriangle, Scan } from 'lucide-react';
 import { renderDiagram } from '@/lib/mermaid/core';
 import { postProcessDiagramSvg } from '@/utils/svgPostProcessing';
-import { buildSvgToParsedEdgeMap, collectFlowchartEdgePaths, resolveSvgNodeId } from '@/utils/svgEdgeMatching';
+import { buildSvgToParsedEdgeMap, collectFlowchartEdgePaths, resolveSvgNodeId, isCollapsedSubgraphGroup, COLLAPSED_GROUP_SELECTOR } from '@/utils/svgEdgeMatching';
 import {
   parseDiagram, updateNodeStyle, updateNodeLabel, updateNodeShape,
   addNode, removeNode, addEdge, generateNodeId, getNodeStyle,
@@ -37,10 +37,6 @@ export interface SubgraphOverlay {
   width: number;
   height: number;
   isCollapsed?: boolean;
-}
-
-function isCollapsedSubgraphGroup(el: Element): boolean {
-  return /\bcollapsed-group\b/.test(el.getAttribute('class') ?? '') || el.querySelector('.collapsed-group') !== null;
 }
 
 // Node overlays live INSIDE the zoom-scaled wrapper, while getBoundingClientRect()
@@ -184,8 +180,9 @@ function isPointInCollapsedGroup(
   clientX: number,
   clientY: number,
 ): boolean {
-  if (!container) {return false;}
-  const groups = container.querySelectorAll('svg g.collapsed-group, svg .collapsed-group');
+  const svg = container?.querySelector('svg');
+  if (!svg) {return false;}
+  const groups = svg.querySelectorAll(COLLAPSED_GROUP_SELECTOR);
   for (const group of groups) {
     const r = group.getBoundingClientRect();
     if (r.width === 0 && r.height === 0) {continue;}

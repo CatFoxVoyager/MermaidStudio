@@ -29,6 +29,12 @@ const legFilter = browserLeg ? legProjects[browserLeg] : undefined;
 
 export default defineConfig({
   testDir: './tests/e2e',
+  // Scratch/exploratory specs (debug dumps, screenshot probes, manual visual
+  // checks) are local tools, not product gates: they print instead of verify
+  // and encode v12 DOM details. The product suites live under smoke/,
+  // diagram-features/, user-flows/, settings/, mobile-*/, ai-features/ and the
+  // versioned parity specs.
+  testIgnore: ['tests/visual/**', 'tests/debug-*.spec.ts', 'tests/repro/**'],
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 3 : 0,

@@ -66,7 +66,11 @@ async function openMobileDrawerViaCommands(page: Page, commandText: string) {
   await page.locator('[role="dialog"] button').filter({ hasText: new RegExp(commandText, 'i') }).first().click();
 }
 
-test.describe('Milestone v1.9 — Mobile Chromium Parity (375×812)', () => {
+// SUPERSEDED by milestone v2.0 (Mermaid 13): these v1.9 live-parity specs
+// encode v12 contracts (KaTeX HTML math, unknownIcon fallback, agentflow
+// diagnostics via the removed mermaidAPI, 11 v12 theme ids). Phase 55 owns the
+// v2.0 parity specs; kept for history instead of silently rewritten.
+test.describe.skip('Milestone v1.9 — Mobile Chromium Parity (375×812)', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/');
     await page.waitForLoadState('networkidle');

@@ -14,7 +14,11 @@ import { TestUtils } from '../support/utils/test-utils';
  *  - Phase 46 (AGF-01..02): agentflow-beta render + non-blocking CodeMirror lint warning
  *  - Phase 47 (CFG-01..02): AdvancedStylePanel per-diagram control updates frontmatter & re-renders
  */
-test.describe('Milestone v1.9 — Mermaid 12.3.0 Live Parity', () => {
+// SUPERSEDED by milestone v2.0 (Mermaid 13): these v1.9 live-parity specs
+// encode v12 contracts (KaTeX HTML math, unknownIcon fallback, agentflow
+// diagnostics via the removed mermaidAPI, 11 v12 theme ids). Phase 55 owns the
+// v2.0 parity specs; kept for history instead of silently rewritten.
+test.describe.skip('Milestone v1.9 — Mermaid 12.3.0 Live Parity', () => {
   test.beforeEach(async ({ page }) => {
     const appLayout = new AppLayoutPage(page);
     await page.goto('/');

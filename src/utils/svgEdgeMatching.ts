@@ -147,6 +147,21 @@ export function resolveEdgeArrowheads(el: Element | null | undefined): Element[]
   return result;
 }
 
+// A collapsed subgraph renders as a node-shaped group. Mermaid 12 marked it
+// `collapsed-group` (on the group, or on its child rect in 12.3); Mermaid 13
+// writes the exact token `collapsed` on `g.node.cluster` (its children carry
+// `collapsed-separator` / `collapsed-indicator`, which must not match).
+const COLLAPSED_GROUP_CLASS_TOKENS: Record<string, true> = { 'collapsed-group': true, collapsed: true };
+export const COLLAPSED_GROUP_SELECTOR = '.collapsed-group, [class~="collapsed"]';
+
+export function isCollapsedSubgraphGroup(el: Element): boolean {
+  const cls = el.getAttribute('class') ?? '';
+  if (cls.split(/\s+/).some(token => COLLAPSED_GROUP_CLASS_TOKENS[token])) {
+    return true;
+  }
+  return el.querySelector(COLLAPSED_GROUP_SELECTOR) !== null;
+}
+
 /**
  * Resolve a node's Mermaid identity: `data-id` first (v13), then the legacy
  * `flowchart-{ID}-{N}` id regex, then the raw id.

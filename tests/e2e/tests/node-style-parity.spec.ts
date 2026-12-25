@@ -74,7 +74,9 @@ test.describe('Node Styling & Border-Radius Parity — Desktop (1280×800)', () 
         () =>
           page.evaluate(() => {
             const host = document.querySelector('[data-shadow-host]');
-            const g = host?.shadowRoot?.querySelector('[id*="flowchart-BROW-"]');
+            // v13 keys nodes by data-id; the v12 `flowchart-<ID>-<n>` id is no
+            // longer emitted on the group.
+            const g = host?.shadowRoot?.querySelector('g.node[data-id="BROW"]');
             const rect = g?.querySelector('rect');
             return rect ? getComputedStyle(rect).rx : null;
           }),

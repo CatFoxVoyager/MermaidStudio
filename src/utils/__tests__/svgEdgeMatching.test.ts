@@ -3,6 +3,7 @@ import {
   buildSvgToParsedEdgeMap,
   collectFlowchartEdgePaths,
   extractSvgEdgeLabels,
+  isCollapsedSubgraphGroup,
   resolveEdgeArrowheads,
 } from '../svgEdgeMatching';
 import { applyEdgeFontStyles } from '../svgPostProcessing';
@@ -161,5 +162,38 @@ describe('v13 inline arrowhead paint semantics (52 WR-01)', () => {
     const cross = crossEdge.querySelector('path.marker');
     expect(cross?.getAttribute('fill')).toBeNull();
     expect(cross?.getAttribute('stroke')).toBe('#ff0000');
+  });
+});
+
+describe('isCollapsedSubgraphGroup (v12 + v13 collapsed subgraph markers)', () => {
+  const groupOf = (markup: string): Element => {
+    const doc = new DOMParser().parseFromString(
+      `<svg xmlns="http://www.w3.org/2000/svg">${markup}</svg>`,
+      'image/svg+xml'
+    );
+    return doc.querySelector('svg > g')!;
+  };
+
+  it('recognizes the v13 `collapsed` token on g.node.cluster', () => {
+    expect(
+      isCollapsedSubgraphGroup(
+        groupOf(
+          '<g class="node cluster collapsed" data-id="sg1"><rect/><path class="collapsed-separator"/><g class="collapsed-indicator"/></g>'
+        )
+      )
+    ).toBe(true);
+  });
+
+  it('keeps the v12 group and v12.3 child-rect markers', () => {
+    expect(isCollapsedSubgraphGroup(groupOf('<g class="node default collapsed-group"><rect/></g>'))).toBe(true);
+    expect(isCollapsedSubgraphGroup(groupOf('<g class="node"><rect class="basic collapsed-group"/></g>'))).toBe(true);
+  });
+
+  it('does not treat a regular node holding only separator/indicator classes as collapsed', () => {
+    expect(
+      isCollapsedSubgraphGroup(
+        groupOf('<g class="node default"><rect class="collapsed-separator"/><g class="collapsed-indicator"/></g>')
+      )
+    ).toBe(false);
   });
 });

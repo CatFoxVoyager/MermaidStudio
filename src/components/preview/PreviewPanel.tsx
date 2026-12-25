@@ -8,7 +8,7 @@ import { extractThemeIdFromContent } from '@/constants/themeDerivation';
 import { getThemeById } from '@/constants/themes';
 import { sanitizeCssValue } from '@/utils/sanitization';
 import * as svgPostProcessing from '@/utils/svgPostProcessing';
-import { buildSvgToParsedEdgeMap, collectFlowchartEdgePaths, resolveSvgNodeId } from '@/utils/svgEdgeMatching';
+import { buildSvgToParsedEdgeMap, collectFlowchartEdgePaths, resolveSvgNodeId, isCollapsedSubgraphGroup, COLLAPSED_GROUP_SELECTOR } from '@/utils/svgEdgeMatching';
 import { parseDiagram, getNodeStyle, removeNodeStyles, parseFrontmatter, updateLinkStyle, removeLinkStyles, updateEdgeArrowType, updateEdgeLabel, assignOrUpdateEdgeId, upsertEdgeMetadataAtIndex, applyEdgeAnimatePreset, parseLinkStyles, edgeStyleToString, updateNodeStyle, updateNodeShape, addNode, addEdge, generateNodeId, removeNode, removeEdge, removeSubgraph, updateNodeLabel, updateSubgraphLabel, updateSubgraphView, addSubgraph, moveNodeToSubgraph, applyNodePreset, updatePresetColors, bodyHasUnparsedAtDirective, bodyHasEmbeddedDiagram, updateNodeIcon, updateNodeImg } from '@/lib/mermaid/codeUtils';
 import type { NodeStyle, EdgeStyle, EdgeMetadata, ParsedEdge, NodeShape, PresetType, PresetColors, IconConfig, ImgConfig } from '@/lib/mermaid/codeUtils';
 import { shapeSupportsBorderRadius } from '@/lib/mermaid/shapes';
@@ -45,7 +45,6 @@ interface SubgraphOverlay {
 
 const RENDER_DEBOUNCE_MS = 95;
 const FLOWCHART_NODE_ID_RE = /flowchart-([A-Za-z0-9_-]+)-\d+$/;
-const COLLAPSED_GROUP_RE = /\bcollapsed-group\b/;
 const EMPTY_NODE_PANEL_DATA: {
   panelLabels: Map<string, string>;
   basePanelStyles: Map<string, NodeStyle>;
@@ -98,14 +97,6 @@ interface RenderedSnapshot {
   content: string;
   parsedDiagram: ReturnType<typeof parseDiagram>;
   supportsVisualEditing: boolean;
-}
-
-function isCollapsedSubgraphGroup(el: Element): boolean {
-  const cls = el.getAttribute('class');
-  if (cls && cls.includes('collapsed-group') && COLLAPSED_GROUP_RE.test(cls)) {
-    return true;
-  }
-  return el.querySelector('.collapsed-group') !== null;
 }
 
 function extractSvgNodes(
@@ -878,7 +869,7 @@ function PreviewPanelInner({ content, diagramKey, theme, themeId, onChange, onEx
     const relRect = relContainer.getBoundingClientRect();
     const offsetX = -screenToLocal(relRect.left);
     const offsetY = -screenToLocal(relRect.top);
-    const hasCollapsedGroups = svgEl.querySelector('.collapsed-group') !== null;
+    const hasCollapsedGroups = svgEl.querySelector(COLLAPSED_GROUP_SELECTOR) !== null;
 
     setNodeOverlays(extractSvgNodes(svgEl, offsetX, offsetY, hasCollapsedGroups));
     const knownIds = snap.parsedDiagram.subgraphs.map(sg => sg.id);

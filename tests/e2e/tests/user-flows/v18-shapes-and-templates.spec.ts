@@ -17,6 +17,12 @@ const TEMPLATE_MARKERS: Record<string, string> = {
   'gantt-sprint': 'UI Wireframes',
   'pie-market': 'Chrome',
   'mindmap-product': 'Auth System',
+  'mindmap-tidy-tree': 'System Design',
+  'agentflow-support-triage': 'Support Runbook',
+  'json-api-response': 'Ada Lovelace',
+  'yaml-service-config': 'db.internal',
+  'flowchart-embedded': 'Request Flow',
+  'state-embedded': 'Traffic Share',
   'git-feature': 'Initial commit',
   'journey-onboarding': 'Email verification',
   'quadrant-priorities': 'Crisis Management',
@@ -66,13 +72,20 @@ async function getShadowSvgInfo(page: Page) {
     const svg = host?.shadowRoot?.querySelector('svg');
     if (!svg) return null;
     const rect = svg.getBoundingClientRect();
+    const root = svg.ownerSVGElement ?? svg;
     return {
       width: rect.width,
       height: rect.height,
+      // v13 fits wide diagrams to the preview width (53 LR nodes ≈ 10 258 px
+      // intrinsic), so the on-screen rect height is tiny by design. Assert the
+      // intrinsic viewBox height, not the fitted rect.
+      viewBox: root.getAttribute('viewBox'),
       nodeCount: svg.querySelectorAll('g.node').length,
-      iconNodes: svg.querySelectorAll('.icon-shape').length,
-      imageNodes: svg.querySelectorAll('.image-shape').length,
-      collapsedGroups: svg.querySelectorAll('.collapsed-group').length,
+      // v13 inlines glyphs (path fill=currentColor) and emits real <image>
+      // elements; the v12 .icon-shape/.image-shape class-bearers are gone.
+      iconNodes: svg.querySelectorAll('g.node[data-id] path[fill="currentColor"]').length,
+      imageNodes: svg.querySelectorAll('image').length,
+      collapsedGroups: svg.querySelectorAll('.collapsed-group, [class~="collapsed"]').length,
       htmlLen: svg.outerHTML.length,
       text: svg.textContent || '',
     };
@@ -108,7 +121,8 @@ test.describe('v1.8 Shapes & Templates Live Verification', () => {
 
     const svgInfo53 = await getShadowSvgInfo(page);
     expect(svgInfo53!.width).toBeGreaterThan(100);
-    expect(svgInfo53!.height).toBeGreaterThan(50);
+    const intrinsicHeight = Number((svgInfo53!.viewBox ?? '').split(/\s+/)[3]);
+    expect(intrinsicHeight).toBeGreaterThan(50);
 
     // 2. Verify ShapeToolbar "More" -> ShapePicker lists all 53 cells and supports alias search ('pill' -> 'stadium')
     const moreBtn = page.locator('button[aria-label="More"]').first();
@@ -199,7 +213,7 @@ test.describe('v1.8 Shapes & Templates Live Verification', () => {
     expect(pageErrors).toEqual([]);
   });
 
-  test('loads and renders ALL 39 templates via TemplateLibrary without errors', async ({ page }) => {
+  test('loads and renders ALL 45 templates via TemplateLibrary without errors', async ({ page }) => {
     test.setTimeout(180_000);
     const pageErrors: string[] = [];
     page.on('pageerror', (err) => pageErrors.push(err.message));
@@ -249,7 +263,11 @@ test.describe('v1.8 Shapes & Templates Live Verification', () => {
         .poll(
           async () => {
             const info = await getShadowSvgInfo(page);
-            if (!info || info.width <= 30 || info.height <= 30) return false;
+            if (!info || info.width <= 30) return false;
+            // Wide boards/mindmaps are fitted to the preview width; check the
+            // intrinsic height (viewBox) instead of the scaled rect.
+            const intrinsicHeight = Number((info.viewBox ?? '').split(/\s+/)[3]);
+            if (!Number.isFinite(intrinsicHeight) || intrinsicHeight <= 30) return false;
             if (!info.text.replace(/\s+/g, '').includes(normalizedMarker)) return false;
             if (tpl.id === 'flowchart-v12-icons') {
               return info.iconNodes > 0 && info.imageNodes > 0;
