@@ -7,9 +7,10 @@ import { resolve } from 'path';
 const SW_PATH = resolve(__dirname, '../../../public/sw.js');
 
 /**
- * VER-05 regression guard: bumping only CACHE_VERSION leaves CACHE_NAME on the
- * old v5 cache, so stale v12 chunks survive activation. These static checks
- * pin the bumped cache name and keep the activate cleanup contract intact.
+ * VER-05 regression guard: the cache storage key is CACHE_KEY, composed from
+ * both CACHE_NAME and CACHE_VERSION, so bumping either invalidates the cache.
+ * These static checks pin the bumped release name, the version date, and the
+ * activate cleanup contract over CACHE_KEY (52 IN-01).
  */
 describe('public/sw.js cache version', () => {
   const sw = readFileSync(SW_PATH, 'utf8');
@@ -26,8 +27,15 @@ describe('public/sw.js cache version', () => {
     expect(sw).toMatch(/const CACHE_VERSION = '\d{4}-\d{2}-\d{2}';/);
   });
 
-  it('activate deletes every cache whose name differs from CACHE_NAME and claims clients', () => {
-    expect(sw).toMatch(/\.filter\(\(name\) => name !== CACHE_NAME\)/);
+  it('derives CACHE_KEY from CACHE_NAME and CACHE_VERSION and uses it for every cache open', () => {
+    expect(sw).toMatch(/const CACHE_KEY = `\$\{CACHE_NAME\}-\$\{CACHE_VERSION\}`;/);
+    const opens = sw.match(/caches\.open\(([^)]+)\)/g) ?? [];
+    expect(opens.length).toBeGreaterThanOrEqual(3);
+    for (const call of opens) expect(call).toBe('caches.open(CACHE_KEY)');
+  });
+
+  it('activate deletes every cache whose name differs from CACHE_KEY and claims clients', () => {
+    expect(sw).toMatch(/\.filter\(\(name\) => name !== CACHE_KEY\)/);
     expect(sw).toMatch(/caches\.delete\(name\)/);
     expect(sw).toMatch(/self\.clients\.claim\(\)/);
   });

@@ -608,6 +608,16 @@ describe('sanitizeMermaidSVG', () => {
         expect(out).not.toContain(forbidden);
       });
 
+      it.each([
+        ['tel:123456', 'tel:'],
+        ['javascript:alert(1)', 'javascript'],
+        ['//evil.example/path', 'evil.example'],
+        ['sms:+123456', 'sms:'],
+      ])('strips %s on an SVG anchor xlink:href (52 IN-03)', (href, forbidden) => {
+        const out = sanitizeMermaidSVG(svgAnchor(href, 'xlink:href'));
+        expect(out).not.toContain(forbidden);
+      });
+
       it('strips disallowed schemes on the bare sanitizeSVG path too', () => {
         const out = sanitizeSVG('<a href="tel:123">call</a>');
         expect(out).toContain('<a');

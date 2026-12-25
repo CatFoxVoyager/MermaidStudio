@@ -597,7 +597,7 @@ function runPostProcessingPipeline(
       !svg.includes('messageLine')
     )
   ) {
-    applyEdgeFontStylesInSvg(ctx, parsed.linkStyles, parsed.edges, svg);
+    applyEdgeFontStylesInSvg(ctx, parsed.linkStyles, parsed.edges);
   }
   if (nodeFontStyles.size > 0) {
     applyNodeFontStylesInSvg(ctx, nodeFontStyles);
@@ -1290,7 +1290,7 @@ export function applyEdgeFontStyles(
   const parsedSvg = parseSvgElement(svgString, false);
   if (!parsedSvg) return svgString;
   const ctx = createPostProcessContext(parsedSvg.svg, parsedSvg.parsedViaXmlFallback);
-  applyEdgeFontStylesInSvg(ctx, linkStyles, parsedEdges, svgString);
+  applyEdgeFontStylesInSvg(ctx, linkStyles, parsedEdges);
   return serializeSvgElement(parsedSvg.svg, ctx, svgString);
 }
 
@@ -1314,8 +1314,7 @@ function applyEdgeFontStylesInSvg(
       fillOpacity?: string;
     }
   >,
-  parsedEdges?: Array<{ source: string; target: string; label?: string }>,
-  source?: string
+  parsedEdges?: Array<{ source: string; target: string; label?: string }>
 ): void {
   const { svg } = ctx;
 

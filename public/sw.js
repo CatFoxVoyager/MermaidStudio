@@ -1,5 +1,8 @@
 const CACHE_NAME = 'mermaidstudio-v6';
 const CACHE_VERSION = '2026-12-24';
+// Cache storage key: both the release name and the version date invalidate the
+// cache (CACHE_KEY is what every caches.open/delete below uses).
+const CACHE_KEY = `${CACHE_NAME}-${CACHE_VERSION}`;
 
 // Core assets to cache immediately
 const CORE_ASSETS = [
@@ -12,7 +15,7 @@ const CORE_ASSETS = [
 // Cache les assets statiques
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => {
+    caches.open(CACHE_KEY).then((cache) => {
       return cache.addAll(CORE_ASSETS);
     })
   );
@@ -27,7 +30,7 @@ self.addEventListener('activate', (event) => {
     caches.keys().then((cacheNames) => {
       return Promise.all(
         cacheNames
-          .filter((name) => name !== CACHE_NAME)
+          .filter((name) => name !== CACHE_KEY)
           .map((name) => caches.delete(name))
       );
     })
@@ -83,7 +86,7 @@ self.addEventListener('fetch', (event) => {
         .then((response) => {
           if (response && response.status === 200) {
             const clone = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
+            caches.open(CACHE_KEY).then((cache) => cache.put(request, clone));
           }
           return response;
         })
@@ -117,7 +120,7 @@ self.addEventListener('fetch', (event) => {
 
         // Mettre en cache les assets statiques (same-origin only)
         const responseClone = response.clone();
-        caches.open(CACHE_NAME).then((cache) => {
+        caches.open(CACHE_KEY).then((cache) => {
           cache.put(request, responseClone);
         });
 
