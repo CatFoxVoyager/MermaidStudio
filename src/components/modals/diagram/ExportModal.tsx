@@ -453,46 +453,73 @@ export function ExportModal({ isOpen = true, diagramTitle, diagramContent, onClo
    *  download it as plain text. Warnings map to one localized status notice
    *  (never raw engine text); a failed/empty render uses the alert channel. */
   async function exportAscii() {
-    const { text, warnings, error } = await renderDiagramAscii(diagramContent);
-    if (error || !text) {
+    try {
+      const { text, warnings, error } = await renderDiagramAscii(diagramContent);
+      if (error || !text) {
+        setDone(null);
+        setAsciiNotice(false);
+        setExportError(t('export.asciiFailed'));
+        return;
+      }
+      try {
+        const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${diagramTitle.replace(/\s+/g, '_')}.txt`;
+        a.click();
+        URL.revokeObjectURL(url);
+      } catch (err) {
+        // Download API failures surface through the localized alert channel
+        // like SVG/PNG exports and keep the modal open (WR-04).
+        console.error('ASCII download failed:', err);
+        setDone(null);
+        setAsciiNotice(false);
+        setExportError(t('export.downloadFailed'));
+        return;
+      }
+      markDone('export-ascii');
+      // Written after markDone's clear so this action's own notice stays shown.
+      setAsciiNotice(warnings.length > 0);
+    } catch (err) {
+      // renderDiagramAscii threw outside its internal mermaid.render guard
+      // (e.g. normalizeRenderInput/initialize) — map to the localized alert.
+      console.error('ASCII render failed:', err);
       setDone(null);
       setAsciiNotice(false);
       setExportError(t('export.asciiFailed'));
-      return;
     }
-    const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `${diagramTitle.replace(/\s+/g, '_')}.txt`;
-    a.click();
-    URL.revokeObjectURL(url);
-    markDone('export-ascii');
-    // Written after markDone's clear so this action's own notice stays shown.
-    setAsciiNotice(warnings.length > 0);
   }
 
   async function copyAscii() {
-    const { text, warnings, error } = await renderDiagramAscii(diagramContent);
-    if (error || !text) {
+    try {
+      const { text, warnings, error } = await renderDiagramAscii(diagramContent);
+      if (error || !text) {
+        setDone(null);
+        setAsciiNotice(false);
+        setExportError(t('export.asciiFailed'));
+        return;
+      }
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch {
+        // A rejected clipboard write is a user-facing copy failure (T-53-12);
+        // never leak the raw error and keep the modal open.
+        setDone(null);
+        setAsciiNotice(false);
+        setExportError(t('export.copyFailed'));
+        return;
+      }
+      markDone('copy-ascii');
+      // Written after markDone's clear so this action's own notice stays shown.
+      setAsciiNotice(warnings.length > 0);
+    } catch (err) {
+      // renderDiagramAscii threw outside its internal mermaid.render guard.
+      console.error('ASCII render failed:', err);
       setDone(null);
       setAsciiNotice(false);
       setExportError(t('export.asciiFailed'));
-      return;
     }
-    try {
-      await navigator.clipboard.writeText(text);
-    } catch {
-      // A rejected clipboard write is a user-facing copy failure (T-53-12);
-      // never leak the raw error and keep the modal open.
-      setDone(null);
-      setAsciiNotice(false);
-      setExportError(t('export.copyFailed'));
-      return;
-    }
-    markDone('copy-ascii');
-    // Written after markDone's clear so this action's own notice stays shown.
-    setAsciiNotice(warnings.length > 0);
   }
 
   const options: ExportOption[] = [

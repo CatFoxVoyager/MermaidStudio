@@ -867,6 +867,55 @@ describe('ASCII export actions (53-03 FEAT-01)', () => {
     ).not.toBeNull();
   });
 
+  it('maps a thrown ASCII render rejection to the localized ASCII alert', async () => {
+    vi.mocked(renderDiagramAscii).mockRejectedValueOnce(new Error('RAW_ENGINE_THROW'));
+    renderModal();
+
+    fireEvent.click(screen.getByText('Export ASCII'));
+
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent(ASCII_FAILED_COPY);
+    expect(alert).not.toHaveTextContent('RAW_ENGINE_THROW');
+    expect(anchorDownloads).toEqual([]);
+    expect(
+      screen.getByText('Export ASCII').closest('button')!.querySelector('.lucide-check')
+    ).toBeNull();
+  });
+
+  it('maps a thrown download failure to the localized download alert', async () => {
+    createObjectURLMock.mockImplementationOnce(() => {
+      throw new Error('RAW_BLOB_THROW');
+    });
+    renderModal();
+
+    fireEvent.click(screen.getByText('Export ASCII'));
+
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent(
+      'Download failed — try again, or use a copy action below.'
+    );
+    expect(alert).not.toHaveTextContent('RAW_BLOB_THROW');
+    expect(anchorDownloads).toEqual([]);
+    expect(
+      screen.getByText('Export ASCII').closest('button')!.querySelector('.lucide-check')
+    ).toBeNull();
+  });
+
+  it('maps a thrown Copy ASCII render rejection to the localized ASCII alert', async () => {
+    vi.mocked(renderDiagramAscii).mockRejectedValueOnce(new Error('RAW_ENGINE_THROW'));
+    renderModal();
+
+    fireEvent.click(screen.getByText('Copy ASCII'));
+
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent(ASCII_FAILED_COPY);
+    expect(alert).not.toHaveTextContent('RAW_ENGINE_THROW');
+    expect(clipboardWriteText).not.toHaveBeenCalled();
+    expect(
+      screen.getByText('Copy ASCII').closest('button')!.querySelector('.lucide-check')
+    ).toBeNull();
+  });
+
   it('hides both ASCII rows when supportsAsciiFormat returns false', () => {
     vi.mocked(supportsAsciiFormat).mockReturnValue(false);
     renderModal();
