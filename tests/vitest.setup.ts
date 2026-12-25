@@ -31,6 +31,20 @@ Element.prototype.setPointerCapture = vi.fn();
 Element.prototype.releasePointerCapture = vi.fn();
 Element.prototype.hasPointerCapture = vi.fn(() => false);
 
+// jsdom's Range has no layout API. CodeMirror measures text through
+// Range.getClientRects / getBoundingClientRect on a requestAnimationFrame
+// tick, so under full-suite load a deferred measure lands mid-test and
+// throws `getClientRects is not a function` (CodeEditor selectSourceRange).
+// Empty geometry matches jsdom's own Element rects.
+if (typeof Range !== 'undefined') {
+  Range.prototype.getClientRects ??= function getClientRects() {
+    return Object.assign([], { item: () => null }) as unknown as DOMRectList;
+  };
+  Range.prototype.getBoundingClientRect ??= function getBoundingClientRect() {
+    return new DOMRect(0, 0, 0, 0);
+  };
+}
+
 // Mock Vite define constants
 (global as any).__APP_VERSION__ = '0.5.1';
 
