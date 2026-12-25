@@ -405,11 +405,17 @@ function getComposedEventPath(event: { nativeEvent?: Event }): EventTarget[] {
   return native.target ? [native.target] : EMPTY_EVENT_PATH;
 }
 
-function resolveAstTargetFromPath(path: readonly EventTarget[]): { element: Element; astId: string } | null {
+function resolveAstTargetFromPath(path: readonly EventTarget[]): {
+  element: Element;
+  astId: string | null;
+  dataId: string | null;
+} | null {
   for (const node of path) {
     if (typeof Element === 'undefined' || !(node instanceof Element)) continue;
     const astId = node.getAttribute('data-ast');
-    if (astId) return { element: node, astId };
+    const dataId = node.getAttribute('data-id');
+    // T-53-15: resolve only the NEAREST Element carrying data-ast or data-id.
+    if (astId || dataId) return { element: node, astId, dataId };
   }
   return null;
 }
@@ -517,6 +523,8 @@ function PreviewPanelInner({ content, diagramKey, theme, themeId, onChange, onEx
   const renderedSnapshotRef = useRef<RenderedSnapshot | null>(null);
   const onRenderTimeRef = useRef(onRenderTime);
   const astMapRef = useRef<AstMapEntry | null>(null);
+  const previewHighlightRef = useRef<{ element: Element; previousFilter: string } | null>(null);
+  const previewHighlightTimerRef = useRef<number | null>(null);
 
   // Keep refs in sync without accessing them during render
   useEffect(() => { contentRef.current = content; }, [content]);
@@ -553,6 +561,41 @@ function PreviewPanelInner({ content, diagramKey, theme, themeId, onChange, onEx
   // which is already in every handler's dependency array — the closures can
   // never see a stale fence.)
   const bodyHasMetadata = useMemo(() => bodyHasUnparsedAtDirective(content), [content]);
+
+  const restorePreviewHighlight = useCallback(() => {
+    const active = previewHighlightRef.current;
+    if (active) {
+      const styled = active.element as HTMLElement | SVGElement;
+      if (styled.style) {
+        styled.style.filter = active.previousFilter;
+      }
+      previewHighlightRef.current = null;
+    }
+  }, []);
+
+  const clearPreviewHighlight = useCallback(() => {
+    if (previewHighlightTimerRef.current !== null) {
+      window.clearTimeout(previewHighlightTimerRef.current);
+      previewHighlightTimerRef.current = null;
+    }
+    restorePreviewHighlight();
+  }, [restorePreviewHighlight]);
+
+  const applyPreviewHighlight = useCallback((element: Element) => {
+    clearPreviewHighlight();
+    const styled = element as HTMLElement | SVGElement;
+    const previousFilter = styled.style ? styled.style.filter : '';
+    previewHighlightRef.current = { element, previousFilter };
+    if (styled.style) {
+      styled.style.filter = 'drop-shadow(0 0 4px var(--accent))';
+    }
+    previewHighlightTimerRef.current = window.setTimeout(() => {
+      previewHighlightTimerRef.current = null;
+      restorePreviewHighlight();
+    }, 2000);
+  }, [clearPreviewHighlight, restorePreviewHighlight]);
+
+  useEffect(() => () => clearPreviewHighlight(), [clearPreviewHighlight]);
 
   const getCurrentAstMap = useCallback(() => {
     const entry = astMapRef.current;
@@ -1281,9 +1324,15 @@ function PreviewPanelInner({ content, diagramKey, theme, themeId, onChange, onEx
         // Delay onSelectionOpen to avoid setState during render
         requestAnimationFrame(() => onSelectionOpen?.());
       }
-      onNodeSelect?.(nodeId);
+      const astMap = getCurrentAstMap();
+      const range = astMap?.get(`n:${nodeId}`) ?? astMap?.get(nodeId);
+      if (range && onSourceSelect) {
+        onSourceSelect(range);
+      } else {
+        onNodeSelect?.(nodeId);
+      }
     }
-  }, [supportsVisualEditing, onNodeSelect, onSelectionOpen, toolMode, connectFirst, onChange, content, selectedNodeIds]);
+  }, [supportsVisualEditing, onNodeSelect, onSourceSelect, onSelectionOpen, toolMode, connectFirst, onChange, content, selectedNodeIds, getCurrentAstMap]);
 
   const handleAddSubgraph = useCallback(() => {
     if (!onChange) return;
@@ -1380,9 +1429,21 @@ function PreviewPanelInner({ content, diagramKey, theme, themeId, onChange, onEx
     const path = getComposedEventPath(e);
     const astTarget = resolveAstTargetFromPath(path);
     if (astTarget) {
-      const range = getCurrentAstMap()?.get(astTarget.astId);
-      if (range) {
-        onSourceSelect?.(range);
+      if (astTarget.astId) {
+        const range = getCurrentAstMap()?.get(astTarget.astId);
+        if (range) {
+          onSourceSelect?.(range);
+          applyPreviewHighlight(astTarget.element);
+          return;
+        }
+      }
+      if (astTarget.dataId) {
+        onNodeSelect?.(astTarget.dataId);
+        return;
+      }
+      if (astTarget.astId) {
+        // A data-ast element with no AST entry and no data-id is a silent
+        // no-op: leave the existing selection untouched.
         return;
       }
     }
@@ -1395,7 +1456,7 @@ function PreviewPanelInner({ content, diagramKey, theme, themeId, onChange, onEx
     if (selectedSubgraphId !== null) {
       setSelectedSubgraphId(null);
     }
-  }, [getCurrentAstMap, onSourceSelect, selectedNodeIds, selectedEdgeIndex, selectedSubgraphId, toolMode]);
+  }, [applyPreviewHighlight, getCurrentAstMap, onNodeSelect, onSourceSelect, selectedNodeIds, selectedEdgeIndex, selectedSubgraphId, toolMode]);
 
   // Style change handler: writes classDef/class lines to code via onChange
   const handleStyleChange = useCallback((nodeIds: string[], styleUpdate: Partial<NodeStyle>) => {

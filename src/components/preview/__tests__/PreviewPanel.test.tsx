@@ -2644,6 +2644,23 @@ const PHASE53_DEFAULT_MAP = new Map<string, { start: number; end: number }>([
   ['n:A>B', { start: 0, end: 12 }],
 ]);
 
+const PHASE53_EMBED_SVG = [
+  '<svg id="phase53-embed-svg" viewBox="0 0 400 300">',
+  '<g class="node embed" data-id="seq" data-ast="n:seq"><rect/>',
+  '<g class="embedded"><svg><g data-ast="p:Alice"><rect/></g></svg></g>',
+  '</g>',
+  '</svg>',
+].join('');
+
+const PHASE53_EMBEDDED_FLOWCHART_CONTENT = [
+  'flowchart TD',
+  '  A[Start] --> B[End]',
+  '  mermaid seq["Flow"] {',
+  '    sequenceDiagram',
+  '    Alice->>Bob: Hi',
+  '  }',
+].join('\n');
+
 interface Phase53MountOptions {
   content?: string;
   svg?: string;
@@ -2733,5 +2750,173 @@ describe('Phase 53 AST click-to-source mapping (FEAT-02)', () => {
     });
     fireEvent.click(rect);
     expect(onSourceSelect).not.toHaveBeenCalled();
+  });
+
+  it('falls back to onNodeSelect for a data-id click when the AST map has no entry', async () => {
+    const onSourceSelect = vi.fn();
+    const onNodeSelect = vi.fn();
+    const svg = '<svg viewBox="0 0 400 300"><g class="node" data-id="A" data-ast="n:missing"><rect/></g></svg>';
+    const { container } = await mountPhase53Preview({
+      svg,
+      parsed: { ...PHASE53_AST_PARSED, nodes: [] },
+      props: { onSourceSelect, onNodeSelect },
+    });
+    const host = container.querySelector('[data-shadow-host]') as HTMLDivElement;
+    const rect = host.shadowRoot!.querySelector('g[data-id="A"] rect')!;
+    fireEvent.click(rect);
+    expect(onNodeSelect).toHaveBeenCalledWith('A');
+    expect(onSourceSelect).not.toHaveBeenCalled();
+  });
+
+  it('is a silent no-op when an element has neither data-ast nor data-id', async () => {
+    const onSourceSelect = vi.fn();
+    const onNodeSelect = vi.fn();
+    const svg = '<svg viewBox="0 0 400 300"><g class="node"><rect/></g></svg>';
+    const { container } = await mountPhase53Preview({
+      svg,
+      parsed: { ...PHASE53_AST_PARSED, nodes: [] },
+      props: { onSourceSelect, onNodeSelect },
+    });
+    const host = container.querySelector('[data-shadow-host]') as HTMLDivElement;
+    const rect = host.shadowRoot!.querySelector('rect')!;
+    expect(() => fireEvent.click(rect)).not.toThrow();
+    expect(onSourceSelect).not.toHaveBeenCalled();
+    expect(onNodeSelect).not.toHaveBeenCalled();
+  });
+
+  it('falls through to the data-id fallback when the AST map is not ready yet', async () => {
+    const onSourceSelect = vi.fn();
+    const onNodeSelect = vi.fn();
+    const { container } = await mountPhase53Preview({
+      prepareImpl: () => new Promise<Map<string, { start: number; end: number }> | null>(() => {}),
+      props: { onSourceSelect, onNodeSelect },
+    });
+    const host = container.querySelector('[data-shadow-host]') as HTMLDivElement;
+    const rect = host.shadowRoot!.querySelector('g[data-ast="n:A"] rect')!;
+    fireEvent.click(rect);
+    expect(onNodeSelect).toHaveBeenCalledWith('A');
+    expect(onSourceSelect).not.toHaveBeenCalled();
+  });
+
+  it('falls back to onNodeSelect when prepare rejects', async () => {
+    const onSourceSelect = vi.fn();
+    const onNodeSelect = vi.fn();
+    const { container } = await mountPhase53Preview({
+      prepareImpl: async () => {
+        throw new Error('prepare failed');
+      },
+      props: { onSourceSelect, onNodeSelect },
+    });
+    const host = container.querySelector('[data-shadow-host]') as HTMLDivElement;
+    const rect = host.shadowRoot!.querySelector('g[data-ast="n:A"] rect')!;
+    fireEvent.click(rect);
+    expect(onNodeSelect).toHaveBeenCalledWith('A');
+    expect(onSourceSelect).not.toHaveBeenCalled();
+  });
+
+  it('ignores a click that ends a pan gesture and resolves the next click', async () => {
+    const onSourceSelect = vi.fn();
+    const { container } = await mountPhase53Preview({ props: { onSourceSelect } });
+    const host = container.querySelector('[data-shadow-host]') as HTMLDivElement;
+    const rect = host.shadowRoot!.querySelector('g[data-ast="n:A"] rect')!;
+    const canvas = container.querySelector('.preview-grid') as HTMLElement;
+    fireEvent.mouseDown(canvas, { button: 0, clientX: 100, clientY: 100 });
+    fireEvent.mouseMove(window, { clientX: 170, clientY: 170 });
+    fireEvent.mouseUp(window);
+    fireEvent.click(rect);
+    expect(onSourceSelect).not.toHaveBeenCalled();
+    fireEvent.click(rect);
+    expect(onSourceSelect).toHaveBeenCalledWith({ start: 0, end: 5 });
+  });
+
+  it('does not resolve source selection while connect mode is active', async () => {
+    const onSourceSelect = vi.fn();
+    const onChange = vi.fn();
+    const { container } = await mountPhase53Preview({ props: { onSourceSelect, onChange } });
+    const connectButton = container.querySelector('button[title^="Connect tool"]') as HTMLElement;
+    expect(connectButton).toBeInTheDocument();
+    fireEvent.click(connectButton);
+    const host = container.querySelector('[data-shadow-host]') as HTMLDivElement;
+    const rect = host.shadowRoot!.querySelector('g[data-ast="n:A"] rect')!;
+    fireEvent.click(rect);
+    expect(onSourceSelect).not.toHaveBeenCalled();
+  });
+
+  it('flowchart overlay click resolves the n:nodeId AST range first', async () => {
+    const onSourceSelect = vi.fn();
+    const onNodeSelect = vi.fn();
+    const { container } = await mountPhase53Preview({ props: { onSourceSelect, onNodeSelect } });
+    await waitFor(() => expect(container.querySelectorAll('.node-overlay').length).toBe(1));
+    await act(async () => {
+      await Promise.resolve();
+    });
+    fireEvent.click(container.querySelector('.node-overlay')!);
+    expect(onSourceSelect).toHaveBeenCalledWith({ start: 0, end: 5 });
+    expect(onNodeSelect).not.toHaveBeenCalled();
+  });
+
+  it('flowchart overlay falls back to onNodeSelect when prepareAstMap returns null', async () => {
+    const onSourceSelect = vi.fn();
+    const onNodeSelect = vi.fn();
+    const { container } = await mountPhase53Preview({
+      map: null,
+      props: { onSourceSelect, onNodeSelect },
+    });
+    await waitFor(() => expect(container.querySelectorAll('.node-overlay').length).toBe(1));
+    fireEvent.click(container.querySelector('.node-overlay')!);
+    expect(onNodeSelect).toHaveBeenCalledWith('A');
+    expect(onSourceSelect).not.toHaveBeenCalled();
+  });
+
+  it('selects the embedded host block range on the n:seq frame and stays silent on inner elements', async () => {
+    const onSourceSelect = vi.fn();
+    const onNodeSelect = vi.fn();
+    const map = new Map([['n:seq', { start: 25, end: 87 }]]);
+    const { container } = await mountPhase53Preview({
+      content: PHASE53_EMBEDDED_FLOWCHART_CONTENT,
+      svg: PHASE53_EMBED_SVG,
+      parsed: { ...PHASE53_AST_PARSED, nodes: [] },
+      map,
+      props: { onSourceSelect, onNodeSelect },
+    });
+    const host = container.querySelector('[data-shadow-host]') as HTMLDivElement;
+    const frame = host.shadowRoot!.querySelector('g[data-ast="n:seq"]')!;
+    fireEvent.click(frame.querySelector('rect')!);
+    expect(onSourceSelect).toHaveBeenCalledWith({ start: 25, end: 87 });
+    onSourceSelect.mockClear();
+    const inner = host.shadowRoot!.querySelector('g[data-ast="p:Alice"]')!;
+    expect(inner).toBeTruthy();
+    fireEvent.click(inner.querySelector('rect')!);
+    expect(onSourceSelect).not.toHaveBeenCalled();
+    expect(onNodeSelect).not.toHaveBeenCalled();
+  });
+
+  it('applies and restores the temporary accent highlight without adding tabindex or role', async () => {
+    const onSourceSelect = vi.fn();
+    const { container } = await mountPhase53Preview({ props: { onSourceSelect } });
+    const host = container.querySelector('[data-shadow-host]') as HTMLDivElement;
+    const g = host.shadowRoot!.querySelector('g[data-ast="n:A"]') as SVGElement;
+    g.style.filter = 'blur(2px)';
+    vi.useFakeTimers();
+    try {
+      fireEvent.click(g.querySelector('rect')!);
+      expect(onSourceSelect).toHaveBeenCalledWith({ start: 0, end: 5 });
+      expect(g.style.filter).toBe('drop-shadow(0 0 4px var(--accent))');
+      act(() => {
+        vi.advanceTimersByTime(1999);
+      });
+      expect(g.style.filter).toBe('drop-shadow(0 0 4px var(--accent))');
+      act(() => {
+        vi.advanceTimersByTime(1);
+      });
+      expect(g.style.filter).toBe('blur(2px)');
+    } finally {
+      vi.useRealTimers();
+    }
+    expect(g.getAttribute('tabindex')).toBeNull();
+    expect(g.getAttribute('role')).toBeNull();
+    const rect = g.querySelector('rect')!;
+    expect(rect.getAttribute('tabindex')).toBeNull();
+    expect(rect.getAttribute('role')).toBeNull();
   });
 });
