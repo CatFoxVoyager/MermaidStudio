@@ -2,10 +2,10 @@
 
 [![Version](https://img.shields.io/github/package-json/v/CatFoxVoyager/MermaidStudio?label=version&color=blue)](https://github.com/CatFoxVoyager/MermaidStudio/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/license/MIT)
-[![TypeScript](https://img.shields.io/badge/typescript-7.0.2-blue.svg)](https://www.typescriptlang.org/)
-[![Vite](https://img.shields.io/badge/vite-8.4.1-green.svg)](https://vitejs.dev/)
+[![TypeScript](https://img.shields.io/badge/typescript-7.1.2-blue.svg)](https://www.typescriptlang.org/)
+[![Vite](https://img.shields.io/badge/vite-8.4.6-green.svg)](https://vitejs.dev/)
 [![Tailwind CSS](https://img.shields.io/badge/tailwind-4.3.5-cyan.svg)](https://tailwindcss.com/)
-[![Node](https://img.shields.io/badge/node-%3E%3D24.22.2-brightgreen.svg)](https://nodejs.org/)
+[![Node](https://img.shields.io/badge/node-24.24%2B-brightgreen.svg)](https://nodejs.org/)
 [![Liberapay](https://img.shields.io/badge/Liberapay-Donate-F6C915?logo=liberapay&logoColor=white)](https://liberapay.com/Jeremie/)
 
 **🚀 Try the demo: [https://www.mermaidstudio.net/](https://www.mermaidstudio.net/)**
@@ -49,7 +49,8 @@ MermaidStudio is available **on Google Play** — the full Mermaid diagram edito
 ### 🎨 Main Editor & Mermaid 13 Parity
 - 📝 **CodeMirror 6 Editor** — Mermaid syntax highlighting, autocomplete, `agentflow` semantic diagnostics, diff view, and real-time preview
 - 🖱️ **Visual Flowchart Editor** — Drag-and-drop canvas for creating and styling nodes, edges, and collapsible subgraphs
-- 🔷 **54 Node Shapes + Icons & Images** — Full Mermaid 13 shape palette plus bundled offline Iconify packs (FontAwesome 6, Logos, MDI) and local image upload/paste nodes
+- 🔷 **53 Node Shapes + Icons & Images** — Full Mermaid 13 shape palette plus bundled offline Iconify packs (FontAwesome 6, Logos, MDI) and local image upload/paste nodes
+- 🔗 **Edge Styling** — Arrow types, labels, edge ids, link length, six curves (Smooth, Linear, Rounded, Step, Step Before, Step After), stroke color/width/dash, label colors, native animation (fast/slow) and step playback
 - 🎭 **Themes, Looks & Layout Engines** — 23 built-in themes (13 official Mermaid 13 variants, including Default/Dark and Classic/Classic Dark, plus 10 custom palettes), Hand-Drawn toggle with seed, KaTeX math, step numbers, and 10 layout options (Dagre, seven ELK algorithms, Tidy Tree, Grid)
 - 🅰️ **Export ASCII / Copy ASCII** — Render supported diagram families to plain text (`.txt`) or copy the text for terminals and docs
 - 🧩 **JSON/YAML Diagrams (beta)** — Draw JSON and YAML documents as diagrams; the visual editor is read-only for these families
@@ -140,8 +141,8 @@ Application will be available at **http://localhost:3000**
 ## 📦 Installation
 
 ### Prerequisites
-- **Node.js**: 24.22.2 or higher
-- **Package manager**: pnpm 10 (canonical, `pnpm-lock.yaml` committed) or npm 10.9.9+
+- **Node.js**: 24.24 or higher on the 24.x line (`engines`: `^24.24.0`)
+- **Package manager**: pnpm 10 (canonical, `pnpm-lock.yaml` committed) or npm 10.9.11+
 - **Docker** (optional): Docker Desktop or Docker Engine
 
 ### pnpm / npm Method
@@ -154,8 +155,7 @@ cd MermaidStudio
 # Install dependencies
 pnpm install
 
-# (Optional) Copy environment file
-cp .env.example .env.local
+# No environment variables are required (fully client-side)
 
 # Start development server
 pnpm run dev
@@ -201,7 +201,7 @@ MermaidStudio targets **evergreen browsers that ship ES2024** — the practical 
 
 **Below the floor:** the application bundle — and Mermaid 13 itself — uses ES2024+ syntax with **no transpilation or polyfill fallback**. On older browsers (including iOS ≤ 17.3) the bundle **fails to parse** rather than degrading gracefully: the app does not load, with no partial functionality. This is a deliberate trade-off — a lower build target could not fix Mermaid 13's own modern syntax.
 
-**v2.0 delivery gate:** E2E is green on **Chromium + Firefox** (desktop Chromium and desktop Firefox, plus mobile Chromium). WebKit stays in the declared chromium/firefox/webkit matrix and in the minimum-version table above, but its E2E suite has known debt that v2.0 does not fix.
+**E2E coverage:** the Playwright suite is green on **Chromium + Firefox** (desktop Chromium, desktop Firefox and mobile Chromium). WebKit stays in the declared chromium/firefox/webkit matrix and in the minimum-version table above, but its E2E suite has known debt that is not fixed yet.
 
 Developers: see [docs/developer-guide/browser-support.md](./docs/developer-guide/browser-support.md) for the technical detail (build target, the E2E ×3 browser matrix, the WebKit known debt, and the planned dynamic-import fallback, FR-03).
 
@@ -215,7 +215,7 @@ AI runs entirely in your browser via WebGPU — there is no server and no API ke
 2. Send a message — the first request downloads the model (`gemma-4-E2B-it-q4f16_1-MLC`, ~2.7GB, once)
 3. Generate, fix, and refine diagrams — works offline afterwards
 
-> **Requirements**: a WebGPU-capable browser (Chrome/Edge 113+ recommended). The bundled dev and production servers ship the `COOP`/`COEP` headers required for SharedArrayBuffer, so no extra setup is needed when deploying as documented.
+> **Requirements**: a WebGPU-capable browser (Chrome/Edge 113+ recommended). The Vite dev/preview server and the Vercel deployment (`vercel.json`) send the `COOP`/`COEP` cross-origin-isolation headers. The Docker image's `docker/nginx.conf` does **not** send them yet — add them there if you self-host and use the AI.
 
 ---
 
@@ -335,32 +335,23 @@ pnpm run test:e2e       # Playwright E2E tests
 | Dependency | Version | Description |
 |-------------|---------|-------------|
 | **React** | 19.3.1 | UI framework |
-| **TypeScript** | 7.0.2 | Static typing |
-| **Vite** | 8.4.1 | Build and dev server |
+| **TypeScript** | 7.1.2 | Static typing |
+| **Vite** | 8.4.6 | Build and dev server |
 | **Tailwind CSS** | 4.3.5 | Utility-first CSS framework |
 | **Mermaid** | 13.0.0 | Diagram rendering (+ plugins & ELK, Tidy Tree, Grid layouts) |
 | **CodeMirror** | 6 | Code editor |
 | **@mlc-ai/web-llm** | 0.2.86 (vendored) | In-browser WebGPU inference |
 | **@huggingface/transformers** | 4.3.2 | ONNX/Transformer models in browser |
-| **OxLint** | 1.97.0 | Fast JS/TS linter |
-| **Node.js / pnpm** | ≥24.22.2 / 10 | Required runtime and package manager |
+| **OxLint** | 1.99.0 | Fast JS/TS linter |
+| **Node.js / pnpm** | ^24.24.0 / 10 | Required runtime and package manager |
 
 ---
 
 ## 🔌 Configuration
 
-### Environment Variables
+No environment variables are required: the app is fully client-side, and the only AI provider is in-browser WebGPU/MLC, so there are no API keys to set.
 
-```env
-# Application
-VITE_DEFAULT_THEME=dark
-VITE_DEFAULT_LANGUAGE=en
-
-# Development
-VITE_DEV_SERVER_PORT=5173
-```
-
-No AI keys are needed — the only AI provider is in-browser WebGPU/MLC.
+> `.env.example` still lists `VITE_*` keys for cloud and local AI providers (OpenAI, Anthropic, Ollama, LM Studio, …). Those providers are **not wired into the current code**; the keys are ignored.
 
 ### Ports
 
@@ -457,26 +448,24 @@ pnpm run test:coverage
 
 ### Other Platforms
 
-- **Netlify**: Static export
-- **GitHub Pages**: Vite static build
+- **Netlify / other static hosts**: serve the Vite `dist/` build. For the in-browser AI, also send `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy: require-corp` (as `vercel.json` does).
 - **Docker**: Multi-stage image provided
 
 ---
 
 ## 📊 Performance
 
-- **Bundle**: ~500KB gzipped
-- **First Load**: < 2s
-- **Runtime**: Minimal memory footprint
+- **Initial load**: ~215 kB gzipped (the JS and CSS referenced by `index.html`)
+- **On demand**: the Mermaid engine, ELK and other layouts, plugins, icon packs, editor features and the AI runtime are separate chunks, loaded only when first needed
 
 ---
 
 ## 🔒 Security
 
-- **XSS Protection**: SVG sanitized with DOMPurify
+- **XSS protection**: Mermaid runs at `securityLevel: 'strict'`, and all SVG output is sanitized with DOMPurify (Mermaid 13's SMIL edge animation is allowlisted attribute by attribute)
 - **Validation**: Content validated before processing
 - **No API keys**: AI runs in-browser via WebGPU — nothing sensitive to store or leak
-- **CSP**: Headers for production
+- **Headers**: `COOP`/`COEP` cross-origin isolation and a report-only Content-Security-Policy on Vercel; the Docker nginx config sends `X-Content-Type-Options`, `X-Frame-Options` and `Referrer-Policy`
 
 ---
 
@@ -500,12 +489,12 @@ lsof -i :3000                 # macOS/Linux
 
 - ⚠️ **AI is experimental** - May not work as expected
 - Check that your browser supports WebGPU (see `chrome://gpu` in Chrome/Edge)
-- The first model download is large (~400-700MB) — check your connection
+- The first model download is large (~2.7GB) — check your connection and free disk space
 - Serve the app over HTTPS or localhost — WebGPU and SharedArrayBuffer require a secure context
 
 ### Build errors
 
-- **Node.js version**: Ensure you have Node.js ≥ 24.22.2 and pnpm 10
+- **Node.js version**: Ensure you have Node.js 24.24+ (24.x) and pnpm 10
 - **Clean**: `rm -rf node_modules && pnpm install`
 - **Check**: `pnpm run type-check`
 
