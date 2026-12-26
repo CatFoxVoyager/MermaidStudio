@@ -604,7 +604,7 @@ export function Sidebar({
                 className={`${mobileScreen ? 'text-base' : 'text-xs'} truncate block`}
                 style={{
                   fontWeight: isActive ? 500 : undefined,
-                  color: isActive && !mobileScreen ? 'var(--accent)' : 'var(--text-primary)',
+                  color: 'var(--text-primary)',
                 }}
               >
                 {d.title}
