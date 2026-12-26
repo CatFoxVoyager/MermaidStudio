@@ -28,11 +28,7 @@ import { resolve } from 'path';
  * - Wiring: the loader is invoked post-mount from App.tsx, never orphaned.
  */
 const ROOT = resolve(__dirname, '../..');
-const ZERO_JS_SURFACES = [
-  'index.html',
-  'public/fr/index.html',
-  'public/privacy.html',
-];
+const ZERO_JS_SURFACES = ['index.html', 'public/fr/index.html', 'public/privacy.html'];
 const TRACKER_LITERALS = ['googletagmanager', 'google-analytics'];
 
 function read(repoPath: string): string {
@@ -46,7 +42,7 @@ describe('GA4-06 tracker ban in the zero-JS trust surfaces', () => {
         const src = read(surface);
         expect(
           src.split(tracker).length - 1,
-          `GA4-06: "${tracker}" found in ${surface} — GA4 must never enter the zero-JS trust surfaces; the only allowed injection site is the lazy consent-denied loader`,
+          `GA4-06: "${tracker}" found in ${surface} — GA4 must never enter the zero-JS trust surfaces; the only allowed injection site is the lazy consent-denied loader`
         ).toBe(0);
       });
     }
@@ -59,14 +55,14 @@ describe('GA4-04 loader posture (inverted cookieless census)', () => {
   it("pins the consent-denied default: analytics_storage: 'denied' present", () => {
     expect(
       ga4.includes("analytics_storage: 'denied'"),
-      "GA4-04: the consent-denied default analytics_storage: 'denied' is missing — a loader without a consent default is a stock-GA4 regression",
+      "GA4-04: the consent-denied default analytics_storage: 'denied' is missing — a loader without a consent default is a stock-GA4 regression"
     ).toBe(true);
   });
 
   it('carries zero granted consent values anywhere (comments included)', () => {
     expect(
       (ga4.match(/granted/g) ?? []).length,
-      'GA4-04: a consent value was granted — stock-GA4 (cookie-writing) regression while the surfaces say cookieless',
+      'GA4-04: a consent value was granted — stock-GA4 (cookie-writing) regression while the surfaces say cookieless'
     ).toBe(0);
   });
 });
@@ -75,21 +71,21 @@ describe('GA4-03 disclosure pins (shells + llms.txt)', () => {
   it('EN shell names consent-denied Google Analytics 4', () => {
     expect(
       read('index.html'),
-      'GA4-03: the EN shell privacy answer must name consent-denied GA4 — silent analytics would falsify the disclosure posture',
+      'GA4-03: the EN shell privacy answer must name consent-denied GA4 — silent analytics would falsify the disclosure posture'
     ).toContain('consent-denied Google Analytics 4');
   });
 
   it('FR shell names Google Analytics 4 en consentement refusé', () => {
     expect(
       read('public/fr/index.html'),
-      'GA4-03: the FR shell privacy answer must name consent-denied GA4',
+      'GA4-03: the FR shell privacy answer must name consent-denied GA4'
     ).toContain('Google Analytics 4 en consentement refusé');
   });
 
   it('llms.txt names Google Analytics 4 in consent-denied', () => {
     expect(
       read('public/llms.txt'),
-      'GA4-03: the LLM-facing surface must carry the GA4 disclosure line (generator: scripts/generate-sitemap.mjs)',
+      'GA4-03: the LLM-facing surface must carry the GA4 disclosure line (generator: scripts/generate-sitemap.mjs)'
     ).toContain('Google Analytics 4 in consent-denied');
   });
 });
@@ -98,7 +94,7 @@ describe('loader wiring pin (post-mount invocation)', () => {
   it('App.tsx dynamically imports the loader via the pinned specifier', () => {
     expect(
       read('src/App.tsx').includes('@/lib/analytics/ga4'),
-      'GA4-01: the loader must be invoked post-mount from App.tsx — an orphaned module never loads and the app silently loses disclosure-backed measurement',
+      'GA4-01: the loader must be invoked post-mount from App.tsx — an orphaned module never loads and the app silently loses disclosure-backed measurement'
     ).toBe(true);
   });
 });

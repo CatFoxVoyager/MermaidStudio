@@ -32,7 +32,11 @@ vi.mock('@/components/visual/ColorPicker', () => ({
   ColorPicker: ({ label, value, onChange }: any) => (
     <div>
       <span>{label}</span>
-      <input value={value} onChange={(e) => onChange(e.target.value)} data-testid={`color-picker-${label}`} />
+      <input
+        value={value}
+        onChange={e => onChange(e.target.value)}
+        data-testid={`color-picker-${label}`}
+      />
     </div>
   ),
 }));

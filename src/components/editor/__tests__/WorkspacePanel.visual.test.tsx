@@ -28,7 +28,13 @@ vi.mock('@/components/preview/PreviewPanel', () => ({
 
 // Mock VisualEditorCanvas
 vi.mock('@/components/visual/VisualEditorCanvas', () => ({
-  VisualEditorCanvas: ({ content, onChange }: { content: string; onChange: (val: string) => void }) => {
+  VisualEditorCanvas: ({
+    content,
+    onChange,
+  }: {
+    content: string;
+    onChange: (val: string) => void;
+  }) => {
     return (
       <div data-testid="visual-editor-canvas">
         <div>Visual Editor Content: {content}</div>
@@ -59,14 +65,16 @@ vi.mock('@/components/editor/TabBar', () => ({
 }));
 
 describe('WorkspacePanel - Visual Editor Toggle', () => {
-  const mockTabs: Tab[] = [{
-    id: '1',
-    diagram_id: 'diagram-1',
-    title: 'Test Diagram',
-    content: 'flowchart TD\n  A --> B',
-    is_dirty: false,
-    saved_content: 'flowchart TD\n  A --> B',
-  }];
+  const mockTabs: Tab[] = [
+    {
+      id: '1',
+      diagram_id: 'diagram-1',
+      title: 'Test Diagram',
+      content: 'flowchart TD\n  A --> B',
+      is_dirty: false,
+      saved_content: 'flowchart TD\n  A --> B',
+    },
+  ];
 
   const mockProps = {
     tabs: mockTabs,

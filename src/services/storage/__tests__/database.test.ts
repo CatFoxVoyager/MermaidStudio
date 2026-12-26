@@ -450,11 +450,7 @@ describe('Database API Key Encryption', () => {
     it('should not orphan diagrams living in surviving child folders', async () => {
       const parent = await createFolder('Parent');
       const child = await createFolder('Child', parent.id);
-      const diagram = await createDiagram(
-        'Diagram in Child',
-        'flowchart TD\n  A --> B',
-        child.id
-      );
+      const diagram = await createDiagram('Diagram in Child', 'flowchart TD\n  A --> B', child.id);
 
       await deleteFolder(parent.id);
 

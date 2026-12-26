@@ -25,7 +25,7 @@ export function useToast() {
   useEffect(() => {
     const timers = timersRef.current;
     return () => {
-      timers.forEach((timer) => clearTimeout(timer));
+      timers.forEach(timer => clearTimeout(timer));
       timers.clear();
     };
   }, []);
@@ -36,10 +36,10 @@ export function useToast() {
       const item: ToastItem = options?.action
         ? { id, message, type, action: options.action }
         : { id, message, type };
-      setToasts((prev) => [...prev, item]);
+      setToasts(prev => [...prev, item]);
       const timer = setTimeout(() => {
         timersRef.current.delete(id);
-        setToasts((prev) => prev.filter((t) => t.id !== id));
+        setToasts(prev => prev.filter(t => t.id !== id));
       }, options?.durationMs ?? 2500);
       timersRef.current.set(id, timer);
     },
@@ -52,7 +52,7 @@ export function useToast() {
       clearTimeout(timer);
       timersRef.current.delete(id);
     }
-    setToasts((prev) => prev.filter((t) => t.id !== id));
+    setToasts(prev => prev.filter(t => t.id !== id));
   }, []);
 
   return { toasts, show, dismiss };

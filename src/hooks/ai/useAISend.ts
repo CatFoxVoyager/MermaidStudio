@@ -227,15 +227,20 @@ export function useAISend({ currentContent, messages, addMessage, previewError }
         let systemPrompt: string;
 
         if (wantsExplanation) {
-          systemPrompt = renderAIPrompt('explain')
-            + (hasDiagram
-              ? renderAIPrompt('explain_with_diagram', { diagram: currentContent, diagram_type: diagramType })
+          systemPrompt =
+            renderAIPrompt('explain') +
+            (hasDiagram
+              ? renderAIPrompt('explain_with_diagram', {
+                  diagram: currentContent,
+                  diagram_type: diagramType,
+                })
               : '');
         } else if (wantsCreation && !wantsModification) {
           systemPrompt = renderAIPrompt('create');
         } else {
-          systemPrompt = renderAIPrompt('modify')
-            + (hasDiagram ? renderAIPrompt('modify_with_diagram', { diagram: currentContent }) : '');
+          systemPrompt =
+            renderAIPrompt('modify') +
+            (hasDiagram ? renderAIPrompt('modify_with_diagram', { diagram: currentContent }) : '');
         }
 
         const chatHistory = messages.slice(-6).map(m => ({
@@ -314,8 +319,9 @@ export function useAISend({ currentContent, messages, addMessage, previewError }
         const hasDiagram = currentContent.trim().length > 0;
         const diagramType = detectDiagramTypeFromContent(currentContent);
 
-        const systemPrompt = renderAIPrompt('fix')
-          + (hasDiagram ? renderAIPrompt('fix_with_diagram', { diagram: currentContent }) : '');
+        const systemPrompt =
+          renderAIPrompt('fix') +
+          (hasDiagram ? renderAIPrompt('fix_with_diagram', { diagram: currentContent }) : '');
 
         const userPrompt = previewError
           ? renderAIPrompt('fix_user_with_error', { error: previewError })

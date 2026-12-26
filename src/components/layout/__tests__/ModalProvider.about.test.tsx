@@ -18,7 +18,13 @@ import { ModalProvider } from '../ModalProvider';
 import { MobileShellProvider } from '@/hooks/useMobileShell';
 
 vi.mock('@/components/modals/tools/AboutModal', () => ({
-  AboutModal: ({ onClose, onShowReleaseNotes }: { onClose: () => void; onShowReleaseNotes: () => void }) => (
+  AboutModal: ({
+    onClose,
+    onShowReleaseNotes,
+  }: {
+    onClose: () => void;
+    onShowReleaseNotes: () => void;
+  }) => (
     <div data-testid="about-modal">
       <button onClick={onShowReleaseNotes}>Stub Release Notes</button>
       <button onClick={onClose}>Close</button>
@@ -27,12 +33,32 @@ vi.mock('@/components/modals/tools/AboutModal', () => ({
 }));
 
 vi.mock('@/components/modals/tools/CommandPalette', () => ({
-  CommandPalette: ({ onClose, onOpenAbout, onOpenReleaseNotes }: {
-    onClose: () => void; onOpenAbout: () => void; onOpenReleaseNotes: () => void;
+  CommandPalette: ({
+    onClose,
+    onOpenAbout,
+    onOpenReleaseNotes,
+  }: {
+    onClose: () => void;
+    onOpenAbout: () => void;
+    onOpenReleaseNotes: () => void;
   }) => (
     <div data-testid="command-palette">
-      <button onClick={() => { onOpenAbout(); onClose(); }}>Stub About</button>
-      <button onClick={() => { onOpenReleaseNotes(); onClose(); }}>Stub Palette Release Notes</button>
+      <button
+        onClick={() => {
+          onOpenAbout();
+          onClose();
+        }}
+      >
+        Stub About
+      </button>
+      <button
+        onClick={() => {
+          onOpenReleaseNotes();
+          onClose();
+        }}
+      >
+        Stub Palette Release Notes
+      </button>
     </div>
   ),
 }));
@@ -85,16 +111,28 @@ describe('ModalProvider - About modal wiring', () => {
   it('renders the About modal only when showAbout is true', () => {
     const { rerender } = render(
       <MobileShellProvider>
-        <ModalProvider {...baseProps} showAbout onCloseAbout={onCloseAbout} onOpenAbout={onOpenAbout} onOpenWelcome={onOpenWelcome} />
-      </MobileShellProvider>,
+        <ModalProvider
+          {...baseProps}
+          showAbout
+          onCloseAbout={onCloseAbout}
+          onOpenAbout={onOpenAbout}
+          onOpenWelcome={onOpenWelcome}
+        />
+      </MobileShellProvider>
     );
     expect(screen.getByTestId('about-modal')).toBeInTheDocument();
     expect(screen.queryByTestId('welcome-modal')).not.toBeInTheDocument();
 
     rerender(
       <MobileShellProvider>
-        <ModalProvider {...baseProps} showAbout={false} onCloseAbout={onCloseAbout} onOpenAbout={onOpenAbout} onOpenWelcome={onOpenWelcome} />
-      </MobileShellProvider>,
+        <ModalProvider
+          {...baseProps}
+          showAbout={false}
+          onCloseAbout={onCloseAbout}
+          onOpenAbout={onOpenAbout}
+          onOpenWelcome={onOpenWelcome}
+        />
+      </MobileShellProvider>
     );
     expect(screen.queryByTestId('about-modal')).not.toBeInTheDocument();
   });
@@ -102,8 +140,14 @@ describe('ModalProvider - About modal wiring', () => {
   it('swaps About for the Welcome (release notes) modal on the button click', async () => {
     render(
       <MobileShellProvider>
-        <ModalProvider {...baseProps} showAbout onCloseAbout={onCloseAbout} onOpenAbout={onOpenAbout} onOpenWelcome={onOpenWelcome} />
-      </MobileShellProvider>,
+        <ModalProvider
+          {...baseProps}
+          showAbout
+          onCloseAbout={onCloseAbout}
+          onOpenAbout={onOpenAbout}
+          onOpenWelcome={onOpenWelcome}
+        />
+      </MobileShellProvider>
     );
     const user = userEvent.setup();
     await user.click(screen.getByText('Stub Release Notes'));
@@ -125,7 +169,7 @@ describe('ModalProvider - About modal wiring', () => {
           onOpenAbout={onOpenAbout}
           onOpenWelcome={onOpenWelcome}
         />
-      </MobileShellProvider>,
+      </MobileShellProvider>
     );
     const user = userEvent.setup();
     await user.click(screen.getByText('Stub About'));

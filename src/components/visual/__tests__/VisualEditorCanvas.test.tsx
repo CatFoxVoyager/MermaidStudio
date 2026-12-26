@@ -1,6 +1,11 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
-import { VisualEditorCanvas, extractSvgNodes, extractSvgEdges, extractSvgSubgraphs } from '../VisualEditorCanvas';
+import {
+  VisualEditorCanvas,
+  extractSvgNodes,
+  extractSvgEdges,
+  extractSvgSubgraphs,
+} from '../VisualEditorCanvas';
 
 // Mock the Mermaid rendering library. The returned SVG is a mutable module
 // variable so individual tests can swap in a richer diagram (e.g. edges);
@@ -66,7 +71,7 @@ describe('VisualEditorCanvas - Pointer Events', () => {
     mockElementRect = mockGetBoundingClientRect(100, 100, 100, 50) as unknown as DOMRect;
 
     // Mock Element.prototype.getBoundingClientRect
-    Element.prototype.getBoundingClientRect = vi.fn(function(this: Element) {
+    Element.prototype.getBoundingClientRect = vi.fn(function (this: Element) {
       if (this.classList.contains('mermaid-container')) {
         return mockContainerRect;
       }
@@ -991,7 +996,16 @@ describe('VisualEditorCanvas - Pointer Events', () => {
     bottom: top + height,
     x: left,
     y: top,
-    toJSON: () => ({ left, top, width, height, right: left + width, bottom: top + height, x: left, y: top }),
+    toJSON: () => ({
+      left,
+      top,
+      width,
+      height,
+      right: left + width,
+      bottom: top + height,
+      x: left,
+      y: top,
+    }),
   });
 
   describe('Zoom-aware node overlays (extractSvgNodes)', () => {
@@ -1036,7 +1050,7 @@ describe('VisualEditorCanvas - Pointer Events', () => {
     it('repositions overlays after the zoom changes (integration)', async () => {
       const onChange = vi.fn();
       const { container } = render(
-        <VisualEditorCanvas content={'graph TD\n  A[Start]'} theme="light" onChange={onChange} />,
+        <VisualEditorCanvas content={'graph TD\n  A[Start]'} theme="light" onChange={onChange} />
       );
 
       await waitFor(() => {
@@ -1049,7 +1063,7 @@ describe('VisualEditorCanvas - Pointer Events', () => {
       // so rect.left is undefined and React drops the style. This geometry
       // test needs real objects, so it re-installs the prototype mock. The
       // next test's beforeEach restores the original one.
-      Element.prototype.getBoundingClientRect = vi.fn(function(this: Element) {
+      Element.prototype.getBoundingClientRect = vi.fn(function (this: Element) {
         if (this.classList.contains('mermaid-container')) {
           return rect(0, 0, 800, 600) as DOMRect;
         }
@@ -1125,7 +1139,11 @@ describe('VisualEditorCanvas - Pointer Events', () => {
       mockSvg = twoNodesOneEdgeSvg;
       const onChange = vi.fn();
       const { container } = render(
-        <VisualEditorCanvas content={'graph TD\n  A[Start] --> B[End]'} theme="light" onChange={onChange} />,
+        <VisualEditorCanvas
+          content={'graph TD\n  A[Start] --> B[End]'}
+          theme="light"
+          onChange={onChange}
+        />
       );
 
       await waitFor(() => {
@@ -1136,8 +1154,8 @@ describe('VisualEditorCanvas - Pointer Events', () => {
         expect(container.querySelector('[data-edge-overlay] path')).toBeInTheDocument();
       });
 
-      const hitPath = container.querySelector('[data-edge-overlay] path[stroke-width="15"]') as SVGPathElement
-        | HTMLElement;
+      const hitPath = container.querySelector('[data-edge-overlay] path[stroke-width="15"]') as
+        SVGPathElement | HTMLElement;
       expect(hitPath).toBeInTheDocument();
 
       fireEvent.pointerDown(hitPath, { pointerId: 1, pointerType: 'mouse', button: 0, buttons: 1 });
@@ -1155,7 +1173,11 @@ describe('VisualEditorCanvas - Pointer Events', () => {
       mockSvg = twoNodesOneEdgeSvg;
       const onChange = vi.fn();
       const { container } = render(
-        <VisualEditorCanvas content={'graph TD\n  A[Start] --> B[End]'} theme="light" onChange={onChange} />,
+        <VisualEditorCanvas
+          content={'graph TD\n  A[Start] --> B[End]'}
+          theme="light"
+          onChange={onChange}
+        />
       );
 
       await waitFor(() => {
@@ -1165,11 +1187,14 @@ describe('VisualEditorCanvas - Pointer Events', () => {
       // Enter connect mode with the keyboard shortcut.
       fireEvent.keyDown(window, { key: 'c' });
 
-      const hitPath = container.querySelector('[data-edge-overlay] path[stroke-width="15"]') as HTMLElement;
+      const hitPath = container.querySelector(
+        '[data-edge-overlay] path[stroke-width="15"]'
+      ) as HTMLElement;
       fireEvent.pointerDown(hitPath, { pointerId: 1, pointerType: 'mouse', button: 0, buttons: 1 });
 
       expect(screen.queryByText('Edge Properties')).not.toBeInTheDocument();
-      mockSvg = '<svg><g class="node" id="flowchart-A-1"><rect width="100" height="50" /></g></svg>';
+      mockSvg =
+        '<svg><g class="node" id="flowchart-A-1"><rect width="100" height="50" /></g></svg>';
     });
 
     // Chrome's touch adjustment ("aim assist") can retarget a tap that
@@ -1184,7 +1209,11 @@ describe('VisualEditorCanvas - Pointer Events', () => {
       mockSvg = twoNodesOneEdgeSvg;
       const onChange = vi.fn();
       const { container } = render(
-        <VisualEditorCanvas content={'graph TD\n  A[Start] --> B[End]'} theme="light" onChange={onChange} />,
+        <VisualEditorCanvas
+          content={'graph TD\n  A[Start] --> B[End]'}
+          theme="light"
+          onChange={onChange}
+        />
       );
 
       await waitFor(() => {
@@ -1200,7 +1229,7 @@ describe('VisualEditorCanvas - Pointer Events', () => {
       overlaySvg.getScreenCTM = () =>
         ({ inverse: () => ({ a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 }) }) as unknown as DOMMatrix;
       const hitPath = container.querySelector(
-        '[data-edge-overlay] path[stroke-width="15"]',
+        '[data-edge-overlay] path[stroke-width="15"]'
       ) as SVGPathElement;
       hitPath.isPointInStroke = () => true;
 
@@ -1210,12 +1239,20 @@ describe('VisualEditorCanvas - Pointer Events', () => {
       nodeOverlayA.getBoundingClientRect = () => rect(100, 100, 100, 50) as DOMRect;
 
       fireEvent.pointerDown(nodeOverlayA, {
-        pointerId: 7, pointerType: 'touch', button: 0, buttons: 1,
-        clientX: 150, clientY: 175,
+        pointerId: 7,
+        pointerType: 'touch',
+        button: 0,
+        buttons: 1,
+        clientX: 150,
+        clientY: 175,
       });
       fireEvent.pointerUp(nodeOverlayA, {
-        pointerId: 7, pointerType: 'touch', button: 0, buttons: 0,
-        clientX: 150, clientY: 175,
+        pointerId: 7,
+        pointerType: 'touch',
+        button: 0,
+        buttons: 0,
+        clientX: 150,
+        clientY: 175,
       });
 
       await waitFor(() => {
@@ -1223,7 +1260,8 @@ describe('VisualEditorCanvas - Pointer Events', () => {
       });
       expect(container.querySelector('.visual-node-overlay.selected')).not.toBeInTheDocument();
       expect(container.querySelector('[data-selected-edge="true"]')).toBeInTheDocument();
-      mockSvg = '<svg><g class="node" id="flowchart-A-1"><rect width="100" height="50" /></g></svg>';
+      mockSvg =
+        '<svg><g class="node" id="flowchart-A-1"><rect width="100" height="50" /></g></svg>';
     });
 
     // Real Mermaid 12 edge paths don't use the "M x y" space-separated format:
@@ -1317,7 +1355,7 @@ describe('VisualEditorCanvas - Pointer Events', () => {
   describe('Toolbar pointer capture guard', () => {
     it('does not capture pointers that start on toolbar buttons', async () => {
       const { container } = render(
-        <VisualEditorCanvas content={'graph TD\n  A[Start]'} theme="light" onChange={vi.fn()} />,
+        <VisualEditorCanvas content={'graph TD\n  A[Start]'} theme="light" onChange={vi.fn()} />
       );
       await waitFor(() => {
         expect(container.querySelector('.visual-node-overlay')).toBeInTheDocument();
@@ -1342,7 +1380,7 @@ describe('VisualEditorCanvas - Pointer Events', () => {
 
     it('zoom button still zooms after a real pointerdown+click sequence', async () => {
       const { container } = render(
-        <VisualEditorCanvas content={'graph TD\n  A[Start]'} theme="light" onChange={vi.fn()} />,
+        <VisualEditorCanvas content={'graph TD\n  A[Start]'} theme="light" onChange={vi.fn()} />
       );
       await waitFor(() => {
         expect(container.querySelector('.visual-node-overlay')).toBeInTheDocument();
@@ -1416,7 +1454,7 @@ describe('VisualEditorCanvas - Pointer Events', () => {
     afterEach(() => {
       document.body
         .querySelectorAll('[data-rf-editable-standin="true"]')
-        .forEach((el) => el.remove());
+        .forEach(el => el.remove());
     });
 
     it('Delete/Backspace with a contenteditable target focused does NOT delete the selected node', async () => {
@@ -1455,7 +1493,8 @@ describe('VisualEditorCanvas - Pointer Events', () => {
 // enumerate with the same id extraction and select exactly like a rect.
 describe('special-shape node selection parity (39-04 ICON-03)', () => {
   const mediaProps = {
-    content: 'flowchart TD\n  A[Start]\n  IMG@{ img: "data:image/png;base64,iVBORw0KGgo=" }\n  ICO_3@{ icon: "fa:user", form: "square" }',
+    content:
+      'flowchart TD\n  A[Start]\n  IMG@{ img: "data:image/png;base64,iVBORw0KGgo=" }\n  ICO_3@{ icon: "fa:user", form: "square" }',
     theme: 'light' as const,
     onChange: vi.fn(),
   };
@@ -1495,9 +1534,7 @@ describe('special-shape node selection parity (39-04 ICON-03)', () => {
     mockSvg = MEDIA_NODES_SVG;
     try {
       const onChange = vi.fn();
-      const { container } = render(
-        <VisualEditorCanvas {...mediaProps} onChange={onChange} />,
-      );
+      const { container } = render(<VisualEditorCanvas {...mediaProps} onChange={onChange} />);
 
       await waitFor(() => {
         // The img node's overlay exists (enumeration parity).
@@ -1508,7 +1545,7 @@ describe('special-shape node selection parity (39-04 ICON-03)', () => {
       // Overlays carry their node id as the title (the canvas overlay
       // contract); IMG is the image-shape group from the fixture.
       const imgOverlay = Array.from(container.querySelectorAll('.visual-node-overlay')).find(
-        el => el.getAttribute('title') === 'IMG',
+        el => el.getAttribute('title') === 'IMG'
       ) as HTMLElement | undefined;
       expect(imgOverlay).toBeDefined();
 
@@ -1537,7 +1574,8 @@ describe('special-shape node selection parity (39-04 ICON-03)', () => {
         expect(imgOverlay!.classList.contains('selected')).toBe(true);
       });
     } finally {
-      mockSvg = '<svg><g class="node" id="flowchart-A-1"><rect width="100" height="50" /></g></svg>';
+      mockSvg =
+        '<svg><g class="node" id="flowchart-A-1"><rect width="100" height="50" /></g></svg>';
     }
   });
 });
@@ -1568,36 +1606,49 @@ describe('media threading and readOnly fence (39-04 ICON-03)', () => {
   it('selecting an img node surfaces the media tabs with Image active (parsed data reaches the panel)', async () => {
     mockSvg = IMG_NODES_SVG;
     try {
-    const { container } = render(<VisualEditorCanvas {...imgProps} onChange={vi.fn()} />);
+      const { container } = render(<VisualEditorCanvas {...imgProps} onChange={vi.fn()} />);
 
-    await waitFor(() => {
-      expect(container.querySelectorAll('.visual-node-overlay').length).toBe(2);
-    });
+      await waitFor(() => {
+        expect(container.querySelectorAll('.visual-node-overlay').length).toBe(2);
+      });
 
-    const imgOverlay = Array.from(container.querySelectorAll('.visual-node-overlay')).find(
-      el => el.getAttribute('title') === 'IMG',
-    ) as HTMLElement;
-    expect(imgOverlay).toBeDefined();
+      const imgOverlay = Array.from(container.querySelectorAll('.visual-node-overlay')).find(
+        el => el.getAttribute('title') === 'IMG'
+      ) as HTMLElement;
+      expect(imgOverlay).toBeDefined();
 
-    fireEvent.pointerDown(imgOverlay, {
-      pointerId: 1, pointerType: 'mouse', button: 0, buttons: 1, clientX: 150, clientY: 125, shiftKey: false,
-    });
-    fireEvent.pointerUp(imgOverlay, {
-      pointerId: 1, pointerType: 'mouse', button: 0, buttons: 0, clientX: 150, clientY: 125, shiftKey: false,
-    });
+      fireEvent.pointerDown(imgOverlay, {
+        pointerId: 1,
+        pointerType: 'mouse',
+        button: 0,
+        buttons: 1,
+        clientX: 150,
+        clientY: 125,
+        shiftKey: false,
+      });
+      fireEvent.pointerUp(imgOverlay, {
+        pointerId: 1,
+        pointerType: 'mouse',
+        button: 0,
+        buttons: 0,
+        clientX: 150,
+        clientY: 125,
+        shiftKey: false,
+      });
 
-    // The properties panel mounts with Image unified as the active shape
-    // (the selection carries a parsed img config, no separate Content tab bar).
-    await waitFor(() => {
-      const shapeTrigger = container.querySelector('[data-shape-trigger]');
-      expect(shapeTrigger).not.toBeNull();
-      expect(shapeTrigger!.getAttribute('data-shape-kind')).toBe('img');
-    });
-    expect(container.querySelector('[data-media-tab]')).toBeNull();
-    // The icon rows do NOT render (no icon config on the img node).
-    expect(container.querySelector('[data-icon-w]')).toBeNull();
+      // The properties panel mounts with Image unified as the active shape
+      // (the selection carries a parsed img config, no separate Content tab bar).
+      await waitFor(() => {
+        const shapeTrigger = container.querySelector('[data-shape-trigger]');
+        expect(shapeTrigger).not.toBeNull();
+        expect(shapeTrigger!.getAttribute('data-shape-kind')).toBe('img');
+      });
+      expect(container.querySelector('[data-media-tab]')).toBeNull();
+      // The icon rows do NOT render (no icon config on the img node).
+      expect(container.querySelector('[data-icon-w]')).toBeNull();
     } finally {
-      mockSvg = '<svg><g class="node" id="flowchart-A-1"><rect width="100" height="50" /></g></svg>';
+      mockSvg =
+        '<svg><g class="node" id="flowchart-A-1"><rect width="100" height="50" /></g></svg>';
     }
   });
 
@@ -1609,7 +1660,7 @@ describe('media threading and readOnly fence (39-04 ICON-03)', () => {
         {...imgProps}
         content={'flowchart TD\n  A@{ img: "unterminated'}
         onChange={vi.fn()}
-      />,
+      />
     );
 
     await waitFor(() => {
@@ -1625,12 +1676,20 @@ describe('media threading and readOnly fence (39-04 ICON-03)', () => {
 // ===== 40-04 (EDGE-05, Grey Area #2): minimal subgraph hit-target band +
 // PropertiesPanel SubgraphPanel + collapsed-group selection & drop guard.
 describe('subgraph hit-target band & collapsed drop guard (40-04 EDGE-05)', () => {
-  const DEFAULT_SVG = '<svg><g class="node" id="flowchart-A-1"><rect width="100" height="50" /></g></svg>';
+  const DEFAULT_SVG =
+    '<svg><g class="node" id="flowchart-A-1"><rect width="100" height="50" /></g></svg>';
   const origGetBoundingClientRect = Element.prototype.getBoundingClientRect;
 
   function rect(x: number, y: number, w: number, h: number): DOMRect {
     return {
-      left: x, top: y, width: w, height: h, right: x + w, bottom: y + h, x, y,
+      left: x,
+      top: y,
+      width: w,
+      height: h,
+      right: x + w,
+      bottom: y + h,
+      x,
+      y,
       toJSON: () => ({ left: x, top: y, width: w, height: h, right: x + w, bottom: y + h, x, y }),
     } as DOMRect;
   }
@@ -1671,8 +1730,22 @@ describe('subgraph hit-target band & collapsed drop guard (40-04 EDGE-05)', () =
 
     const bands = extractSvgSubgraphs(container as HTMLDivElement, 2, ['sg1', 'sg2']);
     expect(bands).toHaveLength(2);
-    expect(bands[0]).toMatchObject({ id: 'sg1', x: 20, y: 20, width: 200, height: 30, isCollapsed: false });
-    expect(bands[1]).toMatchObject({ id: 'sg2', x: 245, y: 20, width: 120, height: 60, isCollapsed: true });
+    expect(bands[0]).toMatchObject({
+      id: 'sg1',
+      x: 20,
+      y: 20,
+      width: 200,
+      height: 30,
+      isCollapsed: false,
+    });
+    expect(bands[1]).toMatchObject({
+      id: 'sg2',
+      x: 245,
+      y: 20,
+      width: 120,
+      height: 60,
+      isCollapsed: true,
+    });
   });
 
   it('two-subgraph fixture: band click selects, clicking second band switches, empty canvas clears, and Collapse writes via updateSubgraphView', async () => {
@@ -1694,30 +1767,48 @@ describe('subgraph hit-target band & collapsed drop guard (40-04 EDGE-05)', () =
       '</svg>',
     ].join('');
     Element.prototype.getBoundingClientRect = vi.fn(function (this: Element) {
-      if (this.classList.contains('mermaid-container')) {return rect(0, 0, 800, 600);}
-      if (this.id === 'sg1') {return rect(20, 20, 200, 120);}
-      if (this.id === 'sg2') {return rect(260, 20, 200, 120);}
+      if (this.classList.contains('mermaid-container')) {
+        return rect(0, 0, 800, 600);
+      }
+      if (this.id === 'sg1') {
+        return rect(20, 20, 200, 120);
+      }
+      if (this.id === 'sg2') {
+        return rect(260, 20, 200, 120);
+      }
       return rect(40, 60, 80, 40);
     });
 
     const onChange = vi.fn();
     const { container } = render(
-      <VisualEditorCanvas content={TWO_SG_CODE} theme="light" onChange={onChange} />,
+      <VisualEditorCanvas content={TWO_SG_CODE} theme="light" onChange={onChange} />
     );
 
     await waitFor(() => {
       expect(container.querySelectorAll('.visual-subgraph-overlay').length).toBe(2);
     });
 
-    const band1 = container.querySelector('.visual-subgraph-overlay[data-subgraph-id="sg1"]') as HTMLElement;
-    const band2 = container.querySelector('.visual-subgraph-overlay[data-subgraph-id="sg2"]') as HTMLElement;
+    const band1 = container.querySelector(
+      '.visual-subgraph-overlay[data-subgraph-id="sg1"]'
+    ) as HTMLElement;
+    const band2 = container.querySelector(
+      '.visual-subgraph-overlay[data-subgraph-id="sg2"]'
+    ) as HTMLElement;
 
     // Click band 1 -> opens SubgraphPanel with Expand active
-    fireEvent.pointerDown(band1, { pointerId: 1, pointerType: 'mouse', button: 0, clientX: 50, clientY: 30 });
+    fireEvent.pointerDown(band1, {
+      pointerId: 1,
+      pointerType: 'mouse',
+      button: 0,
+      clientX: 50,
+      clientY: 30,
+    });
     await waitFor(() => {
       expect(container.querySelector('[data-testid="visual-subgraph-panel"]')).not.toBeNull();
       expect(container.querySelector('[data-subgraph-panel-id]')?.textContent).toBe('sg1');
-      expect(container.querySelector('[data-subgraph-view="expanded"]')?.getAttribute('aria-pressed')).toBe('true');
+      expect(
+        container.querySelector('[data-subgraph-view="expanded"]')?.getAttribute('aria-pressed')
+      ).toBe('true');
     });
 
     // Click Collapse -> emits sg1@{ view: collapsed } via updateSubgraphView
@@ -1728,14 +1819,26 @@ describe('subgraph hit-target band & collapsed drop guard (40-04 EDGE-05)', () =
     expect(updated.indexOf('sg1@{ view: collapsed }')).toBeGreaterThan(updated.indexOf('end'));
 
     // Click band 2 -> switches selection to sg2
-    fireEvent.pointerDown(band2, { pointerId: 2, pointerType: 'mouse', button: 0, clientX: 280, clientY: 30 });
+    fireEvent.pointerDown(band2, {
+      pointerId: 2,
+      pointerType: 'mouse',
+      button: 0,
+      clientX: 280,
+      clientY: 30,
+    });
     await waitFor(() => {
       expect(container.querySelector('[data-subgraph-panel-id]')?.textContent).toBe('sg2');
     });
 
     // Click empty canvas -> clears subgraph selection
     const canvasArea = container.querySelector('.preview-grid') as HTMLElement;
-    fireEvent.pointerDown(canvasArea, { pointerId: 3, pointerType: 'mouse', button: 0, clientX: 10, clientY: 10 });
+    fireEvent.pointerDown(canvasArea, {
+      pointerId: 3,
+      pointerType: 'mouse',
+      button: 0,
+      clientX: 10,
+      clientY: 10,
+    });
     await waitFor(() => {
       expect(container.querySelector('[data-testid="visual-subgraph-panel"]')).toBeNull();
     });
@@ -1749,14 +1852,17 @@ describe('subgraph hit-target band & collapsed drop guard (40-04 EDGE-05)', () =
       '  end',
       '  sg1@{ view: collapsed }',
     ].join('\n');
-    mockSvg = '<svg><g class="node default collapsed-group" id="flowchart-sg1-2"><rect width="120" height="60" /></g></svg>';
+    mockSvg =
+      '<svg><g class="node default collapsed-group" id="flowchart-sg1-2"><rect width="120" height="60" /></g></svg>';
     Element.prototype.getBoundingClientRect = vi.fn(function (this: Element) {
-      if (this.classList.contains('mermaid-container')) {return rect(0, 0, 800, 600);}
+      if (this.classList.contains('mermaid-container')) {
+        return rect(0, 0, 800, 600);
+      }
       return rect(100, 100, 120, 60);
     });
 
     const { container } = render(
-      <VisualEditorCanvas content={COLLAPSED_CODE} theme="light" onChange={vi.fn()} />,
+      <VisualEditorCanvas content={COLLAPSED_CODE} theme="light" onChange={vi.fn()} />
     );
 
     await waitFor(() => {
@@ -1764,18 +1870,32 @@ describe('subgraph hit-target band & collapsed drop guard (40-04 EDGE-05)', () =
     });
     expect(container.querySelectorAll('.visual-node-overlay')).toHaveLength(0);
 
-    const band = container.querySelector('.visual-subgraph-overlay[data-subgraph-id="sg1"]') as HTMLElement;
-    fireEvent.pointerDown(band, { pointerId: 1, pointerType: 'mouse', button: 0, clientX: 120, clientY: 120 });
+    const band = container.querySelector(
+      '.visual-subgraph-overlay[data-subgraph-id="sg1"]'
+    ) as HTMLElement;
+    fireEvent.pointerDown(band, {
+      pointerId: 1,
+      pointerType: 'mouse',
+      button: 0,
+      clientX: 120,
+      clientY: 120,
+    });
     await waitFor(() => {
       expect(container.querySelector('[data-testid="visual-subgraph-panel"]')).not.toBeNull();
-      expect(container.querySelector('[data-subgraph-view="collapsed"]')?.getAttribute('aria-pressed')).toBe('true');
+      expect(
+        container.querySelector('[data-subgraph-view="collapsed"]')?.getAttribute('aria-pressed')
+      ).toBe('true');
     });
   });
 
   it('non-flowchart diagrams render no .visual-subgraph-overlay bands', async () => {
     mockSvg = '<svg><g class="cluster" id="sg1"><rect width="100" height="50" /></g></svg>';
     const { container } = render(
-      <VisualEditorCanvas content={'sequenceDiagram\n  Alice->>Bob: Hi'} theme="light" onChange={vi.fn()} />,
+      <VisualEditorCanvas
+        content={'sequenceDiagram\n  Alice->>Bob: Hi'}
+        theme="light"
+        onChange={vi.fn()}
+      />
     );
     await waitFor(() => {
       expect(container.querySelector('svg')).not.toBeNull();
@@ -1803,16 +1923,24 @@ describe('subgraph hit-target band & collapsed drop guard (40-04 EDGE-05)', () =
       '</svg>',
     ].join('');
     Element.prototype.getBoundingClientRect = vi.fn(function (this: Element) {
-      if (this.classList.contains('mermaid-container')) {return rect(0, 0, 800, 600);}
-      if (this.id === 'flowchart-sg1-2') {return rect(200, 200, 120, 80);}
-      if (this.id === 'flowchart-A-1') {return rect(20, 20, 80, 40);}
-      if (this.getAttribute('title') === 'A') {return rect(20, 20, 80, 40);}
+      if (this.classList.contains('mermaid-container')) {
+        return rect(0, 0, 800, 600);
+      }
+      if (this.id === 'flowchart-sg1-2') {
+        return rect(200, 200, 120, 80);
+      }
+      if (this.id === 'flowchart-A-1') {
+        return rect(20, 20, 80, 40);
+      }
+      if (this.getAttribute('title') === 'A') {
+        return rect(20, 20, 80, 40);
+      }
       return rect(0, 0, 800, 600);
     });
 
     const onChange = vi.fn();
     const { container } = render(
-      <VisualEditorCanvas content={COLLAPSED_CODE} theme="light" onChange={onChange} />,
+      <VisualEditorCanvas content={COLLAPSED_CODE} theme="light" onChange={onChange} />
     );
 
     await waitFor(() => {
@@ -1826,20 +1954,44 @@ describe('subgraph hit-target band & collapsed drop guard (40-04 EDGE-05)', () =
 
     // Drop shape INSIDE .collapsed-group bounds (250, 240) -> no-op
     fireEvent.dragStart(shapeBtn);
-    fireEvent(canvasArea, new MouseEvent('drop', { bubbles: true, cancelable: true, clientX: 250, clientY: 240 }));
+    fireEvent(
+      canvasArea,
+      new MouseEvent('drop', { bubbles: true, cancelable: true, clientX: 250, clientY: 240 })
+    );
     expect(onChange).not.toHaveBeenCalled();
 
     // Drop shape OUTSIDE .collapsed-group bounds (50, 400) -> adds node
     fireEvent.dragStart(shapeBtn);
-    fireEvent(canvasArea, new MouseEvent('drop', { bubbles: true, cancelable: true, clientX: 50, clientY: 400 }));
+    fireEvent(
+      canvasArea,
+      new MouseEvent('drop', { bubbles: true, cancelable: true, clientX: 50, clientY: 400 })
+    );
     expect(onChange).toHaveBeenCalledTimes(1);
     onChange.mockClear();
 
     // Drag-to-connect ending INSIDE .collapsed-group bounds (250, 240) -> no-op
     const nodeA = container.querySelector('.visual-node-overlay[title="A"]') as HTMLElement;
-    fireEvent.pointerDown(nodeA, { pointerId: 1, pointerType: 'mouse', button: 0, clientX: 50, clientY: 40 });
-    fireEvent.pointerMove(nodeA, { pointerId: 1, pointerType: 'mouse', button: 0, clientX: 250, clientY: 240 });
-    fireEvent.pointerUp(nodeA, { pointerId: 1, pointerType: 'mouse', button: 0, clientX: 250, clientY: 240 });
+    fireEvent.pointerDown(nodeA, {
+      pointerId: 1,
+      pointerType: 'mouse',
+      button: 0,
+      clientX: 50,
+      clientY: 40,
+    });
+    fireEvent.pointerMove(nodeA, {
+      pointerId: 1,
+      pointerType: 'mouse',
+      button: 0,
+      clientX: 250,
+      clientY: 240,
+    });
+    fireEvent.pointerUp(nodeA, {
+      pointerId: 1,
+      pointerType: 'mouse',
+      button: 0,
+      clientX: 250,
+      clientY: 240,
+    });
     expect(onChange).not.toHaveBeenCalled();
   });
 
@@ -1851,34 +2003,48 @@ describe('subgraph hit-target band & collapsed drop guard (40-04 EDGE-05)', () =
       '  end',
       '  sg1@{ view: collapsed }',
     ].join('\n');
-    mockSvg = '<svg><g class="node" id="visual_1_1795-sg1"><rect class="basic label-container collapsed-group" width="80" height="68" /></g></svg>';
+    mockSvg =
+      '<svg><g class="node" id="visual_1_1795-sg1"><rect class="basic label-container collapsed-group" width="80" height="68" /></g></svg>';
     Element.prototype.getBoundingClientRect = vi.fn(function (this: Element) {
-      if (this.classList.contains('mermaid-container')) {return rect(0, 0, 800, 600);}
-      if (this.id === 'visual_1_1795-sg1' || this.classList.contains('collapsed-group')) {return rect(200, 200, 80, 68);}
+      if (this.classList.contains('mermaid-container')) {
+        return rect(0, 0, 800, 600);
+      }
+      if (this.id === 'visual_1_1795-sg1' || this.classList.contains('collapsed-group')) {
+        return rect(200, 200, 80, 68);
+      }
       return rect(0, 0, 800, 600);
     });
 
     const onChange = vi.fn();
     const { container } = render(
-      <VisualEditorCanvas content={COLLAPSED_CODE} theme="light" onChange={onChange} />,
+      <VisualEditorCanvas content={COLLAPSED_CODE} theme="light" onChange={onChange} />
     );
 
     await waitFor(() => {
       expect(container.querySelectorAll('.visual-subgraph-overlay').length).toBe(1);
     });
-    const band = container.querySelector('.visual-subgraph-overlay[data-subgraph-id="sg1"]') as HTMLElement;
+    const band = container.querySelector(
+      '.visual-subgraph-overlay[data-subgraph-id="sg1"]'
+    ) as HTMLElement;
     expect(band.style.height).toBe('68px');
 
     const canvasArea = container.querySelector('.preview-grid') as HTMLElement;
     const shapeBtn = container.querySelector('button[draggable="true"]') as HTMLElement;
     fireEvent.dragStart(shapeBtn);
-    fireEvent(canvasArea, new MouseEvent('drop', { bubbles: true, cancelable: true, clientX: 240, clientY: 230 }));
+    fireEvent(
+      canvasArea,
+      new MouseEvent('drop', { bubbles: true, cancelable: true, clientX: 240, clientY: 230 })
+    );
     expect(onChange).not.toHaveBeenCalled();
   });
 
   it('allows unlimited single-pointer drag panning in all directions (up, left, down, right) and resets on Reset zoom', async () => {
     const { container } = render(
-      <VisualEditorCanvas content={'flowchart TD\n  A[Start] --> B[End]'} theme="light" onChange={vi.fn()} />,
+      <VisualEditorCanvas
+        content={'flowchart TD\n  A[Start] --> B[End]'}
+        theme="light"
+        onChange={vi.fn()}
+      />
     );
     await waitFor(() => {
       expect(container.querySelector('[data-pan-layer]')).not.toBeNull();
@@ -1890,15 +2056,51 @@ describe('subgraph hit-target band & collapsed drop guard (40-04 EDGE-05)', () =
     // Drag UP and LEFT (negative X, negative Y)
     // jsdom 31 serializes translate3d's z component as 0px (browser CSSOM
     // behavior); the app still emits `0`, both are the same declaration.
-    fireEvent.pointerDown(canvasArea, { pointerId: 1, pointerType: 'mouse', button: 0, clientX: 300, clientY: 300 });
-    fireEvent.pointerMove(canvasArea, { pointerId: 1, pointerType: 'mouse', button: 0, clientX: 100, clientY: 50 });
-    fireEvent.pointerUp(canvasArea, { pointerId: 1, pointerType: 'mouse', button: 0, clientX: 100, clientY: 50 });
+    fireEvent.pointerDown(canvasArea, {
+      pointerId: 1,
+      pointerType: 'mouse',
+      button: 0,
+      clientX: 300,
+      clientY: 300,
+    });
+    fireEvent.pointerMove(canvasArea, {
+      pointerId: 1,
+      pointerType: 'mouse',
+      button: 0,
+      clientX: 100,
+      clientY: 50,
+    });
+    fireEvent.pointerUp(canvasArea, {
+      pointerId: 1,
+      pointerType: 'mouse',
+      button: 0,
+      clientX: 100,
+      clientY: 50,
+    });
     expect(panLayer.style.transform).toBe('translate3d(-200px, -250px, 0px) scale(1)');
 
     // Drag DOWN and RIGHT past origin (positive X, positive Y)
-    fireEvent.pointerDown(canvasArea, { pointerId: 2, pointerType: 'mouse', button: 0, clientX: 0, clientY: 0 });
-    fireEvent.pointerMove(canvasArea, { pointerId: 2, pointerType: 'mouse', button: 0, clientX: 350, clientY: 400 });
-    fireEvent.pointerUp(canvasArea, { pointerId: 2, pointerType: 'mouse', button: 0, clientX: 350, clientY: 400 });
+    fireEvent.pointerDown(canvasArea, {
+      pointerId: 2,
+      pointerType: 'mouse',
+      button: 0,
+      clientX: 0,
+      clientY: 0,
+    });
+    fireEvent.pointerMove(canvasArea, {
+      pointerId: 2,
+      pointerType: 'mouse',
+      button: 0,
+      clientX: 350,
+      clientY: 400,
+    });
+    fireEvent.pointerUp(canvasArea, {
+      pointerId: 2,
+      pointerType: 'mouse',
+      button: 0,
+      clientX: 350,
+      clientY: 400,
+    });
     expect(panLayer.style.transform).toBe('translate3d(150px, 150px, 0px) scale(1)');
 
     // Reset zoom resets pan back to origin
@@ -1907,4 +2109,3 @@ describe('subgraph hit-target band & collapsed drop guard (40-04 EDGE-05)', () =
     expect(panLayer.style.transform).toBe('translate3d(0px, 0px, 0px) scale(1)');
   });
 });
-

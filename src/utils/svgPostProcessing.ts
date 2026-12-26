@@ -594,14 +594,12 @@ function runPostProcessingPipeline(
 
   const ctx = createPostProcessContext(parsedSvg.svg, parsedSvg.parsedViaXmlFallback);
   fixDiagramLabelsInSvg(ctx, svg);
-  if (
-    !(
-      ctx.isSankey &&
-      parsed.linkStyles.size === 0 &&
-      !svg.includes('edgePaths') &&
-      !svg.includes('messageLine')
-    )
-  ) {
+  if (!(
+    ctx.isSankey &&
+    parsed.linkStyles.size === 0 &&
+    !svg.includes('edgePaths') &&
+    !svg.includes('messageLine')
+  )) {
     applyEdgeFontStylesInSvg(ctx, parsed.linkStyles, parsed.edges);
   }
   if (nodeFontStyles.size > 0) {
@@ -1161,7 +1159,11 @@ function fixDiagramLabelsInSvg(ctx: PostProcessSvgContext, source: string): bool
   }
 
   const totalLayerGroups =
-    clusters.length + nodes.length + edgePathGroups.length + edgeLabels.length + edgeStepBadges.length;
+    clusters.length +
+    nodes.length +
+    edgePathGroups.length +
+    edgeLabels.length +
+    edgeStepBadges.length;
   if (totalLayerGroups > 0) {
     let alreadyOrdered = totalLayerGroups <= rootChildren.length;
     if (alreadyOrdered) {
@@ -1325,12 +1327,10 @@ function applyEdgeFontStylesInSvg(
   const { svg } = ctx;
 
   // Include sequence diagram message lines (line elements) in addition to flowchart paths
-  const edgePaths =
-    ctx.edgePaths ??
-    [
-      ...collectFlowchartEdgePaths(svg),
-      ...Array.from(svg.querySelectorAll('line.messageLine0, line.messageLine1, line.messageLine')),
-    ];
+  const edgePaths = ctx.edgePaths ?? [
+    ...collectFlowchartEdgePaths(svg),
+    ...Array.from(svg.querySelectorAll('line.messageLine0, line.messageLine1, line.messageLine')),
+  ];
 
   if (linkStyles.size > 0) {
     const edgeLabelsContainer = ctx.edgeLabelsContainer ?? findEdgeLabelsContainer(svg);
@@ -1460,22 +1460,26 @@ function applyEdgeFontStylesInSvg(
             svgText.setAttribute('fill', style.color);
             (svgText as SVGTextElement).style.fill = style.color;
           }
-          label.querySelectorAll('foreignObject div, foreignObject span, foreignObject p').forEach(el => {
-            (el as HTMLElement).style.setProperty('color', style.color!, 'important');
-          });
+          label
+            .querySelectorAll('foreignObject div, foreignObject span, foreignObject p')
+            .forEach(el => {
+              (el as HTMLElement).style.setProperty('color', style.color!, 'important');
+            });
         }
 
         // Font styles (supports both legacy SVG <text> and Mermaid 11/12 foreignObject HTML labels)
         if (style.fontSize || style.fontWeight) {
-          label.querySelectorAll('foreignObject div, foreignObject span, foreignObject p').forEach(el => {
-            const htmlEl = el as HTMLElement;
-            if (style.fontSize) {
-              htmlEl.style.setProperty('font-size', style.fontSize, 'important');
-            }
-            if (style.fontWeight) {
-              htmlEl.style.setProperty('font-weight', style.fontWeight, 'important');
-            }
-          });
+          label
+            .querySelectorAll('foreignObject div, foreignObject span, foreignObject p')
+            .forEach(el => {
+              const htmlEl = el as HTMLElement;
+              if (style.fontSize) {
+                htmlEl.style.setProperty('font-size', style.fontSize, 'important');
+              }
+              if (style.fontWeight) {
+                htmlEl.style.setProperty('font-weight', style.fontWeight, 'important');
+              }
+            });
           const textEl = label.getElementsByTagName('text')[0];
           if (textEl) {
             const fontSize = style.fontSize ? parseInt(style.fontSize) : 14;

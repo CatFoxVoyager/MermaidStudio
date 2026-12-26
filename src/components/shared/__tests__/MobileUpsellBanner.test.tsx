@@ -25,11 +25,7 @@ vi.mock('react-i18next', () => {
   ): string => {
     let current: unknown = catalog;
     for (const part of key.split('.')) {
-      if (
-        current &&
-        typeof current === 'object' &&
-        part in (current as Record<string, unknown>)
-      ) {
+      if (current && typeof current === 'object' && part in (current as Record<string, unknown>)) {
         current = (current as Record<string, unknown>)[part];
       } else {
         return defaultValue ?? key; // i18next-style missing-key fallback
@@ -40,11 +36,7 @@ vi.mock('react-i18next', () => {
   return {
     useTranslation: () => ({
       t: (key: string, defaultValue?: string) =>
-        resolve(
-          i18nMock.language.startsWith('fr') ? fr : en,
-          key,
-          defaultValue
-        ),
+        resolve(i18nMock.language.startsWith('fr') ? fr : en, key, defaultValue),
       i18n: {
         language: i18nMock.language,
         changeLanguage: vi.fn(() => Promise.resolve()),
@@ -65,9 +57,7 @@ describe('MobileUpsellBanner', () => {
   });
 
   it('renders the truthful EN note from the real en.json catalog', () => {
-    const { container } = render(
-      <MobileUpsellBanner featureName="High-resolution export" />,
-    );
+    const { container } = render(<MobileUpsellBanner featureName="High-resolution export" />);
     // Catalog-sourced expectation (never hand-typed): this doubles as proof
     // common.mobileAppNote still exists in en.json with the honest
     // "Available in the mobile app on Google Play." value (PROM-03). The
@@ -75,9 +65,7 @@ describe('MobileUpsellBanner', () => {
     // so no single element carries it alone — assert on the paragraph's
     // textContent instead of getByText.
     expect(screen.getByText('High-resolution export')).toBeInTheDocument();
-    expect(container.querySelector('p')?.textContent).toContain(
-      en.common.mobileAppNote,
-    );
+    expect(container.querySelector('p')?.textContent).toContain(en.common.mobileAppNote);
   });
 
   it('renders the truthful FR note from the real fr.json catalog', () => {
@@ -85,33 +73,22 @@ describe('MobileUpsellBanner', () => {
     // side). jsdom cannot measure layout, so the class pin below is the
     // wiring-level backstop — no truncation mechanism exists to clip it.
     i18nMock.language = 'fr';
-    const { container } = render(
-      <MobileUpsellBanner featureName="Export haute résolution" />,
-    );
-    expect(container.querySelector('p')?.textContent).toContain(
-      fr.common.mobileAppNote,
-    );
+    const { container } = render(<MobileUpsellBanner featureName="Export haute résolution" />);
+    expect(container.querySelector('p')?.textContent).toContain(fr.common.mobileAppNote);
   });
 
   it('keeps the exact banner class string (icon + 12px text craft)', () => {
     // Visual-identity pin (UI-SPEC E3 populated): no border, no fill, no
     // truncation classes — the p element's class list is unchanged.
-    const { container } = render(
-      <MobileUpsellBanner featureName="High-resolution export" />,
-    );
+    const { container } = render(<MobileUpsellBanner featureName="High-resolution export" />);
     const note = container.querySelector('p');
     expect(note).not.toBeNull();
-    expect(note).toHaveAttribute(
-      'class',
-      'flex items-start gap-2 py-1 text-xs leading-relaxed',
-    );
+    expect(note).toHaveAttribute('class', 'flex items-start gap-2 py-1 text-xs leading-relaxed');
   });
 
   it('renders nothing inside a native shell (no placeholder, no reserved space)', () => {
     vi.stubGlobal('Capacitor', { isNativePlatform: () => true });
-    const { container } = render(
-      <MobileUpsellBanner featureName="High-resolution export" />,
-    );
+    const { container } = render(<MobileUpsellBanner featureName="High-resolution export" />);
     expect(container.innerHTML).toBe('');
   });
 
@@ -121,11 +98,7 @@ describe('MobileUpsellBanner', () => {
     // native shape suppresses it. Together with the native-stub case above
     // this covers the banner side of the D3 wiring.
     vi.stubGlobal('Capacitor', { isNativePlatform: () => false });
-    const { container } = render(
-      <MobileUpsellBanner featureName="High-resolution export" />,
-    );
-    expect(container.querySelector('p')?.textContent).toContain(
-      en.common.mobileAppNote,
-    );
+    const { container } = render(<MobileUpsellBanner featureName="High-resolution export" />);
+    expect(container.querySelector('p')?.textContent).toContain(en.common.mobileAppNote);
   });
 });

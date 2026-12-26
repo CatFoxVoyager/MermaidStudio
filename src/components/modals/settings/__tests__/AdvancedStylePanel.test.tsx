@@ -43,11 +43,13 @@ vi.mock('react-i18next', () => ({
         'advancedStyle.lookHandDrawn': 'Hand-Drawn',
         'advancedStyle.handDrawnSeed': 'Hand-Drawn Seed',
         'advancedStyle.useRecursiveFont': 'Use Recursive font',
-        'advancedStyle.wardleyHandDrawnUnsupported': 'Mermaid Wardley maps do not support the Hand-Drawn look.',
+        'advancedStyle.wardleyHandDrawnUnsupported':
+          'Mermaid Wardley maps do not support the Hand-Drawn look.',
         'advancedStyle.useGradient': 'Gradients',
         'advancedStyle.stepNumbers': 'Show step numbers',
         'advancedStyle.themeCSS': 'Custom CSS',
-        'advancedStyle.themeCSSPlaceholder': ':root { --mermaid-primaryColor: #2563eb; }\n.node rect { rx: 8px; }',
+        'advancedStyle.themeCSSPlaceholder':
+          ':root { --mermaid-primaryColor: #2563eb; }\n.node rect { rx: 8px; }',
         // Phase 53 53-06 grid options block.
         'advancedStyle.gridOptions': 'Grid options',
         'advancedStyle.gridColumns': 'Columns',
@@ -77,7 +79,11 @@ vi.mock('@/components/visual/ColorPicker', () => ({
   ColorPicker: ({ label, value, onChange }: any) => (
     <div>
       <span>{label}</span>
-      <input value={value} onChange={(e) => onChange(e.target.value)} data-testid={`color-picker-${label}`} />
+      <input
+        value={value}
+        onChange={e => onChange(e.target.value)}
+        data-testid={`color-picker-${label}`}
+      />
     </div>
   ),
 }));
@@ -154,7 +160,9 @@ describe('AdvancedStylePanel (40-03 EDGE-04)', () => {
     const applied = lastAppliedContent(onContentChange);
     expect(applied).toMatch(/curve: 'rounded'/);
     expect(screen.getByRole('button', { name: 'Rounded' }).style.borderColor).toBe('var(--accent)');
-    expect(screen.getByRole('button', { name: 'Smooth' }).style.borderColor).toBe('var(--border-subtle)');
+    expect(screen.getByRole('button', { name: 'Smooth' }).style.borderColor).toBe(
+      'var(--border-subtle)'
+    );
   });
 
   it('stepDuration accepts positive decimals, writes to frontmatter, clears, and ignores <= 0', () => {
@@ -190,10 +198,14 @@ describe('AdvancedStylePanel (40-03 EDGE-04)', () => {
     expect(toggle.checked).toBe(true);
 
     fireEvent.click(toggle);
-    expect(lastAppliedContent(onContentChange)).toMatch(/config:\n(?:[^\n]*\n)*?\s{2}markdownAutoWrap: false/);
+    expect(lastAppliedContent(onContentChange)).toMatch(
+      /config:\n(?:[^\n]*\n)*?\s{2}markdownAutoWrap: false/
+    );
 
     fireEvent.click(toggle);
-    expect(lastAppliedContent(onContentChange)).toMatch(/config:\n(?:[^\n]*\n)*?\s{2}markdownAutoWrap: true/);
+    expect(lastAppliedContent(onContentChange)).toMatch(
+      /config:\n(?:[^\n]*\n)*?\s{2}markdownAutoWrap: true/
+    );
   });
 
   it('a non-flowchart (sequence) source renders Sequence controls and writes config.sequence', () => {
@@ -226,7 +238,9 @@ describe('AdvancedStylePanel (40-03 EDGE-04)', () => {
     fireEvent.change(axisSelect, { target: { value: '%H:%M' } });
     expect(lastAppliedContent(onContentChange)).toContain("axisFormat: '%H:%M'");
 
-    const compactToggle = screen.getByLabelText('advancedStyle.compactDisplayMode') as HTMLInputElement;
+    const compactToggle = screen.getByLabelText(
+      'advancedStyle.compactDisplayMode'
+    ) as HTMLInputElement;
     expect(compactToggle.checked).toBe(false);
     fireEvent.click(compactToggle);
     expect(lastAppliedContent(onContentChange)).toContain("displayMode: 'compact'");
@@ -370,11 +384,15 @@ flowchart TD
     const applied = lastAppliedContent(onContentChange);
     expect(applied).toContain('handDrawn: true');
     expect(applied).not.toMatch(/\blook\s*:/);
-    expect(screen.getByRole('button', { name: 'Hand-Drawn' }).getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByRole('button', { name: 'Hand-Drawn' }).getAttribute('aria-pressed')).toBe(
+      'true'
+    );
 
     fireEvent.click(screen.getByRole('button', { name: 'Hand-Drawn' }));
     expect(lastAppliedContent(onContentChange)).not.toMatch(/\bhandDrawn\s*:/);
-    expect(screen.getByRole('button', { name: 'Hand-Drawn' }).getAttribute('aria-pressed')).toBe('false');
+    expect(screen.getByRole('button', { name: 'Hand-Drawn' }).getAttribute('aria-pressed')).toBe(
+      'false'
+    );
   });
 
   it('reveals the seed and Recursive shortcut only while hand-drawn is active', () => {
@@ -422,7 +440,9 @@ flowchart TD
     const handDrawnBtn = screen.getByRole('button', { name: 'Hand-Drawn' }) as HTMLButtonElement;
     expect(handDrawnBtn.disabled).toBe(true);
     expect(handDrawnBtn.getAttribute('aria-pressed')).toBe('false');
-    expect(screen.getByText('Mermaid Wardley maps do not support the Hand-Drawn look.')).toBeTruthy();
+    expect(
+      screen.getByText('Mermaid Wardley maps do not support the Hand-Drawn look.')
+    ).toBeTruthy();
     expect(screen.queryByLabelText('Hand-Drawn Seed')).toBeNull();
   });
 
@@ -472,13 +492,17 @@ describe('AdvancedStylePanel Phase 45 LAY-01/02/03 layout controls', () => {
     fireEvent.click(screen.getByLabelText('advancedStyle.elkMergeEdges'));
     expect(lastAppliedContent(onContentChange)).toContain('mergeEdges: true');
 
-    fireEvent.change(screen.getByLabelText('advancedStyle.elkPreset'), { target: { value: 'modelOrder' } });
+    fireEvent.change(screen.getByLabelText('advancedStyle.elkPreset'), {
+      target: { value: 'modelOrder' },
+    });
     expect(lastAppliedContent(onContentChange)).toContain("preset: 'modelOrder'");
 
     fireEvent.change(screen.getByLabelText('advancedStyle.elkNodePlacementStrategy'), {
       target: { value: 'NETWORK_SIMPLEX' },
     });
-    expect(lastAppliedContent(onContentChange)).toContain("nodePlacementStrategy: 'NETWORK_SIMPLEX'");
+    expect(lastAppliedContent(onContentChange)).toContain(
+      "nodePlacementStrategy: 'NETWORK_SIMPLEX'"
+    );
 
     fireEvent.change(screen.getByLabelText('advancedStyle.elkNodePlacementAlignment'), {
       target: { value: 'LEFTUP' },
@@ -511,7 +535,9 @@ describe('AdvancedStylePanel Phase 45 LAY-01/02/03 layout controls', () => {
       expect(screen.getByRole('button', { name: 'advancedStyle.' + key })).toBeTruthy();
     }
     expect(
-      screen.getByRole('button', { name: 'advancedStyle.layoutMindmapDefault' }).getAttribute('aria-pressed')
+      screen
+        .getByRole('button', { name: 'advancedStyle.layoutMindmapDefault' })
+        .getAttribute('aria-pressed')
     ).toBe('true');
   });
 
@@ -614,7 +640,9 @@ describe('AdvancedStylePanel Phase 53 53-06 grid layout sub-options (FEAT-05)', 
 
     fireEvent.click(screen.getByRole('button', { name: 'Bottom' }));
     expect(lastAppliedContent(onContentChange)).toContain("verticalAlign: 'bottom'");
-    expect(screen.getByRole('button', { name: 'Bottom' }).getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByRole('button', { name: 'Bottom' }).getAttribute('aria-pressed')).toBe(
+      'true'
+    );
   });
 });
 
@@ -643,16 +671,15 @@ describe('AdvancedStylePanel Phase 53 53-06 JSON/YAML layout selector (FEAT-03/0
   });
 
   it('starting from layout grid, selecting Dagre removes config.layout and falls back to Dagre', () => {
-    const source =
-      '---\nconfig:\n  layout: \'grid\'\n---\njson\n{\n  "name": "MermaidStudio"\n}';
+    const source = '---\nconfig:\n  layout: \'grid\'\n---\njson\n{\n  "name": "MermaidStudio"\n}';
     const { onContentChange } = renderPanel(source);
     const layoutSelect = screen.getByLabelText('advancedStyle.layoutEngine') as HTMLSelectElement;
     expect(layoutSelect.value).toBe('grid');
     fireEvent.change(layoutSelect, { target: { value: 'dagre' } });
     expect(lastAppliedContent(onContentChange)).not.toContain('layout:');
-    expect(
-      (screen.getByLabelText('advancedStyle.layoutEngine') as HTMLSelectElement).value
-    ).toBe('dagre');
+    expect((screen.getByLabelText('advancedStyle.layoutEngine') as HTMLSelectElement).value).toBe(
+      'dagre'
+    );
   });
 
   it('JSON content renders neither the theme-only card nor the style-keyword hint card', () => {
@@ -725,5 +752,3 @@ describe('AdvancedStylePanel Phase 53 53-06 JSON/YAML options block (FEAT-03)', 
     expect(onContentChange).not.toHaveBeenCalled();
   });
 });
-
-

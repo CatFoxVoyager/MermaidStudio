@@ -55,7 +55,8 @@ vi.mock('react-i18next', () => ({
         'edgeStyle.curve': 'Curve',
         'edgeStyle.curveDefault': 'Default',
         'edgeStyle.animatePreset': 'Animate (preset)',
-        'edgeStyle.animatePresetHint': "Turns on Mermaid's native dash animation for this edge (animate: true)",
+        'edgeStyle.animatePresetHint':
+          "Turns on Mermaid's native dash animation for this edge (animate: true)",
         // the curve labels ride the advancedStyle.* keys
         'advancedStyle.curveSmooth': 'Smooth',
         'advancedStyle.curveStraight': 'Straight',
@@ -235,11 +236,7 @@ describe('EdgeStylePanel', () => {
 
     it('derives the on-state from edgeMeta.animate', () => {
       render(
-        <EdgeStylePanel
-          {...defaultProps}
-          edgeMeta={{ animate: true }}
-          onAnimateChange={vi.fn()}
-        />,
+        <EdgeStylePanel {...defaultProps} edgeMeta={{ animate: true }} onAnimateChange={vi.fn()} />
       );
       expect(screen.getByRole('checkbox')).toBeChecked();
     });
@@ -256,7 +253,7 @@ describe('EdgeStylePanel', () => {
           {...defaultProps}
           edgeMeta={{ animate: true }}
           onAnimateChange={onAnimateChange}
-        />,
+        />
       );
       fireEvent.click(screen.getByRole('checkbox'));
       expect(onAnimateChange).toHaveBeenCalledWith(false);
@@ -293,7 +290,7 @@ describe('EdgeStylePanel', () => {
       const edge = { ...mockEdge, edgeId: 'e1' };
       const onEdgeIdChange = vi.fn();
       const { container } = render(
-        <EdgeStylePanel {...defaultProps} edge={edge} onEdgeIdChange={onEdgeIdChange} />,
+        <EdgeStylePanel {...defaultProps} edge={edge} onEdgeIdChange={onEdgeIdChange} />
       );
       const input = container.querySelector('[data-edge-id-input]') as HTMLInputElement;
       expect(input.value).toBe('e1');
@@ -315,7 +312,7 @@ describe('EdgeStylePanel', () => {
       const edge = { ...mockEdge, arrowType: '-->', length: 6 };
       const onEdgeLengthChange = vi.fn();
       const { container } = render(
-        <EdgeStylePanel {...defaultProps} edge={edge} onEdgeLengthChange={onEdgeLengthChange} />,
+        <EdgeStylePanel {...defaultProps} edge={edge} onEdgeLengthChange={onEdgeLengthChange} />
       );
       const input = container.querySelector('[data-edge-length-input]') as HTMLInputElement;
       // authored 6 displays 6 (Grey Area 4 — never rewritten by selection)
@@ -332,7 +329,7 @@ describe('EdgeStylePanel', () => {
     it('a circle-start token sets the length input min to 2 (probe-invalid below it)', () => {
       const edge = { ...mockEdge, arrowType: 'o--', length: 1 };
       const { container } = render(
-        <EdgeStylePanel {...defaultProps} edge={edge} onEdgeLengthChange={vi.fn()} />,
+        <EdgeStylePanel {...defaultProps} edge={edge} onEdgeLengthChange={vi.fn()} />
       );
       const input = container.querySelector('[data-edge-length-input]') as HTMLInputElement;
       expect(input.min).toBe('2');
@@ -341,7 +338,7 @@ describe('EdgeStylePanel', () => {
     it('speed segments render fast/slow, active derives from metadata, clicks commit through metadata', () => {
       const onEdgeMetaChange = vi.fn();
       const { container } = render(
-        <EdgeStylePanel {...defaultProps} {...rowProps} onEdgeMetaChange={onEdgeMetaChange} />,
+        <EdgeStylePanel {...defaultProps} {...rowProps} onEdgeMetaChange={onEdgeMetaChange} />
       );
       const fast = container.querySelector('[data-edge-speed="fast"]') as HTMLElement;
       const slow = container.querySelector('[data-edge-speed="slow"]') as HTMLElement;
@@ -350,15 +347,13 @@ describe('EdgeStylePanel', () => {
       expect(fast.style.color).toBe('var(--accent)');
       expect(slow.style.color).toBe('var(--text-secondary)');
       fireEvent.click(slow);
-      expect(onEdgeMetaChange).toHaveBeenCalledWith(
-        expect.objectContaining({ animation: 'slow' }),
-      );
+      expect(onEdgeMetaChange).toHaveBeenCalledWith(expect.objectContaining({ animation: 'slow' }));
     });
 
     it('step input renders the parsed integer, ignores non-integer input, commits empty = omitted', () => {
       const onEdgeMetaChange = vi.fn();
       const { container } = render(
-        <EdgeStylePanel {...defaultProps} {...rowProps} onEdgeMetaChange={onEdgeMetaChange} />,
+        <EdgeStylePanel {...defaultProps} {...rowProps} onEdgeMetaChange={onEdgeMetaChange} />
       );
       const input = container.querySelector('[data-edge-step-input]') as HTMLInputElement;
       expect(input.value).toBe('3');
@@ -368,18 +363,20 @@ describe('EdgeStylePanel', () => {
       fireEvent.change(input, { target: { value: '2.5' } });
       expect(onEdgeMetaChange).not.toHaveBeenCalled();
       fireEvent.change(input, { target: { value: '' } });
-      expect(onEdgeMetaChange).toHaveBeenCalledWith({ animate: false, animation: 'fast', curve: 'linear' });
+      expect(onEdgeMetaChange).toHaveBeenCalledWith({
+        animate: false,
+        animation: 'fast',
+        curve: 'linear',
+      });
       onEdgeMetaChange.mockClear();
       fireEvent.change(input, { target: { value: '5' } });
-      expect(onEdgeMetaChange).toHaveBeenCalledWith(
-        expect.objectContaining({ step: 5 }),
-      );
+      expect(onEdgeMetaChange).toHaveBeenCalledWith(expect.objectContaining({ step: 5 }));
     });
 
     it('curve select renders Default first + the 6 Mermaid 13 curves; a pick writes metadata.curve', () => {
       const onEdgeMetaChange = vi.fn();
       const { container } = render(
-        <EdgeStylePanel {...defaultProps} {...rowProps} onEdgeMetaChange={onEdgeMetaChange} />,
+        <EdgeStylePanel {...defaultProps} {...rowProps} onEdgeMetaChange={onEdgeMetaChange} />
       );
       const select = container.querySelector('[data-edge-curve-select]') as HTMLSelectElement;
       const values = Array.from(select.querySelectorAll('option')).map(o => o.value);
@@ -387,17 +384,19 @@ describe('EdgeStylePanel', () => {
       expect(select.value).toBe('linear');
       fireEvent.change(select, { target: { value: '' } });
       expect(onEdgeMetaChange).toHaveBeenCalledWith(
-        expect.not.objectContaining({ curve: expect.anything() }),
+        expect.not.objectContaining({ curve: expect.anything() })
       );
     });
 
     it('the preset button renders full-width with the hint and fires onAnimatePreset', () => {
       const onAnimatePreset = vi.fn();
       const { container } = render(
-        <EdgeStylePanel {...defaultProps} onAnimatePreset={onAnimatePreset} />,
+        <EdgeStylePanel {...defaultProps} onAnimatePreset={onAnimatePreset} />
       );
       const btn = container.querySelector('[data-edge-animate-preset]') as HTMLElement;
-      expect(btn.getAttribute('aria-label')).toBe("Turns on Mermaid's native dash animation for this edge (animate: true)");
+      expect(btn.getAttribute('aria-label')).toBe(
+        "Turns on Mermaid's native dash animation for this edge (animate: true)"
+      );
       expect(btn.style.background).toBe('var(--accent-dim)');
       fireEvent.click(btn);
       expect(onAnimatePreset).toHaveBeenCalled();
@@ -407,11 +406,27 @@ describe('EdgeStylePanel', () => {
   describe('shared 16-token arrow list (40-02 EDGE-01 Surface 1)', () => {
     it('renders exactly the shared 16 options mapped through t(labelKey)', () => {
       const { container } = render(<EdgeStylePanel {...defaultProps} />);
-      const options = Array.from(container.querySelectorAll('select option')) as HTMLOptionElement[];
+      const options = Array.from(
+        container.querySelectorAll('select option')
+      ) as HTMLOptionElement[];
       expect(options).toHaveLength(16);
       expect(options.map(o => o.value)).toEqual([
-        '-->', '---', '-.->', '==>', 'o--o', 'x--x', '<-->',
-        '-.-', '===', '~~~', '<-.->', '<==>', '--o', 'o--', '--x', 'x--',
+        '-->',
+        '---',
+        '-.->',
+        '==>',
+        'o--o',
+        'x--x',
+        '<-->',
+        '-.-',
+        '===',
+        '~~~',
+        '<-.->',
+        '<==>',
+        '--o',
+        'o--',
+        '--x',
+        'x--',
       ]);
       expect(options[0].textContent).toBe('Arrow (-->)');
       expect(options[13].textContent).toBe('Circle start (o--)');

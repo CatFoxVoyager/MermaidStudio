@@ -27,7 +27,7 @@ export function ServiceWorkerUpdateToast() {
 
     navigator.serviceWorker
       .register('/sw.js')
-      .then((reg) => {
+      .then(reg => {
         registrationRef.current = reg;
 
         // An update may already be waiting when the page loads
@@ -81,9 +81,7 @@ export function ServiceWorkerUpdateToast() {
         color: 'var(--text-primary)',
       }}
     >
-      <span className="text-sm">
-        {t('update.available', 'A new version is available.')}
-      </span>
+      <span className="text-sm">{t('update.available', 'A new version is available.')}</span>
       <button
         type="button"
         onClick={handleReload}

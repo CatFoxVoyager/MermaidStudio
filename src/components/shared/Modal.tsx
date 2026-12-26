@@ -45,7 +45,9 @@ export function Modal({
   const triggerRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
-    if (!isOpen) {return;}
+    if (!isOpen) {
+      return;
+    }
     // Pull focus into the dialog on open: without it, Escape and Tab stay
     // attached to the page behind the modal (critique iter-4 P1).
     triggerRef.current = document.activeElement as HTMLElement | null;
@@ -55,7 +57,9 @@ export function Modal({
     };
   }, [isOpen]);
 
-  if (!isOpen) {return null;}
+  if (!isOpen) {
+    return null;
+  }
 
   const sizeClass = sizeClasses[size];
   const positionClass = positionClasses[position];
@@ -80,7 +84,9 @@ export function Modal({
           'a[href], button:not([disabled]), textarea, input, select, [tabindex]:not([tabindex="-1"])'
         )
       ).filter(el => window.getComputedStyle(el).display !== 'none');
-      if (focusables.length === 0) {return;}
+      if (focusables.length === 0) {
+        return;
+      }
       const first = focusables[0];
       const last = focusables[focusables.length - 1];
       const active = document.activeElement;
@@ -104,9 +110,11 @@ export function Modal({
   return (
     <div
       className={`fixed inset-0 z-50 flex ${positionClass}`}
-      onClick={(e) => {
+      onClick={e => {
         // Close if clicking on the wrapper (overlay area)
-        if (e.target === e.currentTarget) {onClose();}
+        if (e.target === e.currentTarget) {
+          onClose();
+        }
       }}
       onKeyDown={handleKeyDown}
       role="dialog"
@@ -137,30 +145,44 @@ export function Modal({
         <div
           className={`flex items-center justify-between px-5 py-4 border-b shrink-0 ${isBottomPanel ? 'relative' : ''}`}
           style={{ borderColor: 'var(--border-subtle)' }}
-          onPointerDown={isBottomPanel ? (e) => {
-            // Swipe-down dismissal for bottom sheets (iter-11 P2: X/scrim
-            // only — Escape is meaningless on touch and bottom-sheet
-            // convention expects a downward drag). Track only while the
-            // gesture starts on the sheet header; threshold 110px.
-            if (e.pointerType === 'mouse' && e.button !== 0) {return;}
-            const startY = e.clientY;
-            const panel = panelRef.current;
-            let dismissed = false;
-            const move = (ev: PointerEvent) => {
-              const dy = ev.clientY - startY;
-              if (dy > 0 && panel) {panel.style.transform = `translateY(${dy}px)`;}
-              if (dy > 110) {dismissed = true;}
-            };
-            const up = (ev: PointerEvent) => {
-              window.removeEventListener('pointermove', move);
-              window.removeEventListener('pointerup', up);
-              const dy = ev.clientY - startY;
-              if (panel) {panel.style.transform = '';}
-              if (dismissed || dy > 110) {onClose();}
-            };
-            window.addEventListener('pointermove', move);
-            window.addEventListener('pointerup', up);
-          } : undefined}
+          onPointerDown={
+            isBottomPanel
+              ? e => {
+                  // Swipe-down dismissal for bottom sheets (iter-11 P2: X/scrim
+                  // only — Escape is meaningless on touch and bottom-sheet
+                  // convention expects a downward drag). Track only while the
+                  // gesture starts on the sheet header; threshold 110px.
+                  if (e.pointerType === 'mouse' && e.button !== 0) {
+                    return;
+                  }
+                  const startY = e.clientY;
+                  const panel = panelRef.current;
+                  let dismissed = false;
+                  const move = (ev: PointerEvent) => {
+                    const dy = ev.clientY - startY;
+                    if (dy > 0 && panel) {
+                      panel.style.transform = `translateY(${dy}px)`;
+                    }
+                    if (dy > 110) {
+                      dismissed = true;
+                    }
+                  };
+                  const up = (ev: PointerEvent) => {
+                    window.removeEventListener('pointermove', move);
+                    window.removeEventListener('pointerup', up);
+                    const dy = ev.clientY - startY;
+                    if (panel) {
+                      panel.style.transform = '';
+                    }
+                    if (dismissed || dy > 110) {
+                      onClose();
+                    }
+                  };
+                  window.addEventListener('pointermove', move);
+                  window.addEventListener('pointerup', up);
+                }
+              : undefined
+          }
         >
           {isBottomPanel && (
             <span

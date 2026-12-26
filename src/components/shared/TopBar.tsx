@@ -1,4 +1,17 @@
-import { Sun, Moon, Command, LayoutGrid as Layout, PanelLeft, GitBranch, HardDrive, Focus, Globe, FilePlus, Info, ScrollText } from 'lucide-react';
+import {
+  Sun,
+  Moon,
+  Command,
+  LayoutGrid as Layout,
+  PanelLeft,
+  GitBranch,
+  HardDrive,
+  Focus,
+  Globe,
+  FilePlus,
+  Info,
+  ScrollText,
+} from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { APP_VERSION } from '@/constants/app';
@@ -24,9 +37,20 @@ interface Props {
 }
 
 export function TopBar({
-  theme, onToggleTheme, onOpenCommandPalette, onOpenTemplates, onNewDiagram,
-  sidebarOpen, onToggleSidebar, onOpenBackup, onFocusMode, focusMode,
-  language, onChangeLanguage, onOpenAbout, onOpenReleaseNotes,
+  theme,
+  onToggleTheme,
+  onOpenCommandPalette,
+  onOpenTemplates,
+  onNewDiagram,
+  sidebarOpen,
+  onToggleSidebar,
+  onOpenBackup,
+  onFocusMode,
+  focusMode,
+  language,
+  onChangeLanguage,
+  onOpenAbout,
+  onOpenReleaseNotes,
 }: Props) {
   const { t } = useTranslation();
   const [showLangMenu, setShowLangMenu] = useState(false);
@@ -35,14 +59,18 @@ export function TopBar({
   // Dismiss the language menu on Escape or any click outside it — previously
   // it had no dismissal path at all (critique iter-1, heuristic 3 / Sam).
   useEffect(() => {
-    if (!showLangMenu) {return;}
+    if (!showLangMenu) {
+      return;
+    }
     function onPointerDown(e: MouseEvent) {
       if (langMenuRef.current && !langMenuRef.current.contains(e.target as Node)) {
         setShowLangMenu(false);
       }
     }
     function onKeyDown(e: KeyboardEvent) {
-      if (e.key === 'Escape') {setShowLangMenu(false);}
+      if (e.key === 'Escape') {
+        setShowLangMenu(false);
+      }
     }
     document.addEventListener('mousedown', onPointerDown);
     document.addEventListener('keydown', onKeyDown);
@@ -53,19 +81,38 @@ export function TopBar({
   }, [showLangMenu]);
 
   return (
-    <header className="@container flex items-center justify-between h-11 px-3 shrink-0 border-b z-20"
-      style={{ background: 'var(--surface-raised)', borderColor: 'var(--border-subtle)' }}>
+    <header
+      className="@container flex items-center justify-between h-11 px-3 shrink-0 border-b z-20"
+      style={{ background: 'var(--surface-raised)', borderColor: 'var(--border-subtle)' }}
+    >
       <div className="flex items-center gap-2.5 shrink-0">
         <button
           data-testid="sidebar-toggle"
           onClick={onToggleSidebar}
           className="p-1.5 rounded-lg transition-colors hover:bg-[var(--hover)]"
-          style={{ color: 'var(--text-secondary)' }} title={t('header.toggleSidebar')} aria-label={t('header.toggleSidebar')}>
-          <PanelLeft size={15} className={`transition-transform duration-200 ${sidebarOpen ? '' : 'scale-x-[-1]'}`} />
+          style={{ color: 'var(--text-secondary)' }}
+          title={t('header.toggleSidebar')}
+          aria-label={t('header.toggleSidebar')}
+        >
+          <PanelLeft
+            size={15}
+            className={`transition-transform duration-200 ${sidebarOpen ? '' : 'scale-x-[-1]'}`}
+          />
         </button>
         <div className="flex items-center gap-2">
-          <div className="w-6 h-6 rounded-lg flex items-center justify-center" style={{ background: 'var(--accent)' }}>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round">
+          <div
+            className="w-6 h-6 rounded-lg flex items-center justify-center"
+            style={{ background: 'var(--accent)' }}
+          >
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="white"
+              strokeWidth="2"
+              strokeLinecap="round"
+            >
               <rect x="3" y="3" width="7" height="7" rx="1.5" />
               <rect x="14" y="3" width="7" height="7" rx="1.5" />
               <rect x="14" y="14" width="7" height="7" rx="1.5" />
@@ -75,7 +122,11 @@ export function TopBar({
           {/* HEAD-01 (phase 28): brand demoted from h1 to div — the app's
               single h1 lives at the App root (sr-only), and the version-badge
               About button must sit outside any heading. */}
-          <div data-testid="topbar-brand" className="text-sm font-semibold tracking-tight flex items-center gap-1" style={{ color: 'var(--text-primary)' }}>
+          <div
+            data-testid="topbar-brand"
+            className="text-sm font-semibold tracking-tight flex items-center gap-1"
+            style={{ color: 'var(--text-primary)' }}
+          >
             Mermaid<span style={{ color: 'var(--accent)' }}>Studio</span>{' '}
             {onOpenAbout ? (
               <button
@@ -84,21 +135,30 @@ export function TopBar({
                 title={t('about.title')}
                 aria-label={t('about.title')}
                 className="text-xs font-normal rounded px-1 py-0.5 transition-colors hover:bg-[var(--hover)] active:bg-[var(--hover)] cursor-pointer"
-                style={{ color: 'var(--text-secondary)' }}>
+                style={{ color: 'var(--text-secondary)' }}
+              >
                 v{APP_VERSION}
               </button>
             ) : (
-              <span className="text-xs font-normal" style={{ color: 'var(--text-secondary)' }}>v{APP_VERSION}</span>
+              <span className="text-xs font-normal" style={{ color: 'var(--text-secondary)' }}>
+                v{APP_VERSION}
+              </span>
             )}
           </div>
         </div>
       </div>
 
       <div className="flex items-center gap-1">
-        <button onClick={onFocusMode}
+        <button
+          onClick={onFocusMode}
           className="p-1.5 rounded-lg transition-colors"
-          style={{ color: focusMode ? 'var(--accent)' : 'var(--text-secondary)', background: focusMode ? 'var(--accent-dim)' : undefined }}
-          title={t('header.focusMode')} aria-label={t('header.focusMode')}>
+          style={{
+            color: focusMode ? 'var(--accent)' : 'var(--text-secondary)',
+            background: focusMode ? 'var(--accent-dim)' : undefined,
+          }}
+          title={t('header.focusMode')}
+          aria-label={t('header.focusMode')}
+        >
           <Focus size={14} />
         </button>
         <button
@@ -106,7 +166,8 @@ export function TopBar({
           onClick={onOpenCommandPalette}
           className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors hover:bg-[var(--hover)]"
           style={{ color: 'var(--text-secondary)' }}
-          aria-label={t('header.commandPalette')}>
+          aria-label={t('header.commandPalette')}
+        >
           <Command size={13} />
         </button>
         {onNewDiagram && (
@@ -116,7 +177,8 @@ export function TopBar({
             className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors hover:bg-[var(--hover)]"
             style={{ color: 'var(--text-secondary)' }}
             title={t('header.newDiagram')}
-            aria-label={t('header.newDiagram')}>
+            aria-label={t('header.newDiagram')}
+          >
             <FilePlus size={13} />
             <span className="hidden @[1140px]:inline">{t('header.newDiagram')}</span>
           </button>
@@ -127,7 +189,8 @@ export function TopBar({
           className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors hover:bg-[var(--hover)]"
           style={{ color: 'var(--text-secondary)' }}
           title={t('header.templates')}
-          aria-label={t('header.templates')}>
+          aria-label={t('header.templates')}
+        >
           <Layout size={13} />
           <span className="hidden @[1140px]:inline">{t('header.templates')}</span>
         </button>
@@ -137,7 +200,8 @@ export function TopBar({
           className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors hover:bg-[var(--hover)]"
           style={{ color: 'var(--text-secondary)' }}
           title={t('header.backupImport')}
-          aria-label={t('header.backupImport')}>
+          aria-label={t('header.backupImport')}
+        >
           <HardDrive size={13} />
           <span className="hidden @[1140px]:inline">{t('header.backupImport')}</span>
         </button>
@@ -148,7 +212,8 @@ export function TopBar({
             className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors hover:bg-[var(--hover)]"
             style={{ color: 'var(--text-secondary)' }}
             title={t('about.title')}
-            aria-label={t('header.about')}>
+            aria-label={t('header.about')}
+          >
             <Info size={13} />
             <span className="hidden @[1140px]:inline">{t('header.about')}</span>
           </button>
@@ -160,7 +225,8 @@ export function TopBar({
             className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors hover:bg-[var(--hover)]"
             style={{ color: 'var(--text-secondary)' }}
             title={t('header.releaseNotes')}
-            aria-label={t('header.releaseNotes')}>
+            aria-label={t('header.releaseNotes')}
+          >
             <ScrollText size={13} />
             <span className="hidden @[1140px]:inline">{t('header.releaseNotes')}</span>
           </button>
@@ -168,26 +234,48 @@ export function TopBar({
         <div className="w-px h-5 mx-1" style={{ background: 'var(--border-subtle)' }} />
         <UIScaleMenu />
         <div className="relative" ref={langMenuRef}>
-          <button onClick={() => setShowLangMenu(!showLangMenu)}
+          <button
+            onClick={() => setShowLangMenu(!showLangMenu)}
             className="p-1.5 rounded-lg transition-colors hover:bg-[var(--hover)]"
             style={{ color: 'var(--text-secondary)' }}
             aria-label={t('header.changeLanguage')}
             aria-haspopup="menu"
             aria-expanded={showLangMenu}
-            title={language === 'en' ? 'Français' : 'English'}>
+            title={language === 'en' ? 'Français' : 'English'}
+          >
             <Globe size={14} />
           </button>
           {showLangMenu && (
-            <div role="menu" className="absolute right-0 mt-1 w-24 rounded-lg shadow-lg z-50"
-              style={{ background: 'var(--surface-raised)', border: '1px solid var(--border-subtle)' }}>
-              <button role="menuitemradio" aria-checked={language === 'en'} onClick={() => { onChangeLanguage('en'); setShowLangMenu(false); }}
+            <div
+              role="menu"
+              className="absolute right-0 mt-1 w-24 rounded-lg shadow-lg z-50"
+              style={{
+                background: 'var(--surface-raised)',
+                border: '1px solid var(--border-subtle)',
+              }}
+            >
+              <button
+                role="menuitemradio"
+                aria-checked={language === 'en'}
+                onClick={() => {
+                  onChangeLanguage('en');
+                  setShowLangMenu(false);
+                }}
                 className="w-full text-left px-3 py-2 text-xs hover:bg-[var(--hover)] rounded-t-lg transition-colors"
-                style={{ color: language === 'en' ? 'var(--accent)' : 'var(--text-secondary)' }}>
+                style={{ color: language === 'en' ? 'var(--accent)' : 'var(--text-secondary)' }}
+              >
                 English
               </button>
-              <button role="menuitemradio" aria-checked={language === 'fr'} onClick={() => { onChangeLanguage('fr'); setShowLangMenu(false); }}
+              <button
+                role="menuitemradio"
+                aria-checked={language === 'fr'}
+                onClick={() => {
+                  onChangeLanguage('fr');
+                  setShowLangMenu(false);
+                }}
                 className="w-full text-left px-3 py-2 text-xs hover:bg-[var(--hover)] rounded-b-lg transition-colors"
-                style={{ color: language === 'fr' ? 'var(--accent)' : 'var(--text-secondary)' }}>
+                style={{ color: language === 'fr' ? 'var(--accent)' : 'var(--text-secondary)' }}
+              >
                 Français
               </button>
             </div>
@@ -199,7 +287,8 @@ export function TopBar({
           className="p-1.5 rounded-lg transition-colors hover:bg-[var(--hover)]"
           style={{ color: 'var(--text-secondary)' }}
           aria-label={t('header.toggleTheme')}
-          title={t('header.toggleTheme')}>
+          title={t('header.toggleTheme')}
+        >
           {theme === 'dark' ? <Sun size={15} /> : <Moon size={15} />}
         </button>
       </div>

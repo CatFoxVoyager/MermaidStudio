@@ -278,7 +278,8 @@ export async function collectAgentflowDiagnostics(code: string): Promise<Agentfl
     if (typeof db.getData === 'function') {
       db.getData();
     }
-    const semanticModel = typeof db.getSemanticModel === 'function' ? db.getSemanticModel() : undefined;
+    const semanticModel =
+      typeof db.getSemanticModel === 'function' ? db.getSemanticModel() : undefined;
     const parserDiags: AgentflowDiagnostic[] =
       typeof db.getDiagnostics === 'function' ? db.getDiagnostics() : [];
 

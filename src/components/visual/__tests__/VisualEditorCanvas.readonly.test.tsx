@@ -40,7 +40,10 @@ vi.mock('react-i18next', async () => {
     preview: { readOnlyJsonYaml: string; readOnlyEmbedded: string; readOnlyBadge: string };
   };
   const shapeLabels: Record<string, string> = Object.fromEntries(
-    CANONICAL_SHAPES.map((s) => [`visual.shapes.${s.shortName}`, en.visual.shapes[s.shortName] ?? s.shortName]),
+    CANONICAL_SHAPES.map(s => [
+      `visual.shapes.${s.shortName}`,
+      en.visual.shapes[s.shortName] ?? s.shortName,
+    ])
   );
   return {
     useTranslation: () => ({
@@ -58,7 +61,9 @@ vi.mock('react-i18next', async () => {
           'preview.readOnlyBadge': en.preview.readOnlyBadge,
           ...shapeLabels,
         };
-        return (map[key] ?? key).replace(/\{\{(\w+)\}\}/g, (_, k: string) => String(args?.[k] ?? `{{${k}}}`));
+        return (map[key] ?? key).replace(/\{\{(\w+)\}\}/g, (_, k: string) =>
+          String(args?.[k] ?? `{{${k}}}`)
+        );
       },
     }),
   };
@@ -71,7 +76,7 @@ vi.mock('@/lib/mermaid/core', () => ({
   })),
 }));
 
-vi.mock('@/lib/mermaid/codeUtils', async (importOriginal) => {
+vi.mock('@/lib/mermaid/codeUtils', async importOriginal => {
   const actual = await importOriginal<typeof import('@/lib/mermaid/codeUtils')>();
   return {
     ...actual,
@@ -79,7 +84,7 @@ vi.mock('@/lib/mermaid/codeUtils', async (importOriginal) => {
   };
 });
 
-vi.mock('@/utils/svgPostProcessing', async (importOriginal) => {
+vi.mock('@/utils/svgPostProcessing', async importOriginal => {
   const actual = await importOriginal<typeof import('@/utils/svgPostProcessing')>();
   return {
     ...actual,
@@ -92,8 +97,7 @@ const PLAIN_CONTENT = 'flowchart TD\n  A[Start] --> B\n  B[End]';
 
 // Well-formed directive content — the parser fully consumes it, so it is
 // EDITABLE since the 27-01 narrowing.
-const BODY_METADATA_CONTENT =
-  'flowchart TD\n  A[Start] --> B\n  B@{ shape: "doc", label: "Doc" }';
+const BODY_METADATA_CONTENT = 'flowchart TD\n  A[Start] --> B\n  B@{ shape: "doc", label: "Doc" }';
 
 // The residual fence: the same diagram with the final brace removed — an
 // unclosed span the parser cannot consume. Carries the read-only UX tests.
@@ -156,7 +160,11 @@ describe('bodyHasUnparsedAtDirective — D6 parse-completeness helper (via codeU
 
   it('control: the same span without img stays editable (fence only widened for img)', async () => {
     const { bodyHasUnparsedAtDirective } = await import('@/lib/mermaid/codeUtils');
-    expect(bodyHasUnparsedAtDirective('flowchart TD\n  A[Start] --> B\n  B@{ shape: "rect", label: "Pic" }')).toBe(false);
+    expect(
+      bodyHasUnparsedAtDirective(
+        'flowchart TD\n  A[Start] --> B\n  B@{ shape: "rect", label: "Pic" }'
+      )
+    ).toBe(false);
   });
 
   it('lets the well-formed bare post-id form through (editable since 27-01)', async () => {
@@ -195,7 +203,7 @@ describe('VisualEditorCanvas — D6 body-metadata read-only gate', () => {
     const { parseDiagram } = await import('@/lib/mermaid/codeUtils');
     const { postProcessDiagramSvg } = await import('@/utils/svgPostProcessing');
     const { container } = render(
-      <VisualEditorCanvas content={MALFORMED_METADATA_CONTENT} theme="light" onChange={vi.fn()} />,
+      <VisualEditorCanvas content={MALFORMED_METADATA_CONTENT} theme="light" onChange={vi.fn()} />
     );
 
     // renderDiagram is a separate path and still runs — the user sees the diagram.
@@ -212,7 +220,7 @@ describe('VisualEditorCanvas — D6 body-metadata read-only gate', () => {
 
   it('read-only state: indicator present, edit affordances and selection overlays hidden', async () => {
     const { container } = render(
-      <VisualEditorCanvas content={MALFORMED_METADATA_CONTENT} theme="light" onChange={vi.fn()} />,
+      <VisualEditorCanvas content={MALFORMED_METADATA_CONTENT} theme="light" onChange={vi.fn()} />
     );
 
     await waitFor(() => {
@@ -234,7 +242,7 @@ describe('VisualEditorCanvas — D6 body-metadata read-only gate', () => {
   it('simulated edit interactions produce zero onChange calls', async () => {
     const onChange = vi.fn();
     const { container } = render(
-      <VisualEditorCanvas content={MALFORMED_METADATA_CONTENT} theme="light" onChange={onChange} />,
+      <VisualEditorCanvas content={MALFORMED_METADATA_CONTENT} theme="light" onChange={onChange} />
     );
 
     await waitFor(() => {
@@ -274,12 +282,11 @@ describe('VisualEditorCanvas — D6 body-metadata read-only gate', () => {
     // round-trip guarantee itself rides on the zero-onChange assertion below:
     // this canvas holds no editable buffer of its own, and onChange is the
     // only channel through which the component can mutate diagram content.
-    const FIXTURE_LITERAL =
-      'flowchart TD\n  A[Start] --> B\n  B@{ shape: "doc", label: "Doc"';
+    const FIXTURE_LITERAL = 'flowchart TD\n  A[Start] --> B\n  B@{ shape: "doc", label: "Doc"';
     expect(MALFORMED_METADATA_CONTENT).toBe(FIXTURE_LITERAL);
     const onChange = vi.fn();
     const { container, unmount } = render(
-      <VisualEditorCanvas content={MALFORMED_METADATA_CONTENT} theme="light" onChange={onChange} />,
+      <VisualEditorCanvas content={MALFORMED_METADATA_CONTENT} theme="light" onChange={onChange} />
     );
 
     await waitFor(() => {
@@ -298,7 +305,7 @@ describe('VisualEditorCanvas — D6 body-metadata read-only gate', () => {
     const { parseDiagram } = await import('@/lib/mermaid/codeUtils');
     const { postProcessDiagramSvg } = await import('@/utils/svgPostProcessing');
     const { container } = render(
-      <VisualEditorCanvas content={BODY_METADATA_CONTENT} theme="light" onChange={vi.fn()} />,
+      <VisualEditorCanvas content={BODY_METADATA_CONTENT} theme="light" onChange={vi.fn()} />
     );
 
     await waitFor(() => {
@@ -327,14 +334,16 @@ describe('VisualEditorCanvas — D6 body-metadata read-only gate', () => {
   it('well-formed directive content allows a mutating handler: shape add fires onChange', async () => {
     const onChange = vi.fn();
     const { container } = render(
-      <VisualEditorCanvas content={BODY_METADATA_CONTENT} theme="light" onChange={onChange} />,
+      <VisualEditorCanvas content={BODY_METADATA_CONTENT} theme="light" onChange={onChange} />
     );
 
     await waitFor(() => {
       expect(container.querySelector('svg')).toBeInTheDocument();
     });
 
-    const boxButton = container.querySelector('button[title="Add Rectangle (tap to add, drag to canvas)"]');
+    const boxButton = container.querySelector(
+      'button[title="Add Rectangle (tap to add, drag to canvas)"]'
+    );
     expect(boxButton).toBeInTheDocument();
     fireEvent.click(boxButton!);
 
@@ -349,7 +358,7 @@ describe('VisualEditorCanvas — D6 body-metadata read-only gate', () => {
     const { parseDiagram } = await import('@/lib/mermaid/codeUtils');
     const onChange = vi.fn();
     const { container } = render(
-      <VisualEditorCanvas content={PLAIN_CONTENT} theme="light" onChange={onChange} />,
+      <VisualEditorCanvas content={PLAIN_CONTENT} theme="light" onChange={onChange} />
     );
 
     await waitFor(() => {
@@ -369,7 +378,7 @@ describe('VisualEditorCanvas — D6 body-metadata read-only gate', () => {
     const { parseDiagram } = await import('@/lib/mermaid/codeUtils');
     const onChange = vi.fn();
     const { container } = render(
-      <VisualEditorCanvas content={FRONTMATTER_ONLY_CONTENT} theme="light" onChange={onChange} />,
+      <VisualEditorCanvas content={FRONTMATTER_ONLY_CONTENT} theme="light" onChange={onChange} />
     );
 
     await waitFor(() => {
@@ -391,7 +400,7 @@ describe('VisualEditorCanvas — D6 body-metadata read-only gate', () => {
     const { postProcessDiagramSvg } = await import('@/utils/svgPostProcessing');
     const onChange = vi.fn();
     const { container } = render(
-      <VisualEditorCanvas content={IMG_METADATA_CONTENT} theme="light" onChange={onChange} />,
+      <VisualEditorCanvas content={IMG_METADATA_CONTENT} theme="light" onChange={onChange} />
     );
 
     await waitFor(() => {
@@ -418,7 +427,11 @@ describe('VisualEditorCanvas — D6 body-metadata read-only gate', () => {
     const { parseDiagram } = await import('@/lib/mermaid/codeUtils');
     const onChange = vi.fn();
     const { container } = render(
-      <VisualEditorCanvas content={IMG_MALFORMED_METADATA_CONTENT} theme="light" onChange={onChange} />,
+      <VisualEditorCanvas
+        content={IMG_MALFORMED_METADATA_CONTENT}
+        theme="light"
+        onChange={onChange}
+      />
     );
 
     await waitFor(() => {
@@ -436,7 +449,7 @@ describe('VisualEditorCanvas — D6 body-metadata read-only gate', () => {
   it('control: a plain shape span stays editable (no pill) beside the img: fixture', async () => {
     const onChange = vi.fn();
     const { container } = render(
-      <VisualEditorCanvas content={BODY_METADATA_CONTENT} theme="light" onChange={onChange} />,
+      <VisualEditorCanvas content={BODY_METADATA_CONTENT} theme="light" onChange={onChange} />
     );
 
     await waitFor(() => {
@@ -471,7 +484,7 @@ describe('VisualEditorCanvas — Phase 53 read-only reasons (FEAT-03/04)', () =>
       const { parseDiagram } = await import('@/lib/mermaid/codeUtils');
       const onChange = vi.fn();
       const { container } = render(
-        <VisualEditorCanvas content={content} theme="light" onChange={onChange} />,
+        <VisualEditorCanvas content={content} theme="light" onChange={onChange} />
       );
 
       await waitFor(() => {
@@ -504,11 +517,7 @@ describe('VisualEditorCanvas — Phase 53 read-only reasons (FEAT-03/04)', () =>
     const { parseDiagram } = await import('@/lib/mermaid/codeUtils');
     const onChange = vi.fn();
     const { container } = render(
-      <VisualEditorCanvas
-        content={EMBEDDED_FLOWCHART_CONTENT}
-        theme="light"
-        onChange={onChange}
-      />,
+      <VisualEditorCanvas content={EMBEDDED_FLOWCHART_CONTENT} theme="light" onChange={onChange} />
     );
 
     await waitFor(() => {
@@ -527,7 +536,7 @@ describe('VisualEditorCanvas — Phase 53 read-only reasons (FEAT-03/04)', () =>
   it('keeps json-yaml priority when JSON content contains at-brace text', async () => {
     const { parseDiagram } = await import('@/lib/mermaid/codeUtils');
     const { container } = render(
-      <VisualEditorCanvas content={JSON_WITH_AT_BRACE} theme="light" onChange={vi.fn()} />,
+      <VisualEditorCanvas content={JSON_WITH_AT_BRACE} theme="light" onChange={vi.fn()} />
     );
 
     await waitFor(() => {
@@ -542,11 +551,7 @@ describe('VisualEditorCanvas — Phase 53 read-only reasons (FEAT-03/04)', () =>
 
   it('keeps the metadata reason and existing English copy for D6 metadata content', async () => {
     const { container } = render(
-      <VisualEditorCanvas
-        content={MALFORMED_METADATA_CONTENT}
-        theme="light"
-        onChange={vi.fn()}
-      />,
+      <VisualEditorCanvas content={MALFORMED_METADATA_CONTENT} theme="light" onChange={vi.fn()} />
     );
 
     await waitFor(() => {
@@ -563,7 +568,7 @@ describe('VisualEditorCanvas — Phase 53 read-only reasons (FEAT-03/04)', () =>
   it('keeps a plain flowchart editable with no banner and no read-only reason', async () => {
     const { parseDiagram } = await import('@/lib/mermaid/codeUtils');
     const { container } = render(
-      <VisualEditorCanvas content={PLAIN_CONTENT} theme="light" onChange={vi.fn()} />,
+      <VisualEditorCanvas content={PLAIN_CONTENT} theme="light" onChange={vi.fn()} />
     );
 
     await waitFor(() => {

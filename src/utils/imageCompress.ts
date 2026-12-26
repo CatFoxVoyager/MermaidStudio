@@ -64,9 +64,13 @@ const QUALITY_STEPS = [0.9, 0.8, 0.7, 0.6, 0.5];
 /** Additional downscale steps applied once the quality floor is reached. */
 const SCALE_STEPS = [1, 0.75, 0.5, 0.35, 0.25];
 
-function canvasToBlob(canvas: HTMLCanvasElement, mime: AcceptedImageMime, quality: number): Promise<Blob | null> {
-  return new Promise((resolve) => {
-    canvas.toBlob((blob) => resolve(blob), mime, quality);
+function canvasToBlob(
+  canvas: HTMLCanvasElement,
+  mime: AcceptedImageMime,
+  quality: number
+): Promise<Blob | null> {
+  return new Promise(resolve => {
+    canvas.toBlob(blob => resolve(blob), mime, quality);
   });
 }
 
@@ -86,7 +90,9 @@ function blobToDataUri(blob: Blob): Promise<string> {
  */
 export function dataUriByteLength(uri: string): number {
   const comma = uri.indexOf(',');
-  if (comma < 0) {return 0;}
+  if (comma < 0) {
+    return 0;
+  }
   const b64 = uri.slice(comma + 1);
   const padding = b64.endsWith('==') ? 2 : b64.endsWith('=') ? 1 : 0;
   return Math.max(0, Math.floor((b64.length * 3) / 4) - padding);
@@ -94,8 +100,12 @@ export function dataUriByteLength(uri: string): number {
 
 /** Human size readout ("24 KB", "1.2 MB") for the readout and error copy. */
 export function formatBytes(bytes: number): string {
-  if (bytes < 1024) {return `${bytes} B`;}
-  if (bytes < 1024 * 1024) {return `${Math.round(bytes / 1024)} KB`;}
+  if (bytes < 1024) {
+    return `${bytes} B`;
+  }
+  if (bytes < 1024 * 1024) {
+    return `${Math.round(bytes / 1024)} KB`;
+  }
   return `${Math.round((bytes / (1024 * 1024)) * 10) / 10} MB`;
 }
 
@@ -110,14 +120,17 @@ export async function fileToCompressedDataUri(file: File | Blob): Promise<string
   // 1. Strict mime allowlist — before any decode work (T-39-11).
   const mime = file.type as AcceptedImageMime;
   if (!(ACCEPTED_MIME_TYPES as readonly string[]).includes(file.type)) {
-    throw new ImageCompressError('invalid-type', `Unsupported file type: ${file.type || 'unknown'}`);
+    throw new ImageCompressError(
+      'invalid-type',
+      `Unsupported file type: ${file.type || 'unknown'}`
+    );
   }
   // 2. Source cap BEFORE decode — the decompression-bomb guard (T-39-13).
   if (file.size > SOURCE_MAX_BYTES) {
     throw new ImageCompressError(
       'too-large',
       `Image exceeds the ${formatBytes(SOURCE_MAX_BYTES)} source cap`,
-      SOURCE_MAX_BYTES,
+      SOURCE_MAX_BYTES
     );
   }
   // 3. GIF passthrough: unchanged bytes keep animation; oversized GIFs are
@@ -129,7 +142,7 @@ export async function fileToCompressedDataUri(file: File | Blob): Promise<string
     throw new ImageCompressError(
       'too-large',
       `GIF exceeds the ${formatBytes(OUTPUT_MAX_BYTES)} output cap`,
-      OUTPUT_MAX_BYTES,
+      OUTPUT_MAX_BYTES
     );
   }
 
@@ -156,7 +169,7 @@ export async function fileToCompressedDataUri(file: File | Blob): Promise<string
       throw new ImageCompressError(
         'too-large',
         `Image decodes to ${bitmap.width}x${bitmap.height}`,
-        SOURCE_MAX_BYTES,
+        SOURCE_MAX_BYTES
       );
     }
     const longestEdge = Math.max(bitmap.width, bitmap.height);
@@ -170,7 +183,9 @@ export async function fileToCompressedDataUri(file: File | Blob): Promise<string
       canvas.width = width;
       canvas.height = height;
       const ctx = canvas.getContext('2d');
-      if (!ctx) {break;}
+      if (!ctx) {
+        break;
+      }
       ctx.drawImage(bitmap, 0, 0, width, height);
       if (mime === 'image/png') {
         const pngBlob = await canvasToBlob(canvas, 'image/png', 1);
@@ -197,7 +212,7 @@ export async function fileToCompressedDataUri(file: File | Blob): Promise<string
     throw new ImageCompressError(
       'too-large',
       `Image could not be compressed under ${formatBytes(OUTPUT_MAX_BYTES)}`,
-      OUTPUT_MAX_BYTES,
+      OUTPUT_MAX_BYTES
     );
   } finally {
     (bitmap as ImageBitmap & { close?: () => void }).close?.();

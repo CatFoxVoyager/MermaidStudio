@@ -53,7 +53,7 @@ describe('oklchToHex', () => {
         const c = byte / 255;
         return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
       };
-      const [r, g, b] = [1, 3, 5].map((i) => lin(parseInt(hex.slice(i, i + 2), 16)));
+      const [r, g, b] = [1, 3, 5].map(i => lin(parseInt(hex.slice(i, i + 2), 16)));
       const l = 0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b;
       const m = 0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b;
       const s = 0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b;

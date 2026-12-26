@@ -198,7 +198,9 @@ describe('TemplateCard — viewport-gated preview rendering', () => {
     // asserting immediately.
     const index = await waitFor(() => {
       const i = observed.indexOf(second);
-      if (i === -1) {throw new Error('official card not observed yet');}
+      if (i === -1) {
+        throw new Error('official card not observed yet');
+      }
       return i;
     });
 
@@ -278,9 +280,33 @@ describe('TemplateLibrary — mobile restricted types', () => {
   it('hides c4, gantt and architecture official examples on mobile', async () => {
     loadOfficialExamples.mockResolvedValue([
       OFFICIAL[1], // swimlane (unknown type) — stays visible
-      { id: 'official-architecture-0', title: 'Basic System Architecture', description: 'd', category: 'Architecture Diagram', complexity: 'moderate', type: 'architectureDiagram', content: 'architecture-beta\n' },
-      { id: 'official-c4-0', title: 'Internet Banking System Context', description: 'd', category: 'C4 Diagram', complexity: 'moderate', type: 'c4', content: 'C4Context\n' },
-      { id: 'official-gantt-0', title: 'Product Launch Plan', description: 'd', category: 'Gantt', complexity: 'moderate', type: 'gantt', content: 'gantt\n' },
+      {
+        id: 'official-architecture-0',
+        title: 'Basic System Architecture',
+        description: 'd',
+        category: 'Architecture Diagram',
+        complexity: 'moderate',
+        type: 'architectureDiagram',
+        content: 'architecture-beta\n',
+      },
+      {
+        id: 'official-c4-0',
+        title: 'Internet Banking System Context',
+        description: 'd',
+        category: 'C4 Diagram',
+        complexity: 'moderate',
+        type: 'c4',
+        content: 'C4Context\n',
+      },
+      {
+        id: 'official-gantt-0',
+        title: 'Product Launch Plan',
+        description: 'd',
+        category: 'Gantt',
+        complexity: 'moderate',
+        type: 'gantt',
+        content: 'gantt\n',
+      },
     ]);
     render(<TemplateLibrary onSelect={vi.fn()} onClose={vi.fn()} />);
     fireEvent.click(screen.getByRole('button', { name: OFFICIAL_CHIP }));

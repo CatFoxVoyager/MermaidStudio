@@ -37,10 +37,21 @@ vi.mock('react-i18next', () => ({
 
 // Mock ColorPicker to avoid complex picker interactions
 vi.mock('@/components/visual/ColorPicker', () => ({
-  ColorPicker: ({ label, value, onChange }: { label: string; value: string; onChange: (c: string) => void }) => (
+  ColorPicker: ({
+    label,
+    value,
+    onChange,
+  }: {
+    label: string;
+    value: string;
+    onChange: (c: string) => void;
+  }) => (
     <div data-testid={`color-picker-${label.toLowerCase().replace(/\s+/g, '-')}`}>
       <span>{label}</span>
-      <button data-testid={`color-btn-${label.toLowerCase().replace(/\s+/g, '-')}`} onClick={() => onChange('#ff0000')}>
+      <button
+        data-testid={`color-btn-${label.toLowerCase().replace(/\s+/g, '-')}`}
+        onClick={() => onChange('#ff0000')}
+      >
         {value || 'none'}
       </button>
     </div>
@@ -211,33 +222,63 @@ describe('SubgraphStylePanel Component', () => {
     });
 
     it('renders the two-segment row when onViewChange is threaded', () => {
-      render(<SubgraphStylePanel {...defaultProps} subgraphView="collapsed" onViewChange={vi.fn()} />);
+      render(
+        <SubgraphStylePanel {...defaultProps} subgraphView="collapsed" onViewChange={vi.fn()} />
+      );
       expect(screen.getByRole('group', { name: 'Toggles view' })).toBeInTheDocument();
       expect(screen.getByText('Collapse')).toBeInTheDocument();
       expect(screen.getByText('Expand')).toBeInTheDocument();
     });
 
     it('with subgraphView collapsed the Collapse segment is active', () => {
-      render(<SubgraphStylePanel {...defaultProps} subgraphView="collapsed" onViewChange={vi.fn()} />);
-      expect(screen.getByRole('button', { name: 'Collapse' })).toHaveAttribute('aria-pressed', 'true');
-      expect(screen.getByRole('button', { name: 'Expand' })).toHaveAttribute('aria-pressed', 'false');
+      render(
+        <SubgraphStylePanel {...defaultProps} subgraphView="collapsed" onViewChange={vi.fn()} />
+      );
+      expect(screen.getByRole('button', { name: 'Collapse' })).toHaveAttribute(
+        'aria-pressed',
+        'true'
+      );
+      expect(screen.getByRole('button', { name: 'Expand' })).toHaveAttribute(
+        'aria-pressed',
+        'false'
+      );
     });
 
     it('with subgraphView undefined the Expand segment is active (absent = expanded)', () => {
       render(<SubgraphStylePanel {...defaultProps} onViewChange={vi.fn()} />);
-      expect(screen.getByRole('button', { name: 'Expand' })).toHaveAttribute('aria-pressed', 'true');
-      expect(screen.getByRole('button', { name: 'Collapse' })).toHaveAttribute('aria-pressed', 'false');
+      expect(screen.getByRole('button', { name: 'Expand' })).toHaveAttribute(
+        'aria-pressed',
+        'true'
+      );
+      expect(screen.getByRole('button', { name: 'Collapse' })).toHaveAttribute(
+        'aria-pressed',
+        'false'
+      );
     });
 
     it('with subgraphView expanded the Expand segment is active', () => {
-      render(<SubgraphStylePanel {...defaultProps} subgraphView="expanded" onViewChange={vi.fn()} />);
-      expect(screen.getByRole('button', { name: 'Expand' })).toHaveAttribute('aria-pressed', 'true');
-      expect(screen.getByRole('button', { name: 'Collapse' })).toHaveAttribute('aria-pressed', 'false');
+      render(
+        <SubgraphStylePanel {...defaultProps} subgraphView="expanded" onViewChange={vi.fn()} />
+      );
+      expect(screen.getByRole('button', { name: 'Expand' })).toHaveAttribute(
+        'aria-pressed',
+        'true'
+      );
+      expect(screen.getByRole('button', { name: 'Collapse' })).toHaveAttribute(
+        'aria-pressed',
+        'false'
+      );
     });
 
     it('clicking segments fires onViewChange with exactly collapsed or expanded', () => {
       const onViewChange = vi.fn();
-      render(<SubgraphStylePanel {...defaultProps} subgraphView="collapsed" onViewChange={onViewChange} />);
+      render(
+        <SubgraphStylePanel
+          {...defaultProps}
+          subgraphView="collapsed"
+          onViewChange={onViewChange}
+        />
+      );
       fireEvent.click(screen.getByRole('button', { name: 'Expand' }));
       expect(onViewChange).toHaveBeenCalledTimes(1);
       expect(onViewChange).toHaveBeenCalledWith('expanded');

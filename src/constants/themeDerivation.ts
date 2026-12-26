@@ -1141,8 +1141,7 @@ export function deriveThemeVariables(
     const key = 'cScale' + i;
     const peerKey = 'cScalePeer' + i;
     result[peerKey] =
-      result[peerKey] ||
-      (darkMode ? lightenToHex(result[key], 10) : darkenToHex(result[key], 10));
+      result[peerKey] || (darkMode ? lightenToHex(result[key], 10) : darkenToHex(result[key], 10));
   }
   result.scaleLabelColor = result.scaleLabelColor || result.labelTextColor;
   for (let i = 0; i < THEME_COLOR_LIMIT; i++) {
@@ -1153,7 +1152,8 @@ export function deriveThemeVariables(
     const surfaceKey = 'surface' + i;
     const surfacePeerKey = 'surfacePeer' + i;
     result[surfaceKey] =
-      result[surfaceKey] || adjustHsl(result.mainBkg, mainBkgHsl, 180, -15, multiplier * (5 + i * 3));
+      result[surfaceKey] ||
+      adjustHsl(result.mainBkg, mainBkgHsl, 180, -15, multiplier * (5 + i * 3));
     result[surfacePeerKey] =
       result[surfacePeerKey] ||
       adjustHsl(result.mainBkg, mainBkgHsl, 180, -15, multiplier * (8 + i * 3));
@@ -1439,7 +1439,9 @@ function parseYamlConfig(text: string): YamlConfig {
     const indent = indentMatch ? indentMatch[1].length : 0;
     while (stack.length > 1 && stack[stack.length - 1].indent >= indent) stack.pop();
     const current = stack[stack.length - 1].obj;
-    const kvMatch = trimmed.match(/^(?:'((?:''|[^'])*)'|"((?:\\.|[^"\\])*)"|([^:]+?)):(?:\s+(.*))?$/);
+    const kvMatch = trimmed.match(
+      /^(?:'((?:''|[^'])*)'|"((?:\\.|[^"\\])*)"|([^:]+?)):(?:\s+(.*))?$/
+    );
     if (!kvMatch) continue;
     let key: string;
     if (kvMatch[1] !== undefined) {
@@ -1541,7 +1543,8 @@ export function applyThemeToFrontmatter(
   // injecting derived color overrides that would mask Mermaid's built-in palette.
   if (theme.isNativeMermaidTheme && theme.baseTheme) {
     const preservedNonColorVars: Record<string, unknown> = {};
-    if (existingThemeVars.fontFamily) preservedNonColorVars.fontFamily = existingThemeVars.fontFamily;
+    if (existingThemeVars.fontFamily)
+      preservedNonColorVars.fontFamily = existingThemeVars.fontFamily;
     if (existingThemeVars.fontSize) preservedNonColorVars.fontSize = existingThemeVars.fontSize;
     if (typeof existingThemeVars.useGradient === 'boolean') {
       preservedNonColorVars.useGradient = existingThemeVars.useGradient;
@@ -1976,8 +1979,7 @@ export function applyStyleToContent(
   };
 
   const hasExplicitFontFamily = 'fontFamily' in styleOptions;
-  const existingFontFamily =
-    existingConfig.themeVariables?.fontFamily ?? existingConfig.fontFamily;
+  const existingFontFamily = existingConfig.themeVariables?.fontFamily ?? existingConfig.fontFamily;
   const hasAuthoredFontFamily =
     existingConfig.themeVariables?.fontFamily !== undefined ||
     existingConfig.fontFamily !== undefined;
@@ -2046,9 +2048,11 @@ export function applyStyleToContent(
     // while preserving explicit typography/gradient overrides if present.
     if (nextTheme !== 'base' && newConfig.themeVariables) {
       const keptTv: Record<string, unknown> = {};
-      if (newConfig.themeVariables.fontFamily) keptTv.fontFamily = newConfig.themeVariables.fontFamily;
+      if (newConfig.themeVariables.fontFamily)
+        keptTv.fontFamily = newConfig.themeVariables.fontFamily;
       if (newConfig.themeVariables.fontSize) keptTv.fontSize = newConfig.themeVariables.fontSize;
-      if (newConfig.themeVariables.useGradient !== undefined) keptTv.useGradient = newConfig.themeVariables.useGradient;
+      if (newConfig.themeVariables.useGradient !== undefined)
+        keptTv.useGradient = newConfig.themeVariables.useGradient;
       if (Object.keys(keptTv).length > 0) {
         newConfig.themeVariables = keptTv;
       } else {
@@ -2095,8 +2099,12 @@ export function applyStyleToContent(
     if (styleOptions.theme === undefined) {
       const mappedTheme =
         styleOptions.look === 'classic'
-          ? darkMode ? 'classic-dark' : 'classic'
-          : darkMode ? 'neo-dark' : 'neo';
+          ? darkMode
+            ? 'classic-dark'
+            : 'classic'
+          : darkMode
+            ? 'neo-dark'
+            : 'neo';
       setNativeTheme(mappedTheme);
     }
   } else if ('look' in styleOptions && styleOptions.look === undefined) {
@@ -2115,8 +2123,12 @@ export function applyStyleToContent(
     // migrating the removed look key to its v13 theme pair.
     const mappedTheme =
       legacyLookFamily === 'classic'
-        ? darkMode ? 'classic-dark' : 'classic'
-        : darkMode ? 'neo-dark' : 'neo';
+        ? darkMode
+          ? 'classic-dark'
+          : 'classic'
+        : darkMode
+          ? 'neo-dark'
+          : 'neo';
     setNativeTheme(mappedTheme);
   }
 
@@ -2390,8 +2402,7 @@ export function applyStyleToContent(
     const swimlaneCfg: any = { ...(newConfig.swimlane || {}) };
     let hasSwimlaneChanges = false;
 
-    const normalizedLineHops =
-      styleOptions.lineHops === true ? 'arc' : styleOptions.lineHops;
+    const normalizedLineHops = styleOptions.lineHops === true ? 'arc' : styleOptions.lineHops;
     if (
       (normalizedLineHops === 'arc' ||
         normalizedLineHops === 'gap' ||
@@ -2447,10 +2458,7 @@ export function applyStyleToContent(
     }
   } else {
     // CFG-01 & CFG-02: Per-diagram Mermaid 12.3.0 config namespaces
-    const syncSection = (
-      sectionKey: string,
-      mutate: (cfg: Record<string, unknown>) => boolean
-    ) => {
+    const syncSection = (sectionKey: string, mutate: (cfg: Record<string, unknown>) => boolean) => {
       const existingSection =
         newConfig[sectionKey] && typeof newConfig[sectionKey] === 'object'
           ? (newConfig[sectionKey] as Record<string, unknown>)
@@ -2492,11 +2500,7 @@ export function applyStyleToContent(
       const val = styleOptions[optKey];
       if (typeof val === 'number' && Number.isFinite(val)) {
         const minOk =
-          opts?.min === undefined
-            ? true
-            : opts.exclusiveMin
-              ? val > opts.min
-              : val >= opts.min;
+          opts?.min === undefined ? true : opts.exclusiveMin ? val > opts.min : val >= opts.min;
         const maxOk = opts?.max === undefined ? true : val <= opts.max;
         const intOk = opts?.integer ? Number.isInteger(val) : true;
         if (minOk && maxOk && intOk && cfg[cfgKey] !== val) {
@@ -2579,7 +2583,8 @@ export function applyStyleToContent(
         let changed = false;
         changed = syncEnum(cfg, 'labelStyle', 'labelStyle', validLabelStyle) || changed;
         changed =
-          syncNumber(cfg, 'sankeyNodeWidth', 'nodeWidth', { min: 0, exclusiveMin: true }) || changed;
+          syncNumber(cfg, 'sankeyNodeWidth', 'nodeWidth', { min: 0, exclusiveMin: true }) ||
+          changed;
         changed = syncNumber(cfg, 'sankeyNodePadding', 'nodePadding', { min: 0 }) || changed;
         changed = syncString(cfg, 'linkColor', 'linkColor') || changed;
         changed = syncEnum(cfg, 'nodeAlignment', 'nodeAlignment', validAlign) || changed;
@@ -2632,8 +2637,7 @@ export function applyStyleToContent(
       syncSection('packet', cfg => {
         let changed = false;
         changed = syncEnum(cfg, 'bitOrder', 'bitOrder', validBitOrder) || changed;
-        changed =
-          syncNumber(cfg, 'bitsPerRow', 'bitsPerRow', { min: 1, integer: true }) || changed;
+        changed = syncNumber(cfg, 'bitsPerRow', 'bitsPerRow', { min: 1, integer: true }) || changed;
         changed = syncBool(cfg, 'showBits', 'showBits') || changed;
         return changed;
       });
@@ -2709,7 +2713,8 @@ export function applyStyleToContent(
       const shouldWriteLayout =
         isElkLayoutEngine(requestedLayout) ||
         (requestedLayout === 'grid' && supportsGridLayout(diagramType)) ||
-        (requestedLayout === 'dagre' && (diagramType === 'flowchart' || 'layout' in existingConfig));
+        (requestedLayout === 'dagre' &&
+          (diagramType === 'flowchart' || 'layout' in existingConfig));
       if (shouldWriteLayout && newConfig.layout !== requestedLayout) {
         newConfig.layout = requestedLayout;
         hasChanges = true;
@@ -2720,14 +2725,33 @@ export function applyStyleToContent(
       ...(newConfig.elk && typeof newConfig.elk === 'object' ? newConfig.elk : {}),
     };
     let hasElkChanges = false;
-    const validStrategies = new Set(['SIMPLE', 'NETWORK_SIMPLEX', 'LINEAR_SEGMENTS', 'BRANDES_KOEPF']);
-    const validAlignments = new Set(['NONE', 'LEFTUP', 'LEFTDOWN', 'RIGHTUP', 'RIGHTDOWN', 'BALANCED']);
+    const validStrategies = new Set([
+      'SIMPLE',
+      'NETWORK_SIMPLEX',
+      'LINEAR_SEGMENTS',
+      'BRANDES_KOEPF',
+    ]);
+    const validAlignments = new Set([
+      'NONE',
+      'LEFTUP',
+      'LEFTDOWN',
+      'RIGHTUP',
+      'RIGHTDOWN',
+      'BALANCED',
+    ]);
     const validPresets = new Set(['default', 'legacy', 'modelOrder', 'depthFirst']);
 
-    if (typeof styleOptions.elkMergeEdges === 'boolean' && elkCfg.mergeEdges !== styleOptions.elkMergeEdges) {
+    if (
+      typeof styleOptions.elkMergeEdges === 'boolean' &&
+      elkCfg.mergeEdges !== styleOptions.elkMergeEdges
+    ) {
       elkCfg.mergeEdges = styleOptions.elkMergeEdges;
       hasElkChanges = true;
-    } else if ('elkMergeEdges' in styleOptions && styleOptions.elkMergeEdges === undefined && 'mergeEdges' in elkCfg) {
+    } else if (
+      'elkMergeEdges' in styleOptions &&
+      styleOptions.elkMergeEdges === undefined &&
+      'mergeEdges' in elkCfg
+    ) {
       delete elkCfg.mergeEdges;
       hasElkChanges = true;
     }
@@ -2771,7 +2795,11 @@ export function applyStyleToContent(
     ) {
       elkCfg.preset = styleOptions.elkPreset;
       hasElkChanges = true;
-    } else if ('elkPreset' in styleOptions && styleOptions.elkPreset === undefined && 'preset' in elkCfg) {
+    } else if (
+      'elkPreset' in styleOptions &&
+      styleOptions.elkPreset === undefined &&
+      'preset' in elkCfg
+    ) {
       delete elkCfg.preset;
       hasElkChanges = true;
     }
@@ -2787,7 +2815,9 @@ export function applyStyleToContent(
   } else if (supportsTidyTreeLayout(diagramType)) {
     const requestedLayout = styleOptions.layoutEngine;
     if (
-      (requestedLayout === 'tree' || requestedLayout === 'tidy-tree' || requestedLayout === 'grid') &&
+      (requestedLayout === 'tree' ||
+        requestedLayout === 'tidy-tree' ||
+        requestedLayout === 'grid') &&
       newConfig.layout !== requestedLayout
     ) {
       newConfig.layout = requestedLayout;
@@ -2946,10 +2976,7 @@ export function applyStyleToContent(
   );
   if (hasColorThemeVars && !newConfig.theme) newConfig.theme = 'base';
   // Mermaid 12.3 theme-base leaves gradientStart/gradientStop undefined even when useGradient is true
-  if (
-    newConfig.theme === 'base' &&
-    themeVars?.useGradient === true
-  ) {
+  if (newConfig.theme === 'base' && themeVars?.useGradient === true) {
     if (!themeVars.gradientStart) themeVars.gradientStart = '#0042eb';
     if (!themeVars.gradientStop) themeVars.gradientStop = '#eb0042';
   }
@@ -3035,8 +3062,10 @@ export function extractStyleOptionsFromContent(
         const fc = config.flowchart as Record<string, any>;
         if (fc.curve) options.curveStyle = fc.curve as any;
         if (fc.padding !== undefined) options.nodePadding = parseInt(String(fc.padding), 10);
-        if (fc.nodeSpacing !== undefined) options.nodeSpacing = parseInt(String(fc.nodeSpacing), 10);
-        if (fc.rankSpacing !== undefined) options.rankSpacing = parseInt(String(fc.rankSpacing), 10);
+        if (fc.nodeSpacing !== undefined)
+          options.nodeSpacing = parseInt(String(fc.nodeSpacing), 10);
+        if (fc.rankSpacing !== undefined)
+          options.rankSpacing = parseInt(String(fc.rankSpacing), 10);
         const sd = parseFiniteNumber(fc.stepDuration);
         if (sd !== undefined && sd > 0) options.stepDuration = sd;
         const stepNums = parseBooleanValue(fc.stepNumbers);
@@ -3298,11 +3327,7 @@ export function extractStyleOptionsFromContent(
           options.jsonMaxValueWidth = maxValueWidth;
         }
         const collapseDepth = parseFiniteNumber(jsonCfg.collapseDepth);
-        if (
-          collapseDepth !== undefined &&
-          collapseDepth >= 0 &&
-          Number.isInteger(collapseDepth)
-        ) {
+        if (collapseDepth !== undefined && collapseDepth >= 0 && Number.isInteger(collapseDepth)) {
           options.jsonCollapseDepth = collapseDepth;
         }
       }

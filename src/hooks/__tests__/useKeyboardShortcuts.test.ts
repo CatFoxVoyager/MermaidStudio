@@ -28,9 +28,7 @@ describe('useKeyboardShortcuts', () => {
 
   describe('Event listener lifecycle', () => {
     it('should register event listener on mount', () => {
-      const shortcuts: Shortcut[] = [
-        { key: 'k', ctrl: true, action: vi.fn() },
-      ];
+      const shortcuts: Shortcut[] = [{ key: 'k', ctrl: true, action: vi.fn() }];
 
       renderHook(() => useKeyboardShortcuts(shortcuts));
 
@@ -38,9 +36,7 @@ describe('useKeyboardShortcuts', () => {
     });
 
     it('should clean up event listener on unmount', () => {
-      const shortcuts: Shortcut[] = [
-        { key: 'k', ctrl: true, action: vi.fn() },
-      ];
+      const shortcuts: Shortcut[] = [{ key: 'k', ctrl: true, action: vi.fn() }];
       const removeSpy = vi.spyOn(window, 'removeEventListener');
 
       const { unmount } = renderHook(() => useKeyboardShortcuts(shortcuts));
@@ -104,9 +100,7 @@ describe('useKeyboardShortcuts', () => {
 
     it('should execute action on key match with Ctrl+Shift', () => {
       const action = vi.fn();
-      const shortcuts: Shortcut[] = [
-        { key: 'F', ctrl: true, shift: true, action },
-      ];
+      const shortcuts: Shortcut[] = [{ key: 'F', ctrl: true, shift: true, action }];
 
       renderHook(() => useKeyboardShortcuts(shortcuts));
 
@@ -187,9 +181,7 @@ describe('useKeyboardShortcuts', () => {
 
     it('should not execute action when Ctrl+Shift required but only Ctrl pressed', () => {
       const action = vi.fn();
-      const shortcuts: Shortcut[] = [
-        { key: 'F', ctrl: true, shift: true, action },
-      ];
+      const shortcuts: Shortcut[] = [{ key: 'F', ctrl: true, shift: true, action }];
 
       renderHook(() => useKeyboardShortcuts(shortcuts));
 
@@ -234,9 +226,7 @@ describe('useKeyboardShortcuts', () => {
     it('should execute action when condition returns true', () => {
       const action = vi.fn();
       const condition = vi.fn(() => true);
-      const shortcuts: Shortcut[] = [
-        { key: 's', ctrl: true, action, condition },
-      ];
+      const shortcuts: Shortcut[] = [{ key: 's', ctrl: true, action, condition }];
 
       renderHook(() => useKeyboardShortcuts(shortcuts));
 
@@ -250,9 +240,7 @@ describe('useKeyboardShortcuts', () => {
     it('should not execute action when condition returns false', () => {
       const action = vi.fn();
       const condition = vi.fn(() => false);
-      const shortcuts: Shortcut[] = [
-        { key: 's', ctrl: true, action, condition },
-      ];
+      const shortcuts: Shortcut[] = [{ key: 's', ctrl: true, action, condition }];
 
       renderHook(() => useKeyboardShortcuts(shortcuts));
 
@@ -266,9 +254,7 @@ describe('useKeyboardShortcuts', () => {
     it('should not prevent default when condition returns false', () => {
       const action = vi.fn();
       const condition = vi.fn(() => false);
-      const shortcuts: Shortcut[] = [
-        { key: 's', ctrl: true, action, condition },
-      ];
+      const shortcuts: Shortcut[] = [{ key: 's', ctrl: true, action, condition }];
 
       renderHook(() => useKeyboardShortcuts(shortcuts));
 

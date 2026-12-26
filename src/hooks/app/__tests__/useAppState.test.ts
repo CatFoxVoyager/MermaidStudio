@@ -21,11 +21,13 @@ vi.mock('@/utils/logger', () => ({
 vi.mock('@/services/storage/database', () => ({
   getDiagrams: vi.fn(() => Promise.resolve([])),
   getDiagram: vi.fn(() => Promise.resolve(null)),
-  getSettings: vi.fn(() => Promise.resolve({
-    theme: 'light',
-    language: 'en',
-    lastOpenDiagramId: null,
-  })),
+  getSettings: vi.fn(() =>
+    Promise.resolve({
+      theme: 'light',
+      language: 'en',
+      lastOpenDiagramId: null,
+    })
+  ),
   updateSettings: vi.fn(() => Promise.resolve()),
   updateDiagram: vi.fn(() => Promise.resolve()),
   saveVersion: vi.fn(() => Promise.resolve()),

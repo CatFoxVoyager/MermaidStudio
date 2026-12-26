@@ -28,19 +28,22 @@ vi.mock('react-i18next', async () => {
     preview: { subgraph: string };
   };
   const shapeLabels: Record<string, string> = Object.fromEntries(
-    CANONICAL_SHAPES.map((s) => [`visual.shapes.${s.shortName}`, en.visual.shapes[s.shortName] ?? s.shortName]),
+    CANONICAL_SHAPES.map(s => [
+      `visual.shapes.${s.shortName}`,
+      en.visual.shapes[s.shortName] ?? s.shortName,
+    ])
   );
   const nodeStyleLabels: Record<string, string> = Object.fromEntries(
-    Object.entries(en.nodeStyle).map(([k, v]) => [`nodeStyle.${k}`, v]),
+    Object.entries(en.nodeStyle).map(([k, v]) => [`nodeStyle.${k}`, v])
   );
   // 40-02 (Surface 1): the EdgePanel rows render through t() with the REAL
   // en.json copy — the whole edgeStyle namespace rides the map (38-05
   // registry-derived mock pattern; no hand-typed key blocks).
   const edgeStyleLabels: Record<string, string> = Object.fromEntries(
-    Object.entries(en.edgeStyle).map(([k, v]) => [`edgeStyle.${k}`, v]),
+    Object.entries(en.edgeStyle).map(([k, v]) => [`edgeStyle.${k}`, v])
   );
   const subgraphStyleLabels: Record<string, string> = Object.fromEntries(
-    Object.entries(en.subgraphStyle).map(([k, v]) => [`subgraphStyle.${k}`, v]),
+    Object.entries(en.subgraphStyle).map(([k, v]) => [`subgraphStyle.${k}`, v])
   );
   return {
     useTranslation: () => ({
@@ -69,14 +72,23 @@ vi.mock('react-i18next', async () => {
           ...edgeStyleLabels,
           ...subgraphStyleLabels,
         };
-        return (map[key] ?? key).replace(/\{\{(\w+)\}\}/g, (_, k: string) => String(args?.[k] ?? `{{${k}}}`));
+        return (map[key] ?? key).replace(/\{\{(\w+)\}\}/g, (_, k: string) =>
+          String(args?.[k] ?? `{{${k}}}`)
+        );
       },
     }),
   };
 });
 
 const mkNode = (id: string, shape: VisualNode['shape'], label = id): VisualNode => ({
-  id, label, shape, style: {}, x: 0, y: 0, width: 10, height: 10,
+  id,
+  label,
+  shape,
+  style: {},
+  x: 0,
+  y: 0,
+  width: 10,
+  height: 10,
 });
 
 const NO_EDGE: VisualEdge | null = null;
@@ -86,7 +98,7 @@ function renderPanel(
   handlers?: {
     onShape?: ReturnType<typeof vi.fn<(id: string, shape: NodeShape) => void>>;
     onLabel?: ReturnType<typeof vi.fn<(id: string, label: string) => void>>;
-  },
+  }
 ) {
   const onShapeChange = handlers?.onShape ?? vi.fn<(id: string, shape: NodeShape) => void>();
   const onLabelChange = handlers?.onLabel ?? vi.fn<(id: string, label: string) => void>();
@@ -100,7 +112,7 @@ function renderPanel(
       onArrowChange={vi.fn()}
       onEdgeLabelChange={vi.fn()}
       onDeleteEdge={vi.fn()}
-    />,
+    />
   );
   return { ...utils, onShapeChange, onLabelChange };
 }
@@ -136,7 +148,7 @@ describe('PropertiesPanel — unified ShapePicker (38-06 SHP-04)', () => {
     expect(root.className).toContain('fixed');
     const cells = Array.from(root.querySelectorAll('button[data-shape-cell]'));
     expect(cells).toHaveLength(53);
-    expect(cells.some((c) => c.getAttribute('data-shape-cell') === 'rect')).toBe(true);
+    expect(cells.some(c => c.getAttribute('data-shape-cell') === 'rect')).toBe(true);
   });
 
   it('search-filters the grid and a pick fires onShapeChange once with (id, chosenShape), closing the picker', () => {
@@ -148,8 +160,9 @@ describe('PropertiesPanel — unified ShapePicker (38-06 SHP-04)', () => {
     fireEvent.change(search, { target: { value: 'diam' } });
 
     const root = pickerRoot(container);
-    const remaining = Array.from(root.querySelectorAll('button[data-shape-cell]'))
-      .map((c) => c.getAttribute('data-shape-cell'));
+    const remaining = Array.from(root.querySelectorAll('button[data-shape-cell]')).map(c =>
+      c.getAttribute('data-shape-cell')
+    );
     expect(remaining).toEqual(['diam']);
 
     fireEvent.click(root.querySelector('button[data-shape-cell="diam"]') as HTMLElement);
@@ -223,7 +236,7 @@ describe('PropertiesPanel media tabs (39-04 ICON-03)', () => {
 
   function renderWithMedia(
     nodes: VisualNode[],
-    overrides?: { nodeIcon?: IconConfig | null; nodeImage?: ImgConfig | null },
+    overrides?: { nodeIcon?: IconConfig | null; nodeImage?: ImgConfig | null }
   ) {
     return render(
       <PropertiesPanel
@@ -239,7 +252,7 @@ describe('PropertiesPanel media tabs (39-04 ICON-03)', () => {
         onArrowChange={vi.fn()}
         onEdgeLabelChange={vi.fn()}
         onDeleteEdge={vi.fn()}
-      />,
+      />
     );
   }
 
@@ -263,19 +276,31 @@ describe('PropertiesPanel media tabs (39-04 ICON-03)', () => {
   it('exposes Icon and Image in ShapePicker without a separate Content tab bar', () => {
     const { container } = renderWithMedia([mkNode('a', 'rect', 'Start')]);
     expect(container.querySelector('[data-media-tab]')).toBeNull();
-    expect(container.querySelector('[data-shape-trigger]')!.getAttribute('data-shape-kind')).toBe('rect');
+    expect(container.querySelector('[data-shape-trigger]')!.getAttribute('data-shape-kind')).toBe(
+      'rect'
+    );
     fireEvent.click(container.querySelector('[data-shape-trigger]')!);
     expect(container.querySelector('[data-special-shape="icon"]')).not.toBeNull();
     expect(container.querySelector('[data-special-shape="img"]')).not.toBeNull();
   });
 
   it('active state parity: all-icon shows Icon, all-img shows Image, mixed shows the chip and Mixed', () => {
-    const iconOnly = renderWithMedia([mkNode('a', 'rect', 'A')], { nodeIcon: ICON_A, nodeImage: null });
-    expect(iconOnly.container.querySelector('[data-shape-trigger]')!.getAttribute('data-shape-kind')).toBe('icon');
+    const iconOnly = renderWithMedia([mkNode('a', 'rect', 'A')], {
+      nodeIcon: ICON_A,
+      nodeImage: null,
+    });
+    expect(
+      iconOnly.container.querySelector('[data-shape-trigger]')!.getAttribute('data-shape-kind')
+    ).toBe('icon');
     iconOnly.unmount();
 
-    const imgOnly = renderWithMedia([mkNode('a', 'rect', 'A')], { nodeIcon: null, nodeImage: IMG_A });
-    expect(imgOnly.container.querySelector('[data-shape-trigger]')!.getAttribute('data-shape-kind')).toBe('img');
+    const imgOnly = renderWithMedia([mkNode('a', 'rect', 'A')], {
+      nodeIcon: null,
+      nodeImage: IMG_A,
+    });
+    expect(
+      imgOnly.container.querySelector('[data-shape-trigger]')!.getAttribute('data-shape-kind')
+    ).toBe('img');
     imgOnly.unmount();
 
     const { container } = render(
@@ -292,14 +317,19 @@ describe('PropertiesPanel media tabs (39-04 ICON-03)', () => {
         onArrowChange={vi.fn()}
         onEdgeLabelChange={vi.fn()}
         onDeleteEdge={vi.fn()}
-      />,
+      />
     );
-    expect(container.querySelector('[data-shape-trigger]')!.getAttribute('data-shape-kind')).toBe('mixed');
+    expect(container.querySelector('[data-shape-trigger]')!.getAttribute('data-shape-kind')).toBe(
+      'mixed'
+    );
     expect(container.querySelector('[data-media-mixed]')).not.toBeNull();
   });
 
   it('switch parity with the preview panel: picking Icon strips img via onImageChange(null)', () => {
-    const { container } = renderWithMedia([mkNode('a', 'rect', 'A')], { nodeIcon: null, nodeImage: IMG_A });
+    const { container } = renderWithMedia([mkNode('a', 'rect', 'A')], {
+      nodeIcon: null,
+      nodeImage: IMG_A,
+    });
     pickShape(container, '[data-special-shape="icon"]');
     expect(mediaHandlers.onImageChange).toHaveBeenCalledTimes(1);
     expect(mediaHandlers.onImageChange).toHaveBeenCalledWith(['a'], null);
@@ -307,7 +337,10 @@ describe('PropertiesPanel media tabs (39-04 ICON-03)', () => {
   });
 
   it('switch parity: picking Image strips icon; picking a geometric shape clears both on a mixed selection', () => {
-    const { container } = renderWithMedia([mkNode('a', 'rect', 'A')], { nodeIcon: ICON_A, nodeImage: null });
+    const { container } = renderWithMedia([mkNode('a', 'rect', 'A')], {
+      nodeIcon: ICON_A,
+      nodeImage: null,
+    });
     pickShape(container, '[data-special-shape="img"]');
     expect(mediaHandlers.onIconChange).toHaveBeenCalledWith(['a'], null);
     expect(mediaHandlers.onImageChange).not.toHaveBeenCalled();
@@ -329,7 +362,7 @@ describe('PropertiesPanel media tabs (39-04 ICON-03)', () => {
         onArrowChange={vi.fn()}
         onEdgeLabelChange={vi.fn()}
         onDeleteEdge={vi.fn()}
-      />,
+      />
     );
     pickShape(mixed.container, '[data-shape-cell="diam"]');
     expect(mediaHandlers.onIconChange).toHaveBeenCalledWith(['a', 'b'], null);
@@ -339,7 +372,10 @@ describe('PropertiesPanel media tabs (39-04 ICON-03)', () => {
   });
 
   it('icon param rows render with the 12.3 enum Form control and the Auto placeholder on empty H', () => {
-    const { container } = renderWithMedia([mkNode('a', 'rect', 'A')], { nodeIcon: ICON_A, nodeImage: null });
+    const { container } = renderWithMedia([mkNode('a', 'rect', 'A')], {
+      nodeIcon: ICON_A,
+      nodeImage: null,
+    });
     expect(container.querySelector('[data-icon-form="square"]')).not.toBeNull();
     expect(container.querySelector('[data-icon-form="circle"]')).not.toBeNull();
     expect(container.querySelector('[data-icon-form="rounded"]')).not.toBeNull();
@@ -351,7 +387,10 @@ describe('PropertiesPanel media tabs (39-04 ICON-03)', () => {
   });
 
   it('Remove icon emits onIconChange(ids, null) with danger styling; no confirmation dialog exists', () => {
-    const { container } = renderWithMedia([mkNode('a', 'rect', 'A')], { nodeIcon: ICON_A, nodeImage: null });
+    const { container } = renderWithMedia([mkNode('a', 'rect', 'A')], {
+      nodeIcon: ICON_A,
+      nodeImage: null,
+    });
     const remove = container.querySelector('[data-icon-remove]') as HTMLElement;
     expect(remove.style.color).toBe('var(--danger)');
     fireEvent.click(remove);
@@ -359,8 +398,17 @@ describe('PropertiesPanel media tabs (39-04 ICON-03)', () => {
   });
 
   it('the new interactive controls carry the explicit max-md:min-h-[44px] touch floor (no .style-panel class here)', () => {
-    const { container } = renderWithMedia([mkNode('a', 'rect', 'A')], { nodeIcon: ICON_A, nodeImage: null });
-    for (const selector of ['[data-shape-trigger]', '[data-icon-trigger]', '[data-icon-form="square"]', '[data-icon-pos="t"]', '[data-icon-remove]']) {
+    const { container } = renderWithMedia([mkNode('a', 'rect', 'A')], {
+      nodeIcon: ICON_A,
+      nodeImage: null,
+    });
+    for (const selector of [
+      '[data-shape-trigger]',
+      '[data-icon-trigger]',
+      '[data-icon-form="square"]',
+      '[data-icon-pos="t"]',
+      '[data-icon-remove]',
+    ]) {
       const el = container.querySelector(selector) as HTMLElement;
       expect(el).not.toBeNull();
       expect(el.className).toContain('max-md:min-h-[44px]');
@@ -368,7 +416,10 @@ describe('PropertiesPanel media tabs (39-04 ICON-03)', () => {
   });
 
   it('the icon trigger uses the fixed-anchor recipe (data-icon-trigger present; no nested popover machinery)', () => {
-    const { container } = renderWithMedia([mkNode('a', 'rect', 'A')], { nodeIcon: ICON_A, nodeImage: null });
+    const { container } = renderWithMedia([mkNode('a', 'rect', 'A')], {
+      nodeIcon: ICON_A,
+      nodeImage: null,
+    });
     const trigger = container.querySelector('[data-icon-trigger]') as HTMLElement;
     expect(trigger.getAttribute('title')).toBe('Set icon: fa:user');
     expect(trigger.getAttribute('aria-label')).toBe('Set icon: fa:user');
@@ -384,7 +435,7 @@ describe('PropertiesPanel media tabs (39-04 ICON-03)', () => {
 import { act } from '@testing-library/react';
 import { fileToCompressedDataUri, ImageCompressError } from '@/utils/imageCompress';
 
-vi.mock('@/utils/imageCompress', async (importOriginal) => {
+vi.mock('@/utils/imageCompress', async importOriginal => {
   const actual = await importOriginal<typeof import('@/utils/imageCompress')>();
   return {
     ...actual,
@@ -411,13 +462,15 @@ vi.mock('@/components/shared/iconPickerPacks', () => ({
       key: 'regular',
       headerKey: 'visual.iconPacks.regular',
       prefix: 'far',
-      load: () => Promise.resolve({ prefix: 'fa6-regular', width: 512, height: 512, icons: {}, aliases: {} }),
+      load: () =>
+        Promise.resolve({ prefix: 'fa6-regular', width: 512, height: 512, icons: {}, aliases: {} }),
     },
     {
       key: 'brands',
       headerKey: 'visual.iconPacks.brands',
       prefix: 'fab',
-      load: () => Promise.resolve({ prefix: 'fa6-brands', width: 512, height: 512, icons: {}, aliases: {} }),
+      load: () =>
+        Promise.resolve({ prefix: 'fa6-brands', width: 512, height: 512, icons: {}, aliases: {} }),
     },
   ],
 }));
@@ -425,7 +478,8 @@ vi.mock('@/components/shared/iconPickerPacks', () => ({
 describe('PropertiesPanel image tab parity (39-05 ICON-03)', () => {
   const IMG_BIG = 'data:image/png;base64,QUJDREVGRw';
   const IMG_COMPRESSED = 'data:image/jpeg;base64,aaBBccDD';
-  const makePng = (name = 'photo.png'): File => new File([new Uint8Array([137, 80, 78, 71])], name, { type: 'image/png' });
+  const makePng = (name = 'photo.png'): File =>
+    new File([new Uint8Array([137, 80, 78, 71])], name, { type: 'image/png' });
 
   const imageMediaHandlers = {
     onIconChange: vi.fn<(nodeIds: string[], icon: IconConfig | null) => void>(),
@@ -434,7 +488,7 @@ describe('PropertiesPanel image tab parity (39-05 ICON-03)', () => {
 
   function renderImagePanel(
     nodes: VisualNode[],
-    overrides?: { nodeIcon?: IconConfig | null; nodeImage?: ImgConfig | null },
+    overrides?: { nodeIcon?: IconConfig | null; nodeImage?: ImgConfig | null }
   ) {
     return render(
       <PropertiesPanel
@@ -450,14 +504,18 @@ describe('PropertiesPanel image tab parity (39-05 ICON-03)', () => {
         onArrowChange={vi.fn()}
         onEdgeLabelChange={vi.fn()}
         onDeleteEdge={vi.fn()}
-      />,
+      />
     );
   }
 
   const pasteEvent = async (file: File | null) => {
     await act(async () => {
       fireEvent.paste(document, {
-        clipboardData: { items: file ? [{ type: file.type, getAsFile: () => file }] : [{ type: 'text/plain', getAsFile: () => null }] },
+        clipboardData: {
+          items: file
+            ? [{ type: file.type, getAsFile: () => file }]
+            : [{ type: 'text/plain', getAsFile: () => null }],
+        },
       });
     });
   };
@@ -474,27 +532,44 @@ describe('PropertiesPanel image tab parity (39-05 ICON-03)', () => {
   };
 
   it('empty state parity: the upload CTA + paste hint pair render on an armed plain selection', () => {
-    const { container } = renderImagePanel([mkNode('a', 'rect', 'A')], { nodeIcon: null, nodeImage: null });
+    const { container } = renderImagePanel([mkNode('a', 'rect', 'A')], {
+      nodeIcon: null,
+      nodeImage: null,
+    });
     pickShape(container, '[data-special-shape="img"]');
     expect(container.querySelector('[data-image-upload]')).not.toBeNull();
     expect(container.querySelector('[data-image-hint]')).not.toBeNull();
     expect(container.querySelector('[data-image-thumbnail]')).toBeNull();
-    expect(container.querySelector('[data-shape-trigger]')!.getAttribute('data-shape-kind')).toBe('img');
+    expect(container.querySelector('[data-shape-trigger]')!.getAttribute('data-shape-kind')).toBe(
+      'img'
+    );
   });
 
   it('populated parity: thumbnail + readout + Replace/Remove with the 44px floors', () => {
-    const { container } = renderImagePanel([mkNode('a', 'rect', 'A')], { nodeIcon: null, nodeImage: { img: IMG_BIG } });
+    const { container } = renderImagePanel([mkNode('a', 'rect', 'A')], {
+      nodeIcon: null,
+      nodeImage: { img: IMG_BIG },
+    });
     const thumb = container.querySelector('[data-image-thumbnail]') as HTMLImageElement;
     expect(thumb.src).toBe(IMG_BIG);
     expect(thumb.className).toContain('max-h-16');
-    expect(container.querySelector('[data-image-readout]')!.textContent).toBe('7 B after compression');
+    expect(container.querySelector('[data-image-readout]')!.textContent).toBe(
+      '7 B after compression'
+    );
     expect(container.querySelector('[data-image-replace]')).not.toBeNull();
     const remove = container.querySelector('[data-image-remove]') as HTMLElement;
     expect(remove.style.color).toBe('var(--danger)');
     fireEvent.click(remove);
     expect(imageMediaHandlers.onImageChange).toHaveBeenCalledWith(['a'], null);
-    for (const selector of ['[data-image-replace]', '[data-image-remove]', '[data-image-constraint]', '[data-image-pos="t"]']) {
-      expect((container.querySelector(selector) as HTMLElement).className).toContain('max-md:min-h-[44px]');
+    for (const selector of [
+      '[data-image-replace]',
+      '[data-image-remove]',
+      '[data-image-constraint]',
+      '[data-image-pos="t"]',
+    ]) {
+      expect((container.querySelector(selector) as HTMLElement).className).toContain(
+        'max-md:min-h-[44px]'
+      );
     }
   });
 
@@ -515,25 +590,44 @@ describe('PropertiesPanel image tab parity (39-05 ICON-03)', () => {
     expect(source.getAttribute('title')).toBe('https://example.com/a-very-long-picture-name.png');
     const uploadBtn = container.querySelector('[data-image-upload]') as HTMLElement;
     expect(uploadBtn).not.toBeNull();
-    expect(advisory.compareDocumentPosition(uploadBtn) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(
+      advisory.compareDocumentPosition(uploadBtn) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
     expect(container.querySelector('input[type="url"]')).toBeNull();
     expect(container.querySelector('input[data-image-url]')).toBeNull();
   });
 
   it('constraint parity: the Fit switch maps constraint on/off through the mutator; Position rows emit', () => {
-    const { container } = renderImagePanel([mkNode('a', 'rect', 'A')], { nodeIcon: null, nodeImage: { img: IMG_BIG, pos: 'b' } });
-    expect(container.querySelector('[data-image-constraint]')!.getAttribute('aria-pressed')).toBe('false');
+    const { container } = renderImagePanel([mkNode('a', 'rect', 'A')], {
+      nodeIcon: null,
+      nodeImage: { img: IMG_BIG, pos: 'b' },
+    });
+    expect(container.querySelector('[data-image-constraint]')!.getAttribute('aria-pressed')).toBe(
+      'false'
+    );
     fireEvent.click(container.querySelector('[data-image-constraint]')!);
-    expect(imageMediaHandlers.onImageChange).toHaveBeenCalledWith(['a'], { img: IMG_BIG, pos: 'b', constraint: 'on' });
+    expect(imageMediaHandlers.onImageChange).toHaveBeenCalledWith(['a'], {
+      img: IMG_BIG,
+      pos: 'b',
+      constraint: 'on',
+    });
     // The mock parent keeps the original prop, so the Position click
     // composes from the parsed config: pos flips to t.
     fireEvent.click(container.querySelector('[data-image-pos="t"]')!);
-    expect(imageMediaHandlers.onImageChange).toHaveBeenLastCalledWith(['a'], { img: IMG_BIG, pos: 't' });
+    expect(imageMediaHandlers.onImageChange).toHaveBeenLastCalledWith(['a'], {
+      img: IMG_BIG,
+      pos: 't',
+    });
   });
 
   it('validation parity: the typed codes render the declared inline danger rows (never a toast)', async () => {
-    vi.mocked(fileToCompressedDataUri).mockRejectedValue(new ImageCompressError('invalid-type', 'bad mime'));
-    const { container } = renderImagePanel([mkNode('a', 'rect', 'A')], { nodeIcon: null, nodeImage: null });
+    vi.mocked(fileToCompressedDataUri).mockRejectedValue(
+      new ImageCompressError('invalid-type', 'bad mime')
+    );
+    const { container } = renderImagePanel([mkNode('a', 'rect', 'A')], {
+      nodeIcon: null,
+      nodeImage: null,
+    });
     pickShape(container, '[data-special-shape="img"]');
     const input = container.querySelector('[data-image-input]') as HTMLInputElement;
     Object.defineProperty(input, 'files', { value: [makePng()], configurable: true });
@@ -548,7 +642,10 @@ describe('PropertiesPanel image tab parity (39-05 ICON-03)', () => {
 
   it('upload parity: a picked file flows through fileToCompressedDataUri and emits the compressed URI', async () => {
     vi.mocked(fileToCompressedDataUri).mockResolvedValue(IMG_COMPRESSED);
-    const { container } = renderImagePanel([mkNode('a', 'rect', 'A')], { nodeIcon: null, nodeImage: null });
+    const { container } = renderImagePanel([mkNode('a', 'rect', 'A')], {
+      nodeIcon: null,
+      nodeImage: null,
+    });
     pickShape(container, '[data-special-shape="img"]');
     const input = container.querySelector('[data-image-input]') as HTMLInputElement;
     const file = makePng();
@@ -562,7 +659,10 @@ describe('PropertiesPanel image tab parity (39-05 ICON-03)', () => {
 
   it('paste parity: a pasted image routes through the compression path while the Image shape is active (ICON-03 bind/unbind lifecycle)', async () => {
     vi.mocked(fileToCompressedDataUri).mockResolvedValue(IMG_COMPRESSED);
-    const { container } = renderImagePanel([mkNode('a', 'rect', 'A')], { nodeIcon: null, nodeImage: null });
+    const { container } = renderImagePanel([mkNode('a', 'rect', 'A')], {
+      nodeIcon: null,
+      nodeImage: null,
+    });
     pickShape(container, '[data-special-shape="img"]');
     const file = makePng('pasted.png');
     await pasteEvent(file);
@@ -572,7 +672,10 @@ describe('PropertiesPanel image tab parity (39-05 ICON-03)', () => {
 
   it('paste parity: the listener is removed on shape switch and unmount (ICON-03 bind/unbind lifecycle)', async () => {
     vi.mocked(fileToCompressedDataUri).mockResolvedValue(IMG_COMPRESSED);
-    const { container, unmount } = renderImagePanel([mkNode('a', 'rect', 'A')], { nodeIcon: null, nodeImage: null });
+    const { container, unmount } = renderImagePanel([mkNode('a', 'rect', 'A')], {
+      nodeIcon: null,
+      nodeImage: null,
+    });
     pickShape(container, '[data-special-shape="img"]');
     // Shape switch unbinds.
     pickShape(container, '[data-shape-cell="rect"]');
@@ -587,10 +690,10 @@ describe('PropertiesPanel image tab parity (39-05 ICON-03)', () => {
   });
 
   it('picker parity: the icon trigger opens the fixed-position IconPicker; a pick emits per selected node', async () => {
-    const { container } = renderImagePanel(
-      [mkNode('a', 'rect', 'A'), mkNode('b', 'circle', 'B')],
-      { nodeIcon: null, nodeImage: null },
-    );
+    const { container } = renderImagePanel([mkNode('a', 'rect', 'A'), mkNode('b', 'circle', 'B')], {
+      nodeIcon: null,
+      nodeImage: null,
+    });
     pickShape(container, '[data-special-shape="icon"]');
     fireEvent.click(container.querySelector('[data-icon-trigger]') as HTMLElement);
     const root = container.querySelector('[data-icon-picker]') as HTMLElement;
@@ -614,12 +717,17 @@ import { readFileSync } from 'fs';
 import enJson from '../../../i18n/locales/en.json';
 
 describe('PropertiesPanel EdgePanel — shared arrow list + i18n swap (40-02)', () => {
-  const enMod = (enJson as unknown as { default?: { edgeStyle: Record<string, string> } } & { edgeStyle?: Record<string, string> });
+  const enMod = enJson as unknown as { default?: { edgeStyle: Record<string, string> } } & {
+    edgeStyle?: Record<string, string>;
+  };
   const en = enMod.default?.edgeStyle ?? enMod.edgeStyle!;
 
   const EDGE: VisualEdge = { source: 'A', target: 'B', arrowType: '-->', label: '' };
 
-  function renderEdgePanel(edge: VisualEdge, onArrow?: ReturnType<typeof vi.fn<(source: string, target: string, arrowType: string) => void>>) {
+  function renderEdgePanel(
+    edge: VisualEdge,
+    onArrow?: ReturnType<typeof vi.fn<(source: string, target: string, arrowType: string) => void>>
+  ) {
     return render(
       <PropertiesPanel
         selectedNodes={[]}
@@ -630,7 +738,7 @@ describe('PropertiesPanel EdgePanel — shared arrow list + i18n swap (40-02)', 
         onArrowChange={onArrow ?? vi.fn()}
         onEdgeLabelChange={vi.fn()}
         onDeleteEdge={vi.fn()}
-      />,
+      />
     );
   }
 
@@ -648,15 +756,15 @@ describe('PropertiesPanel EdgePanel — shared arrow list + i18n swap (40-02)', 
 
   it('the five swapped rows render through the edgeStyle.* keys (real copy)', () => {
     const { container } = renderEdgePanel(EDGE);
-    const headers = Array.from(container.querySelectorAll('span'))
-      .map(s => s.textContent);
+    const headers = Array.from(container.querySelectorAll('span')).map(s => s.textContent);
     expect(headers).toContain(en.connection);
     expect(headers).toContain(en.arrowType);
     expect(headers).toContain(en.label);
     const input = container.querySelector('input[type="text"]') as HTMLInputElement;
     expect(input.placeholder).toBe(en.labelPlaceholder);
-    const deleteBtn = Array.from(container.querySelectorAll('button'))
-      .find(b => b.textContent === en.delete);
+    const deleteBtn = Array.from(container.querySelectorAll('button')).find(
+      b => b.textContent === en.delete
+    );
     expect(deleteBtn).toBeDefined();
     // the old hardcoded 'Delete Connection' wording is gone (accepted change)
     expect(deleteBtn!.textContent).not.toBe('Delete Connection');
@@ -695,7 +803,7 @@ describe('PropertiesPanel EdgePanel — motion rows + preset (40-02 EDGE-03)', (
       onEdgeLengthChange?: (token: string, length: number) => void;
       onAnimatePreset?: () => void;
     } = {},
-    edgeMeta?: Record<string, unknown> | null,
+    edgeMeta?: Record<string, unknown> | null
   ) {
     return render(
       <PropertiesPanel
@@ -712,7 +820,7 @@ describe('PropertiesPanel EdgePanel — motion rows + preset (40-02 EDGE-03)', (
         onEdgeLengthChange={handlers.onEdgeLengthChange}
         onAnimatePreset={handlers.onAnimatePreset}
         edgeMeta={edgeMeta as never}
-      />,
+      />
     );
   }
 
@@ -727,13 +835,24 @@ describe('PropertiesPanel EdgePanel — motion rows + preset (40-02 EDGE-03)', (
   });
 
   it('rows render with parsed values: id input, length verbatim (authored 6), step, curve selected', () => {
-    const edge: VisualEdge = { source: 'A', target: 'B', arrowType: '-->', label: '', edgeId: 'e7', length: 6 };
-    const { container } = renderRows(edge, {
-      onEdgeMetaChange: vi.fn(),
-      onEdgeIdChange: vi.fn(),
-      onEdgeLengthChange: vi.fn(),
-      onAnimatePreset: vi.fn(),
-    }, { animate: false, step: 4, curve: 'natural' });
+    const edge: VisualEdge = {
+      source: 'A',
+      target: 'B',
+      arrowType: '-->',
+      label: '',
+      edgeId: 'e7',
+      length: 6,
+    };
+    const { container } = renderRows(
+      edge,
+      {
+        onEdgeMetaChange: vi.fn(),
+        onEdgeIdChange: vi.fn(),
+        onEdgeLengthChange: vi.fn(),
+        onAnimatePreset: vi.fn(),
+      },
+      { animate: false, step: 4, curve: 'natural' }
+    );
     const idInput = container.querySelector('[data-edge-id-input]') as HTMLInputElement;
     expect(idInput.value).toBe('e7');
     const lenInput = container.querySelector('[data-edge-length-input]') as HTMLInputElement;
@@ -743,14 +862,19 @@ describe('PropertiesPanel EdgePanel — motion rows + preset (40-02 EDGE-03)', (
     const curveSelect = container.querySelector('[data-edge-curve-select]') as HTMLSelectElement;
     // a legacy d3 curve Mermaid 13 draws as Smooth surfaces as an extra row
     expect(curveSelect.value).toBe('natural');
-    expect(curveSelect.querySelector('option[value="natural"]')?.hasAttribute('disabled')).toBe(true);
+    expect(curveSelect.querySelector('option[value="natural"]')?.hasAttribute('disabled')).toBe(
+      true
+    );
     const box = container.querySelector('.font-mono');
     expect(box?.textContent).toContain('e7 · ');
   });
 
   it('length input min follows the family minimum (o-- → 2) and NEW input clamps to 1..4', () => {
     const onLen = vi.fn<(token: string, length: number) => void>();
-    const { container } = renderRows({ ...EDGE, arrowType: 'o--', length: 1 }, { onEdgeLengthChange: onLen });
+    const { container } = renderRows(
+      { ...EDGE, arrowType: 'o--', length: 1 },
+      { onEdgeLengthChange: onLen }
+    );
     const input = container.querySelector('[data-edge-length-input]') as HTMLInputElement;
     expect(input.min).toBe('2');
     fireEvent.change(input, { target: { value: '9' } });
@@ -782,12 +906,16 @@ describe('PropertiesPanel EdgePanel — motion rows + preset (40-02 EDGE-03)', (
   });
 
   it('every new interactive control carries the explicit max-md:min-h-[44px] floor (no .style-panel here)', () => {
-    const { container } = renderRows(EDGE, {
-      onEdgeMetaChange: vi.fn(),
-      onEdgeIdChange: vi.fn(),
-      onEdgeLengthChange: vi.fn(),
-      onAnimatePreset: vi.fn(),
-    }, { animate: false });
+    const { container } = renderRows(
+      EDGE,
+      {
+        onEdgeMetaChange: vi.fn(),
+        onEdgeIdChange: vi.fn(),
+        onEdgeLengthChange: vi.fn(),
+        onAnimatePreset: vi.fn(),
+      },
+      { animate: false }
+    );
     for (const selector of [
       '[data-edge-id-input]',
       '[data-edge-length-input]',
@@ -807,7 +935,9 @@ describe('PropertiesPanel EdgePanel — motion rows + preset (40-02 EDGE-03)', (
     const onPreset = vi.fn();
     const { container } = renderRows(EDGE, { onAnimatePreset: onPreset });
     const btn = container.querySelector('[data-edge-animate-preset]') as HTMLElement;
-    expect(btn.getAttribute('title')).toBe("Turns on Mermaid's native dash animation for this edge (animate: true)");
+    expect(btn.getAttribute('title')).toBe(
+      "Turns on Mermaid's native dash animation for this edge (animate: true)"
+    );
     expect(btn.style.background).toBe('var(--accent-dim)');
     fireEvent.click(btn);
     expect(onPreset).toHaveBeenCalled();
@@ -834,18 +964,15 @@ describe('selector contract source pins (40-02 Surface 7)', () => {
         const context = src.slice(Math.max(0, m.index - 160), m.index + 160);
         expect(
           context.includes('messageLine'),
-          `${file}: bare .edgePaths path selector outside the marker-color sync`,
+          `${file}: bare .edgePaths path selector outside the marker-color sync`
         ).toBe(true);
       }
     }
     // 52-02 (ENG-08): VisualEditorCanvas imports and calls the shared v13
     // collector instead of the removed legacy path selector.
-    const visualEditorSrc = readFileSync(
-      'src/components/visual/VisualEditorCanvas.tsx',
-      'utf8',
-    );
+    const visualEditorSrc = readFileSync('src/components/visual/VisualEditorCanvas.tsx', 'utf8');
     expect(visualEditorSrc).toMatch(
-      /import\s*\{[^}]*collectFlowchartEdgePaths[^}]*\}\s*from\s*'@\/utils\/svgEdgeMatching'/,
+      /import\s*\{[^}]*collectFlowchartEdgePaths[^}]*\}\s*from\s*'@\/utils\/svgEdgeMatching'/
     );
     expect(visualEditorSrc).toContain('collectFlowchartEdgePaths(svg)');
   });
@@ -884,7 +1011,7 @@ describe('PropertiesPanel SubgraphPanel — Collapse/Expand (40-04 EDGE-05)', ()
         selectedSubgraphLabel={opts?.selectedSubgraphLabel}
         subgraphView={opts?.subgraphView}
         onViewChange={opts?.onViewChange}
-      />,
+      />
     );
   }
 
@@ -930,10 +1057,14 @@ describe('PropertiesPanel SubgraphPanel — Collapse/Expand (40-04 EDGE-05)', ()
         selectedSubgraphLabel="Box"
         subgraphView="expanded"
         onViewChange={onViewChange}
-      />,
+      />
     );
-    expect(container.querySelector('[data-subgraph-view="expanded"]')?.getAttribute('aria-pressed')).toBe('true');
-    expect(container.querySelector('[data-subgraph-view="collapsed"]')?.getAttribute('aria-pressed')).toBe('false');
+    expect(
+      container.querySelector('[data-subgraph-view="expanded"]')?.getAttribute('aria-pressed')
+    ).toBe('true');
+    expect(
+      container.querySelector('[data-subgraph-view="collapsed"]')?.getAttribute('aria-pressed')
+    ).toBe('false');
   });
 
   it('lights Collapse when subgraphView is collapsed and fires onViewChange on segment clicks', () => {
@@ -987,7 +1118,7 @@ describe('PropertiesPanel — Border Style & Advanced styling parity', () => {
         onArrowChange={vi.fn()}
         onEdgeLabelChange={vi.fn()}
         onDeleteEdge={vi.fn()}
-      />,
+      />
     );
     return { ...utils, onStyleChange };
   }
@@ -1004,13 +1135,22 @@ describe('PropertiesPanel — Border Style & Advanced styling parity', () => {
     }
 
     fireEvent.click(dashedBtn);
-    expect(onStyleChange).toHaveBeenCalledWith('a', expect.objectContaining({ strokeDasharray: '5 5' }));
+    expect(onStyleChange).toHaveBeenCalledWith(
+      'a',
+      expect.objectContaining({ strokeDasharray: '5 5' })
+    );
 
     fireEvent.click(dottedBtn);
-    expect(onStyleChange).toHaveBeenCalledWith('a', expect.objectContaining({ strokeDasharray: '2 2' }));
+    expect(onStyleChange).toHaveBeenCalledWith(
+      'a',
+      expect.objectContaining({ strokeDasharray: '2 2' })
+    );
 
     fireEvent.click(solidBtn);
-    expect(onStyleChange).toHaveBeenCalledWith('a', expect.objectContaining({ strokeDasharray: undefined }));
+    expect(onStyleChange).toHaveBeenCalledWith(
+      'a',
+      expect.objectContaining({ strokeDasharray: undefined })
+    );
   });
 
   it('toggles Advanced section and edits Font Weight, Font Size, and Border Radius X/Y on rect-backed shapes', () => {
@@ -1035,7 +1175,10 @@ describe('PropertiesPanel — Border Style & Advanced styling parity', () => {
     expect(fontSize.className).toContain('max-md:min-h-[44px]');
 
     fireEvent.change(fontWeight, { target: { value: 'bold' } });
-    expect(onStyleChange).toHaveBeenCalledWith('a', expect.objectContaining({ fontWeight: 'bold' }));
+    expect(onStyleChange).toHaveBeenCalledWith(
+      'a',
+      expect.objectContaining({ fontWeight: 'bold' })
+    );
 
     fireEvent.change(fontSize, { target: { value: '22' } });
     expect(onStyleChange).toHaveBeenCalledWith('a', expect.objectContaining({ fontSize: '22px' }));
@@ -1075,5 +1218,3 @@ describe('PropertiesPanel — Border Style & Advanced styling parity', () => {
     expect(container.querySelector('[data-node-ry]')).not.toBeNull();
   });
 });
-
-

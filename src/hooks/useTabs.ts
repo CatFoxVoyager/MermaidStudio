@@ -285,9 +285,7 @@ export function useTabs({ onSaveError }: UseTabsOptions = {}) {
   // label keeps the old name — and saveTab persists tab.title, meaning a
   // later manual save would overwrite the rename in IndexedDB.
   const renameDiagram = useCallback((diagramId: string, title: string) => {
-    tabsRef.current = tabsRef.current.map(t =>
-      t.diagram_id === diagramId ? { ...t, title } : t
-    );
+    tabsRef.current = tabsRef.current.map(t => (t.diagram_id === diagramId ? { ...t, title } : t));
     setTabs(tabsRef.current);
   }, []);
 

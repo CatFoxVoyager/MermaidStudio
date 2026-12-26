@@ -54,8 +54,8 @@ beforeAll(() => {
   // `as unknown as` — the constructor shape on globalThis doesn't structurally
   // overlap the narrowed probe type, but the property is only read, never
   // reassigned, when the polyfill below runs.
-  const proto = (globalThis as unknown as { SVGElement?: { prototype: Record<string, unknown> } }).SVGElement
-    ?.prototype;
+  const proto = (globalThis as unknown as { SVGElement?: { prototype: Record<string, unknown> } })
+    .SVGElement?.prototype;
   if (proto && typeof proto.getComputedTextLength !== 'function') {
     proto.getComputedTextLength = function getComputedTextLength(this: SVGElement): number {
       return (this.textContent ?? '').length * 8;
@@ -81,7 +81,10 @@ if (TYPE_IDS.length !== 35) {
   throw new Error(`DIAG-05 grid integrity: expected 35 types, found ${TYPE_IDS.length}`);
 }
 
-async function renderCell(type: SweepFixtureKey, mode: Mode): Promise<{ svg: string; error: string | null }> {
+async function renderCell(
+  type: SweepFixtureKey,
+  mode: Mode
+): Promise<{ svg: string; error: string | null }> {
   initMermaid(mode);
   const fixture = SWEEP_FIXTURES[type];
   const cellId = `sweep_${type}_${mode}`;
@@ -97,32 +100,35 @@ async function renderCell(type: SweepFixtureKey, mode: Mode): Promise<{ svg: str
 
 for (const mode of MODES) {
   describe(`DIA-01 diagram-type sweep — ${mode} theme`, { timeout: 30000 }, () => {
-    it.each(TYPE_IDS)('renders %s (' + mode + ') non-empty with substance through renderDiagram', async (type) => {
-      const fixture = SWEEP_FIXTURES[type];
-      const { svg, error } = await renderCell(type, mode);
+    it.each(TYPE_IDS)(
+      'renders %s (' + mode + ') non-empty with substance through renderDiagram',
+      async type => {
+        const fixture = SWEEP_FIXTURES[type];
+        const { svg, error } = await renderCell(type, mode);
 
-      if (fixture.expectedError) {
-        // Documented-failure lock (anti-vacuous): the cell PASSES only while
-        // the classified failure still occurs. A render here means a future
-        // mermaid bundles this type — re-classify per D2.
+        if (fixture.expectedError) {
+          // Documented-failure lock (anti-vacuous): the cell PASSES only while
+          // the classified failure still occurs. A render here means a future
+          // mermaid bundles this type — re-classify per D2.
+          expect(
+            error,
+            `${type}: expected the documented render failure (D2 classification in tests/goldens/README.md) but it rendered — re-classify the cell`
+          ).not.toBeNull();
+          expect(svg).toBe('');
+          return;
+        }
+
+        if (error && !GETBBOX_JSDOM_LIMITATION.test(error)) {
+          throw new Error(`Unexpected render error for ${type}: ${error}`);
+        }
+        expect(svg).not.toBe('');
+        const doc = new DOMParser().parseFromString(svg, 'image/svg+xml');
+        const substance = doc.querySelector(SUBSTANCE_SELECTOR);
         expect(
-          error,
-          `${type}: expected the documented render failure (D2 classification in tests/goldens/README.md) but it rendered — re-classify the cell`
+          substance,
+          `${type}: rendered SVG carries no substance element (${SUBSTANCE_SELECTOR})`
         ).not.toBeNull();
-        expect(svg).toBe('');
-        return;
       }
-
-      if (error && !GETBBOX_JSDOM_LIMITATION.test(error)) {
-        throw new Error(`Unexpected render error for ${type}: ${error}`);
-      }
-      expect(svg).not.toBe('');
-      const doc = new DOMParser().parseFromString(svg, 'image/svg+xml');
-      const substance = doc.querySelector(SUBSTANCE_SELECTOR);
-      expect(
-        substance,
-        `${type}: rendered SVG carries no substance element (${SUBSTANCE_SELECTOR})`
-      ).not.toBeNull();
-    });
+    );
   });
 }

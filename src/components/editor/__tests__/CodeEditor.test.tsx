@@ -19,17 +19,13 @@ describe('CodeEditor Component', () => {
   });
 
   it('should accept required props', () => {
-    render(
-      <CodeEditor value="test" onChange={mockOnChange} theme="dark" />
-    );
+    render(<CodeEditor value="test" onChange={mockOnChange} theme="dark" />);
     expect(mockOnChange).toBeDefined();
   });
 
   it('should handle optional onSave prop', () => {
     const mockOnSave = vi.fn();
-    render(
-      <CodeEditor value="test" onChange={mockOnChange} onSave={mockOnSave} theme="light" />
-    );
+    render(<CodeEditor value="test" onChange={mockOnChange} onSave={mockOnSave} theme="light" />);
     expect(mockOnSave).toBeDefined();
   });
 
@@ -38,9 +34,7 @@ describe('CodeEditor Component', () => {
       <CodeEditor value="initial" onChange={mockOnChange} theme="light" />
     );
 
-    rerender(
-      <CodeEditor value="updated" onChange={mockOnChange} theme="light" />
-    );
+    rerender(<CodeEditor value="updated" onChange={mockOnChange} theme="light" />);
 
     expect(container.firstChild).toBeInTheDocument();
   });
@@ -50,17 +44,13 @@ describe('CodeEditor Component', () => {
       <CodeEditor value="test" onChange={mockOnChange} theme="light" />
     );
 
-    rerender(
-      <CodeEditor value="test" onChange={mockOnChange} theme="dark" />
-    );
+    rerender(<CodeEditor value="test" onChange={mockOnChange} theme="dark" />);
 
     expect(container.firstChild).toBeInTheDocument();
   });
 
   it('should unmount without error', () => {
-    const { unmount } = render(
-      <CodeEditor value="test" onChange={mockOnChange} theme="light" />
-    );
+    const { unmount } = render(<CodeEditor value="test" onChange={mockOnChange} theme="light" />);
 
     expect(() => unmount()).not.toThrow();
   });
@@ -105,9 +95,7 @@ describe('CodeEditor forwardRef API', () => {
   });
 
   it('should render and work normally without a ref', () => {
-    const { container } = render(
-      <CodeEditor value="test" onChange={vi.fn()} theme="light" />
-    );
+    const { container } = render(<CodeEditor value="test" onChange={vi.fn()} theme="light" />);
     expect(container.querySelector('.h-full.overflow-hidden')).toBeInTheDocument();
   });
 });

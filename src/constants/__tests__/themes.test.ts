@@ -1,6 +1,12 @@
 import { describe, it, expect } from 'vitest';
 import { builtinThemes, NATIVE_MERMAID_THEMES, getThemeById, getThemeByName } from '../themes';
-import { getSwatchColors, DEFAULT_LIGHT_THEME, DEFAULT_DARK_THEME, deriveThemeVariables, isDarkColor } from '../themeDerivation';
+import {
+  getSwatchColors,
+  DEFAULT_LIGHT_THEME,
+  DEFAULT_DARK_THEME,
+  deriveThemeVariables,
+  isDarkColor,
+} from '../themeDerivation';
 import { CUSTOM_PALETTE_A, CUSTOM_PALETTE_B } from './fixtures/palettes';
 import type { ThemeCoreColors } from '@/types';
 
@@ -78,7 +84,7 @@ describe('themes', () => {
   });
 
   it('each theme has required fields', () => {
-    builtinThemes.forEach((theme) => {
+    builtinThemes.forEach(theme => {
       expect(theme).toHaveProperty('id');
       expect(theme).toHaveProperty('name');
       expect(theme).toHaveProperty('description');
@@ -91,7 +97,7 @@ describe('themes', () => {
 
   it('each theme has valid hex primaryColor and background', () => {
     const hexPattern = /^#[0-9a-fA-F]{6}$/;
-    builtinThemes.forEach((theme) => {
+    builtinThemes.forEach(theme => {
       expect(theme.coreColors.primaryColor).toMatch(hexPattern);
       expect(theme.coreColors.background).toMatch(hexPattern);
     });
@@ -234,13 +240,22 @@ describe('derivation sweep — 10 builtins + 2 custom (D4)', () => {
    */
   function assertDerivesCleanly(coreColors: ThemeCoreColors, label: string): void {
     for (const darkMode of [false, true]) {
-      expect(() => deriveThemeVariables(coreColors, darkMode), `${label} threw (darkMode=${darkMode})`).not.toThrow();
+      expect(
+        () => deriveThemeVariables(coreColors, darkMode),
+        `${label} threw (darkMode=${darkMode})`
+      ).not.toThrow();
       const map = deriveThemeVariables(coreColors, darkMode);
-      expect(Object.keys(map).length, `${label} produced an empty map (darkMode=${darkMode})`).toBeGreaterThan(0);
+      expect(
+        Object.keys(map).length,
+        `${label} produced an empty map (darkMode=${darkMode})`
+      ).toBeGreaterThan(0);
       for (const slot of CORE_SLOTS) {
         // A missing core slot is a FINDING (D3 protocol), not a test
         // accommodation — do not weaken this into an optional check.
-        expect(map[slot], `${label} missing core slot ${slot} (darkMode=${darkMode})`).toBeDefined();
+        expect(
+          map[slot],
+          `${label} missing core slot ${slot} (darkMode=${darkMode})`
+        ).toBeDefined();
       }
       for (const [key, value] of Object.entries(map)) {
         if (NON_COLOR_KEYS.has(key)) continue;
@@ -265,9 +280,13 @@ describe('derivation sweep — 10 builtins + 2 custom (D4)', () => {
   // timeout par défaut quand la suite tourne en parallèle des E2E Playwright
   // sur la même machine self-hosted (observé 36 s vs ~5 s à froid, run
   // 2438275). Timeout large plutôt que flake de contention.
-  it('every builtin theme derives in light and dark mode (core slots + color-literal values)', { timeout: 120_000 }, () => {
-    builtinThemes.forEach((theme) => assertDerivesCleanly(theme.coreColors, theme.id));
-  });
+  it(
+    'every builtin theme derives in light and dark mode (core slots + color-literal values)',
+    { timeout: 120_000 },
+    () => {
+      builtinThemes.forEach(theme => assertDerivesCleanly(theme.coreColors, theme.id));
+    }
+  );
 
   it('custom palette A derives in light and dark mode (D4 custom path)', () => {
     assertDerivesCleanly(CUSTOM_PALETTE_A, 'custom-palette-a');
@@ -283,14 +302,33 @@ describe('derivation sweep — 10 builtins + 2 custom (D4)', () => {
     // mermaid 12's Theme.calculate(overrides) accepts (research-verified in
     // v12 source — 23-RESEARCH.md Pattern 3).
     const flowchartVariables = [
-      'primaryColor', 'secondaryColor', 'tertiaryColor', 'background', 'lineColor', 'arrowheadColor',
-      'primaryTextColor', 'secondaryTextColor', 'tertiaryTextColor', 'textColor',
-      'primaryBorderColor', 'secondaryBorderColor', 'tertiaryBorderColor', 'border2',
-      'nodeBkg', 'mainBkg', 'nodeBorder', 'clusterBkg', 'clusterBorder',
-      'defaultLinkColor', 'titleColor', 'edgeLabelBackground', 'nodeTextColor',
-      'fontFamily', 'fontSize',
+      'primaryColor',
+      'secondaryColor',
+      'tertiaryColor',
+      'background',
+      'lineColor',
+      'arrowheadColor',
+      'primaryTextColor',
+      'secondaryTextColor',
+      'tertiaryTextColor',
+      'textColor',
+      'primaryBorderColor',
+      'secondaryBorderColor',
+      'tertiaryBorderColor',
+      'border2',
+      'nodeBkg',
+      'mainBkg',
+      'nodeBorder',
+      'clusterBkg',
+      'clusterBorder',
+      'defaultLinkColor',
+      'titleColor',
+      'edgeLabelBackground',
+      'nodeTextColor',
+      'fontFamily',
+      'fontSize',
     ];
-    const corporateBlue = builtinThemes.find((t) => t.id === 'corporate-blue');
+    const corporateBlue = builtinThemes.find(t => t.id === 'corporate-blue');
     expect(corporateBlue).toBeDefined();
     const result = deriveThemeVariables(corporateBlue!.coreColors, false);
     for (const name of flowchartVariables) {
@@ -298,7 +336,10 @@ describe('derivation sweep — 10 builtins + 2 custom (D4)', () => {
       // when coreColors carries them (builtins do not set them — covered by
       // the typography pass-through test below).
       if (name === 'fontFamily' || name === 'fontSize') continue;
-      expect(result[name], `flowchart variable "${name}" missing from derived output`).toBeDefined();
+      expect(
+        result[name],
+        `flowchart variable "${name}" missing from derived output`
+      ).toBeDefined();
     }
   });
 

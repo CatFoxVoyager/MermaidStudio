@@ -179,10 +179,20 @@ describe('Mermaid Language Constants', () => {
   describe('v12 EDIT-01 Coverage', () => {
     it('includes all 10 new families and railroad grammar variants in MERMAID_KEYWORDS', () => {
       for (const kw of [
-        'ishikawa-beta', 'radar-beta', 'treemap-beta', 'eventmodeling',
-        'venn-beta', 'treeView-beta', 'wardley-beta', 'cynefin-beta',
-        'railroad-beta', 'railroad-ebnf-beta', 'railroad-abnf-beta', 'railroad-peg-beta',
-        'swimlane-beta', 'usecase-beta',
+        'ishikawa-beta',
+        'radar-beta',
+        'treemap-beta',
+        'eventmodeling',
+        'venn-beta',
+        'treeView-beta',
+        'wardley-beta',
+        'cynefin-beta',
+        'railroad-beta',
+        'railroad-ebnf-beta',
+        'railroad-abnf-beta',
+        'railroad-peg-beta',
+        'swimlane-beta',
+        'usecase-beta',
       ]) {
         expect(MERMAID_KEYWORDS).toContain(kw);
       }
@@ -197,4 +207,3 @@ describe('Mermaid Language Constants', () => {
     });
   });
 });
-

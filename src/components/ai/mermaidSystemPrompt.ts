@@ -170,13 +170,17 @@ Then briefly explain what you changed and why in plain text.
 Explain clearly with examples. Show code examples in fenced blocks.
 
 ## Current Diagram Context
-${hasDiagram ? `The user has a ${diagramType || 'diagram'} open with the following content:
+${
+  hasDiagram
+    ? `The user has a ${diagramType || 'diagram'} open with the following content:
 
 \`\`\`mermaid
 ${currentContent}
 \`\`\`
 
-Use this as context to answer the user's question. DO NOT repeat the entire code in your response.` : 'No diagram exists yet. Create new based on user request. User will describe what they want to create.'}
+Use this as context to answer the user's question. DO NOT repeat the entire code in your response.`
+    : 'No diagram exists yet. Create new based on user request. User will describe what they want to create.'
+}
 
 ## Tone & Style
 - Be friendly and helpful
@@ -264,13 +268,17 @@ If you find syntax errors that prevent rendering, focus on those first. Explain:
 If you can fix some issues but not all, explain what you fixed and what remains: "Fixed syntax errors, but semantic issue requires user input on..."
 
 ## CURRENT DIAGRAM CONTEXT
-${hasDiagram ? `The user has this ${diagramType || 'diagram'}:
+${
+  hasDiagram
+    ? `The user has this ${diagramType || 'diagram'}:
 
 \`\`\`mermaid
 ${currentContent}
 \`\`\`
 
-Analyze this diagram for syntax, semantic, and style issues. Then provide the fixed version.` : 'No diagram exists yet. The user may be asking for help creating a new diagram from scratch.'}
+Analyze this diagram for syntax, semantic, and style issues. Then provide the fixed version.`
+    : 'No diagram exists yet. The user may be asking for help creating a new diagram from scratch.'
+}
 
 ## Remember
 - Be thorough but concise in your explanation

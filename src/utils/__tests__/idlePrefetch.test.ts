@@ -12,10 +12,7 @@ describe('idlePrefetch (invisible idle-scheduled chunk prefetch)', () => {
 
   it('schedules via setTimeout(1) and runs every loader when requestIdleCallback is absent', async () => {
     vi.useFakeTimers();
-    const loaders = [
-      vi.fn().mockResolvedValue(undefined),
-      vi.fn().mockResolvedValue(undefined),
-    ];
+    const loaders = [vi.fn().mockResolvedValue(undefined), vi.fn().mockResolvedValue(undefined)];
     idlePrefetch(loaders);
     // Never synchronous: idle-scheduled post-first-paint.
     expect(loaders[0]).not.toHaveBeenCalled();
@@ -27,7 +24,10 @@ describe('idlePrefetch (invisible idle-scheduled chunk prefetch)', () => {
 
   it('prefers requestIdleCallback when available (no timer fallback double-run)', () => {
     vi.useFakeTimers();
-    const ric = vi.fn((cb: () => void) => { cb(); return 1; });
+    const ric = vi.fn((cb: () => void) => {
+      cb();
+      return 1;
+    });
     (globalThis as { requestIdleCallback?: unknown }).requestIdleCallback = ric;
     const load = vi.fn().mockResolvedValue(undefined);
     idlePrefetch([load]);

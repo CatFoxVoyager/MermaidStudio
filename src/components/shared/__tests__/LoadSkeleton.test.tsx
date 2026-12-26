@@ -16,7 +16,7 @@ describe('LoadSkeleton', () => {
       'rounded-full',
       'border-2',
       'border-t-transparent',
-      'animate-spin',
+      'animate-spin'
     );
     // jsdom's cssstyle keeps the border-top-color longhand but silently
     // drops `border-color: var(...)` (shorthand expansion rejects var()),

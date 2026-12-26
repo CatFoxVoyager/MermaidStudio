@@ -18,14 +18,16 @@ vi.mock('react-i18next', () => ({
 }));
 
 describe('WorkspacePanel - undo/redo buttons', () => {
-  const mockTabs: Tab[] = [{
-    id: '1',
-    diagram_id: 'diagram-1',
-    title: 'Test',
-    content: 'flowchart TD\n  A --> B',
-    is_dirty: false,
-    saved_content: 'flowchart TD\n  A --> B',
-  }];
+  const mockTabs: Tab[] = [
+    {
+      id: '1',
+      diagram_id: 'diagram-1',
+      title: 'Test',
+      content: 'flowchart TD\n  A --> B',
+      is_dirty: false,
+      saved_content: 'flowchart TD\n  A --> B',
+    },
+  ];
 
   const mockProps = {
     tabs: mockTabs,

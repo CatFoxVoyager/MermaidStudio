@@ -32,12 +32,7 @@ describe('Modal Component', () => {
 
     it('should render subtitle when provided', () => {
       render(
-        <Modal
-          isOpen={true}
-          onClose={mockOnClose}
-          title="Test"
-          subtitle="Subtitle"
-        >
+        <Modal isOpen={true} onClose={mockOnClose} title="Test" subtitle="Subtitle">
           Content
         </Modal>
       );

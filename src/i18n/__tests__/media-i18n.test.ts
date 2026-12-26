@@ -38,7 +38,11 @@ const LOCKED_COPY_39_04: Array<[string, string, string]> = [
 // 39-05 Task 1's upload-state keys (landed with the rows that consume them).
 const LOCKED_COPY_39_05_IMAGE: Array<[string, string, string]> = [
   ['imageUpload', 'Upload image', 'Téléverser une image'],
-  ['imageEmptyHint', '…or paste an image from the clipboard', '…ou collez une image depuis le presse-papiers'],
+  [
+    'imageEmptyHint',
+    '…or paste an image from the clipboard',
+    '…ou collez une image depuis le presse-papiers',
+  ],
   ['imageCompressing', 'Compressing…', 'Compression…'],
   ['imageSizeReadout', '{{size}} after compression', '{{size}} après compression'],
   ['imageReplace', 'Replace', 'Remplacer'],
@@ -47,14 +51,30 @@ const LOCKED_COPY_39_05_IMAGE: Array<[string, string, string]> = [
 
 // 39-05 Task 3's validation / advisory / constraint keys.
 const LOCKED_COPY_39_05_VALIDATION: Array<[string, string, string]> = [
-  ['imageInvalidType', 'Unsupported file — use PNG, JPEG, WebP, or GIF.', 'Fichier non pris en charge — utilisez PNG, JPEG, WebP ou GIF.'],
-  ['imageTooLarge', 'Image too large — pick one under {{limit}}.', 'Image trop volumineuse — choisissez-en une de moins de {{limit}}.'],
-  ['imageExternalWarning', 'External image URLs can fail to render (CSP) and may be dropped from PNG export (COEP). Upload a local image for reliable results.', "Les URL d'images externes peuvent ne pas s'afficher (CSP) et être absentes de l'export PNG (COEP). Téléversez une image locale pour un résultat fiable."],
+  [
+    'imageInvalidType',
+    'Unsupported file — use PNG, JPEG, WebP, or GIF.',
+    'Fichier non pris en charge — utilisez PNG, JPEG, WebP ou GIF.',
+  ],
+  [
+    'imageTooLarge',
+    'Image too large — pick one under {{limit}}.',
+    'Image trop volumineuse — choisissez-en une de moins de {{limit}}.',
+  ],
+  [
+    'imageExternalWarning',
+    'External image URLs can fail to render (CSP) and may be dropped from PNG export (COEP). Upload a local image for reliable results.',
+    "Les URL d'images externes peuvent ne pas s'afficher (CSP) et être absentes de l'export PNG (COEP). Téléversez une image locale pour un résultat fiable.",
+  ],
   ['imageConstraint', 'Fit node to image', "Ajuster le nœud à l'image"],
 ];
 
 describe('media i18n parity battery (39-04 + 39-05)', () => {
-  const allNodeKeys = [...LOCKED_COPY_39_04, ...LOCKED_COPY_39_05_IMAGE, ...LOCKED_COPY_39_05_VALIDATION];
+  const allNodeKeys = [
+    ...LOCKED_COPY_39_04,
+    ...LOCKED_COPY_39_05_IMAGE,
+    ...LOCKED_COPY_39_05_VALIDATION,
+  ];
 
   it('carries exactly the 36 declared nodeStyle/visual keys in both locales (no more, no fewer)', () => {
     const enKeys = allNodeKeys.map(([k]) => k).sort();
@@ -66,7 +86,15 @@ describe('media i18n parity battery (39-04 + 39-05)', () => {
     // The visual-side keys exist exactly once per locale.
     expect(typeof enVisual.iconChangeHint).toBe('string');
     expect(typeof frVisual.iconChangeHint).toBe('string');
-    for (const key of ['iconSearch', 'iconSearchClear', 'iconSearchEmpty', 'iconSearchEmptyHint', 'iconLoading', 'iconLoadError', 'iconRetry']) {
+    for (const key of [
+      'iconSearch',
+      'iconSearchClear',
+      'iconSearchEmpty',
+      'iconSearchEmptyHint',
+      'iconLoading',
+      'iconLoadError',
+      'iconRetry',
+    ]) {
       expect(typeof enVisual[key]).toBe('string');
       expect(typeof frVisual[key]).toBe('string');
     }
@@ -104,9 +132,17 @@ describe('media i18n parity battery (39-04 + 39-05)', () => {
       ['iconSearch', 'Search icons…', 'Rechercher une icône…'],
       ['iconSearchClear', 'Clear search', 'Effacer la recherche'],
       ['iconSearchEmpty', 'No matching icon', 'Aucune icône correspondante'],
-      ['iconSearchEmptyHint', 'No icon matches “{{query}}”. Try the FontAwesome name, e.g. “house” or “github”.', 'Aucune icône ne correspond à « {{query}} ». Essayez le nom FontAwesome, ex. « house » ou « github ».'],
+      [
+        'iconSearchEmptyHint',
+        'No icon matches “{{query}}”. Try the FontAwesome name, e.g. “house” or “github”.',
+        'Aucune icône ne correspond à « {{query}} ». Essayez le nom FontAwesome, ex. « house » ou « github ».',
+      ],
       ['iconLoading', 'Loading icon library…', "Chargement de la bibliothèque d'icônes…"],
-      ['iconLoadError', 'The icon library failed to load.', "Échec du chargement de la bibliothèque d'icônes."],
+      [
+        'iconLoadError',
+        'The icon library failed to load.',
+        "Échec du chargement de la bibliothèque d'icônes.",
+      ],
       ['iconRetry', 'Retry', 'Réessayer'],
     ];
     for (const [key, enV, frV] of pairs) {

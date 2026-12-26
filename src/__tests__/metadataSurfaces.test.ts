@@ -38,7 +38,7 @@ const robotsTxt = read(resolve(ROOT, 'public/robots.txt'));
 const canonical = indexHtml.match(/<link rel="canonical" href="([^"]+)"/)?.[1] ?? '';
 const siteBase = canonical.replace(/\/$/, '');
 const jsonLd = JSON.parse(
-  indexHtml.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)?.[1] ?? '{}',
+  indexHtml.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)?.[1] ?? '{}'
 );
 // The sitemap filename the site actually advertises (robots.txt is the
 // discovery surface Google uses — whatever it names is the file to generate).
@@ -49,13 +49,16 @@ const liveSitemap = readIf(resolve(ROOT, 'public', sitemapName));
 // generator run — the XML shape the sitemaps.org protocol validated in prod).
 const fixtureDir = resolve(__dirname, 'fixtures');
 const baselineSitemap = read(
-  resolve(fixtureDir, readdirSync(fixtureDir).find((f: string) => f.endsWith('.xml')) ?? 'MISSING.xml'),
+  resolve(
+    fixtureDir,
+    readdirSync(fixtureDir).find((f: string) => f.endsWith('.xml')) ?? 'MISSING.xml'
+  )
 );
 
 const urlCount = (s: string): number => (s.match(/<url[\s>]/g) ?? []).length;
-const locs = (s: string): string[] => [...s.matchAll(/<(loc)>([^<]+)<\/\1>/g)].map((m) => m[2]);
+const locs = (s: string): string[] => [...s.matchAll(/<(loc)>([^<]+)<\/\1>/g)].map(m => m[2]);
 const dates = (s: string): string[] =>
-  [...s.matchAll(/<(\w+)>(\d{4}-\d{2}-\d{2})<\/\1>/g)].map((m) => m[2]);
+  [...s.matchAll(/<(\w+)>(\d{4}-\d{2}-\d{2})<\/\1>/g)].map(m => m[2]);
 const xmlnsOf = (s: string): string => s.match(/xmlns="([^"]+)"/)?.[1] ?? '';
 
 // The generator is addressed through the build wiring itself (package.json
@@ -66,15 +69,16 @@ const generatorSrc = readIf(resolve(ROOT, generatorPath));
 const llmsTxt = (readIf(resolve(ROOT, 'public', 'llms.txt')) || '').replace(/\r\n/g, '\n');
 describe('prebuild wiring (META-04)', () => {
   it('package.json wires the generator as the prebuild script', () => {
-    expect(pkg.scripts['prebuild'], 'scripts.prebuild must be "node scripts/generate-sitemap.mjs"').toBe(
-      'node scripts/generate-sitemap.mjs',
-    );
+    expect(
+      pkg.scripts['prebuild'],
+      'scripts.prebuild must be "node scripts/generate-sitemap.mjs"'
+    ).toBe('node scripts/generate-sitemap.mjs');
   });
 
   it('the build chain invokes the generator explicitly (npm 11+ drops pre/post user-script hooks — probed 2026-10-31)', () => {
     expect(
       pkg.scripts['build'],
-      'scripts.build must start with an explicit generator invocation so npm-only contributors still generate',
+      'scripts.build must start with an explicit generator invocation so npm-only contributors still generate'
     ).toMatch(/^node scripts\/generate-sitemap\.mjs && /);
   });
 });
@@ -82,7 +86,7 @@ describe('prebuild wiring (META-04)', () => {
 describe('generator contract (META-04)', () => {
   it('generator pins the build-date lastmod formula (never hand-maintained)', () => {
     expect(generatorSrc, 'the generator named by scripts.prebuild is missing on disk').toContain(
-      'new Date().toISOString().slice(0, 10)',
+      'new Date().toISOString().slice(0, 10)'
     );
   });
 
@@ -96,7 +100,9 @@ describe('generator contract (META-04)', () => {
 describe('committed public sitemap (META-04)', () => {
   it('the live sitemap is the one robots.txt advertises', () => {
     expect(sitemapName).toMatch(/\.xml$/);
-    expect(liveSitemap, 'the robots.txt-advertised sitemap file must exist in public/').not.toBe('');
+    expect(liveSitemap, 'the robots.txt-advertised sitemap file must exist in public/').not.toBe(
+      ''
+    );
   });
 
   it('urlset namespace is unchanged from the audited baseline (same schema)', () => {
@@ -123,7 +129,10 @@ describe('committed public sitemap (META-04)', () => {
     expect(liveDates).toHaveLength(urlCount(liveSitemap));
     for (const d of liveDates) {
       expect(d).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-      expect(staleDates, 'a stale baseline lastmod reappeared — the generator was bypassed').not.toContain(d);
+      expect(
+        staleDates,
+        'a stale baseline lastmod reappeared — the generator was bypassed'
+      ).not.toContain(d);
     }
   });
 });
@@ -142,10 +151,10 @@ const licenseUrl = String(jsonLd.license ?? '');
 const trustCopySrc = read(resolve(ROOT, 'src/__tests__/trustCopy.test.ts'));
 const censusSlice = trustCopySrc.slice(
   trustCopySrc.indexOf('BANNED_PHRASES'),
-  trustCopySrc.indexOf('] as const'),
+  trustCopySrc.indexOf('] as const')
 );
 const bannedPhrases = [...censusSlice.matchAll(/'([^']+)'|"([^"]+)"/g)]
-  .map((m) => m[1] ?? m[2])
+  .map(m => m[1] ?? m[2])
   .filter((p): p is string => Boolean(p));
 
 describe('committed public/llms.txt (META-03)', () => {
@@ -156,13 +165,19 @@ describe('committed public/llms.txt (META-03)', () => {
 
   it('carries a well-formed semver Version line (regenerated at build from package.json — the committed copy lags a freshly merged Release PR by design)', () => {
     const version = llmsTxt.match(/Version:\s*(\d+\.\d+\.\d+)/)?.[1] ?? '';
-    expect(version, 'llms.txt Version line malformed — the generator derives it from package.json').toMatch(/^\d+\.\d+\.\d+$/);
+    expect(
+      version,
+      'llms.txt Version line malformed — the generator derives it from package.json'
+    ).toMatch(/^\d+\.\d+\.\d+$/);
     // The generator behavior itself (output version == package.json) is pinned by
     // invoking it against a temp dir — see the generator-contract test below.
     // The committed copy legitimately lags inside a release cycle: release-please
     // bumps package.json without running our prebuild; the deploy-time build
     // regenerates the served file before any browser or crawler sees it.
-    expect(Number(version.split('.')[0]), 'llms.txt major must stay in the same release family as package.json').toBe(Number(pkg.version.split('.')[0]));
+    expect(
+      Number(version.split('.')[0]),
+      'llms.txt major must stay in the same release family as package.json'
+    ).toBe(Number(pkg.version.split('.')[0]));
   });
 
   it('links the canonical site, README, docs Pages, privacy and the MIT license', () => {
@@ -178,12 +193,16 @@ describe('committed public/llms.txt (META-03)', () => {
   });
 
   it('stays WR-02 honest — zero banned absolute-telemetry phrases (census shared with trustCopy)', () => {
-    expect(bannedPhrases.length, 'census extraction failed — trustCopy.test.ts shape changed').toBeGreaterThan(0);
+    expect(
+      bannedPhrases.length,
+      'census extraction failed — trustCopy.test.ts shape changed'
+    ).toBeGreaterThan(0);
     const haystack = llmsTxt.toLowerCase();
     for (const phrase of bannedPhrases) {
-      expect(haystack, `banned absolute claim leaked into llms.txt: class "${phrase}"`).not.toContain(
-        phrase.toLowerCase(),
-      );
+      expect(
+        haystack,
+        `banned absolute claim leaked into llms.txt: class "${phrase}"`
+      ).not.toContain(phrase.toLowerCase());
     }
   });
 });
@@ -214,9 +233,13 @@ const pngDims = (p: string): number[] => {
 
 describe('og-image v2 composed card (META-02)', () => {
   it('the og:image asset the site advertises is exactly 1200x630', () => {
-    expect(ogAssetName, 'index.html carries no og:image meta — anchor surface changed').not.toBe('');
+    expect(ogAssetName, 'index.html carries no og:image meta — anchor surface changed').not.toBe(
+      ''
+    );
     const [w, h] = pngDims(resolve(ROOT, 'public', ogAssetName));
-    expect([w, h], 'og-image IHDR dims must be 1200x630 (baseline was 1920x1080)').toEqual([1200, 630]);
+    expect([w, h], 'og-image IHDR dims must be 1200x630 (baseline was 1920x1080)').toEqual([
+      1200, 630,
+    ]);
   });
 
   it('manifest screenshot dims stay pinned — the re-capture refreshes bytes, never dims', () => {
@@ -227,9 +250,10 @@ describe('og-image v2 composed card (META-02)', () => {
       const dims = entry.sizes.split('x').map(Number);
       const file = entry.src.split('/').pop() ?? '';
       expect(file).not.toBe('');
-      expect(pngDims(resolve(ROOT, 'public', file)), `manifest entry ${file} must keep its pinned dims`).toEqual(
-        dims,
-      );
+      expect(
+        pngDims(resolve(ROOT, 'public', file)),
+        `manifest entry ${file} must keep its pinned dims`
+      ).toEqual(dims);
     }
   });
 
@@ -238,11 +262,17 @@ describe('og-image v2 composed card (META-02)', () => {
     const setIdx = src.indexOf('page.setContent(');
     const ogShotIdx = src.indexOf("path: 'public/og-image.png'");
     expect(setIdx, 'capture script lost the composed-card mechanism').toBeGreaterThan(-1);
-    expect(ogShotIdx, 'og screenshot must follow the setContent card composition').toBeGreaterThan(setIdx);
+    expect(ogShotIdx, 'og screenshot must follow the setContent card composition').toBeGreaterThan(
+      setIdx
+    );
     const cardStart = src.indexOf('`', setIdx) + 1;
     const cardEnd = src.indexOf('`', cardStart);
     const cardDom = src.slice(cardStart, cardEnd);
-    expect(cardDom, 'card DOM carries an external URL — T-30-02 violation').not.toMatch(/https?:\/\//);
-    expect(cardDom, 'card DOM carries a protocol-relative URL — T-30-02 violation').not.toContain('//');
+    expect(cardDom, 'card DOM carries an external URL — T-30-02 violation').not.toMatch(
+      /https?:\/\//
+    );
+    expect(cardDom, 'card DOM carries a protocol-relative URL — T-30-02 violation').not.toContain(
+      '//'
+    );
   });
 });

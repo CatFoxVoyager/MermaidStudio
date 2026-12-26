@@ -34,10 +34,32 @@ import { mockMatchMedia, setViewport } from '@/utils/__tests__/uiScaleTestHelper
 // Hand-typed ONCE as the historical baseline — the it.each below derives the
 // beyond-baseline entries from the registry against this list.
 const ORIGINAL_TOOLBAR_SHAPES = [
-  'rect', 'round', 'stadium', 'rhombus', 'circle', 'hexagon', 'cylinder',
-  'parallelogram', 'parallelogram-alt', 'trapezoid', 'trapezoid-alt',
-  'subroutine', 'odd', 'dbl-circ', 'person', 'delay', 'sl-rect', 'div-rect',
-  'folder', 'datastore', 'cloud', 'browser', 'bolt', 'tri', 'hourglass', 'doc',
+  'rect',
+  'round',
+  'stadium',
+  'rhombus',
+  'circle',
+  'hexagon',
+  'cylinder',
+  'parallelogram',
+  'parallelogram-alt',
+  'trapezoid',
+  'trapezoid-alt',
+  'subroutine',
+  'odd',
+  'dbl-circ',
+  'person',
+  'delay',
+  'sl-rect',
+  'div-rect',
+  'folder',
+  'datastore',
+  'cloud',
+  'browser',
+  'bolt',
+  'tri',
+  'hourglass',
+  'doc',
 ] as const;
 
 vi.mock('react-i18next', async () => {
@@ -55,41 +77,45 @@ vi.mock('react-i18next', async () => {
     'visual.shapeSearchClear': 'Clear search',
     'visual.shapeSearchEmpty': 'No matching shape',
     'visual.shapeSearchEmptyHint': 'No shape matches “{{query}}”.',
-    ...Object.fromEntries(SHAPE_CATEGORIES.map((c) => [`visual.shapeCategories.${c}`, c])),
+    ...Object.fromEntries(SHAPE_CATEGORIES.map(c => [`visual.shapeCategories.${c}`, c])),
     // Registry-derived 53: label = canonical slug (language-neutral).
-    ...Object.fromEntries(CANONICAL_SHAPES.map((s) => [`visual.shapes.${s.shortName}`, s.shortName])),
+    ...Object.fromEntries(CANONICAL_SHAPES.map(s => [`visual.shapes.${s.shortName}`, s.shortName])),
   };
   return {
     useTranslation: () => ({
       t: (key: string, args?: Record<string, unknown>) =>
-        (map[key] ?? key).replace(/\{\{(\w+)\}\}/g, (_, k: string) => String(args?.[k] ?? `{{${k}}}`)),
+        (map[key] ?? key).replace(/\{\{(\w+)\}\}/g, (_, k: string) =>
+          String(args?.[k] ?? `{{${k}}}`)
+        ),
     }),
   };
 });
 
 // Registry-derived label list — the sweep cannot drift from shapes.ts.
-const ALL_LABELS = CANONICAL_SHAPES.map((s) => s.shortName);
+const ALL_LABELS = CANONICAL_SHAPES.map(s => s.shortName);
 
 // jsdom fit note: the zero-width scroller pins visibleCount to
 // MIN_PRIMARY_SHAPE_COUNT (2), so the primary row is the first two registry
 // entries (basics, dist order) — these render an extra hint-titled copy.
-const PRIMARY_IN_JSDOM = CANONICAL_SHAPES.slice(0, 2).map((s) => s.shortName);
+const PRIMARY_IN_JSDOM = CANONICAL_SHAPES.slice(0, 2).map(s => s.shortName);
 
 // Registry-derived growth: the canonical shapes beyond the original 26.
-const NEW_SHAPES = CANONICAL_SHAPES
-  .map((s) => s.shortName)
-  .filter((slug) => !(ORIGINAL_TOOLBAR_SHAPES as readonly string[]).includes(slug));
+const NEW_SHAPES = CANONICAL_SHAPES.map(s => s.shortName).filter(
+  slug => !(ORIGINAL_TOOLBAR_SHAPES as readonly string[]).includes(slug)
+);
 
 const hintFor = (label: string) => `Add ${label} (tap to add, drag to canvas)`;
 
-function renderToolbar(overrides: { onAddShape?: (s: string) => void; onDragStart?: (s: string) => void } = {}) {
+function renderToolbar(
+  overrides: { onAddShape?: (s: string) => void; onDragStart?: (s: string) => void } = {}
+) {
   return render(
     <ShapeToolbar
       toolMode="select"
       onToolMode={vi.fn()}
       onAddShape={overrides.onAddShape ?? vi.fn()}
       onDragStart={overrides.onDragStart ?? vi.fn()}
-    />,
+    />
   );
 }
 
@@ -133,7 +159,7 @@ describe('ShapeToolbar', () => {
       // popover.
       const copies = container.querySelectorAll(`button[title="${hintFor('dbl-circ')}"]`);
       expect(copies.length).toBeGreaterThan(0);
-      copies.forEach((btn) => {
+      copies.forEach(btn => {
         expect(btn.querySelectorAll('circle')).toHaveLength(2);
       });
     });
@@ -143,7 +169,7 @@ describe('ShapeToolbar', () => {
 
       const copies = container.querySelectorAll(`button[title="${hintFor('circle')}"]`);
       expect(copies.length).toBeGreaterThan(0);
-      copies.forEach((btn) => {
+      copies.forEach(btn => {
         expect(btn.querySelectorAll('circle')).toHaveLength(1);
       });
     });
@@ -154,30 +180,34 @@ describe('ShapeToolbar', () => {
   // resolves its localized label (no raw i18n key in the accessible name),
   // and its preview stays unique (uniqueness lock below).
   describe('registry-derived entries (38-05)', () => {
-    it.each(NEW_SHAPES)('renders the %s entry with a resolved label on both structural copies', (slug) => {
-      const { container } = renderToolbar();
-      const name = hintFor(slug);
+    it.each(NEW_SHAPES)(
+      'renders the %s entry with a resolved label on both structural copies',
+      slug => {
+        const { container } = renderToolbar();
+        const name = hintFor(slug);
 
-      // The entry lives behind the More chip in jsdom (fit note at top) —
-      // open the popover so the accessible copy mounts.
-      fireEvent.click(screen.getByRole('button', { name: 'More' }));
+        // The entry lives behind the More chip in jsdom (fit note at top) —
+        // open the popover so the accessible copy mounts.
+        fireEvent.click(screen.getByRole('button', { name: 'More' }));
 
-      // Exactly TWO structural copies: the ShapePicker cell (title = the
-      // full label, per the picker contract) + the hidden measurer copy
-      // (title = the add hint). Entries the jsdom fit promotes to the
-      // primary row (the first two registry entries) carry one extra
-      // hint-titled copy there.
-      expect(container.querySelectorAll(`button[data-shape-cell="${slug}"]`)).toHaveLength(1);
-      expect(container.querySelectorAll(`button[title="${name}"]`))
-        .toHaveLength(PRIMARY_IN_JSDOM.includes(slug) ? 2 : 1);
+        // Exactly TWO structural copies: the ShapePicker cell (title = the
+        // full label, per the picker contract) + the hidden measurer copy
+        // (title = the add hint). Entries the jsdom fit promotes to the
+        // primary row (the first two registry entries) carry one extra
+        // hint-titled copy there.
+        expect(container.querySelectorAll(`button[data-shape-cell="${slug}"]`)).toHaveLength(1);
+        expect(container.querySelectorAll(`button[title="${name}"]`)).toHaveLength(
+          PRIMARY_IN_JSDOM.includes(slug) ? 2 : 1
+        );
 
-      // Exactly ONE accessible instance: the ShapePicker cell (the measurer
-      // copy is aria-hidden and visibility:hidden — role queries exclude it,
-      // 26-01 measured).
-      const btns = screen.getAllByRole('button', { name: slug });
-      expect(btns).toHaveLength(1);
-      expect(btns[0].textContent).toContain(slug);
-    });
+        // Exactly ONE accessible instance: the ShapePicker cell (the measurer
+        // copy is aria-hidden and visibility:hidden — role queries exclude it,
+        // 26-01 measured).
+        const btns = screen.getAllByRole('button', { name: slug });
+        expect(btns).toHaveLength(1);
+        expect(btns[0].textContent).toContain(slug);
+      }
+    );
 
     it('renders all 53 shape previews with pairwise-unique svg markup (no default-rect fallback)', () => {
       const { container } = renderToolbar();
@@ -186,7 +216,7 @@ describe('ShapeToolbar', () => {
       // sweep needs no popover. Markup (not element counts) is the net: any
       // canonical shape falling through ShapePreview's default branch
       // duplicates the plain-rect markup and shrinks the set below 53.
-      const markups = ALL_LABELS.map((label) => markupFor(container, label));
+      const markups = ALL_LABELS.map(label => markupFor(container, label));
       expect(new Set(markups).size).toBe(53);
     });
 
@@ -263,7 +293,7 @@ describe('ShapeToolbar', () => {
 
     it.each([1, 0.8, 1.25])(
       'fits the same 4 primary shapes in a 500px local toolbar at scale %s',
-      (scale) => {
+      scale => {
         applyScale(scale);
 
         // Local geometry: scroller clientWidth=500, paddingRight=12, prefix=120,
@@ -271,7 +301,10 @@ describe('ShapeToolbar', () => {
         // local px => floor(300 / 64) = 4 primary shapes regardless of UI scale.
         // Under CSS zoom, clientWidth & computed paddingRight stay in local px
         // while getBoundingClientRect() returns scaled screen px.
-        const origClientWidth = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'clientWidth');
+        const origClientWidth = Object.getOwnPropertyDescriptor(
+          HTMLElement.prototype,
+          'clientWidth'
+        );
         Object.defineProperty(HTMLElement.prototype, 'clientWidth', {
           configurable: true,
           get(this: HTMLElement) {
@@ -294,22 +327,69 @@ describe('ShapeToolbar', () => {
           return cs;
         });
 
-        vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+        vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (
+          this: HTMLElement
+        ) {
           if (this.classList.contains('scroll-fade-x')) {
-            return { left: 0, top: 0, right: 500 * scale, bottom: 60 * scale, width: 500 * scale, height: 60 * scale, x: 0, y: 0, toJSON: () => ({}) } as DOMRect;
+            return {
+              left: 0,
+              top: 0,
+              right: 500 * scale,
+              bottom: 60 * scale,
+              width: 500 * scale,
+              height: 60 * scale,
+              x: 0,
+              y: 0,
+              toJSON: () => ({}),
+            } as DOMRect;
           }
           if (this.tagName === 'BUTTON' && this.closest('[aria-hidden="true"]')) {
-            return { left: 0, top: 0, right: 60 * scale, bottom: 52 * scale, width: 60 * scale, height: 52 * scale, x: 0, y: 0, toJSON: () => ({}) } as DOMRect;
+            return {
+              left: 0,
+              top: 0,
+              right: 60 * scale,
+              bottom: 52 * scale,
+              width: 60 * scale,
+              height: 52 * scale,
+              x: 0,
+              y: 0,
+              toJSON: () => ({}),
+            } as DOMRect;
           }
-          if (this.parentElement?.classList.contains('scroll-fade-x') && this.classList.contains('shrink-0')) {
-            return { left: 120 * scale, top: 0, right: 400 * scale, bottom: 52 * scale, width: 280 * scale, height: 52 * scale, x: 120 * scale, y: 0, toJSON: () => ({}) } as DOMRect;
+          if (
+            this.parentElement?.classList.contains('scroll-fade-x') &&
+            this.classList.contains('shrink-0')
+          ) {
+            return {
+              left: 120 * scale,
+              top: 0,
+              right: 400 * scale,
+              bottom: 52 * scale,
+              width: 280 * scale,
+              height: 52 * scale,
+              x: 120 * scale,
+              y: 0,
+              toJSON: () => ({}),
+            } as DOMRect;
           }
-          return { left: 0, top: 0, right: 0, bottom: 0, width: 0, height: 0, x: 0, y: 0, toJSON: () => ({}) } as DOMRect;
+          return {
+            left: 0,
+            top: 0,
+            right: 0,
+            bottom: 0,
+            width: 0,
+            height: 0,
+            x: 0,
+            y: 0,
+            toJSON: () => ({}),
+          } as DOMRect;
         });
 
         try {
           const { container } = renderToolbar();
-          const primaryGroup = container.querySelector('.scroll-fade-x > div.flex.items-center.gap-1.shrink-0:not(.mr-2)');
+          const primaryGroup = container.querySelector(
+            '.scroll-fade-x > div.flex.items-center.gap-1.shrink-0:not(.mr-2)'
+          );
           expect(primaryGroup).not.toBeNull();
           expect(primaryGroup!.querySelectorAll('button')).toHaveLength(4);
         } finally {
@@ -319,7 +399,7 @@ describe('ShapeToolbar', () => {
             delete (HTMLElement.prototype as { clientWidth?: number }).clientWidth;
           }
         }
-      },
+      }
     );
 
     it('re-anchors an open ShapePicker when visibleCount reflows the toolbar', () => {
@@ -346,20 +426,75 @@ describe('ShapeToolbar', () => {
         },
       });
 
-      vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+      vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (
+        this: HTMLElement
+      ) {
         if (this.getAttribute('aria-label') === 'More') {
-          return { left: 1196, top: moreBottom - 66, right: 1270, bottom: moreBottom, width: 74, height: 66, x: 1196, y: moreBottom - 66, toJSON: () => ({}) } as DOMRect;
+          return {
+            left: 1196,
+            top: moreBottom - 66,
+            right: 1270,
+            bottom: moreBottom,
+            width: 74,
+            height: 66,
+            x: 1196,
+            y: moreBottom - 66,
+            toJSON: () => ({}),
+          } as DOMRect;
         }
         if (this.classList.contains('scroll-fade-x')) {
-          return { left: 0, top: 0, right: toolbarWidth * 1.25, bottom: 75, width: toolbarWidth * 1.25, height: 75, x: 0, y: 0, toJSON: () => ({}) } as DOMRect;
+          return {
+            left: 0,
+            top: 0,
+            right: toolbarWidth * 1.25,
+            bottom: 75,
+            width: toolbarWidth * 1.25,
+            height: 75,
+            x: 0,
+            y: 0,
+            toJSON: () => ({}),
+          } as DOMRect;
         }
         if (this.tagName === 'BUTTON' && this.closest('[aria-hidden="true"]')) {
-          return { left: 0, top: 0, right: 75, bottom: 65, width: 75, height: 65, x: 0, y: 0, toJSON: () => ({}) } as DOMRect;
+          return {
+            left: 0,
+            top: 0,
+            right: 75,
+            bottom: 65,
+            width: 75,
+            height: 65,
+            x: 0,
+            y: 0,
+            toJSON: () => ({}),
+          } as DOMRect;
         }
-        if (this.parentElement?.classList.contains('scroll-fade-x') && this.classList.contains('shrink-0')) {
-          return { left: 150, top: 0, right: 500, bottom: 65, width: 350, height: 65, x: 150, y: 0, toJSON: () => ({}) } as DOMRect;
+        if (
+          this.parentElement?.classList.contains('scroll-fade-x') &&
+          this.classList.contains('shrink-0')
+        ) {
+          return {
+            left: 150,
+            top: 0,
+            right: 500,
+            bottom: 65,
+            width: 350,
+            height: 65,
+            x: 150,
+            y: 0,
+            toJSON: () => ({}),
+          } as DOMRect;
         }
-        return { left: 0, top: 0, right: 0, bottom: 0, width: 0, height: 0, x: 0, y: 0, toJSON: () => ({}) } as DOMRect;
+        return {
+          left: 0,
+          top: 0,
+          right: 0,
+          bottom: 0,
+          width: 0,
+          height: 0,
+          x: 0,
+          y: 0,
+          toJSON: () => ({}),
+        } as DOMRect;
       });
 
       try {
@@ -392,7 +527,9 @@ describe('ShapeToolbar', () => {
 
       let moreBottom = 180;
       let moreRight = 1000;
-      vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+      vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (
+        this: HTMLElement
+      ) {
         if (this.getAttribute('aria-label') === 'More') {
           return {
             left: moreRight - 60,
@@ -406,7 +543,17 @@ describe('ShapeToolbar', () => {
             toJSON: () => ({}),
           } as DOMRect;
         }
-        return { left: 0, top: 0, right: 0, bottom: 0, width: 0, height: 0, x: 0, y: 0, toJSON: () => ({}) } as DOMRect;
+        return {
+          left: 0,
+          top: 0,
+          right: 0,
+          bottom: 0,
+          width: 0,
+          height: 0,
+          x: 0,
+          y: 0,
+          toJSON: () => ({}),
+        } as DOMRect;
       });
 
       const apiRef: { current: UIScaleApi | null } = { current: null };

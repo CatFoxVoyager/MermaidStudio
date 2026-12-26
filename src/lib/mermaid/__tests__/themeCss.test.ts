@@ -485,12 +485,14 @@ ${FLOWCHART_BODY}`;
       containerOrOptions?: unknown
     ) => Promise<RenderResult>;
     const renderTexts: string[] = [];
-    const spy = vi.spyOn(mermaid, 'render').mockImplementation(
-      async (id: string, text: string, containerOrOptions?: unknown): Promise<RenderResult> => {
-        renderTexts.push(text);
-        return originalRender(id, text, containerOrOptions);
-      }
-    );
+    const spy = vi
+      .spyOn(mermaid, 'render')
+      .mockImplementation(
+        async (id: string, text: string, containerOrOptions?: unknown): Promise<RenderResult> => {
+          renderTexts.push(text);
+          return originalRender(id, text, containerOrOptions);
+        }
+      );
     try {
       const { svg, error } = await renderDiagram(content, 'theme_css_legacy');
       expect(error).toBeNull();
@@ -553,9 +555,9 @@ ${FLOWCHART_BODY}`;
 
 describe('sanitizeThemeCss — allowlist, XSS vectors and scoping safety', () => {
   it('rejects a less-than character in a declaration (breakout guard)', () => {
-    expect(
-      sanitizeThemeCss(".a { fill: red; x: '<img src=x onerror=alert(1)>'; }", 'root')
-    ).toBe('');
+    expect(sanitizeThemeCss(".a { fill: red; x: '<img src=x onerror=alert(1)>'; }", 'root')).toBe(
+      ''
+    );
   });
 
   it('rejects a closing style tag in lower and upper case', () => {
@@ -589,7 +591,10 @@ describe('sanitizeThemeCss — allowlist, XSS vectors and scoping safety', () =>
   });
 
   it('drops @namespace', () => {
-    const out = sanitizeThemeCss('.ok { fill: red; }\n@namespace svg url(http://www.w3.org/2000/svg);', 'root');
+    const out = sanitizeThemeCss(
+      '.ok { fill: red; }\n@namespace svg url(http://www.w3.org/2000/svg);',
+      'root'
+    );
     expect(out).not.toContain('@namespace');
     expect(out).toContain('#root .ok');
   });
@@ -619,13 +624,19 @@ describe('sanitizeThemeCss — allowlist, XSS vectors and scoping safety', () =>
   });
 
   it('drops a rule with an external url()', () => {
-    expect(sanitizeThemeCss('.a { background: url(https://evil.example/x.png); }', 'root')).toBe('');
-    expect(sanitizeThemeCss('.a { background: url("https://evil.example/x.png"); }', 'root')).toBe('');
+    expect(sanitizeThemeCss('.a { background: url(https://evil.example/x.png); }', 'root')).toBe(
+      ''
+    );
+    expect(sanitizeThemeCss('.a { background: url("https://evil.example/x.png"); }', 'root')).toBe(
+      ''
+    );
   });
 
   it('drops a rule with a data url', () => {
     expect(sanitizeThemeCss('.a { background: url(data:image/png;base64,AAA); }', 'root')).toBe('');
-    expect(sanitizeThemeCss('.a { background-image: data:image/png;base64,AAA; }', 'root')).toBe('');
+    expect(sanitizeThemeCss('.a { background-image: data:image/png;base64,AAA; }', 'root')).toBe(
+      ''
+    );
   });
 
   it('drops a rule with expression(), javascript:, vbscript:, behavior: or -moz-binding', () => {
@@ -633,7 +644,9 @@ describe('sanitizeThemeCss — allowlist, XSS vectors and scoping safety', () =>
     expect(sanitizeThemeCss('.a { background: url(javascript:alert(1)); }', 'root')).toBe('');
     expect(sanitizeThemeCss('.a { background: url(vbscript:msgbox(1)); }', 'root')).toBe('');
     expect(sanitizeThemeCss('.a { behavior: url(#default#time2); }', 'root')).toBe('');
-    expect(sanitizeThemeCss('.a { -moz-binding: url(http://evil.example/x.xml#x); }', 'root')).toBe('');
+    expect(sanitizeThemeCss('.a { -moz-binding: url(http://evil.example/x.xml#x); }', 'root')).toBe(
+      ''
+    );
   });
 
   it('returns an empty string when braces are unbalanced', () => {
@@ -647,7 +660,9 @@ describe('sanitizeThemeCss — allowlist, XSS vectors and scoping safety', () =>
     expect(sanitizeThemeCss('html { fill: red; }', 'root')).toBe('#root { fill: red; }');
     expect(sanitizeThemeCss('body { display: none; }', 'root')).toBe('#root { display: none; }');
     expect(sanitizeThemeCss('svg { fill: red; }', 'root')).toBe('#root { fill: red; }');
-    expect(sanitizeThemeCss('body:hover { fill: red; }', 'root')).toBe('#root:hover { fill: red; }');
+    expect(sanitizeThemeCss('body:hover { fill: red; }', 'root')).toBe(
+      '#root:hover { fill: red; }'
+    );
   });
 
   it('scopes a body rule so it cannot escape into the host document', () => {
@@ -660,9 +675,7 @@ describe('sanitizeThemeCss — allowlist, XSS vectors and scoping safety', () =>
     expect(sanitizeThemeCss('.a, .b { fill: red; }', 'root')).toBe(
       '#root .a, #root .b { fill: red; }'
     );
-    expect(sanitizeThemeCss('.a > .b { fill: red; }', 'root')).toBe(
-      '#root .a > .b { fill: red; }'
-    );
+    expect(sanitizeThemeCss('.a > .b { fill: red; }', 'root')).toBe('#root .a > .b { fill: red; }');
   });
 
   it('scopes rules nested inside @media blocks', () => {
@@ -696,7 +709,9 @@ describe('sanitizeThemeCss — allowlist, XSS vectors and scoping safety', () =>
 
   it('returns the SVG unchanged when every authored rule is dropped', () => {
     const svg = '<svg xmlns="http://www.w3.org/2000/svg" id="root1"><rect/></svg>';
-    expect(injectScopedThemeCss(svg, '.a { background: url(https://evil.example/x.png); }')).toBe(svg);
+    expect(injectScopedThemeCss(svg, '.a { background: url(https://evil.example/x.png); }')).toBe(
+      svg
+    );
   });
 
   it('rejects a closing style tag in authored CSS and still renders the diagram', async () => {
@@ -716,17 +731,20 @@ describe('sanitizeThemeCss — escaped tokens and image-set bypasses (CR-01)', (
     expect(
       sanitizeThemeCss('.a { background-image: u\\72l(https://evil.example/x.png); }', 'root1')
     ).toBe('');
-    expect(
-      sanitizeThemeCss('.a { background: u\\72l(j\\61vascript:alert(1)); }', 'root1')
-    ).toBe('');
-    expect(
-      sanitizeThemeCss('.a { background: url(\\64ata:image/png;base64,AAA); }', 'root1')
-    ).toBe('');
+    expect(sanitizeThemeCss('.a { background: u\\72l(j\\61vascript:alert(1)); }', 'root1')).toBe(
+      ''
+    );
+    expect(sanitizeThemeCss('.a { background: url(\\64ata:image/png;base64,AAA); }', 'root1')).toBe(
+      ''
+    );
   });
 
   it('rejects image-set() and -webkit-image-set() bare URL strings', () => {
     expect(
-      sanitizeThemeCss('.b { background-image: image-set("https://evil.example/y.png" 1x); }', 'root1')
+      sanitizeThemeCss(
+        '.b { background-image: image-set("https://evil.example/y.png" 1x); }',
+        'root1'
+      )
     ).toBe('');
     expect(
       sanitizeThemeCss(

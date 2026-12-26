@@ -23,7 +23,7 @@ type RecordedEncode = { width: number; height: number; quality: number; mime: st
 const recorded: RecordedEncode[] = [];
 let createImageBitmapMock = vi.fn();
 /** Blob size the toBlob stub produces for the next encode attempts. */
-let encodeByteBudget: (rec: RecordedEncode) => number = (rec) => rec.width * rec.height;
+let encodeByteBudget: (rec: RecordedEncode) => number = rec => rec.width * rec.height;
 
 function makeFile(bytes: number, type: string, name = 'img'): File {
   return new File([new Uint8Array(bytes)], name, { type });
@@ -35,7 +35,7 @@ function fixtureBitmap(width: number, height: number): ImageBitmap {
 
 beforeEach(() => {
   recorded.length = 0;
-  encodeByteBudget = (rec) => rec.width * rec.height;
+  encodeByteBudget = rec => rec.width * rec.height;
   createImageBitmapMock = vi.fn(async (file: File | Blob) => {
     // The fixture bitmap's dims ride the file name: "img 2000x1000".
     const m = /(\d+)x(\d+)/.exec(file instanceof File ? file.name : '') ?? ['', '64', '64'];
@@ -46,7 +46,7 @@ beforeEach(() => {
     this: HTMLCanvasElement,
     cb: (blob: Blob | null) => void,
     mime?: string,
-    quality?: number,
+    quality?: number
   ) {
     const rec: RecordedEncode = {
       width: this.width,
@@ -94,17 +94,17 @@ describe('imageCompress (39-05 ICON-03)', () => {
   it('steps the quality ladder before downscaling (jpeg)', async () => {
     // 512x512 jpeg at quality 0.9 would be too big; 0.8 fits — the ladder
     // must record the failed 0.9 attempt before the passing 0.8 encode.
-    encodeByteBudget = (rec) => (rec.quality >= 0.9 ? OUTPUT_MAX_BYTES + 1 : 1024);
+    encodeByteBudget = rec => (rec.quality >= 0.9 ? OUTPUT_MAX_BYTES + 1 : 1024);
     const uri = await fileToCompressedDataUri(makeFile(512, 'image/jpeg', 'img 512x512'));
     expect(uri).toMatch(/^data:image\/jpeg;base64,/);
-    expect(recorded.map((r) => r.quality)).toEqual([0.9, 0.8]);
-    expect(recorded.every((r) => r.width === 512)).toBe(true); // no downscale needed
+    expect(recorded.map(r => r.quality)).toEqual([0.9, 0.8]);
+    expect(recorded.every(r => r.width === 512)).toBe(true); // no downscale needed
   });
 
   it('adds downscale steps once the quality floor cannot hold the cap', async () => {
     // Every quality at the fitted 512 edge is too big; only the 0.5x
     // downscale produces a fitting encode.
-    encodeByteBudget = (rec) => (rec.width > 256 ? OUTPUT_MAX_BYTES + 1 : 512);
+    encodeByteBudget = rec => (rec.width > 256 ? OUTPUT_MAX_BYTES + 1 : 512);
     const uri = await fileToCompressedDataUri(makeFile(512, 'image/jpeg', 'img 1024x1024'));
     expect(dataUriByteLength(uri)).toBeLessThanOrEqual(OUTPUT_MAX_BYTES);
     const last = recorded[recorded.length - 1];
@@ -112,7 +112,7 @@ describe('imageCompress (39-05 ICON-03)', () => {
   });
 
   it('the output edge never exceeds MAX_EDGE_PX on any attempted encode', async () => {
-    encodeByteBudget = (rec) => (rec.width > 256 ? OUTPUT_MAX_BYTES + 1 : 512);
+    encodeByteBudget = rec => (rec.width > 256 ? OUTPUT_MAX_BYTES + 1 : 512);
     await fileToCompressedDataUri(makeFile(512, 'image/jpeg', 'img 2000x1000'));
     for (const rec of recorded) {
       expect(Math.max(rec.width, rec.height)).toBeLessThanOrEqual(MAX_EDGE_PX);
@@ -149,7 +149,9 @@ describe('imageCompress (39-05 ICON-03)', () => {
       name: 'ImageCompressError',
       code: 'invalid-type',
     });
-    await expect(fileToCompressedDataUri(makeFile(64, ''))).rejects.toMatchObject({ code: 'invalid-type' });
+    await expect(fileToCompressedDataUri(makeFile(64, ''))).rejects.toMatchObject({
+      code: 'invalid-type',
+    });
     expect(createImageBitmapMock).not.toHaveBeenCalled();
     expect(recorded).toHaveLength(0);
   });
@@ -162,7 +164,9 @@ describe('imageCompress (39-05 ICON-03)', () => {
     createImageBitmapMock.mockRejectedValueOnce(
       new DOMException('Underlying decoder refused the bytes', 'InvalidStateError')
     );
-    await expect(fileToCompressedDataUri(makeFile(512, 'image/png', 'corrupt'))).rejects.toMatchObject({
+    await expect(
+      fileToCompressedDataUri(makeFile(512, 'image/png', 'corrupt'))
+    ).rejects.toMatchObject({
       name: 'ImageCompressError',
       code: 'invalid-type',
     });
@@ -188,7 +192,9 @@ describe('imageCompress (39-05 ICON-03)', () => {
 
   it('throws too-large when even the downscale floor cannot hold the output cap', async () => {
     encodeByteBudget = () => OUTPUT_MAX_BYTES + 1;
-    await expect(fileToCompressedDataUri(makeFile(512, 'image/jpeg', 'img 512x512'))).rejects.toMatchObject({
+    await expect(
+      fileToCompressedDataUri(makeFile(512, 'image/jpeg', 'img 512x512'))
+    ).rejects.toMatchObject({
       name: 'ImageCompressError',
       code: 'too-large',
     });
@@ -217,7 +223,7 @@ describe('imageCompress (39-05 ICON-03)', () => {
   });
 
   it('falls back to image/webp at 512px when a PNG encode exceeds OUTPUT_MAX_BYTES', async () => {
-    encodeByteBudget = (rec) => (rec.mime === 'image/png' ? OUTPUT_MAX_BYTES + 1 : 24 * 1024);
+    encodeByteBudget = rec => (rec.mime === 'image/png' ? OUTPUT_MAX_BYTES + 1 : 24 * 1024);
     const uri = await fileToCompressedDataUri(makeFile(4096, 'image/png', 'img 1200x800'));
     expect(uri).toMatch(/^data:image\/webp;base64,/);
     expect(recorded[0]).toMatchObject({ mime: 'image/png', width: 512 });
@@ -226,11 +232,11 @@ describe('imageCompress (39-05 ICON-03)', () => {
 
   it('reports SOURCE_MAX_BYTES for oversized sources and OUTPUT_MAX_BYTES for uncompressible outputs', async () => {
     await expect(
-      fileToCompressedDataUri(makeFile(SOURCE_MAX_BYTES + 1, 'image/png', 'img 64x64')),
+      fileToCompressedDataUri(makeFile(SOURCE_MAX_BYTES + 1, 'image/png', 'img 64x64'))
     ).rejects.toMatchObject({ code: 'too-large', limitBytes: SOURCE_MAX_BYTES });
 
     await expect(
-      fileToCompressedDataUri(makeFile(OUTPUT_MAX_BYTES + 1, 'image/gif', 'anim')),
+      fileToCompressedDataUri(makeFile(OUTPUT_MAX_BYTES + 1, 'image/gif', 'anim'))
     ).rejects.toMatchObject({ code: 'too-large', limitBytes: OUTPUT_MAX_BYTES });
   });
 });

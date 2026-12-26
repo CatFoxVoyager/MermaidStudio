@@ -3,11 +3,7 @@ import { render, screen, fireEvent, waitFor, act } from '@testing-library/react'
 import en from '../../../../i18n/locales/en.json';
 import fr from '../../../../i18n/locales/fr.json';
 import { ExportModal } from '../ExportModal';
-import {
-  MAX_CANVAS_AREA,
-  MAX_CANVAS_SIDE,
-  PNG_EXPORT_SCALE_STORAGE_KEY,
-} from '../pngExportScale';
+import { MAX_CANVAS_AREA, MAX_CANVAS_SIDE, PNG_EXPORT_SCALE_STORAGE_KEY } from '../pngExportScale';
 import { renderDiagram, renderDiagramAscii, supportsAsciiFormat } from '@/lib/mermaid/core';
 
 // 39-03 copy pins: byte-verbatim from the UI-SPEC copywriting table
@@ -38,16 +34,11 @@ const PNG_BYTES = 'aHVG'; // arbitrary blob payload
 vi.mock('react-i18next', () => {
   const translate = (key: string, opts?: Record<string, unknown>) => {
     const count = opts?.count;
-    const resolvedKey =
-      typeof count === 'number'
-        ? `${key}_${count === 1 ? 'one' : 'other'}`
-        : key;
+    const resolvedKey = typeof count === 'number' ? `${key}_${count === 1 ? 'one' : 'other'}` : key;
     const table = en.export as Record<string, string>;
     const shortKey = resolvedKey.replace(/^export\./, '');
     const value = table[shortKey] ?? key;
-    return typeof count === 'number'
-      ? value.replace(/\{\{count\}\}/g, String(count))
-      : value;
+    return typeof count === 'number' ? value.replace(/\{\{count\}\}/g, String(count)) : value;
   };
   return {
     useTranslation: () => ({ t: translate, i18n: { language: 'en' } }),
@@ -106,8 +97,7 @@ function pngResponse(): FetchDouble {
     status: 200,
     blob: async () => blob,
     headers: {
-      get: (name: string) =>
-        name.toLowerCase() === 'content-type' ? 'image/png' : null,
+      get: (name: string) => (name.toLowerCase() === 'content-type' ? 'image/png' : null),
     },
     arrayBuffer: async () => blob.arrayBuffer(),
   };
@@ -129,16 +119,12 @@ function setupDomStubs() {
   );
   createObjectURLMock = vi.fn(() => 'blob:mock-url');
   revokeObjectURLMock = vi.fn();
-  (URL as unknown as Record<string, unknown>).createObjectURL =
-    createObjectURLMock;
-  (URL as unknown as Record<string, unknown>).revokeObjectURL =
-    revokeObjectURLMock;
+  (URL as unknown as Record<string, unknown>).createObjectURL = createObjectURLMock;
+  (URL as unknown as Record<string, unknown>).revokeObjectURL = revokeObjectURLMock;
   capturedCanvasSizes = [];
   // jsdom has no canvas.toBlob — synchronous callback stub.
   const originalToBlob = HTMLCanvasElement.prototype.toBlob;
-  HTMLCanvasElement.prototype.toBlob = function (
-    callback: (blob: Blob | null) => void
-  ) {
+  HTMLCanvasElement.prototype.toBlob = function (callback: (blob: Blob | null) => void) {
     capturedCanvasSizes.push({ width: this.width, height: this.height });
     callback(new Blob(['png'], { type: 'image/png' }));
   };
@@ -199,9 +185,7 @@ describe('ExportModal PNG CORS inlining (ICON-04, 39-03)', () => {
     expect(createObjectURLMock).toHaveBeenCalled();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     // Warning renders with the interpolated _other copy, verbatim.
-    expect(
-      screen.getByText(EXPECTED_EN_OTHER.replace('{{count}}', '2'))
-    ).toBeInTheDocument();
+    expect(screen.getByText(EXPECTED_EN_OTHER.replace('{{count}}', '2'))).toBeInTheDocument();
     expect(screen.getByRole('status')).toBeInTheDocument();
   });
 
@@ -222,9 +206,7 @@ describe('ExportModal PNG CORS inlining (ICON-04, 39-03)', () => {
       FakeImage.instances[0].onload?.();
     });
 
-    expect(
-      screen.getByText(EXPECTED_EN_ONE.replace('{{count}}', '1'))
-    ).toBeInTheDocument();
+    expect(screen.getByText(EXPECTED_EN_ONE.replace('{{count}}', '1'))).toBeInTheDocument();
   });
 
   it('substitutes data URIs and renders no warning when every fetch succeeds', async () => {
@@ -337,9 +319,7 @@ describe('stepNumbers PNG badge toggle (40-03 EDGE-04)', () => {
     renderModal();
 
     expect(screen.getByText('Step numbers')).toBeInTheDocument();
-    expect(
-      screen.getByText('Freeze step-number badges into the exported PNG')
-    ).toBeInTheDocument();
+    expect(screen.getByText('Freeze step-number badges into the exported PNG')).toBeInTheDocument();
     // Trailing position: the stepNumbers row comes after the
     // transparentBackground row (same labeled-switch idiom, same slot).
     const snRow = screen.getByText('Step numbers').closest('label');
@@ -467,9 +447,7 @@ describe('desktop PNG resolution scale slider', () => {
     renderModal();
 
     expect(screen.getByText('PNG resolution')).toBeInTheDocument();
-    expect(
-      screen.getByText('Scale factor for sharper raster exports')
-    ).toBeInTheDocument();
+    expect(screen.getByText('Scale factor for sharper raster exports')).toBeInTheDocument();
 
     const slider = screen.getByRole('slider', {
       name: 'PNG resolution',
@@ -492,13 +470,9 @@ describe('desktop PNG resolution scale slider', () => {
     // DOM order: transparentBackground < stepNumbers < pngScale inside the same container.
     const snRow = screen.getByText('Step numbers').closest('label');
     const rows = Array.from(snRow?.parentElement?.children ?? []);
-    const tbIndex = rows.findIndex(r =>
-      r.textContent?.includes('Transparent background')
-    );
+    const tbIndex = rows.findIndex(r => r.textContent?.includes('Transparent background'));
     const snIndex = rows.findIndex(r => r.textContent?.includes('Step numbers'));
-    const scaleIndex = rows.findIndex(r =>
-      r.textContent?.includes('PNG resolution')
-    );
+    const scaleIndex = rows.findIndex(r => r.textContent?.includes('PNG resolution'));
     expect(tbIndex).toBeGreaterThan(-1);
     expect(snIndex).toBeGreaterThan(tbIndex);
     expect(scaleIndex).toBe(snIndex + 1);
@@ -510,9 +484,7 @@ describe('desktop PNG resolution scale slider', () => {
 
     renderModal();
 
-    expect(
-      screen.queryByRole('slider', { name: 'PNG resolution' })
-    ).not.toBeInTheDocument();
+    expect(screen.queryByRole('slider', { name: 'PNG resolution' })).not.toBeInTheDocument();
     expect(screen.queryByTestId('png-scale-value')).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByText('Export PNG'));
@@ -666,9 +638,7 @@ describe('desktop PNG resolution scale slider', () => {
     expect(enExport.pngScale).toBe('PNG resolution');
     expect(enExport.pngScaleDesc).toBe('Scale factor for sharper raster exports');
     expect(frExport.pngScale).toBe('Résolution PNG');
-    expect(frExport.pngScaleDesc).toBe(
-      "Facteur d'échelle pour un export PNG plus net"
-    );
+    expect(frExport.pngScaleDesc).toBe("Facteur d'échelle pour un export PNG plus net");
   });
 });
 
@@ -682,21 +652,19 @@ describe('ASCII export actions (53-03 FEAT-01)', () => {
   let anchorClickSpy: ReturnType<typeof vi.spyOn>;
   let clipboardWriteText: ReturnType<typeof vi.fn>;
 
-  const ASCII_FAILED_COPY =
-    'Could not generate ASCII output — try the SVG export instead.';
-  const COPY_FAILED_COPY =
-    'Copy failed — try again, or use Export ASCII to save the file.';
+  const ASCII_FAILED_COPY = 'Could not generate ASCII output — try the SVG export instead.';
+  const COPY_FAILED_COPY = 'Copy failed — try again, or use Export ASCII to save the file.';
   const ASCII_NOTICE_COPY =
     'Some details are omitted in the ASCII output; SVG and PNG exports keep them.';
 
   beforeEach(() => {
     cleanupStubs = setupDomStubs();
     anchorDownloads = [];
-    anchorClickSpy = vi
-      .spyOn(HTMLAnchorElement.prototype, 'click')
-      .mockImplementation(function (this: HTMLAnchorElement) {
-        anchorDownloads.push(this.download);
-      });
+    anchorClickSpy = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
+      this: HTMLAnchorElement
+    ) {
+      anchorDownloads.push(this.download);
+    });
     clipboardWriteText = vi.fn(async (_text: string) => {});
     Object.defineProperty(navigator, 'clipboard', {
       value: { writeText: clipboardWriteText },
@@ -742,13 +710,9 @@ describe('ASCII export actions (53-03 FEAT-01)', () => {
     expect(screen.getByText('Export ASCII')).toBeInTheDocument();
     expect(screen.getByText('Plain-text diagram (.txt)')).toBeInTheDocument();
     expect(screen.getByText('Copy ASCII')).toBeInTheDocument();
-    expect(
-      screen.getByText('Plain-text diagram for terminals or docs')
-    ).toBeInTheDocument();
+    expect(screen.getByText('Plain-text diagram for terminals or docs')).toBeInTheDocument();
 
-    const labels = Array.from(document.querySelectorAll('button')).map(
-      b => b.textContent ?? ''
-    );
+    const labels = Array.from(document.querySelectorAll('button')).map(b => b.textContent ?? '');
     const pngIdx = labels.findIndex(l => l.includes('Export PNG'));
     const exportAsciiIdx = labels.findIndex(l => l.includes('Export ASCII'));
     const copyAsciiIdx = labels.findIndex(l => l.includes('Copy ASCII'));
@@ -763,17 +727,13 @@ describe('ASCII export actions (53-03 FEAT-01)', () => {
   it('adds FOCUS_RING_CLASSES to the two ASCII rows only', () => {
     renderModal();
 
-    const exportAsciiBtn = screen
-      .getByText('Export ASCII')
-      .closest('button')!;
+    const exportAsciiBtn = screen.getByText('Export ASCII').closest('button')!;
     const copyAsciiBtn = screen.getByText('Copy ASCII').closest('button')!;
     const svgBtn = screen.getByText('Export SVG').closest('button')!;
 
     for (const btn of [exportAsciiBtn, copyAsciiBtn]) {
       expect(btn.className).toContain('focus-visible:ring-2');
-      expect(btn.className).toContain(
-        'focus-visible:ring-[color:var(--focus-ring-color)]'
-      );
+      expect(btn.className).toContain('focus-visible:ring-[color:var(--focus-ring-color)]');
       expect(btn.className).toContain('focus-visible:ring-offset-2');
     }
     expect(svgBtn.className).not.toContain('focus-visible:ring-2');
@@ -792,9 +752,7 @@ describe('ASCII export actions (53-03 FEAT-01)', () => {
     await waitFor(() => {
       expect(anchorDownloads).toEqual(['My_Test_Diagram.txt']);
     });
-    expect(renderDiagramAscii).toHaveBeenCalledWith(
-      'flowchart TD\n  A --> B'
-    );
+    expect(renderDiagramAscii).toHaveBeenCalledWith('flowchart TD\n  A --> B');
     const blob = createObjectURLMock.mock.calls[0][0] as Blob;
     expect(blob.type).toBe('text/plain;charset=utf-8');
     expect(await blob.text()).toBe('A ─▶ B');
@@ -891,9 +849,7 @@ describe('ASCII export actions (53-03 FEAT-01)', () => {
     fireEvent.click(screen.getByText('Export ASCII'));
 
     const alert = await screen.findByRole('alert');
-    expect(alert).toHaveTextContent(
-      'Download failed — try again, or use a copy action below.'
-    );
+    expect(alert).toHaveTextContent('Download failed — try again, or use a copy action below.');
     expect(alert).not.toHaveTextContent('RAW_BLOB_THROW');
     expect(anchorDownloads).toEqual([]);
     expect(
@@ -998,9 +954,7 @@ describe('ASCII export actions (53-03 FEAT-01)', () => {
     renderModal();
 
     fireEvent.click(screen.getByText('Export ASCII'));
-    expect(await screen.findByRole('status')).toHaveTextContent(
-      ASCII_NOTICE_COPY
-    );
+    expect(await screen.findByRole('status')).toHaveTextContent(ASCII_NOTICE_COPY);
 
     fireEvent.click(screen.getByText('Copy ASCII'));
     await waitFor(() => {

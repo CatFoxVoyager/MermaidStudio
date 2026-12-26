@@ -34,11 +34,7 @@ describe('Sidebar context-aware Ctrl+F shortcut', () => {
   function renderSidebarWithOutsideFocusTarget() {
     const utils = render(
       <div>
-        <Sidebar
-          onOpenDiagram={vi.fn()}
-          onRefresh={vi.fn()}
-          onNewDiagramInFolder={vi.fn()}
-        />
+        <Sidebar onOpenDiagram={vi.fn()} onRefresh={vi.fn()} onNewDiagramInFolder={vi.fn()} />
         <button type="button" data-testid="outside-button">
           Outside
         </button>

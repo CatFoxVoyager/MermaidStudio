@@ -8,7 +8,7 @@ const mockHandleSave = vi.fn();
 const mockHandleAIApply = vi.fn();
 
 vi.mock('@/hooks/app/useModalProviderProps', () => ({
-  useModalProviderProps: vi.fn((params) => ({
+  useModalProviderProps: vi.fn(params => ({
     modals: { showDiagramColors: false, showAdvancedStyle: false },
     openModal: mockOpenModal,
     closeModal: mockCloseModal,

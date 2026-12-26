@@ -67,7 +67,7 @@ describe('hooks barrel export', () => {
       'useDiagramActions',
       'useAppHandlers',
       'useAppShortcuts',
-      'useModalProviderProps'
+      'useModalProviderProps',
     ];
 
     hookNames.forEach(name => {

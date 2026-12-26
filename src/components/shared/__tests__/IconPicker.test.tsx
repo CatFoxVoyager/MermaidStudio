@@ -133,7 +133,8 @@ vi.mock('react-i18next', () => ({
         'visual.iconSearch': 'Search icons…',
         'visual.iconSearchClear': 'Clear search',
         'visual.iconSearchEmpty': 'No matching icon',
-        'visual.iconSearchEmptyHint': 'No icon matches “{{query}}”. Try the FontAwesome name, e.g. “house” or “github”.',
+        'visual.iconSearchEmptyHint':
+          'No icon matches “{{query}}”. Try the FontAwesome name, e.g. “house” or “github”.',
         'visual.iconLoading': 'Loading icon library…',
         'visual.iconLoadError': 'The icon library failed to load.',
         'visual.iconRetry': 'Retry',
@@ -141,7 +142,9 @@ vi.mock('react-i18next', () => ({
         'visual.iconPacks.regular': 'Regular',
         'visual.iconPacks.brands': 'Brands',
       };
-      return (map[key] ?? key).replace(/\{\{(\w+)\}\}/g, (_, k: string) => String(args?.[k] ?? `{{${k}}}`));
+      return (map[key] ?? key).replace(/\{\{(\w+)\}\}/g, (_, k: string) =>
+        String(args?.[k] ?? `{{${k}}}`)
+      );
     },
   }),
 }));
@@ -191,7 +194,7 @@ describe('IconPicker', () => {
     it('renders three proper-noun pack sections once loaded', async () => {
       const { container } = renderPicker();
       await settle();
-      const headers = Array.from(container.querySelectorAll('h3')).map((h) => h.textContent);
+      const headers = Array.from(container.querySelectorAll('h3')).map(h => h.textContent);
       expect(headers).toEqual(['Solid', 'Regular', 'Brands']);
     });
 
@@ -199,7 +202,9 @@ describe('IconPicker', () => {
       fixtures.brands.ok = false;
       const { container } = renderPicker();
       await settle();
-      const brandsSection = container.querySelector('section[data-pack-section="brands"]') as HTMLElement;
+      const brandsSection = container.querySelector(
+        'section[data-pack-section="brands"]'
+      ) as HTMLElement;
       expect(brandsSection.querySelector('[data-pack-error="brands"]')).not.toBeNull();
       expect(brandsSection.textContent).toContain('The icon library failed to load.');
       expect(brandsSection.querySelectorAll('button[data-icon-cell]')).toHaveLength(0);
@@ -207,7 +212,7 @@ describe('IconPicker', () => {
       expect(cells(container, 'solid')).toHaveLength(120);
       expect(cells(container, 'regular')).toHaveLength(10);
       expect(cells(container, 'solid').length + cells(container, 'regular').length).toBe(
-        container.querySelectorAll('button[data-icon-cell]').length,
+        container.querySelectorAll('button[data-icon-cell]').length
       );
     });
 
@@ -274,8 +279,8 @@ describe('IconPicker', () => {
       await type('HOUS'); // uppercase query, lowercase stored names
       // Only the 'house' icon matches 'hous' (the 'home' alias does not);
       // every other pack section hides.
-      expect(cells(container).map((c) => c.getAttribute('data-icon-cell'))).toEqual(['house']);
-      const headers = Array.from(container.querySelectorAll('h3')).map((h) => h.textContent);
+      expect(cells(container).map(c => c.getAttribute('data-icon-cell'))).toEqual(['house']);
+      const headers = Array.from(container.querySelectorAll('h3')).map(h => h.textContent);
       expect(headers).toEqual(['Solid']);
     });
 
@@ -304,7 +309,9 @@ describe('IconPicker', () => {
       expect(container.querySelectorAll('h3')).toHaveLength(0);
       expect(screen.getByText('No matching icon')).not.toBeNull();
       expect(
-        screen.getByText('No icon matches “zzzz”. Try the FontAwesome name, e.g. “house” or “github”.'),
+        screen.getByText(
+          'No icon matches “zzzz”. Try the FontAwesome name, e.g. “house” or “github”.'
+        )
       ).not.toBeNull();
       const emptyWrap = screen.getByText('No matching icon').parentElement as HTMLElement;
       expect(emptyWrap.style.color).toBe('var(--text-tertiary)');
@@ -351,7 +358,9 @@ describe('IconPicker', () => {
     it('the picked cell carries the accent treatment (data-selected + accent vars)', async () => {
       const { container } = renderPicker({ selected: 'far:anchor' });
       await settle();
-      const selectedCell = container.querySelector('button[data-icon-cell="anchor"]') as HTMLElement;
+      const selectedCell = container.querySelector(
+        'button[data-icon-cell="anchor"]'
+      ) as HTMLElement;
       expect(selectedCell.getAttribute('data-selected')).toBe('true');
       expect(selectedCell.getAttribute('data-icon-value')).toBe('far:anchor');
       expect(selectedCell.style.background).toBe('var(--accent-dim)');
@@ -452,4 +461,3 @@ describe('IconPicker', () => {
     });
   });
 });
-

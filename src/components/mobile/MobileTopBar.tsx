@@ -63,7 +63,9 @@ export function MobileTopBar({
   // user action (it33-A P3-3).
   const everDirtyRef = useRef(isDirty);
   useEffect(() => {
-    if (isDirty) {everDirtyRef.current = true;}
+    if (isDirty) {
+      everDirtyRef.current = true;
+    }
   }, [isDirty]);
   useEffect(() => {
     const prev = prevSavedAtRef.current;
@@ -99,8 +101,19 @@ export function MobileTopBar({
       role="banner"
     >
       <div className="flex min-w-0 items-center gap-1.5">
-        <div className="w-8 h-8 rounded-xl flex items-center justify-center shrink-0" style={{ background: 'var(--accent)' }}>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" style={{ stroke: 'var(--on-accent)' }} strokeWidth="2" strokeLinecap="round">
+        <div
+          className="w-8 h-8 rounded-xl flex items-center justify-center shrink-0"
+          style={{ background: 'var(--accent)' }}
+        >
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            style={{ stroke: 'var(--on-accent)' }}
+            strokeWidth="2"
+            strokeLinecap="round"
+          >
             <rect x="3" y="3" width="7" height="7" rx="1.5" />
             <rect x="14" y="3" width="7" height="7" rx="1.5" />
             <rect x="14" y="14" width="7" height="7" rx="1.5" />
@@ -125,8 +138,11 @@ export function MobileTopBar({
               the flash reports the persist, the dot reports the checkpoint
               gap; both are true at once (iter-32 P2). */}
           {savedFlash && (
-            <span role="status" className="shrink-0 whitespace-nowrap text-[11px] font-medium animate-fade-in"
-              style={{ color: 'var(--accent)' }}>
+            <span
+              role="status"
+              className="shrink-0 whitespace-nowrap text-[11px] font-medium animate-fade-in"
+              style={{ color: 'var(--accent)' }}
+            >
               ✓ {t('toast.saved')}
             </span>
           )}
@@ -140,7 +156,7 @@ export function MobileTopBar({
       <div className="flex shrink-0 items-center gap-1.5">
         <button
           data-testid="mobile-topbar-undo"
-          onPointerDown={(e) => e.preventDefault()}
+          onPointerDown={e => e.preventDefault()}
           onClick={handleUndo}
           disabled={historyUnavailable}
           className={`relative rounded-[14px] transition-colors hover:bg-[var(--state-hover)] active:bg-[var(--state-pressed)] w-10 h-10 flex items-center justify-center before:absolute before:-inset-0.5 before:content-[''] disabled:cursor-default disabled:opacity-60 ${FOCUS_RING_CLASSES} ${historyUnavailable ? '' : 'hover:bg-[var(--state-hover)] active:bg-[var(--state-pressed)]'}`}
@@ -152,7 +168,7 @@ export function MobileTopBar({
         </button>
         <button
           data-testid="mobile-topbar-redo"
-          onPointerDown={(e) => e.preventDefault()}
+          onPointerDown={e => e.preventDefault()}
           onClick={handleRedo}
           disabled={historyUnavailable}
           className={`relative rounded-[14px] transition-colors hover:bg-[var(--state-hover)] active:bg-[var(--state-pressed)] w-10 h-10 flex items-center justify-center before:absolute before:-inset-0.5 before:content-[''] disabled:cursor-default disabled:opacity-60 ${FOCUS_RING_CLASSES} ${historyUnavailable ? '' : 'hover:bg-[var(--state-hover)] active:bg-[var(--state-pressed)]'}`}
@@ -168,10 +184,14 @@ export function MobileTopBar({
           onClick={onSave}
           disabled={!isDirty}
           className={`relative rounded-[14px] transition-colors w-10 h-10 flex items-center justify-center before:absolute before:-inset-0.5 before:content-[''] disabled:opacity-60 ${FOCUS_RING_CLASSES} ${isDirty ? 'hover:bg-[var(--accent-dim)] active:bg-[var(--state-pressed)]' : 'cursor-default'}`}
-          style={isDirty
-            ? { color: 'var(--accent)', background: 'var(--accent-dim)' }
-            : { color: 'var(--text-tertiary)' }}
-          aria-label={isDirty ? `${t('common.save')} — ${t('status.editedAutosave')}` : t('common.save')}
+          style={
+            isDirty
+              ? { color: 'var(--accent)', background: 'var(--accent-dim)' }
+              : { color: 'var(--text-tertiary)' }
+          }
+          aria-label={
+            isDirty ? `${t('common.save')} — ${t('status.editedAutosave')}` : t('common.save')
+          }
           title={isDirty ? `${t('common.save')} — ${t('status.editedAutosave')}` : t('common.save')}
         >
           <Save size={18} />
@@ -198,7 +218,7 @@ export function MobileTopBar({
         </button>
         <button
           data-testid="mobile-topbar-theme"
-          onClick={onToggleTheme || onOpenAbout} 
+          onClick={onToggleTheme || onOpenAbout}
           className={`relative rounded-[14px] transition-colors hover:bg-[var(--state-hover)] active:bg-[var(--state-pressed)] w-10 h-10 flex items-center justify-center before:absolute before:-inset-0.5 before:content-[''] ${FOCUS_RING_CLASSES}`}
           style={{ color: 'var(--text-secondary)' }}
           aria-label={t('common.theme', 'Theme')}

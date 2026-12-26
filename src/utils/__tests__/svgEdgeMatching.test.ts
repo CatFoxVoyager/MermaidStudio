@@ -185,14 +185,20 @@ describe('isCollapsedSubgraphGroup (v12 + v13 collapsed subgraph markers)', () =
   });
 
   it('keeps the v12 group and v12.3 child-rect markers', () => {
-    expect(isCollapsedSubgraphGroup(groupOf('<g class="node default collapsed-group"><rect/></g>'))).toBe(true);
-    expect(isCollapsedSubgraphGroup(groupOf('<g class="node"><rect class="basic collapsed-group"/></g>'))).toBe(true);
+    expect(
+      isCollapsedSubgraphGroup(groupOf('<g class="node default collapsed-group"><rect/></g>'))
+    ).toBe(true);
+    expect(
+      isCollapsedSubgraphGroup(groupOf('<g class="node"><rect class="basic collapsed-group"/></g>'))
+    ).toBe(true);
   });
 
   it('does not treat a regular node holding only separator/indicator classes as collapsed', () => {
     expect(
       isCollapsedSubgraphGroup(
-        groupOf('<g class="node default"><rect class="collapsed-separator"/><g class="collapsed-indicator"/></g>')
+        groupOf(
+          '<g class="node default"><rect class="collapsed-separator"/><g class="collapsed-indicator"/></g>'
+        )
       )
     ).toBe(false);
   });

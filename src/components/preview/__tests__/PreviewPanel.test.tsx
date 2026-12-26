@@ -74,10 +74,13 @@ vi.mock('@/lib/mermaid/core', () => ({
   renderDiagram: vi.fn(() => Promise.resolve({ svg: '<svg>test</svg>', error: null })),
   detectDiagramType: vi.fn(() => 'flowchart'),
   bindRenderedSvgIn: vi.fn(),
-  prepareAstMap: vi.fn(async () => new Map([
-    ['n:A', { start: 0, end: 5 }],
-    ['n:A>B', { start: 0, end: 12 }],
-  ])),
+  prepareAstMap: vi.fn(
+    async () =>
+      new Map([
+        ['n:A', { start: 0, end: 5 }],
+        ['n:A>B', { start: 0, end: 12 }],
+      ])
+  ),
 }));
 
 // Mock sanitization
@@ -2564,9 +2567,7 @@ describe('v13 DOM selectors — node data-id, edge groups, cluster data-id (52-0
     vi.mocked(renderDiagram).mockReset();
     vi.mocked(renderDiagram).mockResolvedValue({ svg: V13_SVG, error: null });
     vi.mocked(parseDiagram).mockReset();
-    vi.mocked(parseDiagram).mockReturnValue(
-      V13_PARSED as Awaited<ReturnType<typeof parseDiagram>>
-    );
+    vi.mocked(parseDiagram).mockReturnValue(V13_PARSED as Awaited<ReturnType<typeof parseDiagram>>);
     vi.mocked(detectDiagramType).mockReset();
     vi.mocked(detectDiagramType).mockReturnValue('flowchart');
 
@@ -2770,7 +2771,8 @@ describe('Phase 53 AST click-to-source mapping (FEAT-02)', () => {
   it('stays silent for a data-ast element when the loaded AST map has no entry', async () => {
     const onSourceSelect = vi.fn();
     const onNodeSelect = vi.fn();
-    const svg = '<svg viewBox="0 0 400 300"><g class="node" data-id="A" data-ast="n:missing"><rect/></g></svg>';
+    const svg =
+      '<svg viewBox="0 0 400 300"><g class="node" data-id="A" data-ast="n:missing"><rect/></g></svg>';
     const { container } = await mountPhase53Preview({
       svg,
       parsed: { ...PHASE53_AST_PARSED, nodes: [] },
@@ -2982,7 +2984,9 @@ describe('Phase 53 embedded read-only Preview gate (FEAT-04)', () => {
     expect(pill.style.color).toBe('var(--text-secondary)');
     expect(pill.style.borderColor).toBe('var(--border-subtle)');
 
-    expect(container.querySelector('button[data-testid="add-subgraph-button"]')).not.toBeInTheDocument();
+    expect(
+      container.querySelector('button[data-testid="add-subgraph-button"]')
+    ).not.toBeInTheDocument();
     expect(container.querySelector('button[title^="Add Rectangle"]')).not.toBeInTheDocument();
     expect(container.querySelectorAll('.node-overlay').length).toBe(0);
   });
@@ -3048,7 +3052,9 @@ describe('Phase 53 embedded read-only Preview gate (FEAT-04)', () => {
     });
     await waitFor(() => expect(container.querySelectorAll('.node-overlay').length).toBe(1));
     expect(screen.queryByTestId('preview-readonly-badge')).not.toBeInTheDocument();
-    expect(container.querySelector('button[data-testid="add-subgraph-button"]')).toBeInTheDocument();
+    expect(
+      container.querySelector('button[data-testid="add-subgraph-button"]')
+    ).toBeInTheDocument();
     expect(container.querySelector('button[title^="Add Rectangle"]')).toBeInTheDocument();
   });
 });
@@ -3072,11 +3078,7 @@ describe('Phase 53 json/yaml visual mutation fence (WR-05)', () => {
 
     vi.mocked(detectDiagramType).mockReturnValue('json');
     rerender(
-      <PreviewPanel
-        content={'json\n{\n  "items": [1]\n}'}
-        theme="light"
-        onChange={onChange}
-      />
+      <PreviewPanel content={'json\n{\n  "items": [1]\n}'} theme="light" onChange={onChange} />
     );
     await act(async () => {
       await Promise.resolve();
@@ -3096,13 +3098,7 @@ describe('Phase 53 json/yaml visual mutation fence (WR-05)', () => {
     fireEvent.dragStart(container.querySelector('.node-overlay')!);
 
     vi.mocked(detectDiagramType).mockReturnValue('yaml');
-    rerender(
-      <PreviewPanel
-        content={'yaml\nitems:\n  - one'}
-        theme="light"
-        onChange={onChange}
-      />
-    );
+    rerender(<PreviewPanel content={'yaml\nitems:\n  - one'} theme="light" onChange={onChange} />);
     await act(async () => {
       await Promise.resolve();
     });
@@ -3156,9 +3152,7 @@ describe('Phase 53 stale connect mode (WR-06)', () => {
     });
     const frame = host.shadowRoot!.querySelector('g[data-ast="n:seq"]')!;
     fireEvent.click(frame.querySelector('rect')!);
-    await waitFor(() =>
-      expect(onSourceSelect).toHaveBeenCalledWith({ start: 25, end: 87 })
-    );
+    await waitFor(() => expect(onSourceSelect).toHaveBeenCalledWith({ start: 25, end: 87 }));
   });
 
   it('resets connect mode when the diagram key changes', async () => {

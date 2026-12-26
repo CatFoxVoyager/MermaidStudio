@@ -76,18 +76,14 @@ describe('codeSearch', () => {
       invalidRegex: false,
     });
 
-    expect(
-      computeMatchStats(state, { ...baseOptions, search: 'foo', wholeWord: true })
-    ).toEqual({
+    expect(computeMatchStats(state, { ...baseOptions, search: 'foo', wholeWord: true })).toEqual({
       total: 3,
       capped: false,
       activeIndex: 2,
       invalidRegex: false,
     });
 
-    expect(
-      computeMatchStats(state, { ...baseOptions, search: 'foo\\w*', regexp: true })
-    ).toEqual({
+    expect(computeMatchStats(state, { ...baseOptions, search: 'foo\\w*', regexp: true })).toEqual({
       total: 4,
       capped: false,
       activeIndex: 2,
@@ -184,7 +180,10 @@ describe('codeSearch', () => {
 
     expect(
       extractSelectionPrefill(
-        EditorState.create({ doc: exact200, selection: EditorSelection.single(0, MAX_PREFILL_LENGTH) })
+        EditorState.create({
+          doc: exact200,
+          selection: EditorSelection.single(0, MAX_PREFILL_LENGTH),
+        })
       )
     ).toBe(exact200);
 

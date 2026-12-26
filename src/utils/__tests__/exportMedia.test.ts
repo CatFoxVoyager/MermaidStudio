@@ -1,8 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import {
-  collectExternalImageHrefs,
-  fetchImagesAsDataUris,
-} from '../exportMedia';
+import { collectExternalImageHrefs, fetchImagesAsDataUris } from '../exportMedia';
 
 const TWO_EXTERNAL_SVG =
   '<svg><image href="https://cdn.example.com/pic1.png" width="10"/>' +
@@ -24,9 +21,7 @@ describe('collectExternalImageHrefs', () => {
       '<image href="data:image/png;base64,AAAA"/>' +
       '<image xlink:href="relative/pic.png"/>' +
       '<image href="https://ok.example/b.png"/></svg>';
-    expect(collectExternalImageHrefs(svg)).toEqual([
-      'https://ok.example/b.png',
-    ]);
+    expect(collectExternalImageHrefs(svg)).toEqual(['https://ok.example/b.png']);
   });
 
   it('returns empty for SVG without images', () => {
@@ -60,23 +55,19 @@ describe('fetchImagesAsDataUris', () => {
   }): ResponseLike {
     const body = opts.body ?? '';
     const contentType = opts.contentType === undefined ? 'image/png' : opts.contentType;
-    const blob = () =>
-      Promise.resolve(new Blob([body], { type: contentType ?? 'image/png' }));
+    const blob = () => Promise.resolve(new Blob([body], { type: contentType ?? 'image/png' }));
     return {
       ok: opts.ok ?? true,
       status: opts.status ?? 200,
       blob,
       headers: {
-        get: (name: string) =>
-          name.toLowerCase() === 'content-type' ? contentType : null,
+        get: (name: string) => (name.toLowerCase() === 'content-type' ? contentType : null),
       },
       arrayBuffer: () => blob().then(b => b.arrayBuffer()),
     };
   }
 
-  function mockFetch(
-    behavior: (url: string) => Promise<ResponseLike> | never
-  ) {
+  function mockFetch(behavior: (url: string) => Promise<ResponseLike> | never) {
     return vi.fn(async (input: RequestInfo | URL) => behavior(String(input)));
   }
 
@@ -100,9 +91,7 @@ describe('fetchImagesAsDataUris', () => {
       'fetch',
       mockFetch(async () => responseDouble({ ok: false, status: 403 }))
     );
-    const { replacements, failed } = await fetchImagesAsDataUris([
-      'https://cdn.example.com/a.png',
-    ]);
+    const { replacements, failed } = await fetchImagesAsDataUris(['https://cdn.example.com/a.png']);
     expect(failed).toBe(1);
     expect(replacements.size).toBe(0);
   });
@@ -114,9 +103,7 @@ describe('fetchImagesAsDataUris', () => {
         throw new Error('Network unreachable');
       })
     );
-    const { replacements, failed } = await fetchImagesAsDataUris([
-      'https://cdn.example.com/a.png',
-    ]);
+    const { replacements, failed } = await fetchImagesAsDataUris(['https://cdn.example.com/a.png']);
     expect(failed).toBe(1);
     expect(replacements.size).toBe(0);
   });
@@ -171,9 +158,7 @@ describe('fetchImagesAsDataUris', () => {
       'fetch',
       mockFetch(async () => responseDouble({ body: 'hello', contentType: hostile }))
     );
-    const { replacements, failed } = await fetchImagesAsDataUris([
-      'https://cdn.example.com/a.png',
-    ]);
+    const { replacements, failed } = await fetchImagesAsDataUris(['https://cdn.example.com/a.png']);
     expect(failed).toBe(1);
     expect(replacements.size).toBe(0);
   });
@@ -183,9 +168,7 @@ describe('fetchImagesAsDataUris', () => {
       'fetch',
       mockFetch(async () => responseDouble({ body: 'hello', contentType: null }))
     );
-    const { replacements, failed } = await fetchImagesAsDataUris([
-      'https://cdn.example.com/a.png',
-    ]);
+    const { replacements, failed } = await fetchImagesAsDataUris(['https://cdn.example.com/a.png']);
     expect(failed).toBe(1);
     expect(replacements.size).toBe(0);
   });
@@ -193,13 +176,9 @@ describe('fetchImagesAsDataUris', () => {
   it('counts a non-raster Content-Type (svg+xml) as a failure', async () => {
     vi.stubGlobal(
       'fetch',
-      mockFetch(async () =>
-        responseDouble({ body: '<svg/>', contentType: 'image/svg+xml' })
-      )
+      mockFetch(async () => responseDouble({ body: '<svg/>', contentType: 'image/svg+xml' }))
     );
-    const { replacements, failed } = await fetchImagesAsDataUris([
-      'https://cdn.example.com/a.svg',
-    ]);
+    const { replacements, failed } = await fetchImagesAsDataUris(['https://cdn.example.com/a.svg']);
     expect(failed).toBe(1);
     expect(replacements.size).toBe(0);
   });
@@ -207,13 +186,9 @@ describe('fetchImagesAsDataUris', () => {
   it('admits a Content-Type with parameters and emits the canonical URI', async () => {
     vi.stubGlobal(
       'fetch',
-      mockFetch(async () =>
-        responseDouble({ body: 'ok', contentType: 'image/png; charset=utf-8' })
-      )
+      mockFetch(async () => responseDouble({ body: 'ok', contentType: 'image/png; charset=utf-8' }))
     );
-    const { replacements, failed } = await fetchImagesAsDataUris([
-      'https://cdn.example.com/a.png',
-    ]);
+    const { replacements, failed } = await fetchImagesAsDataUris(['https://cdn.example.com/a.png']);
     expect(failed).toBe(0);
     expect(replacements.get('https://cdn.example.com/a.png')).toBe(
       'data:image/png;base64,' + btoa('ok')
@@ -226,9 +201,7 @@ describe('fetchImagesAsDataUris', () => {
         'fetch',
         mockFetch(async () => responseDouble({ body: 'x', contentType: mime }))
       );
-      const { replacements, failed } = await fetchImagesAsDataUris([
-        'https://cdn.example.com/a',
-      ]);
+      const { replacements, failed } = await fetchImagesAsDataUris(['https://cdn.example.com/a']);
       expect(failed, mime).toBe(0);
       expect(replacements.get('https://cdn.example.com/a')).toBe(
         `data:${mime};base64,` + btoa('x')

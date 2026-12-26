@@ -63,9 +63,10 @@ export function parseReleaseNotes(markdown: string, maxReleases = 3): ReleaseEnt
 
   for (const line of lines) {
     // Match `## [3.2.0](url) (2026-11-24)` or `## [3.2.0] - 2026-11-24` or `## 3.2.0 (2026-11-24)`
-    const releaseMatch = /^##\s+\[?(\d+\.\d+\.\d+)\]?(?:\([^)]*\))?(?:\s*[-–—]?\s*\(?(\d{4}-\d{2}-\d{2})\)?)?/.exec(
-      line
-    );
+    const releaseMatch =
+      /^##\s+\[?(\d+\.\d+\.\d+)\]?(?:\([^)]*\))?(?:\s*[-–—]?\s*\(?(\d{4}-\d{2}-\d{2})\)?)?/.exec(
+        line
+      );
     if (releaseMatch) {
       if (releases.length >= maxReleases) break;
       currentRelease = {

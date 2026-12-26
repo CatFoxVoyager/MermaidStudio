@@ -117,7 +117,9 @@ describe('pngExportScale', () => {
   describe('extractSvgViewBoxDimensions', () => {
     it('parses whitespace- and comma-separated viewBox attributes on opening <svg>', () => {
       expect(
-        extractSvgViewBoxDimensions('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 80"></svg>')
+        extractSvgViewBoxDimensions(
+          '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 80"></svg>'
+        )
       ).toEqual({ width: 120, height: 80 });
 
       expect(
@@ -130,13 +132,15 @@ describe('pngExportScale', () => {
         extractSvgViewBoxDimensions('<svg><symbol viewBox="0 0 50 50"></symbol></svg>')
       ).toEqual({ width: 800, height: 600 });
 
-      expect(
-        extractSvgViewBoxDimensions('<svg viewBox="0 0 0 100"></svg>')
-      ).toEqual({ width: 800, height: 600 });
+      expect(extractSvgViewBoxDimensions('<svg viewBox="0 0 0 100"></svg>')).toEqual({
+        width: 800,
+        height: 600,
+      });
 
-      expect(
-        extractSvgViewBoxDimensions('<svg viewBox="invalid"></svg>')
-      ).toEqual({ width: 800, height: 600 });
+      expect(extractSvgViewBoxDimensions('<svg viewBox="invalid"></svg>')).toEqual({
+        width: 800,
+        height: 600,
+      });
     });
   });
 

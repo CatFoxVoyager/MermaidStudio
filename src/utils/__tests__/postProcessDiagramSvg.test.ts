@@ -279,9 +279,7 @@ describe(
       // (the bidirectional <--> edge carries two), 3 edge labels. Asserting
       // each number explicitly (not just their equality) keeps a 0-match
       // failing loudly.
-      const primaryPaths = doc.querySelectorAll(
-        '.edgePaths g.flowchart-link > path:not(.marker)'
-      );
+      const primaryPaths = doc.querySelectorAll('.edgePaths g.flowchart-link > path:not(.marker)');
       const markers = doc.querySelectorAll('.edgePaths path.marker');
       const edgeGroups = doc.querySelectorAll('.edgePaths g.flowchart-link');
       const labels = doc.querySelector('g.edgeLabels');

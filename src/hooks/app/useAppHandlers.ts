@@ -37,10 +37,13 @@ export function useAppHandlers({
 }: UseAppHandlersParams): UseAppHandlersReturn {
   const { t } = useTranslation();
 
-  const handleSave = useCallback((tabId: string) => {
-    saveTab(tabId);
-    showToast(t('toast.saved'));
-  }, [saveTab, showToast, t]);
+  const handleSave = useCallback(
+    (tabId: string) => {
+      saveTab(tabId);
+      showToast(t('toast.saved'));
+    },
+    [saveTab, showToast, t]
+  );
 
   const toggleFocusMode = useCallback(() => {
     setFocusMode(prev => {
@@ -55,20 +58,32 @@ export function useAppHandlers({
     });
   }, [closeModal, setFocusMode, setSidebarOpen]);
 
-  const handleRestore = useCallback((content: string) => {
-    if (!activeTab) {return;}
-    updateTabContent(activeTab.id, content);
-    showToast(t('toast.versionRestored'));
-  }, [activeTab, updateTabContent, showToast, t]);
+  const handleRestore = useCallback(
+    (content: string) => {
+      if (!activeTab) {
+        return;
+      }
+      updateTabContent(activeTab.id, content);
+      showToast(t('toast.versionRestored'));
+    },
+    [activeTab, updateTabContent, showToast, t]
+  );
 
-  const handleAIApply = useCallback((content: string) => {
-    if (!activeTab) {return;}
-    updateTabContent(activeTab.id, content);
-    showToast(t('toast.aiSuggestionApplied'));
-  }, [activeTab, updateTabContent, showToast, t]);
+  const handleAIApply = useCallback(
+    (content: string) => {
+      if (!activeTab) {
+        return;
+      }
+      updateTabContent(activeTab.id, content);
+      showToast(t('toast.aiSuggestionApplied'));
+    },
+    [activeTab, updateTabContent, showToast, t]
+  );
 
   const handleCopyLink = useCallback(() => {
-    if (!activeTab) {return;}
+    if (!activeTab) {
+      return;
+    }
     // Validate diagram content before sharing via URL
     const validation = validateDiagramContent(activeTab.content);
     if (!validation.valid) {

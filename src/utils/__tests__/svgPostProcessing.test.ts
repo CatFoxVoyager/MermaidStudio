@@ -538,7 +538,9 @@ describe('39-04 special-shape label parity (v13 re-base)', () => {
       document.body.appendChild(host);
       const svgEl = host.querySelector('svg');
       expect(svgEl).not.toBeNull();
-      const groups = svgEl!.querySelectorAll('g.node, g.nodeLabel, g.icon-shape, g.image-shape, g.rough-node');
+      const groups = svgEl!.querySelectorAll(
+        'g.node, g.nodeLabel, g.icon-shape, g.image-shape, g.rough-node'
+      );
       expect(groups).toHaveLength(1);
       expect(groups[0].getAttribute('data-id')).toBe('A');
       expect(svgEl!.querySelectorAll('g.image-shape')).toHaveLength(0);
@@ -653,17 +655,17 @@ describe('v13 node labels, font resolution and multi-line tspans', () => {
       }
       expect(svg).not.toBe('');
       const sourceDoc = new DOMParser().parseFromString(svg, 'image/svg+xml');
-      const sourceYs = Array.from(
-        sourceDoc.querySelectorAll('g.node[data-id="A"] text tspan')
-      ).map(t => t.getAttribute('y'));
+      const sourceYs = Array.from(sourceDoc.querySelectorAll('g.node[data-id="A"] text tspan')).map(
+        t => t.getAttribute('y')
+      );
       expect(sourceYs).toHaveLength(3);
 
       const doc = new DOMParser().parseFromString(fixDiagramLabels(svg), 'image/svg+xml');
       const text = doc.querySelector('g.node[data-id="A"] text');
       expect(text?.getAttribute('dominant-baseline')).toBeNull();
-      expect(Array.from(text?.querySelectorAll('tspan') ?? []).map(t => t.getAttribute('y'))).toEqual(
-        sourceYs
-      );
+      expect(
+        Array.from(text?.querySelectorAll('tspan') ?? []).map(t => t.getAttribute('y'))
+      ).toEqual(sourceYs);
     } finally {
       document.getElementById(id)?.remove();
       document.getElementById(`d${id}`)?.remove();

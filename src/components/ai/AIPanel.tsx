@@ -335,7 +335,10 @@ export function AIPanel({
                 "AI Assistant" in its own title bar — rendering both was a
                 double header with two closes 73px apart (iter-17 P1). */}
             {!isMobile && (
-              <span className="text-sm font-semibold truncate" style={{ color: 'var(--text-primary)' }}>
+              <span
+                className="text-sm font-semibold truncate"
+                style={{ color: 'var(--text-primary)' }}
+              >
                 {t('ai.panelTitle')}
               </span>
             )}
@@ -413,171 +416,177 @@ export function AIPanel({
           → refusal inside one navigation (iter-13 P1). The upsell stays on
           surfaces that genuinely can't run AI (TemplateLibrary). */}
       <>
-      <div className="flex-1 overflow-y-auto px-3 py-4 space-y-4">
-        {messages.length === 0 && (
-          <div className="flex flex-col items-center justify-center h-full text-center py-8">
-            <div
-              className="w-10 h-10 rounded-2xl flex items-center justify-center mb-3"
-              style={{ background: 'var(--accent-dim)' }}
-            >
-              <Sparkles size={18} style={{ color: 'var(--accent)' }} />
-            </div>
-            <p className="text-sm font-medium mb-1" style={{ color: 'var(--text-primary)' }}>
-              {t('ai.title')}
-            </p>
-            <p
-              className="text-xs leading-relaxed max-w-[190px]"
-              style={{ color: 'var(--text-secondary)' }}
-            >
-              {t('ai.describeDefault')}
-            </p>
-            {!modelLoaded && (
+        <div className="flex-1 overflow-y-auto px-3 py-4 space-y-4">
+          {messages.length === 0 && (
+            <div className="flex flex-col items-center justify-center h-full text-center py-8">
+              <div
+                className="w-10 h-10 rounded-2xl flex items-center justify-center mb-3"
+                style={{ background: 'var(--accent-dim)' }}
+              >
+                <Sparkles size={18} style={{ color: 'var(--accent)' }} />
+              </div>
+              <p className="text-sm font-medium mb-1" style={{ color: 'var(--text-primary)' }}>
+                {t('ai.title')}
+              </p>
               <p
-                /* Load-bearing disclosure (400–700MB) at 11px read as fine
+                className="text-xs leading-relaxed max-w-[190px]"
+                style={{ color: 'var(--text-secondary)' }}
+              >
+                {t('ai.describeDefault')}
+              </p>
+              {!modelLoaded && (
+                <p
+                  /* Load-bearing disclosure (400–700MB) at 11px read as fine
                    print (iter-13 B M1) — 12px mobile floor. Inline maxWidth:
                    the arbitrary Tailwind class went missing from a stale
                    cascade (iter-13 B P2) — inline can't. */
-                className="text-xs leading-relaxed mt-2"
-                style={{ color: 'var(--text-secondary)', maxWidth: 260 }}
-              >
-                {t('ai.modelDownloadNotice')}
-              </p>
-            )}
-          </div>
-        )}
-        {messages.map(m => (
-          <Bubble key={m.id} msg={m} onApply={onApply} />
-        ))}
-        {loading && fixMode && (
-          <div className="flex gap-2.5">
-            <div
-              className="w-6 h-6 rounded-full flex items-center justify-center border"
-              style={{ background: 'var(--surface-floating)', borderColor: 'var(--border-subtle)' }}
-            >
-              <Bot size={11} style={{ color: 'var(--accent)' }} />
-            </div>
-            <div
-              className="flex items-center gap-2 px-3 py-2 rounded-xl"
-              style={{ background: 'var(--surface-floating)' }}
-            >
-              <RotateCw size={12} className="animate-spin" style={{ color: 'var(--accent)' }} />
-              <span className="text-xs" style={{ color: 'var(--text-secondary)' }}>
-                {t('ai.fixingDiagram')}
-              </span>
-            </div>
-          </div>
-        )}
-        {loading && !fixMode && (
-          <div className="flex gap-2.5">
-            <div
-              className="w-6 h-6 rounded-full flex items-center justify-center border"
-              style={{ background: 'var(--surface-floating)', borderColor: 'var(--border-subtle)' }}
-            >
-              <Bot size={11} style={{ color: 'var(--accent)' }} />
-            </div>
-            <div className="flex flex-col gap-1.5 flex-1 min-w-0">
-              <div
-                className="flex items-center gap-1 px-3 py-2 rounded-xl"
-                style={{ background: 'var(--surface-floating)', alignSelf: 'flex-start' }}
-              >
-                {downloadProgress !== null ? (
-                  <span className="text-xs" style={{ color: 'var(--text-secondary)' }}>
-                    {t('ai.downloadingModel')} ({downloadProgress}%)
-                  </span>
-                ) : (
-                  [0, 150, 300].map(d => (
-                    <div
-                      key={d}
-                      className="w-1.5 h-1.5 rounded-full animate-pulse-dot"
-                      style={{ background: 'var(--text-tertiary)', animationDelay: `${d}ms` }}
-                    />
-                  ))
-                )}
-              </div>
-              {downloadProgress !== null && (
-                <div
-                  className="w-32 h-1 rounded-full overflow-hidden"
-                  style={{ background: 'var(--surface-base)' }}
+                  className="text-xs leading-relaxed mt-2"
+                  style={{ color: 'var(--text-secondary)', maxWidth: 260 }}
                 >
-                  <div
-                    className="h-full transition-all duration-300"
-                    style={{ width: `${downloadProgress}%`, background: 'var(--accent)' }}
-                  />
-                </div>
+                  {t('ai.modelDownloadNotice')}
+                </p>
               )}
             </div>
-          </div>
-        )}
-        <div ref={bottomRef} />
-      </div>
+          )}
+          {messages.map(m => (
+            <Bubble key={m.id} msg={m} onApply={onApply} />
+          ))}
+          {loading && fixMode && (
+            <div className="flex gap-2.5">
+              <div
+                className="w-6 h-6 rounded-full flex items-center justify-center border"
+                style={{
+                  background: 'var(--surface-floating)',
+                  borderColor: 'var(--border-subtle)',
+                }}
+              >
+                <Bot size={11} style={{ color: 'var(--accent)' }} />
+              </div>
+              <div
+                className="flex items-center gap-2 px-3 py-2 rounded-xl"
+                style={{ background: 'var(--surface-floating)' }}
+              >
+                <RotateCw size={12} className="animate-spin" style={{ color: 'var(--accent)' }} />
+                <span className="text-xs" style={{ color: 'var(--text-secondary)' }}>
+                  {t('ai.fixingDiagram')}
+                </span>
+              </div>
+            </div>
+          )}
+          {loading && !fixMode && (
+            <div className="flex gap-2.5">
+              <div
+                className="w-6 h-6 rounded-full flex items-center justify-center border"
+                style={{
+                  background: 'var(--surface-floating)',
+                  borderColor: 'var(--border-subtle)',
+                }}
+              >
+                <Bot size={11} style={{ color: 'var(--accent)' }} />
+              </div>
+              <div className="flex flex-col gap-1.5 flex-1 min-w-0">
+                <div
+                  className="flex items-center gap-1 px-3 py-2 rounded-xl"
+                  style={{ background: 'var(--surface-floating)', alignSelf: 'flex-start' }}
+                >
+                  {downloadProgress !== null ? (
+                    <span className="text-xs" style={{ color: 'var(--text-secondary)' }}>
+                      {t('ai.downloadingModel')} ({downloadProgress}%)
+                    </span>
+                  ) : (
+                    [0, 150, 300].map(d => (
+                      <div
+                        key={d}
+                        className="w-1.5 h-1.5 rounded-full animate-pulse-dot"
+                        style={{ background: 'var(--text-tertiary)', animationDelay: `${d}ms` }}
+                      />
+                    ))
+                  )}
+                </div>
+                {downloadProgress !== null && (
+                  <div
+                    className="w-32 h-1 rounded-full overflow-hidden"
+                    style={{ background: 'var(--surface-base)' }}
+                  >
+                    <div
+                      className="h-full transition-all duration-300"
+                      style={{ width: `${downloadProgress}%`, background: 'var(--accent)' }}
+                    />
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+          <div ref={bottomRef} />
+        </div>
 
-      {shouldShowSuggestions && (
-        <div className="px-3 pb-2 shrink-0 flex flex-wrap gap-1.5">
-          {SUGGESTIONS.map(s => (
-            <button
-              key={s}
-              onClick={() => handleSend(s)}
-              /* 44px targets + 12px labels (iter-13 B: the empty state's
+        {shouldShowSuggestions && (
+          <div className="px-3 pb-2 shrink-0 flex flex-wrap gap-1.5">
+            {SUGGESTIONS.map(s => (
+              <button
+                key={s}
+                onClick={() => handleSend(s)}
+                /* 44px targets + 12px labels (iter-13 B: the empty state's
                  primary affordances measured 27px/11px — the worst touch
                  geometry in the app lived on its front door). */
-              className="min-h-[44px] px-3 py-2 rounded-full text-xs border border-[var(--border-subtle)] hover:border-[var(--accent)] transition-all duration-150 inline-flex items-center"
-              style={{
-                background: 'var(--surface-floating)',
-                color: 'var(--text-secondary)',
-              }}
-            >
-              {s}
-            </button>
-          ))}
-        </div>
-      )}
-
-      <div
-        className="px-3 pb-3 pt-2 border-t shrink-0"
-        style={{ borderColor: 'var(--border-subtle)' }}
-      >
-        <div className="flex gap-2 items-end">
-          <textarea
-            data-testid="ai-input"
-            value={input}
-            onChange={e => setInput(e.target.value)}
-            onKeyDown={e => {
-              if (e.key === 'Enter' && !e.shiftKey) {
-                e.preventDefault();
-                handleSend(input);
-              }
-            }}
-            placeholder={t('ai.placeholder')}
-            aria-label={t('ai.placeholder')}
-            rows={2}
-            className="flex-1 px-3 py-2 text-base rounded-xl resize-none border outline-hidden transition-colors"
-            style={{
-              background: 'var(--surface-base)',
-              borderColor: 'var(--border-subtle)',
-              color: 'var(--text-primary)',
-            }}
-            onFocus={e => (e.target.style.borderColor = 'var(--accent)')}
-            onBlur={e => (e.target.style.borderColor = 'var(--border-subtle)')}
-          />
-          <button
-            data-testid="ai-send"
-            onClick={() => handleSend(input)}
-            disabled={!input.trim() || loading}
-            aria-label={t('ai.sendAction', 'Send')}
-            className="w-11 h-11 inline-flex items-center justify-center rounded-xl transition-all hover:opacity-90 disabled:opacity-30 disabled:cursor-not-allowed shrink-0"
-            style={{ background: 'var(--accent)', color: 'var(--on-accent)' }}
-          >
-            <Send size={16} />
-          </button>
-        </div>
-        {/* Desktop keyboard hint only (iter-14 P2: "Shift+Enter for newline"
-            is not performable on most mobile soft keyboards). */}
-        {!isMobile && (
-          <p className="text-[11px] mt-1 text-right" style={{ color: 'var(--text-tertiary)' }}>
-            {t('ai.send')}
-          </p>
+                className="min-h-[44px] px-3 py-2 rounded-full text-xs border border-[var(--border-subtle)] hover:border-[var(--accent)] transition-all duration-150 inline-flex items-center"
+                style={{
+                  background: 'var(--surface-floating)',
+                  color: 'var(--text-secondary)',
+                }}
+              >
+                {s}
+              </button>
+            ))}
+          </div>
         )}
-      </div>
+
+        <div
+          className="px-3 pb-3 pt-2 border-t shrink-0"
+          style={{ borderColor: 'var(--border-subtle)' }}
+        >
+          <div className="flex gap-2 items-end">
+            <textarea
+              data-testid="ai-input"
+              value={input}
+              onChange={e => setInput(e.target.value)}
+              onKeyDown={e => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                  e.preventDefault();
+                  handleSend(input);
+                }
+              }}
+              placeholder={t('ai.placeholder')}
+              aria-label={t('ai.placeholder')}
+              rows={2}
+              className="flex-1 px-3 py-2 text-base rounded-xl resize-none border outline-hidden transition-colors"
+              style={{
+                background: 'var(--surface-base)',
+                borderColor: 'var(--border-subtle)',
+                color: 'var(--text-primary)',
+              }}
+              onFocus={e => (e.target.style.borderColor = 'var(--accent)')}
+              onBlur={e => (e.target.style.borderColor = 'var(--border-subtle)')}
+            />
+            <button
+              data-testid="ai-send"
+              onClick={() => handleSend(input)}
+              disabled={!input.trim() || loading}
+              aria-label={t('ai.sendAction', 'Send')}
+              className="w-11 h-11 inline-flex items-center justify-center rounded-xl transition-all hover:opacity-90 disabled:opacity-30 disabled:cursor-not-allowed shrink-0"
+              style={{ background: 'var(--accent)', color: 'var(--on-accent)' }}
+            >
+              <Send size={16} />
+            </button>
+          </div>
+          {/* Desktop keyboard hint only (iter-14 P2: "Shift+Enter for newline"
+            is not performable on most mobile soft keyboards). */}
+          {!isMobile && (
+            <p className="text-[11px] mt-1 text-right" style={{ color: 'var(--text-tertiary)' }}>
+              {t('ai.send')}
+            </p>
+          )}
+        </div>
       </>
     </div>
   );

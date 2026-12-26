@@ -50,9 +50,7 @@ describe('initGa4 (GA4-01 consent-denied loader)', () => {
 
     const scripts = scriptTags();
     expect(scripts).toHaveLength(1);
-    expect(scripts[0].src).toBe(
-      'https://www.googletagmanager.com/gtag/js?id=G-AB12CD34'
-    );
+    expect(scripts[0].src).toBe('https://www.googletagmanager.com/gtag/js?id=G-AB12CD34');
     expect(scripts[0].crossOrigin).toBe('anonymous');
     expect(scripts[0].async).toBe(true);
     expect(scripts[0].id).toBe('ga4-script');

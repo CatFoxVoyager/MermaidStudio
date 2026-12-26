@@ -194,12 +194,12 @@ describe('EDGE-01 authored spellings re-emit verbatim when untouched', () => {
 });
 
 describe('EDGE-01 mutator family table (minimums + bounds)', () => {
-  it('updateEdgeArrowType(src, tgt, \'o--\', 1) emits `o---` (per-family minimum)', () => {
+  it("updateEdgeArrowType(src, tgt, 'o--', 1) emits `o---` (per-family minimum)", () => {
     const out = updateEdgeArrowType(doc('  A --> B'), 'A', 'B', 'o--', 1);
     expect(out).toBe(doc('  A o--- B'));
     expect(parseDiagram(out).edges[0].arrowType).toBe('o--');
   });
-  it('updateEdgeArrowType(src, tgt, \'x--\', 1) emits `x---`', () => {
+  it("updateEdgeArrowType(src, tgt, 'x--', 1) emits `x---`", () => {
     expect(updateEdgeArrowType(doc('  A --> B'), 'A', 'B', 'x--', 1)).toBe(doc('  A x--- B'));
   });
   it('emission clamps to the probed 1..10 band (no unbounded runs)', () => {
@@ -220,16 +220,25 @@ describe('EDGE-01 amp chains', () => {
   it('`A & B --> C` yields two ParsedEdge entries sharing raw', () => {
     const g = parseDiagram(doc('  A & B --> C'));
     expect(g.edges).toHaveLength(2);
-    expect(g.edges.map(e => [e.source, e.target])).toEqual([['A', 'C'], ['B', 'C']]);
+    expect(g.edges.map(e => [e.source, e.target])).toEqual([
+      ['A', 'C'],
+      ['B', 'C'],
+    ]);
     expect(new Set(g.edges.map(e => e.raw))).toEqual(new Set(['A & B --> C']));
     expect(g.nodes.map(n => n.id).sort()).toEqual(['A', 'B', 'C']);
   });
   it('`A --> B & C` yields two entries; `A & B --> C & D` yields four', () => {
     const g1 = parseDiagram(doc('  A --> B & C'));
-    expect(g1.edges.map(e => [e.source, e.target])).toEqual([['A', 'B'], ['A', 'C']]);
+    expect(g1.edges.map(e => [e.source, e.target])).toEqual([
+      ['A', 'B'],
+      ['A', 'C'],
+    ]);
     const g2 = parseDiagram(doc('  A & B --> C & D'));
     expect(g2.edges.map(e => [e.source, e.target])).toEqual([
-      ['A', 'C'], ['A', 'D'], ['B', 'C'], ['B', 'D'],
+      ['A', 'C'],
+      ['A', 'D'],
+      ['B', 'C'],
+      ['B', 'D'],
     ]);
   });
   it('an amp line with a shared edge id links the id to every pair', () => {
@@ -249,7 +258,10 @@ describe('EDGE-01 amp chains', () => {
   it('removing one pair drops that member; a singleton group drops the `&`', () => {
     const out1 = removeEdge(doc('  A & B --> C & D'), 'A', 'C');
     expect(out1).toBe(doc('  B --> C & D'));
-    expect(parseDiagram(out1).edges.map(e => [e.source, e.target])).toEqual([['B', 'C'], ['B', 'D']]);
+    expect(parseDiagram(out1).edges.map(e => [e.source, e.target])).toEqual([
+      ['B', 'C'],
+      ['B', 'D'],
+    ]);
     const out2 = removeEdge(doc('  A & B --> C'), 'A', 'C');
     expect(out2).toBe(doc('  B --> C'));
     const out3 = removeEdge(doc('  A --> B & C'), 'A', 'C');
@@ -340,7 +352,11 @@ describe('EDGE-01 addendum: parse-edit-emit cycles never reorder edges', () => {
     out = updateEdgeLabel(out, 'C', 'D', 'mid');
     out = removeEdge(out, 'D', 'E');
     const g1 = parseDiagram(out).edges.map(e => [e.source, e.target]);
-    expect(g1).toEqual([['A', 'B'], ['B', 'C'], ['C', 'D']]);
+    expect(g1).toEqual([
+      ['A', 'B'],
+      ['B', 'C'],
+      ['C', 'D'],
+    ]);
     expect(g1.slice(0, 3)).toEqual(g0.slice(0, 3));
   });
   it('a length edit never reorders or relabels sibling edges', () => {
@@ -348,7 +364,9 @@ describe('EDGE-01 addendum: parse-edit-emit cycles never reorder edges', () => {
     const out = updateEdgeArrowType(src, 'B', 'C', '-->', 1);
     const g = parseDiagram(out);
     expect(g.edges.map(e => [e.source, e.target, e.label])).toEqual([
-      ['A', 'B', 'first'], ['B', 'C', ''], ['C', 'D', ''],
+      ['A', 'B', 'first'],
+      ['B', 'C', ''],
+      ['C', 'D', ''],
     ]);
     expect(out).toContain('A -->|first| B');
     expect(out).toContain('C --> D');
@@ -461,22 +479,30 @@ describe('inline-text links (`A -- text --> B`)', () => {
   });
   it('parses inline text on a chained hop and keeps the target shape', () => {
     const g = parseDiagram(doc('  A --> B[Box] -- next --> C'));
-    expect(g.edges.map(e => [e.source, e.target, e.label])).toEqual([['A', 'B', ''], ['B', 'C', 'next']]);
+    expect(g.edges.map(e => [e.source, e.target, e.label])).toEqual([
+      ['A', 'B', ''],
+      ['B', 'C', 'next'],
+    ]);
     expect(g.nodes.find(n => n.id === 'B')?.label).toBe('Box');
   });
   it('changes the arrow without touching the label (pipe form)', () => {
-    expect(updateEdgeArrowType(doc('  A -- go --> B'), 'A', 'B', '-.->')).toBe(doc('  A -.->|go| B'));
+    expect(updateEdgeArrowType(doc('  A -- go --> B'), 'A', 'B', '-.->')).toBe(
+      doc('  A -.->|go| B')
+    );
   });
   it('relabels and clears the label', () => {
-    expect(updateEdgeLabel(doc('  A -- go --> B'), 'A', 'B', 'Hello')).toBe(doc('  A -->|Hello| B'));
+    expect(updateEdgeLabel(doc('  A -- go --> B'), 'A', 'B', 'Hello')).toBe(
+      doc('  A -->|Hello| B')
+    );
     expect(updateEdgeLabel(doc('  A -- go --> B'), 'A', 'B', '')).toBe(doc('  A --> B'));
   });
   it('assigns an edge id and metadata in front of the link', () => {
     const withId = assignOrUpdateEdgeId(doc('  A -- go --> B'), 0, 'e9');
     expect(withId).toBe(doc('  A e9@-->|go| B'));
     expect(parseDiagram(withId).edges[0]).toMatchObject({ edgeId: 'e9', label: 'go' });
-    expect(applyEdgeAnimatePreset(doc('  A -- go --> B'), 'A', 'B'))
-      .toBe(doc('  A e1@-->|go| B', '  e1@{ animate: true }'));
+    expect(applyEdgeAnimatePreset(doc('  A -- go --> B'), 'A', 'B')).toBe(
+      doc('  A e1@-->|go| B', '  e1@{ animate: true }')
+    );
   });
   it('renames an id authored before an inline opener', () => {
     expect(updateEdgeId(doc('  A e1@-- go --> B'), 'e1', 'main')).toBe(doc('  A main@-- go --> B'));
@@ -489,13 +515,24 @@ describe('inline-text links (`A -- text --> B`)', () => {
   it('edits the glued form and re-parses it', () => {
     const out = updateEdgeArrowType(doc('  A-- go -->B'), 'A', 'B', '==>');
     expect(out).toBe(doc('  A==>|go|B'));
-    expect(parseDiagram(out).edges[0]).toMatchObject({ source: 'A', target: 'B', arrowType: '==>', label: 'go' });
+    expect(parseDiagram(out).edges[0]).toMatchObject({
+      source: 'A',
+      target: 'B',
+      arrowType: '==>',
+      label: 'go',
+    });
   });
   it('renaming either end node keeps the link label', () => {
-    for (const [line, id] of [['A -- go --> B', 'A'], ['A -- go --> B', 'B'], ['A --> B -- next --> C', 'B']] as const) {
+    for (const [line, id] of [
+      ['A -- go --> B', 'A'],
+      ['A -- go --> B', 'B'],
+      ['A --> B -- next --> C', 'B'],
+    ] as const) {
       const g = parseDiagram(updateNodeLabel(doc(`  ${line}`), id, 'Renamed'));
       expect(g.nodes.find(n => n.id === id)?.label, `${line} / ${id}`).toBe('Renamed');
-      expect(g.edges.map(e => e.label).filter(Boolean), `${line} / ${id}`).toEqual([line.includes('next') ? 'next' : 'go']);
+      expect(g.edges.map(e => e.label).filter(Boolean), `${line} / ${id}`).toEqual([
+        line.includes('next') ? 'next' : 'go',
+      ]);
     }
   });
 });

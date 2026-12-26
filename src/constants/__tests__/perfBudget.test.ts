@@ -22,14 +22,19 @@ describe('perf budget and chunk guard pins (VER-05, 52-05)', () => {
   it('pins the deterministic entry budget at 342 kB in the editor-lazy guard', () => {
     const guard = readFileSync(EDITOR_LAZY_GUARD, 'utf8');
     const match = guard.match(/const\s+ENTRY_BUDGET_KB\s*=\s*(\d+)\s*;/);
-    expect(match?.[1], 'ENTRY_BUDGET_KB declaration missing from check-editor-lazy.mjs').toBe('342');
+    expect(match?.[1], 'ENTRY_BUDGET_KB declaration missing from check-editor-lazy.mjs').toBe(
+      '342'
+    );
     expect(guard).toContain('ENTRY_BUDGET_KB = 342');
   });
 
-  it.each(GUARD_SCRIPTS)('wires the %s guard script in package.json', (scriptName) => {
+  it.each(GUARD_SCRIPTS)('wires the %s guard script in package.json', scriptName => {
     const pkg = JSON.parse(readFileSync(PACKAGE_JSON, 'utf8'));
     expect(pkg.scripts, 'package.json has no scripts block').toBeTruthy();
-    expect(pkg.scripts[scriptName], `package.json is missing the ${scriptName} script`).toBeTruthy();
+    expect(
+      pkg.scripts[scriptName],
+      `package.json is missing the ${scriptName} script`
+    ).toBeTruthy();
   });
 
   it('benchmark report carries the locked budget note and marks timing informational', () => {

@@ -6,16 +6,38 @@ import { MobileShellProvider, useMobileShellContext } from '@/hooks/useMobileShe
 
 // Mock Sidebar and AIPanel to avoid heavy IndexedDB/AI hook initialization in shell integration test
 vi.mock('@/sidebar/Sidebar', () => ({
-  Sidebar: ({ onOpenDiagram, activeDiagramId }: { onOpenDiagram: (id: string) => void; activeDiagramId?: string }) => (
-    <div data-testid="sidebar-stub" data-active-id={activeDiagramId || 'none'} onClick={() => onOpenDiagram?.('test-diag-1')}>
+  Sidebar: ({
+    onOpenDiagram,
+    activeDiagramId,
+  }: {
+    onOpenDiagram: (id: string) => void;
+    activeDiagramId?: string;
+  }) => (
+    <div
+      data-testid="sidebar-stub"
+      data-active-id={activeDiagramId || 'none'}
+      onClick={() => onOpenDiagram?.('test-diag-1')}
+    >
       Sidebar Stub
     </div>
   ),
 }));
 
 vi.mock('@/ai/AIPanel', () => ({
-  AIPanel: ({ currentContent, onApply, onClose }: { currentContent: string; onApply: (c: string) => void; onClose?: () => void }) => (
-    <div data-testid="ai-panel-stub" data-content={currentContent} onClick={() => onApply?.('test-content')}>
+  AIPanel: ({
+    currentContent,
+    onApply,
+    onClose,
+  }: {
+    currentContent: string;
+    onApply: (c: string) => void;
+    onClose?: () => void;
+  }) => (
+    <div
+      data-testid="ai-panel-stub"
+      data-content={currentContent}
+      onClick={() => onApply?.('test-content')}
+    >
       AI Panel Stub
     </div>
   ),
@@ -23,7 +45,17 @@ vi.mock('@/ai/AIPanel', () => ({
 
 // Mock MobileWorkspace to avoid CodeMirror/Mermaid initialization in layout integration test
 vi.mock('@/components/layout/MobileWorkspace', () => ({
-  MobileWorkspace: ({ value, onChange, theme, themeId }: { value: string; onChange: (v: string) => void; theme: string; themeId?: string }) => (
+  MobileWorkspace: ({
+    value,
+    onChange,
+    theme,
+    themeId,
+  }: {
+    value: string;
+    onChange: (v: string) => void;
+    theme: string;
+    themeId?: string;
+  }) => (
     <div
       data-testid="mobile-workspace"
       data-value={value}

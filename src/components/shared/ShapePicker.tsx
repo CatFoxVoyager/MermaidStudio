@@ -41,7 +41,18 @@ const SPECIAL_MEDIA_SHAPES: readonly {
   {
     kind: 'icon',
     labelKey: 'nodeStyle.tabIcon',
-    searchTerms: ['icon', 'icône', 'icone', 'fa', 'fontawesome', 'mdi', 'logos', 'logo', 'symbol', 'symbole'],
+    searchTerms: [
+      'icon',
+      'icône',
+      'icone',
+      'fa',
+      'fontawesome',
+      'mdi',
+      'logos',
+      'logo',
+      'symbol',
+      'symbole',
+    ],
   },
   {
     kind: 'img',
@@ -94,25 +105,33 @@ export function ShapePicker({
   const trimmed = query.trim();
   const q = trimmed.toLowerCase();
 
-  const sections = SHAPE_CATEGORIES
-    .map((category) => ({
-      category,
-      shapes: CANONICAL_SHAPES.filter((s) => {
-        if (s.category !== category) {return false;}
-        if (!q) {return true;}
-        const en = t(`visual.shapes.${s.shortName}`, { lng: 'en' });
-        const fr = t(`visual.shapes.${s.shortName}`, { lng: 'fr' });
-        return [en, fr, s.shortName, ...s.aliases].some((candidate) => candidate.toLowerCase().includes(q));
-      }),
-    }))
-    .filter((section) => section.shapes.length > 0);
+  const sections = SHAPE_CATEGORIES.map(category => ({
+    category,
+    shapes: CANONICAL_SHAPES.filter(s => {
+      if (s.category !== category) {
+        return false;
+      }
+      if (!q) {
+        return true;
+      }
+      const en = t(`visual.shapes.${s.shortName}`, { lng: 'en' });
+      const fr = t(`visual.shapes.${s.shortName}`, { lng: 'fr' });
+      return [en, fr, s.shortName, ...s.aliases].some(candidate =>
+        candidate.toLowerCase().includes(q)
+      );
+    }),
+  })).filter(section => section.shapes.length > 0);
 
   const mediaShapes = onPickSpecial
-    ? SPECIAL_MEDIA_SHAPES.filter((item) => {
-        if (!q) {return true;}
+    ? SPECIAL_MEDIA_SHAPES.filter(item => {
+        if (!q) {
+          return true;
+        }
         const en = t(item.labelKey, { lng: 'en' });
         const fr = t(item.labelKey, { lng: 'fr' });
-        return [en, fr, item.kind, ...item.searchTerms].some((candidate) => candidate.toLowerCase().includes(q));
+        return [en, fr, item.kind, ...item.searchTerms].some(candidate =>
+          candidate.toLowerCase().includes(q)
+        );
       })
     : [];
 
@@ -126,13 +145,21 @@ export function ShapePicker({
   useEffect(() => {
     const down = (e: PointerEvent) => {
       const target = e.target as Element | null;
-      if (!target) {return;}
-      if (rootRef.current?.contains(target)) {return;}
-      if (triggerRef?.current?.contains(target)) {return;}
+      if (!target) {
+        return;
+      }
+      if (rootRef.current?.contains(target)) {
+        return;
+      }
+      if (triggerRef?.current?.contains(target)) {
+        return;
+      }
       onClose();
     };
     const key = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {onClose();}
+      if (e.key === 'Escape') {
+        onClose();
+      }
     };
     document.addEventListener('pointerdown', down);
     document.addEventListener('keydown', key);
@@ -142,7 +169,8 @@ export function ShapePicker({
     };
   }, [onClose, triggerRef]);
 
-  const cellBase = 'flex flex-col items-center gap-1 px-1 py-2 rounded-lg border transition-all hover:scale-105 active:scale-95 min-w-[52px] max-md:min-h-[44px]';
+  const cellBase =
+    'flex flex-col items-center gap-1 px-1 py-2 rounded-lg border transition-all hover:scale-105 active:scale-95 min-w-[52px] max-md:min-h-[44px]';
 
   return (
     <div
@@ -162,12 +190,20 @@ export function ShapePicker({
       {/* Search row: shrink-0 FIRST row of the popover — never inside the
           internal scroller (scroll-fade-x's mask-image paints fixed
           descendants in mask coordinate space). */}
-      <div className="shrink-0 flex items-center gap-1 px-2 py-2 border-b" style={{ borderColor: 'var(--border-subtle)' }}>
-        <Search size={14} aria-hidden="true" className="shrink-0" style={{ color: 'var(--text-tertiary)' }} />
+      <div
+        className="shrink-0 flex items-center gap-1 px-2 py-2 border-b"
+        style={{ borderColor: 'var(--border-subtle)' }}
+      >
+        <Search
+          size={14}
+          aria-hidden="true"
+          className="shrink-0"
+          style={{ color: 'var(--text-tertiary)' }}
+        />
         <input
           type="text"
           value={query}
-          onChange={(e) => setQuery(e.target.value)}
+          onChange={e => setQuery(e.target.value)}
           placeholder={t('visual.shapeSearch')}
           aria-label={t('visual.shapeSearch')}
           className={`flex-1 min-w-0 bg-transparent rounded-sm text-xs leading-[1.5] max-md:min-h-[44px] ${FOCUS_RING_CLASSES}`}
@@ -194,7 +230,9 @@ export function ShapePicker({
         {!hasAnyResults ? (
           <div className="py-6 text-center" style={{ color: 'var(--text-tertiary)' }}>
             <p className="text-xs font-medium">{t('visual.shapeSearchEmpty')}</p>
-            <p className="text-[11px] leading-[1.5] mt-1">{t('visual.shapeSearchEmptyHint', { query: trimmed })}</p>
+            <p className="text-[11px] leading-[1.5] mt-1">
+              {t('visual.shapeSearchEmptyHint', { query: trimmed })}
+            </p>
           </div>
         ) : (
           <div className="flex flex-col gap-2">
@@ -207,7 +245,7 @@ export function ShapePicker({
                   {t('visual.shapeCategoryMedia', 'Media')}
                 </h3>
                 <div className="grid grid-cols-3 gap-1 mt-1">
-                  {mediaShapes.map((item) => {
+                  {mediaShapes.map(item => {
                     const label = t(item.labelKey);
                     const isSelected = selectedSpecial === item.kind;
                     return (
@@ -217,7 +255,14 @@ export function ShapePicker({
                         data-special-shape={item.kind}
                         data-selected={isSelected ? 'true' : undefined}
                         draggable={onDragStartSpecial ? true : undefined}
-                        onDragStart={onDragStartSpecial ? (e) => { e.dataTransfer?.setData('text/plain', item.kind); onDragStartSpecial(item.kind); } : undefined}
+                        onDragStart={
+                          onDragStartSpecial
+                            ? e => {
+                                e.dataTransfer?.setData('text/plain', item.kind);
+                                onDragStartSpecial(item.kind);
+                              }
+                            : undefined
+                        }
                         onClick={() => onPickSpecial(item.kind)}
                         title={label}
                         aria-label={label}
@@ -229,7 +274,9 @@ export function ShapePicker({
                         }}
                       >
                         <ShapePreview shape={item.kind} />
-                        <span className="text-xs font-medium leading-none line-clamp-2">{label}</span>
+                        <span className="text-xs font-medium leading-none line-clamp-2">
+                          {label}
+                        </span>
                       </button>
                     );
                   })}
@@ -245,7 +292,7 @@ export function ShapePicker({
                   {t(`visual.shapeCategories.${category}`)}
                 </h3>
                 <div className="grid grid-cols-3 gap-1 mt-1">
-                  {shapes.map((s) => {
+                  {shapes.map(s => {
                     const label = t(`visual.shapes.${s.shortName}`);
                     const isSelected = selected === s.shortName;
                     return (
@@ -255,7 +302,14 @@ export function ShapePicker({
                         data-shape-cell={s.shortName}
                         data-selected={isSelected ? 'true' : undefined}
                         draggable={onDragStart ? true : undefined}
-                        onDragStart={onDragStart ? (e) => { e.dataTransfer?.setData('text/plain', s.shortName); onDragStart(s.shortName); } : undefined}
+                        onDragStart={
+                          onDragStart
+                            ? e => {
+                                e.dataTransfer?.setData('text/plain', s.shortName);
+                                onDragStart(s.shortName);
+                              }
+                            : undefined
+                        }
                         onClick={() => onPick(s.shortName)}
                         title={label}
                         aria-label={label}
@@ -267,7 +321,9 @@ export function ShapePicker({
                         }}
                       >
                         <ShapePreview shape={s.shortName} />
-                        <span className="text-xs font-medium leading-none line-clamp-2">{label}</span>
+                        <span className="text-xs font-medium leading-none line-clamp-2">
+                          {label}
+                        </span>
                       </button>
                     );
                   })}

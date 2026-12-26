@@ -55,19 +55,67 @@ sequenceDiagram
 // Import the sanitization config for testing
 const SANITIZATION_CONFIG = {
   ALLOWED_TAGS: [
-    'svg', 'g', 'path', 'rect', 'circle', 'ellipse', 'polygon', 'polyline', 'line',
-    'text', 'tspan', 'foreignObject', 'span', 'div', 'p',
-    'marker', 'defs', 'use', 'style',
-    'clipPath', 'pattern', 'mask', 'symbol',
+    'svg',
+    'g',
+    'path',
+    'rect',
+    'circle',
+    'ellipse',
+    'polygon',
+    'polyline',
+    'line',
+    'text',
+    'tspan',
+    'foreignObject',
+    'span',
+    'div',
+    'p',
+    'marker',
+    'defs',
+    'use',
+    'style',
+    'clipPath',
+    'pattern',
+    'mask',
+    'symbol',
   ],
   ALLOWED_ATTR: [
-    'xmlns', 'viewBox', 'preserveAspectRatio',
-    'x', 'y', 'width', 'height', 'cx', 'cy', 'r', 'rx', 'ry',
-    'fill', 'stroke', 'stroke-width', 'stroke-dasharray', 'stroke-linecap', 'opacity',
-    'text-anchor', 'font-family', 'font-size', 'font-weight', 'dominant-baseline',
-    'd', 'points', 'transform', 'pathLength',
-    'id', 'class', 'href', 'xlink:href', 'marker-start', 'marker-end', 'marker-mid',
-    'role', 'aria-label',
+    'xmlns',
+    'viewBox',
+    'preserveAspectRatio',
+    'x',
+    'y',
+    'width',
+    'height',
+    'cx',
+    'cy',
+    'r',
+    'rx',
+    'ry',
+    'fill',
+    'stroke',
+    'stroke-width',
+    'stroke-dasharray',
+    'stroke-linecap',
+    'opacity',
+    'text-anchor',
+    'font-family',
+    'font-size',
+    'font-weight',
+    'dominant-baseline',
+    'd',
+    'points',
+    'transform',
+    'pathLength',
+    'id',
+    'class',
+    'href',
+    'xlink:href',
+    'marker-start',
+    'marker-end',
+    'marker-mid',
+    'role',
+    'aria-label',
   ],
 };
 
@@ -115,7 +163,8 @@ describe('Mermaid Core SVG Sanitization', () => {
     });
 
     it('should allow valid diagrams within limits', async () => {
-      const validContent = 'flowchart TD\n  A[Start] --> B{Decision}\n  B -->|Yes| C[End]\n  B -->|No| A';
+      const validContent =
+        'flowchart TD\n  A[Start] --> B{Decision}\n  B -->|Yes| C[End]\n  B -->|No| A';
       const validation = validateDiagramContent(validContent);
 
       expect(validation.valid).toBe(true);
@@ -144,7 +193,8 @@ describe('Mermaid Core SVG Sanitization', () => {
     });
 
     it('should preserve text elements (critical for Mermaid labels)', () => {
-      const svgWithText = '<svg xmlns="http://www.w3.org/2000/svg"><g><rect x="10" y="10" width="80" height="30"/><text x="50" y="30" text-anchor="middle">Hello World</text></g></svg>';
+      const svgWithText =
+        '<svg xmlns="http://www.w3.org/2000/svg"><g><rect x="10" y="10" width="80" height="30"/><text x="50" y="30" text-anchor="middle">Hello World</text></g></svg>';
       const sanitized = DOMPurify.sanitize(svgWithText, SANITIZATION_CONFIG);
 
       // Text elements should be preserved
@@ -154,7 +204,8 @@ describe('Mermaid Core SVG Sanitization', () => {
     });
 
     it('should preserve tspan elements (used for multi-line text)', () => {
-      const svgWithTspan = '<svg xmlns="http://www.w3.org/2000/svg"><text><tspan x="10" dy="0">Line 1</tspan><tspan x="10" dy="20">Line 2</tspan></text></svg>';
+      const svgWithTspan =
+        '<svg xmlns="http://www.w3.org/2000/svg"><text><tspan x="10" dy="0">Line 1</tspan><tspan x="10" dy="20">Line 2</tspan></text></svg>';
       const sanitized = DOMPurify.sanitize(svgWithTspan, SANITIZATION_CONFIG);
 
       // Tspan elements should be preserved
@@ -181,7 +232,8 @@ describe('Mermaid Core SVG Sanitization', () => {
     });
 
     it('should block event handlers like onclick', () => {
-      const maliciousSvg = '<svg><rect onclick="alert(\'xss\')" x="10" y="10" width="50" height="50"/></svg>';
+      const maliciousSvg =
+        '<svg><rect onclick="alert(\'xss\')" x="10" y="10" width="50" height="50"/></svg>';
       const sanitized = DOMPurify.sanitize(maliciousSvg, SANITIZATION_CONFIG);
 
       // onclick handler should be removed
@@ -212,7 +264,8 @@ describe('Mermaid Core SVG Sanitization', () => {
     });
 
     it('should allow foreignObject element but sanitize its content', () => {
-      const svgWithForeignObject = '<svg xmlns="http://www.w3.org/2000/svg"><foreignObject x="10" y="10" width="100" height="50"><div>Rich label</div></foreignObject></svg>';
+      const svgWithForeignObject =
+        '<svg xmlns="http://www.w3.org/2000/svg"><foreignObject x="10" y="10" width="100" height="50"><div>Rich label</div></foreignObject></svg>';
       const sanitized = DOMPurify.sanitize(svgWithForeignObject, SANITIZATION_CONFIG);
 
       // foreignObject tag itself should be preserved
@@ -224,7 +277,8 @@ describe('Mermaid Core SVG Sanitization', () => {
 
     it('should block SMIL animation tags to reduce attack surface', () => {
       // Note: Mermaid uses CSS animations, not SMIL animations
-      const svgWithAnimation = '<svg><circle cx="50" cy="50" r="40"><animate attributeName="r" from="40" to="50" dur="1s"/></circle></svg>';
+      const svgWithAnimation =
+        '<svg><circle cx="50" cy="50" r="40"><animate attributeName="r" from="40" to="50" dur="1s"/></circle></svg>';
       const sanitized = DOMPurify.sanitize(svgWithAnimation, SANITIZATION_CONFIG);
 
       // animate tag should be removed
@@ -305,7 +359,8 @@ flowchart TD
 
     it('should handle edge label color fix safely in SVG string manipulation', () => {
       // Test the SVG manipulation without actual rendering
-      const svgString = '<svg xmlns="http://www.w3.org/2000/svg"><g class="edgeLabel"><span>Label</span></g></svg>';
+      const svgString =
+        '<svg xmlns="http://www.w3.org/2000/svg"><g class="edgeLabel"><span>Label</span></g></svg>';
 
       // Simulate DOMParser manipulation (simplified)
       const textColor = '#000000';
@@ -609,14 +664,17 @@ describe('PIPE-04 D9/D10 — temp-element non-remnance (mermaid 12 lock)', { tim
   it('mounts mermaid.render inside a counter-zoomed .mermaid-render-sandbox and cleans it up', async () => {
     let observedContainer: HTMLElement | undefined;
     let wasConnected = false;
-    const spy = vi.spyOn(mermaid, 'render').mockImplementation(async (_id, _text, containerOrOptions) => {
-      const container = containerOrOptions instanceof HTMLElement ? containerOrOptions : undefined;
-      observedContainer = container;
-      wasConnected = Boolean(container?.isConnected);
-      // Mock omits v13's optional RenderResult fields; the test only reads svg.
-      const result = { svg: '<svg viewBox="0 0 100 50"></svg>', diagramType: 'flowchart-v2' };
-      return result as RenderResult;
-    });
+    const spy = vi
+      .spyOn(mermaid, 'render')
+      .mockImplementation(async (_id, _text, containerOrOptions) => {
+        const container =
+          containerOrOptions instanceof HTMLElement ? containerOrOptions : undefined;
+        observedContainer = container;
+        wasConnected = Boolean(container?.isConnected);
+        // Mock omits v13's optional RenderResult fields; the test only reads svg.
+        const result = { svg: '<svg viewBox="0 0 100 50"></svg>', diagramType: 'flowchart-v2' };
+        return result as RenderResult;
+      });
 
     try {
       const { svg, error } = await renderDiagram('flowchart TD\n  A --> B', 'sandbox_probe');
@@ -813,11 +871,7 @@ flowchart LR
       expect(svg).not.toBe('');
       const doc = new DOMParser().parseFromString(svg, 'image/svg+xml');
       const groups = Array.from(doc.querySelectorAll('.edgePaths g.flowchart-link'));
-      expect(groups.map(g => g.getAttribute('data-id'))).toEqual([
-        'L_A_B_0',
-        'L_B_C_0',
-        'L_C_D_0',
-      ]);
+      expect(groups.map(g => g.getAttribute('data-id'))).toEqual(['L_A_B_0', 'L_B_C_0', 'L_C_D_0']);
       const badges = Array.from(doc.querySelectorAll('g.edge-step-badge'));
       expect(badges.map(b => b.getAttribute('data-step'))).toEqual(['1', '2', '3']);
       // Only the middle edge (L_B_C_0) carries a label -> only it moves to 22%.
@@ -862,184 +916,189 @@ flowchart TD
   });
 });
 
-describe('theme CSS and legacy look normalization at the render boundary (51-01)', { timeout: 30000 }, () => {
-  const warningCodes = (warnings: unknown): string[] =>
-    (Array.isArray(warnings) ? warnings : []).map(warning =>
-      String((warning as { code?: string })?.code ?? warning)
-    );
+describe(
+  'theme CSS and legacy look normalization at the render boundary (51-01)',
+  { timeout: 30000 },
+  () => {
+    const warningCodes = (warnings: unknown): string[] =>
+      (Array.isArray(warnings) ? warnings : []).map(warning =>
+        String((warning as { code?: string })?.code ?? warning)
+      );
 
-  async function renderCapturingWarnings(content: string, id: string, themeId?: string) {
-    type RawRender = (
-      id: string,
-      text: string,
-      containerOrOptions?: unknown
-    ) => Promise<RenderResult>;
-    const original = mermaid.render.bind(mermaid) as RawRender;
-    let warnings: unknown = undefined;
-    const spy = vi.spyOn(mermaid, 'render').mockImplementation(
-      async (
-        renderId: string,
+    async function renderCapturingWarnings(content: string, id: string, themeId?: string) {
+      type RawRender = (
+        id: string,
         text: string,
         containerOrOptions?: unknown
-      ): Promise<RenderResult> => {
-        const result = await original(renderId, text, containerOrOptions);
-        warnings = result.warnings;
-        return result;
+      ) => Promise<RenderResult>;
+      const original = mermaid.render.bind(mermaid) as RawRender;
+      let warnings: unknown = undefined;
+      const spy = vi
+        .spyOn(mermaid, 'render')
+        .mockImplementation(
+          async (
+            renderId: string,
+            text: string,
+            containerOrOptions?: unknown
+          ): Promise<RenderResult> => {
+            const result = await original(renderId, text, containerOrOptions);
+            warnings = result.warnings;
+            return result;
+          }
+        );
+      try {
+        const out = await renderDiagram(content, id, themeId);
+        return { ...out, warnings };
+      } finally {
+        spy.mockRestore();
       }
-    );
-    try {
-      const out = await renderDiagram(content, id, themeId);
-      return { ...out, warnings };
-    } finally {
-      spy.mockRestore();
     }
-  }
 
-  it('emits no LOOK_REMOVED or CONFIG_REMOVED_KEY warning for legacy look, themeCSS and handDrawn content', async () => {
-    initMermaid('light');
+    it('emits no LOOK_REMOVED or CONFIG_REMOVED_KEY warning for legacy look, themeCSS and handDrawn content', async () => {
+      initMermaid('light');
 
-    const legacyLook = `---
+      const legacyLook = `---
 config:
   look: classic
 ---
 flowchart TD
   A --> B`;
-    const lookResult = await renderCapturingWarnings(legacyLook, 'legacy_look_warn');
-    expect(lookResult.error).toBeNull();
-    expect(warningCodes(lookResult.warnings)).not.toContain('LOOK_REMOVED');
-    expect(warningCodes(lookResult.warnings)).not.toContain('CONFIG_REMOVED_KEY');
+      const lookResult = await renderCapturingWarnings(legacyLook, 'legacy_look_warn');
+      expect(lookResult.error).toBeNull();
+      expect(warningCodes(lookResult.warnings)).not.toContain('LOOK_REMOVED');
+      expect(warningCodes(lookResult.warnings)).not.toContain('CONFIG_REMOVED_KEY');
 
-    const legacyCss = `---
+      const legacyCss = `---
 config:
   themeCSS: '.node rect { fill: rgb(255, 0, 0); }'
 ---
 flowchart TD
   A --> B`;
-    const cssResult = await renderCapturingWarnings(legacyCss, 'legacy_css_warn');
-    expect(cssResult.error).toBeNull();
-    expect(warningCodes(cssResult.warnings)).not.toContain('LOOK_REMOVED');
-    expect(warningCodes(cssResult.warnings)).not.toContain('CONFIG_REMOVED_KEY');
-    expect(cssResult.svg).toContain('data-theme-css');
+      const cssResult = await renderCapturingWarnings(legacyCss, 'legacy_css_warn');
+      expect(cssResult.error).toBeNull();
+      expect(warningCodes(cssResult.warnings)).not.toContain('LOOK_REMOVED');
+      expect(warningCodes(cssResult.warnings)).not.toContain('CONFIG_REMOVED_KEY');
+      expect(cssResult.svg).toContain('data-theme-css');
 
-    const handDrawn = `---
+      const handDrawn = `---
 config:
   handDrawn: true
   handDrawnSeed: 7
 ---
 flowchart TD
   A --> B`;
-    const handResult = await renderCapturingWarnings(handDrawn, 'hand_drawn_warn');
-    expect(handResult.error).toBeNull();
-    expect(warningCodes(handResult.warnings)).not.toContain('LOOK_REMOVED');
-    expect(warningCodes(handResult.warnings)).not.toContain('CONFIG_REMOVED_KEY');
-  });
+      const handResult = await renderCapturingWarnings(handDrawn, 'hand_drawn_warn');
+      expect(handResult.error).toBeNull();
+      expect(warningCodes(handResult.warnings)).not.toContain('LOOK_REMOVED');
+      expect(warningCodes(handResult.warnings)).not.toContain('CONFIG_REMOVED_KEY');
+    });
 
-  it('lets legacy look classic override a native active theme and keeps native baseTheme for non-legacy content', async () => {
-    const initSpy = vi.spyOn(mermaid, 'initialize');
-    try {
-      initMermaid('light');
-      const legacyLight = await renderDiagram(
-        `---\nconfig:\n  look: classic\n---\nflowchart TD\n  A --> B`,
-        'legacy_look_native_light',
-        'mermaid-default'
-      );
-      expect(legacyLight.error).toBeNull();
-      expect(initSpy.mock.calls.at(-1)?.[0]?.theme).toBe('classic');
+    it('lets legacy look classic override a native active theme and keeps native baseTheme for non-legacy content', async () => {
+      const initSpy = vi.spyOn(mermaid, 'initialize');
+      try {
+        initMermaid('light');
+        const legacyLight = await renderDiagram(
+          `---\nconfig:\n  look: classic\n---\nflowchart TD\n  A --> B`,
+          'legacy_look_native_light',
+          'mermaid-default'
+        );
+        expect(legacyLight.error).toBeNull();
+        expect(initSpy.mock.calls.at(-1)?.[0]?.theme).toBe('classic');
 
-      const legacyNeoLight = await renderDiagram(
-        `---\nconfig:\n  look: neo\n---\nflowchart TD\n  A --> B`,
-        'legacy_look_native_neo_light',
-        'mermaid-default'
-      );
-      expect(legacyNeoLight.error).toBeNull();
-      expect(initSpy.mock.calls.at(-1)?.[0]?.theme).toBe('neo');
+        const legacyNeoLight = await renderDiagram(
+          `---\nconfig:\n  look: neo\n---\nflowchart TD\n  A --> B`,
+          'legacy_look_native_neo_light',
+          'mermaid-default'
+        );
+        expect(legacyNeoLight.error).toBeNull();
+        expect(initSpy.mock.calls.at(-1)?.[0]?.theme).toBe('neo');
 
-      const controlLight = await renderDiagram(
-        'flowchart TD\n  A --> B',
-        'native_control_light',
-        'mermaid-default'
-      );
-      expect(controlLight.error).toBeNull();
-      expect(initSpy.mock.calls.at(-1)?.[0]?.theme).toBe('default');
+        const controlLight = await renderDiagram(
+          'flowchart TD\n  A --> B',
+          'native_control_light',
+          'mermaid-default'
+        );
+        expect(controlLight.error).toBeNull();
+        expect(initSpy.mock.calls.at(-1)?.[0]?.theme).toBe('default');
 
-      initMermaid('dark');
-      const legacyDark = await renderDiagram(
-        `---\nconfig:\n  look: classic\n---\nflowchart TD\n  A --> B`,
-        'legacy_look_native_dark',
-        'mermaid-dark'
-      );
-      expect(legacyDark.error).toBeNull();
-      expect(initSpy.mock.calls.at(-1)?.[0]?.theme).toBe('classic-dark');
+        initMermaid('dark');
+        const legacyDark = await renderDiagram(
+          `---\nconfig:\n  look: classic\n---\nflowchart TD\n  A --> B`,
+          'legacy_look_native_dark',
+          'mermaid-dark'
+        );
+        expect(legacyDark.error).toBeNull();
+        expect(initSpy.mock.calls.at(-1)?.[0]?.theme).toBe('classic-dark');
 
-      const controlDark = await renderDiagram(
-        'flowchart TD\n  A --> B',
-        'native_control_dark',
-        'mermaid-dark'
-      );
-      expect(controlDark.error).toBeNull();
-      expect(initSpy.mock.calls.at(-1)?.[0]?.theme).toBe('dark');
-    } finally {
-      initSpy.mockRestore();
-      setDiagramTheme(null);
-      initMermaid('light');
-    }
-  });
+        const controlDark = await renderDiagram(
+          'flowchart TD\n  A --> B',
+          'native_control_dark',
+          'mermaid-dark'
+        );
+        expect(controlDark.error).toBeNull();
+        expect(initSpy.mock.calls.at(-1)?.[0]?.theme).toBe('dark');
+      } finally {
+        initSpy.mockRestore();
+        setDiagramTheme(null);
+        initMermaid('light');
+      }
+    });
 
-  it('WR-01: keeps explicit non-default active themes and uses the active theme polarity for legacy look', async () => {
-    const initSpy = vi.spyOn(mermaid, 'initialize');
-    const legacyLookContent = `---\nconfig:\n  look: classic\n---\nflowchart TD\n  A --> B`;
-    try {
-      initMermaid('light', 'base', null);
+    it('WR-01: keeps explicit non-default active themes and uses the active theme polarity for legacy look', async () => {
+      const initSpy = vi.spyOn(mermaid, 'initialize');
+      const legacyLookContent = `---\nconfig:\n  look: classic\n---\nflowchart TD\n  A --> B`;
+      try {
+        initMermaid('light', 'base', null);
 
-      initSpy.mockClear();
-      const forest = await renderDiagram(
-        legacyLookContent,
-        'legacy_look_forest_theme',
-        'mermaid-forest'
-      );
-      expect(forest.error).toBeNull();
-      expect(initSpy.mock.calls.at(-1)?.[0]?.theme).toBe('forest');
+        initSpy.mockClear();
+        const forest = await renderDiagram(
+          legacyLookContent,
+          'legacy_look_forest_theme',
+          'mermaid-forest'
+        );
+        expect(forest.error).toBeNull();
+        expect(initSpy.mock.calls.at(-1)?.[0]?.theme).toBe('forest');
 
-      initMermaid('light', 'base', null);
-      initSpy.mockClear();
-      const custom = await renderDiagram(
-        legacyLookContent,
-        'legacy_look_custom_theme',
-        'dark-tech'
-      );
-      expect(custom.error).toBeNull();
-      expect(initSpy.mock.calls.at(-1)?.[0]?.theme).toBe('base');
-      expect(initSpy.mock.calls.at(-1)?.[0]?.themeVariables).toBeDefined();
+        initMermaid('light', 'base', null);
+        initSpy.mockClear();
+        const custom = await renderDiagram(
+          legacyLookContent,
+          'legacy_look_custom_theme',
+          'dark-tech'
+        );
+        expect(custom.error).toBeNull();
+        expect(initSpy.mock.calls.at(-1)?.[0]?.theme).toBe('base');
+        expect(initSpy.mock.calls.at(-1)?.[0]?.themeVariables).toBeDefined();
 
-      // Dark active theme on a light UI keeps dark polarity for the look pair.
-      initMermaid('light', 'base', null);
-      initSpy.mockClear();
-      const darkOnLightUi = await renderDiagram(
-        legacyLookContent,
-        'legacy_look_dark_on_light_ui',
-        'mermaid-dark'
-      );
-      expect(darkOnLightUi.error).toBeNull();
-      expect(initSpy.mock.calls.at(-1)?.[0]?.theme).toBe('classic-dark');
+        // Dark active theme on a light UI keeps dark polarity for the look pair.
+        initMermaid('light', 'base', null);
+        initSpy.mockClear();
+        const darkOnLightUi = await renderDiagram(
+          legacyLookContent,
+          'legacy_look_dark_on_light_ui',
+          'mermaid-dark'
+        );
+        expect(darkOnLightUi.error).toBeNull();
+        expect(initSpy.mock.calls.at(-1)?.[0]?.theme).toBe('classic-dark');
 
-      // Content @theme directive outranks the app/diagram theme selection.
-      initMermaid('light', 'base', null);
-      initSpy.mockClear();
-      const contentTheme = await renderDiagram(
-        `%% @theme mermaid-forest\n${legacyLookContent}`,
-        'legacy_look_content_theme'
-      );
-      expect(contentTheme.error).toBeNull();
-      expect(initSpy.mock.calls.at(-1)?.[0]?.theme).toBe('forest');
-    } finally {
-      initSpy.mockRestore();
-      setDiagramTheme(null);
-      initMermaid('light');
-    }
-  });
+        // Content @theme directive outranks the app/diagram theme selection.
+        initMermaid('light', 'base', null);
+        initSpy.mockClear();
+        const contentTheme = await renderDiagram(
+          `%% @theme mermaid-forest\n${legacyLookContent}`,
+          'legacy_look_content_theme'
+        );
+        expect(contentTheme.error).toBeNull();
+        expect(initSpy.mock.calls.at(-1)?.[0]?.theme).toBe('forest');
+      } finally {
+        initSpy.mockRestore();
+        setDiagramTheme(null);
+        initMermaid('light');
+      }
+    });
 
-  it('draws sketch paths for handDrawn content with a deterministic seed', async () => {
-    const handContent = (seed: number) => `---
+    it('draws sketch paths for handDrawn content with a deterministic seed', async () => {
+      const handContent = (seed: number) => `---
 config:
   handDrawn: true
   handDrawnSeed: ${seed}
@@ -1047,62 +1106,63 @@ config:
 flowchart TD
   A --> B`;
 
-    const first = await renderDiagram(handContent(7), 'hand_drawn_seed_a');
-    const second = await renderDiagram(handContent(7), 'hand_drawn_seed_a');
-    const other = await renderDiagram(handContent(8), 'hand_drawn_seed_a');
-    expect(first.error).toBeNull();
-    expect(second.error).toBeNull();
-    expect(other.error).toBeNull();
+      const first = await renderDiagram(handContent(7), 'hand_drawn_seed_a');
+      const second = await renderDiagram(handContent(7), 'hand_drawn_seed_a');
+      const other = await renderDiagram(handContent(8), 'hand_drawn_seed_a');
+      expect(first.error).toBeNull();
+      expect(second.error).toBeNull();
+      expect(other.error).toBeNull();
 
-    const pathCount = (svg: string) =>
-      new DOMParser().parseFromString(svg, 'text/html').querySelectorAll('path').length;
-    expect(pathCount(first.svg)).toBeGreaterThan(2);
+      const pathCount = (svg: string) =>
+        new DOMParser().parseFromString(svg, 'text/html').querySelectorAll('path').length;
+      expect(pathCount(first.svg)).toBeGreaterThan(2);
 
-    // Same seed reproduces the same sketch geometry for the same render id.
-    expect(first.svg).toBe(second.svg);
+      // Same seed reproduces the same sketch geometry for the same render id.
+      expect(first.svg).toBe(second.svg);
 
-    const pathDs = (svg: string) =>
-      Array.from(new DOMParser().parseFromString(svg, 'text/html').querySelectorAll('path')).map(
-        path => path.getAttribute('d') ?? ''
-      );
-    expect(pathDs(other.svg)).not.toEqual(pathDs(first.svg));
-  });
+      const pathDs = (svg: string) =>
+        Array.from(new DOMParser().parseFromString(svg, 'text/html').querySelectorAll('path')).map(
+          path => path.getAttribute('d') ?? ''
+        );
+      expect(pathDs(other.svg)).not.toEqual(pathDs(first.svg));
+    });
 
-  it('renders sketch paths for legacy look handDrawn with no LOOK_REMOVED warning', async () => {
-    initMermaid('light');
-    const content = `---
+    it('renders sketch paths for legacy look handDrawn with no LOOK_REMOVED warning', async () => {
+      initMermaid('light');
+      const content = `---
 config:
   look: handDrawn
 ---
 flowchart TD
   A --> B`;
-    const result = await renderCapturingWarnings(content, 'legacy_look_hand_drawn');
-    expect(result.error).toBeNull();
-    expect(warningCodes(result.warnings)).not.toContain('LOOK_REMOVED');
-    const pathCount = new DOMParser()
-      .parseFromString(result.svg, 'text/html')
-      .querySelectorAll('path').length;
-    expect(pathCount).toBeGreaterThan(2);
-  });
+      const result = await renderCapturingWarnings(content, 'legacy_look_hand_drawn');
+      expect(result.error).toBeNull();
+      expect(warningCodes(result.warnings)).not.toContain('LOOK_REMOVED');
+      const pathCount = new DOMParser()
+        .parseFromString(result.svg, 'text/html')
+        .querySelectorAll('path').length;
+      expect(pathCount).toBeGreaterThan(2);
+    });
 
-  it('keeps the absolute error line after stripping a legacy frontmatter key', async () => {
-    const withLook = `---
+    it('keeps the absolute error line after stripping a legacy frontmatter key', async () => {
+      const withLook = `---
 config:
   look: classic
 ---
 flowchart TD
   A --> B
   B ---> ]Broken`;
-    const control = withLook.replace('  look: classic', '  curve: basis');
-    const withLookResult = await renderDiagram(withLook, 'line_offset_look');
-    const controlResult = await renderDiagram(control, 'line_offset_control');
+      const control = withLook.replace('  look: classic', '  curve: basis');
+      const withLookResult = await renderDiagram(withLook, 'line_offset_look');
+      const controlResult = await renderDiagram(control, 'line_offset_control');
 
-    expect(withLookResult.error).not.toBeNull();
-    expect(controlResult.error).not.toBeNull();
-    expect(withLookResult.error).toContain('line 7 (absolute)');
-    expect(controlResult.error).toContain('line 7 (absolute)');
-  });
-});
+      expect(withLookResult.error).not.toBeNull();
+      expect(controlResult.error).not.toBeNull();
+      expect(withLookResult.error).toContain('line 7 (absolute)');
+      expect(controlResult.error).toContain('line 7 (absolute)');
+    });
+  }
+);
 
 describe('swimlane native layout preservation (41-01 DIAG-03)', { timeout: 30000 }, () => {
   const GETBBOX_JSDOM_LIMITATION = /\bgetBBox\b[^\n]*\bnot a function\b/;
@@ -1222,8 +1282,7 @@ describe('v13 hand-drawn seed and gradient observables (51-05)', { timeout: 3000
 
   it('exposes handDrawnSeed only while hand-drawn is active and keeps seed output deterministic', async () => {
     const initSpy = vi.spyOn(mermaid, 'initialize');
-    const configOf = () =>
-      (initSpy.mock.calls.at(-1)?.[0] ?? {}) as Record<string, unknown>;
+    const configOf = () => (initSpy.mock.calls.at(-1)?.[0] ?? {}) as Record<string, unknown>;
     try {
       const handContent = (seed: number) => `---
 config:
@@ -1389,17 +1448,19 @@ describe('v13 label behavior under strict + imageLabels false (52-03)', { timeou
     ) => Promise<RenderResult>;
     const original = mermaid.render.bind(mermaid) as RawRender;
     let warnings: unknown = undefined;
-    const spy = vi.spyOn(mermaid, 'render').mockImplementation(
-      async (
-        renderId: string,
-        text: string,
-        containerOrOptions?: unknown
-      ): Promise<RenderResult> => {
-        const result = await original(renderId, text, containerOrOptions);
-        warnings = result.warnings;
-        return result;
-      }
-    );
+    const spy = vi
+      .spyOn(mermaid, 'render')
+      .mockImplementation(
+        async (
+          renderId: string,
+          text: string,
+          containerOrOptions?: unknown
+        ): Promise<RenderResult> => {
+          const result = await original(renderId, text, containerOrOptions);
+          warnings = result.warnings;
+          return result;
+        }
+      );
     try {
       const out = await renderDiagram(content, id);
       return { ...out, warnings };
@@ -1557,9 +1618,7 @@ json
     expect(result.text).toContain('api');
     expect(result.warnings.some(w => w.code === 'ASCII_DROPPED')).toBe(true);
     expect(
-      result.warnings.every(
-        w => typeof w.code === 'string' && typeof w.message === 'string'
-      )
+      result.warnings.every(w => typeof w.code === 'string' && typeof w.message === 'string')
     ).toBe(true);
   });
 
@@ -1815,10 +1874,7 @@ describe('embedded diagrams (53-05 FEAT-04)', { timeout: 30000 }, () => {
 });
 
 describe('user-guide label behavior documentation (52 WR-03)', () => {
-  const doc = readFileSync(
-    resolve(__dirname, '../../../../docs/user-guide/README.md'),
-    'utf8'
-  );
+  const doc = readFileSync(resolve(__dirname, '../../../../docs/user-guide/README.md'), 'utf8');
 
   it('describes browser html-label rendering and the image-label policy consistently', () => {
     expect(doc).toContain('the html-labels plugin renders label HTML');

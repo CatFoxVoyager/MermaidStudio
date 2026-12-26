@@ -18,7 +18,6 @@
  */
 export function isNativeShell(): boolean {
   if (typeof window === 'undefined') return false; // SSR/jsdom guard
-  const cap = (window as { Capacitor?: { isNativePlatform?: () => boolean } })
-    .Capacitor;
+  const cap = (window as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor;
   return cap?.isNativePlatform?.() ?? false;
 }

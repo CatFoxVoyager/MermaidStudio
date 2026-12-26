@@ -73,7 +73,12 @@ describe('NewDiagramModal', () => {
   });
 
   it('proposes the template title for a template draft', () => {
-    setup({ ...DRAFT, content: 'graph TD\n A --> B', defaultName: 'Flowchart', templateTitle: 'Flowchart' });
+    setup({
+      ...DRAFT,
+      content: 'graph TD\n A --> B',
+      defaultName: 'Flowchart',
+      templateTitle: 'Flowchart',
+    });
     expect(screen.getByTestId('new-diagram-default-name')).toHaveTextContent('Flowchart');
   });
 });

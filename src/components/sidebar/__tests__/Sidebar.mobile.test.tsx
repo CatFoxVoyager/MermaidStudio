@@ -26,8 +26,22 @@ const folders = [
   { id: 'folder-a', name: 'Architecture', parent_id: null, created_at: '2026-01-01' },
 ];
 const diagrams = [
-  { id: 'diagram-a', title: 'Checkout Flow', content: 'flowchart TD\nA --> Checkout', folder_id: 'folder-a', created_at: '2026-01-01', updated_at: '2026-01-01' },
-  { id: 'diagram-b', title: 'Release Workflow', content: 'flowchart TD\nA --> Release', folder_id: null, created_at: '2026-01-01', updated_at: '2026-01-01' },
+  {
+    id: 'diagram-a',
+    title: 'Checkout Flow',
+    content: 'flowchart TD\nA --> Checkout',
+    folder_id: 'folder-a',
+    created_at: '2026-01-01',
+    updated_at: '2026-01-01',
+  },
+  {
+    id: 'diagram-b',
+    title: 'Release Workflow',
+    content: 'flowchart TD\nA --> Release',
+    folder_id: null,
+    created_at: '2026-01-01',
+    updated_at: '2026-01-01',
+  },
 ];
 const tags = [
   { id: 'tag-architecture', name: 'architecture', color: '#3b82f6' },
@@ -72,7 +86,9 @@ describe('Sidebar mobile screen', () => {
     fireEvent.click(screen.getAllByRole('button', { name: /architecture/i })[1]);
     expect(screen.getByText('Checkout Flow')).toBeInTheDocument();
 
-    fireEvent.change(screen.getByPlaceholderText('sidebar.searchPlaceholder'), { target: { value: 'checkout' } });
+    fireEvent.change(screen.getByPlaceholderText('sidebar.searchPlaceholder'), {
+      target: { value: 'checkout' },
+    });
     expect(screen.getByText('Checkout Flow')).toBeInTheDocument();
     await waitFor(() => expect(screen.queryByText('Release Workflow')).not.toBeInTheDocument());
   });
@@ -89,7 +105,9 @@ describe('Sidebar mobile screen', () => {
 
     await screen.findByText('Checkout Flow');
     fireEvent.click(screen.getByRole('button', { name: 'sidebar.addTag' }));
-    fireEvent.change(screen.getByPlaceholderText('sidebar.tagPlaceholder'), { target: { value: 'draft' } });
+    fireEvent.change(screen.getByPlaceholderText('sidebar.tagPlaceholder'), {
+      target: { value: 'draft' },
+    });
     fireEvent.click(screen.getByRole('button', { name: /save|enregistrer/i }));
     await waitFor(() => expect(db.createTag).toHaveBeenCalledWith('draft', '#3b82f6'));
 

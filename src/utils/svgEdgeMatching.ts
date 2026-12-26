@@ -110,7 +110,9 @@ export function resolveEdgeDataId(el: Element | null | undefined): string | null
   const own = el.getAttribute('data-id');
   if (own) return own;
   const group =
-    typeof el.closest === 'function' ? el.closest('g.flowchart-link[data-id], g.edge[data-id]') : null;
+    typeof el.closest === 'function'
+      ? el.closest('g.flowchart-link[data-id], g.edge[data-id]')
+      : null;
   const groupDataId = group?.getAttribute('data-id');
   if (groupDataId) return groupDataId;
   const id = el.getAttribute('id') || '';
@@ -151,7 +153,10 @@ export function resolveEdgeArrowheads(el: Element | null | undefined): Element[]
 // `collapsed-group` (on the group, or on its child rect in 12.3); Mermaid 13
 // writes the exact token `collapsed` on `g.node.cluster` (its children carry
 // `collapsed-separator` / `collapsed-indicator`, which must not match).
-const COLLAPSED_GROUP_CLASS_TOKENS: Record<string, true> = { 'collapsed-group': true, collapsed: true };
+const COLLAPSED_GROUP_CLASS_TOKENS: Record<string, true> = {
+  'collapsed-group': true,
+  collapsed: true,
+};
 export const COLLAPSED_GROUP_SELECTOR = '.collapsed-group, [class~="collapsed"]';
 
 export function isCollapsedSubgraphGroup(el: Element): boolean {
@@ -408,9 +413,7 @@ function matchesPathId(id: string, source: string, target: string): boolean {
   if (!isIdSeparator(id.charCodeAt(startPos + 1))) return false;
   if (!isIdSeparator(id.charCodeAt(startPos + 2 + source.length))) return false;
 
-  return (
-    id.startsWith(source, startPos + 2) && id.startsWith(target, startPos + 3 + source.length)
-  );
+  return id.startsWith(source, startPos + 2) && id.startsWith(target, startPos + 3 + source.length);
 }
 
 interface BucketAccumulator {

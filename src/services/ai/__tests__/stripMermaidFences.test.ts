@@ -3,8 +3,7 @@ import { stripMermaidFences } from '../WebGPUMLCProvider';
 
 describe('stripMermaidFences', () => {
   it('should strip thinking code blocks with content', () => {
-    const input =
-      '```thinking\nLet me analyze this...\n```\nflowchart TD\n    A --> B';
+    const input = '```thinking\nLet me analyze this...\n```\nflowchart TD\n    A --> B';
     expect(stripMermaidFences(input)).toBe('flowchart TD\n    A --> B');
   });
 
@@ -59,8 +58,7 @@ describe('stripMermaidFences', () => {
   });
 
   it('should handle multiple thinking blocks', () => {
-    const input =
-      '```thinking\nFirst\n```\n```reasoning\nSecond\n```\nflowchart TD\n    A --> B';
+    const input = '```thinking\nFirst\n```\n```reasoning\nSecond\n```\nflowchart TD\n    A --> B';
     expect(stripMermaidFences(input)).toBe('flowchart TD\n    A --> B');
   });
 

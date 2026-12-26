@@ -2,7 +2,10 @@ import { useState, useRef, useEffect, useCallback, lazy, Suspense } from 'react'
 import { useTranslation } from 'react-i18next';
 import { ChevronDown, Search } from 'lucide-react';
 import type { CodeEditorRef } from '@/components/editor/CodeEditor';
-import { registerCodePaneActivator, unregisterCodePaneActivator } from '@/lib/editor/codeViewRegistry';
+import {
+  registerCodePaneActivator,
+  unregisterCodePaneActivator,
+} from '@/lib/editor/codeViewRegistry';
 import { openCodeSearch } from '@/lib/editor/searchActions';
 import { Sidebar } from '@/components/sidebar/Sidebar';
 import { ErrorBoundary } from '@/components/layout/ErrorBoundary';
@@ -17,9 +20,15 @@ import { FOCUS_RING_CLASSES } from '@/components/shared/touchTargets';
 // (Pitfall 1). Sidebar stays static (core-free since plan 02); the editor
 // trio carries the mermaid + CodeMirror runtime. The idle prefetch below
 // dynamic-imports the SAME specifiers (one module instance per chunk).
-const LazyCodeEditor = lazy(() => import('@/components/editor/CodeEditor').then(m => ({ default: m.CodeEditor })));
-const LazyExtraKeysRow = lazy(() => import('@/components/editor/ExtraKeysRow').then(m => ({ default: m.ExtraKeysRow })));
-const LazyPreviewPanel = lazy(() => import('@/components/preview/PreviewPanel').then(m => ({ default: m.PreviewPanel })));
+const LazyCodeEditor = lazy(() =>
+  import('@/components/editor/CodeEditor').then(m => ({ default: m.CodeEditor }))
+);
+const LazyExtraKeysRow = lazy(() =>
+  import('@/components/editor/ExtraKeysRow').then(m => ({ default: m.ExtraKeysRow }))
+);
+const LazyPreviewPanel = lazy(() =>
+  import('@/components/preview/PreviewPanel').then(m => ({ default: m.PreviewPanel }))
+);
 
 /**
  * D-4 (36.1.1): persisted collapsed state of the mobile code-pane chrome.
@@ -94,7 +103,7 @@ export function MobileWorkspace({
   // explicit 'true' (user collapsed it) is still honored. The persisted
   // state covers only the ExtraKeysRow enclosure.
   const [chromeCollapsed, setChromeCollapsed] = useState<boolean>(
-    () => storage.getItem(CODE_CHROME_COLLAPSED_KEY) === 'true',
+    () => storage.getItem(CODE_CHROME_COLLAPSED_KEY) === 'true'
   );
 
   const toggleChromeCollapsed = () => {
@@ -136,7 +145,7 @@ export function MobileWorkspace({
       const view = (codeEditorRef.current as any)?.getView?.() ?? null;
       codeScrollPos.current = view
         ? view.scrollDOM.scrollTop
-        : codeContainerRef.current?.scrollTop ?? 0;
+        : (codeContainerRef.current?.scrollTop ?? 0);
     } else {
       previewScrollPos.current = previewContainerRef.current?.scrollTop ?? 0;
     }
@@ -176,7 +185,7 @@ export function MobileWorkspace({
   // minimizeApp floor. The [activePane] dep is what keeps the captured
   // switchPane closure reading the CURRENT pane — a [] memo would save the
   // code pane's scroll on back-exit instead of the preview pane's.
-  
+
   // Restore scroll when entering code pane
   useEffect(() => {
     if (activePane === 'code' && codeContainerRef.current) {
@@ -220,7 +229,12 @@ export function MobileWorkspace({
     <div data-testid="mobile-workspace" className="flex flex-col h-full bg-[var(--surface-raised)]">
       {/* Segmented toggle — tablist semantics (iter-14 P2: three unrelated
           buttons announced nothing about the destination model). */}
-      <div className="mx-3 mb-2 mt-3 flex rounded-[14px] border p-1" role="tablist" aria-label={t('workspace.viewLabel', 'View')} style={{ borderColor: 'var(--border-subtle)', background: 'var(--surface-floating)' }}>
+      <div
+        className="mx-3 mb-2 mt-3 flex rounded-[14px] border p-1"
+        role="tablist"
+        aria-label={t('workspace.viewLabel', 'View')}
+        style={{ borderColor: 'var(--border-subtle)', background: 'var(--surface-floating)' }}
+      >
         <button
           data-testid="mobile-workspace-tab-files"
           role="tab"
@@ -231,7 +245,10 @@ export function MobileWorkspace({
               : 'text-[var(--text-secondary)]'
           }`}
           aria-label={t('nav.files')}
-          onClick={() => { onCloseDrawer?.(); setActiveView('files'); }}
+          onClick={() => {
+            onCloseDrawer?.();
+            setActiveView('files');
+          }}
         >
           {t('nav.files')}
         </button>
@@ -283,11 +300,18 @@ export function MobileWorkspace({
         ) : null}
       </div>
 
-      <div className={`flex-1 min-h-0 relative ${activeView === 'files' ? '' : 'hidden'}`} data-testid="mobile-files-screen">
+      <div
+        className={`flex-1 min-h-0 relative ${activeView === 'files' ? '' : 'hidden'}`}
+        data-testid="mobile-files-screen"
+      >
         <Sidebar
           mobileScreen
           activeDiagramId={activeDiagramId}
-          onOpenDiagram={(id) => { onOpenDiagram?.(id); setActivePane('code'); setActiveView('editor'); }}
+          onOpenDiagram={id => {
+            onOpenDiagram?.(id);
+            setActivePane('code');
+            setActiveView('editor');
+          }}
           onRefresh={onRefreshFiles ?? (() => {})}
           onNewDiagramInFolder={onNewDiagramInFolder}
           onDiagramDeleted={onDiagramDeleted}
@@ -421,7 +445,15 @@ export function MobileWorkspace({
         >
           <ErrorBoundary fallback={<ChunkErrorFallback />}>
             <Suspense fallback={<LoadSkeleton />}>
-              <LazyPreviewPanel content={value} diagramKey={activeDiagramId ?? undefined} theme={theme} themeId={themeId} onError={onPreviewError} onChange={onChange} onOpenCode={() => switchPane('code')} />
+              <LazyPreviewPanel
+                content={value}
+                diagramKey={activeDiagramId ?? undefined}
+                theme={theme}
+                themeId={themeId}
+                onError={onPreviewError}
+                onChange={onChange}
+                onOpenCode={() => switchPane('code')}
+              />
             </Suspense>
           </ErrorBoundary>
         </div>

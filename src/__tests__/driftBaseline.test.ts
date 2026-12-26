@@ -67,12 +67,12 @@ const frDesc = text(frHtml, /<meta name="description" content="([^"]*)"/);
 const enH1 = stripTags(text(enHtml, /<h1>([\s\S]*?)<\/h1>/));
 const frH1 = stripTags(text(frHtml, /<h1>([\s\S]*?)<\/h1>/));
 const h2Texts = (html: string): string[] =>
-  [...html.matchAll(/<h2[^>]*>([\s\S]*?)<\/h2>/g)].map((m) => stripTags(m[1]));
+  [...html.matchAll(/<h2[^>]*>([\s\S]*?)<\/h2>/g)].map(m => stripTags(m[1]));
 // All property-carrying metas (og:* AND twitter:*) — whichever subset the
 // capture stored, every stored pair must match the document it came from.
 const propMetas = (html: string): Record<string, string> =>
   Object.fromEntries(
-    [...html.matchAll(/<meta property="([^"]+)" content="([^"]*)"/g)].map((m) => [m[1], m[2]]),
+    [...html.matchAll(/<meta property="([^"]+)" content="([^"]*)"/g)].map(m => [m[1], m[2]])
   );
 const jsonLdOf = (html: string): Record<string, any> =>
   JSON.parse(text(html, /<script type="application\/ld\+json">([\s\S]*?)<\/script>/) || '{}');
@@ -106,9 +106,11 @@ const normRowUrl = (r: Record<string, any>): string => normUrl(String(r.url ?? '
 // message naming the canonical it failed to find — the RED state this suite
 // was first observed in — instead of undefined leaking into every gate.
 const rowFor = (canonical: string, side: string): Record<string, any> => {
-  const row = rows.find((r) => normRowUrl(r) === normUrl(canonical));
+  const row = rows.find(r => normRowUrl(r) === normUrl(canonical));
   if (!row) {
-    throw new Error(`drift fixture: no ${side} row matching ${canonical} (slash-normalized) — capture/export not run?`);
+    throw new Error(
+      `drift fixture: no ${side} row matching ${canonical} (slash-normalized) — capture/export not run?`
+    );
   }
   return row;
 };
@@ -119,27 +121,36 @@ describe('drift baseline fixture (MON-01)', () => {
   it('a drift-baseline fixture exists and carries exactly the two captured routes', () => {
     expect(
       fixtureName,
-      'drift-baseline-*.json fixture must exist in src/__tests__/fixtures (capture + export not run?)',
+      'drift-baseline-*.json fixture must exist in src/__tests__/fixtures (capture + export not run?)'
     ).not.toContain('MISSING');
     expect(rawFixture, 'the fixture file must not be empty').not.toBe('');
-    expect(rows, `the fixture must be a JSON array of exactly 2 rows (EN + FR), got ${rows.length}`).toHaveLength(2);
-    expect(enRow, `a row must match the EN canonical ${enCanonical} (slash-normalized)`).toBeTruthy();
-    expect(frRow, `a row must match the FR canonical ${frCanonical} (slash-normalized)`).toBeTruthy();
+    expect(
+      rows,
+      `the fixture must be a JSON array of exactly 2 rows (EN + FR), got ${rows.length}`
+    ).toHaveLength(2);
+    expect(
+      enRow,
+      `a row must match the EN canonical ${enCanonical} (slash-normalized)`
+    ).toBeTruthy();
+    expect(
+      frRow,
+      `a row must match the FR canonical ${frCanonical} (slash-normalized)`
+    ).toBeTruthy();
     expect(
       enRow.id,
-      'the EN and FR rows must be two distinct captures (distinct baseline ids)',
+      'the EN and FR rows must be two distinct captures (distinct baseline ids)'
     ).not.toBe(frRow.id);
   });
 
   it('exactly one drift-baseline-*.json fixture exists (discovery glob gate)', () => {
     const matches = readdirSync(fixtureDir).filter((f: string) =>
-      /^drift-baseline-.*\.json$/.test(f),
+      /^drift-baseline-.*\.json$/.test(f)
     );
     expect(
       matches,
       `the fixture glob must resolve exactly ONE drift-baseline-*.json (found: ${
         matches.join(', ') || '(none)'
-      }); with two matches the discovery's unsorted readdirSync(...).find() picks arbitrarily, so the suite could silently test the OLD fixture while green`,
+      }); with two matches the discovery's unsorted readdirSync(...).find() picks arbitrarily, so the suite could silently test the OLD fixture while green`
     ).toHaveLength(1);
   });
 
@@ -152,25 +163,25 @@ describe('drift baseline fixture (MON-01)', () => {
     expect(enRow.title, 'EN captured title must equal the index.html <title> text').toBe(enTitle);
     expect(
       enRow.meta_description,
-      'EN captured meta_description must equal the index.html description meta content',
+      'EN captured meta_description must equal the index.html description meta content'
     ).toBe(enDesc);
     expect(
       normUrl(String(enRow.canonical)),
-      'EN captured canonical must equal the index.html canonical link (slash-normalized)',
+      'EN captured canonical must equal the index.html canonical link (slash-normalized)'
     ).toBe(normUrl(enCanonical));
   });
 
   it('EN row h1 agrees with index.html (HTML entities decoded on both sides)', () => {
     expect(
       decodeEntities(String(enRow.h1)),
-      'captured h1 (decoded) must equal the index.html h1 text (decoded — the bytes carry &amp;)',
+      'captured h1 (decoded) must equal the index.html h1 text (decoded — the bytes carry &amp;)'
     ).toBe(decodeEntities(enH1));
   });
 
   it('EN row h2 list agrees with index.html in document order', () => {
     const rowH2: string[] = JSON.parse(enRow.h2_json);
     expect(rowH2, 'captured h2_json must equal the index.html h2 texts in document order').toEqual(
-      h2Texts(enHtml),
+      h2Texts(enHtml)
     );
   });
 
@@ -193,11 +204,13 @@ describe('drift baseline fixture (MON-01)', () => {
     const schema = captured[0];
     const localSchema = jsonLdOf(enHtml);
     expect(typeSet(schema), 'schema @type set must match the index.html JSON-LD').toEqual(
-      typeSet(localSchema),
+      typeSet(localSchema)
     );
     expect(schema.name, 'schema name must match').toBe(localSchema.name);
     expect(schema.url, 'schema url must match').toBe(localSchema.url);
-    expect(schema.codeRepository, 'schema codeRepository must match').toBe(localSchema.codeRepository);
+    expect(schema.codeRepository, 'schema codeRepository must match').toBe(
+      localSchema.codeRepository
+    );
     expect(sameAsSet(schema), 'schema sameAs set must match').toEqual(sameAsSet(localSchema));
   });
 });
@@ -207,18 +220,19 @@ describe('FR drift row (phase-31 continuity)', () => {
     expect(frRow.title, 'FR captured title must equal the FR shell <title> text').toBe(frTitle);
     expect(
       frRow.meta_description,
-      'FR captured meta_description must equal the FR shell description meta content',
+      'FR captured meta_description must equal the FR shell description meta content'
     ).toBe(frDesc);
     expect(
       normUrl(String(frRow.canonical)),
-      'FR captured canonical must equal the FR canonical link (trailing slash normalized — the tool stores /fr)',
+      'FR captured canonical must equal the FR canonical link (trailing slash normalized — the tool stores /fr)'
     ).toBe(normUrl(frCanonical));
-    expect(decodeEntities(String(frRow.h1)), 'FR captured h1 (decoded) must equal the FR shell h1').toBe(
-      decodeEntities(frH1),
-    );
+    expect(
+      decodeEntities(String(frRow.h1)),
+      'FR captured h1 (decoded) must equal the FR shell h1'
+    ).toBe(decodeEntities(frH1));
     const rowH2: string[] = JSON.parse(frRow.h2_json);
     expect(rowH2, 'FR captured h2_json must equal the FR shell h2 texts in document order').toEqual(
-      h2Texts(frHtml),
+      h2Texts(frHtml)
     );
   });
 
@@ -229,11 +243,11 @@ describe('FR drift row (phase-31 continuity)', () => {
     expect(schema, 'FR schema_json must parse to an object').toBeTruthy();
     expect(
       Object.keys(schema),
-      'the captured FR JSON-LD must omit softwareVersion entirely (phase-31 decision — a public/ file would serve the placeholder literally)',
+      'the captured FR JSON-LD must omit softwareVersion entirely (phase-31 decision — a public/ file would serve the placeholder literally)'
     ).not.toContain('softwareVersion');
     expect(
       'softwareVersion' in jsonLdOf(frHtml),
-      'the local FR shell JSON-LD must also omit softwareVersion — if this flips, the omission documented at public/fr/index.html drifted',
+      'the local FR shell JSON-LD must also omit softwareVersion — if this flips, the omission documented at public/fr/index.html drifted'
     ).toBe(false);
   });
 });
@@ -250,9 +264,10 @@ describe('negative-artifact gate (T-32-01/P1)', () => {
     ['/home/', 'POSIX home path'],
     ['/Users/', 'macOS home path'],
   ];
-  it.each(banned)('the committed fixture carries no %s (%s)', (needle) => {
-    expect(rawFixture, `machine-local artifact "${needle}" must never enter the committed fixture`).not.toContain(
-      needle,
-    );
+  it.each(banned)('the committed fixture carries no %s (%s)', needle => {
+    expect(
+      rawFixture,
+      `machine-local artifact "${needle}" must never enter the committed fixture`
+    ).not.toContain(needle);
   });
 });

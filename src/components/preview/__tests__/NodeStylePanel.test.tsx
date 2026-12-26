@@ -19,7 +19,10 @@ vi.mock('react-i18next', async () => {
     nodeStyle: Record<string, string>;
   };
   const shapeLabels: Record<string, string> = Object.fromEntries(
-    CANONICAL_SHAPES.map((s) => [`visual.shapes.${s.shortName}`, en.visual.shapes[s.shortName] ?? s.shortName]),
+    CANONICAL_SHAPES.map(s => [
+      `visual.shapes.${s.shortName}`,
+      en.visual.shapes[s.shortName] ?? s.shortName,
+    ])
   );
   return {
     useTranslation: () => ({
@@ -70,7 +73,8 @@ vi.mock('react-i18next', async () => {
           'nodeStyle.imageRemove': 'Remove image',
           'nodeStyle.imageInvalidType': 'Unsupported file — use PNG, JPEG, WebP, or GIF.',
           'nodeStyle.imageTooLarge': 'Image too large — pick one under {{limit}}.',
-          'nodeStyle.imageExternalWarning': 'External image URLs can fail to render (CSP) and may be dropped from PNG export (COEP). Upload a local image for reliable results.',
+          'nodeStyle.imageExternalWarning':
+            'External image URLs can fail to render (CSP) and may be dropped from PNG export (COEP). Upload a local image for reliable results.',
           'nodeStyle.imageConstraint': 'Fit node to image',
           'visual.iconChangeHint': 'Set icon: {{icon}}',
           'visual.iconSearch': 'Search icons…',
@@ -114,10 +118,21 @@ vi.mock('react-i18next', async () => {
 
 // Mock ColorPicker to avoid complex picker interactions
 vi.mock('@/components/visual/ColorPicker', () => ({
-  ColorPicker: ({ label, value, onChange }: { label: string; value: string; onChange: (c: string) => void }) => (
+  ColorPicker: ({
+    label,
+    value,
+    onChange,
+  }: {
+    label: string;
+    value: string;
+    onChange: (c: string) => void;
+  }) => (
     <div data-testid={`color-picker-${label.toLowerCase().replace(/\s+/g, '-')}`}>
       <span>{label}</span>
-      <button data-testid={`color-btn-${label.toLowerCase().replace(/\s+/g, '-')}`} onClick={() => onChange('#ff0000')}>
+      <button
+        data-testid={`color-btn-${label.toLowerCase().replace(/\s+/g, '-')}`}
+        onClick={() => onChange('#ff0000')}
+      >
         {value || 'none'}
       </button>
     </div>
@@ -191,11 +206,13 @@ describe('NodeStylePanel Component', () => {
         <NodeStylePanel
           {...defaultProps}
           selectedNodeIds={['A', 'B']}
-          nodeStyles={[
-            { fill: '#dbeafe' } as NodeStyle,
-            { fill: '#dcfce7' } as NodeStyle,
-          ]}
-          nodeLabels={new Map([['A', 'Node A'], ['B', 'Node B']])}
+          nodeStyles={[{ fill: '#dbeafe' } as NodeStyle, { fill: '#dcfce7' } as NodeStyle]}
+          nodeLabels={
+            new Map([
+              ['A', 'Node A'],
+              ['B', 'Node B'],
+            ])
+          }
         />
       );
       expect(screen.getByText('2 Nodes')).toBeInTheDocument();
@@ -261,11 +278,13 @@ describe('NodeStylePanel Component', () => {
         <NodeStylePanel
           {...defaultProps}
           selectedNodeIds={['A', 'B']}
-          nodeStyles={[
-            { fill: '#dbeafe' } as NodeStyle,
-            { fill: '#dcfce7' } as NodeStyle,
-          ]}
-          nodeLabels={new Map([['A', 'Node A'], ['B', 'Node B']])}
+          nodeStyles={[{ fill: '#dbeafe' } as NodeStyle, { fill: '#dcfce7' } as NodeStyle]}
+          nodeLabels={
+            new Map([
+              ['A', 'Node A'],
+              ['B', 'Node B'],
+            ])
+          }
         />
       );
       // The Fill Color picker label should include "(Mixed)"
@@ -334,7 +353,13 @@ describe('NodeStylePanel Component', () => {
           {...defaultProps}
           selectedNodeIds={['A', 'B', 'C']}
           nodeStyles={[{}, {}, {}] as NodeStyle[]}
-          nodeLabels={new Map([['A', 'A'], ['B', 'B'], ['C', 'C']])}
+          nodeLabels={
+            new Map([
+              ['A', 'A'],
+              ['B', 'B'],
+              ['C', 'C'],
+            ])
+          }
         />
       );
       const resetBtn = screen.getByText('Reset Styles');
@@ -380,8 +405,18 @@ describe('NodeStylePanel Component', () => {
           {...defaultProps}
           selectedNodeIds={['A', 'B']}
           nodeStyles={[{}, {}] as NodeStyle[]}
-          nodeLabels={new Map([['A', 'A'], ['B', 'B']])}
-          nodeSubgraphIds={new Map([['A', null], ['B', 'S1']])}
+          nodeLabels={
+            new Map([
+              ['A', 'A'],
+              ['B', 'B'],
+            ])
+          }
+          nodeSubgraphIds={
+            new Map([
+              ['A', null],
+              ['B', 'S1'],
+            ])
+          }
           subgraphs={[{ id: 'S1', label: 'Group 1' }]}
           onSubgraphChange={vi.fn()}
         />
@@ -565,7 +600,7 @@ describe('NodeStylePanel Component', () => {
           {...defaultProps}
           nodeShapes={['rect'] as NodeShape[]}
           onShapeChange={onShapeChange}
-        />,
+        />
       );
 
       const trig = container.querySelector('button[data-shape-trigger]') as HTMLElement;
@@ -599,7 +634,7 @@ describe('NodeStylePanel Component', () => {
           nodeStyles={[{ fill: '#fff' } as NodeStyle, { fill: '#000' } as NodeStyle]}
           nodeShapes={['rect', 'circle'] as NodeShape[]}
           onShapeChange={onShapeChange}
-        />,
+        />
       );
       const trig = screen.getByRole('button', { name: 'Set shape: Mixed' });
       expect(trig.textContent).toContain('Mixed');
@@ -613,12 +648,7 @@ describe('NodeStylePanel Component', () => {
 
     it('label parity: the label row still fires onLabelChange', () => {
       const onLabelChange = vi.fn();
-      render(
-        <NodeStylePanel
-          {...defaultProps}
-          onLabelChange={onLabelChange}
-        />,
-      );
+      render(<NodeStylePanel {...defaultProps} onLabelChange={onLabelChange} />);
       const input = screen.getByPlaceholderText('Node label...');
       fireEvent.change(input, { target: { value: 'Renamed' } });
       expect(onLabelChange).toHaveBeenCalledWith('A', 'Renamed');
@@ -632,7 +662,7 @@ describe('NodeStylePanel Component', () => {
           nodeShapes={['rect'] as NodeShape[]}
           onShapeChange={vi.fn()}
           onClose={onClose}
-        />,
+        />
       );
       fireEvent.click(container.querySelector('button[data-shape-trigger]') as HTMLElement);
       expect(container.querySelector('[data-shape-picker]')).not.toBeNull();
@@ -673,7 +703,7 @@ describe('NodeStylePanel media tabs (39-04 ICON-03)', () => {
 
   it('hides special media shapes when the mutator props are absent (absent-props callers unchanged)', () => {
     const { container } = render(
-      <NodeStylePanel {...defaultProps} nodeShapes={['rect']} onShapeChange={vi.fn()} />,
+      <NodeStylePanel {...defaultProps} nodeShapes={['rect']} onShapeChange={vi.fn()} />
     );
     expect(container.querySelector('[data-media-tab]')).toBeNull();
     expect(container.querySelector('[role="tablist"]')).toBeNull();
@@ -683,7 +713,14 @@ describe('NodeStylePanel media tabs (39-04 ICON-03)', () => {
 
   it('exposes Icon and Image as shapes inside ShapePicker without a separate Content tab bar', () => {
     const { container } = render(
-      <NodeStylePanel {...defaultProps} {...mediaProps} nodeShapes={['rect']} onShapeChange={vi.fn()} nodeIcon={null} nodeImage={null} />,
+      <NodeStylePanel
+        {...defaultProps}
+        {...mediaProps}
+        nodeShapes={['rect']}
+        onShapeChange={vi.fn()}
+        nodeIcon={null}
+        nodeImage={null}
+      />
     );
     expect(container.querySelector('[data-media-tab]')).toBeNull();
     expect(container.querySelector('[role="tablist"]')).toBeNull();
@@ -694,7 +731,14 @@ describe('NodeStylePanel media tabs (39-04 ICON-03)', () => {
 
   it('active state: all-icon selection shows Icon as the active shape', () => {
     const { container } = render(
-      <NodeStylePanel {...defaultProps} {...mediaProps} nodeShapes={['rect']} onShapeChange={vi.fn()} nodeIcon={ICON_A} nodeImage={null} />,
+      <NodeStylePanel
+        {...defaultProps}
+        {...mediaProps}
+        nodeShapes={['rect']}
+        onShapeChange={vi.fn()}
+        nodeIcon={ICON_A}
+        nodeImage={null}
+      />
     );
     const trigger = container.querySelector('[data-shape-trigger]') as HTMLElement;
     expect(trigger.getAttribute('data-shape-kind')).toBe('icon');
@@ -703,7 +747,14 @@ describe('NodeStylePanel media tabs (39-04 ICON-03)', () => {
 
   it('active state: all-img selection shows Image as the active shape', () => {
     const { container } = render(
-      <NodeStylePanel {...defaultProps} {...mediaProps} nodeShapes={['rect']} onShapeChange={vi.fn()} nodeIcon={null} nodeImage={IMG_A} />,
+      <NodeStylePanel
+        {...defaultProps}
+        {...mediaProps}
+        nodeShapes={['rect']}
+        onShapeChange={vi.fn()}
+        nodeIcon={null}
+        nodeImage={IMG_A}
+      />
     );
     const trigger = container.querySelector('[data-shape-trigger]') as HTMLElement;
     expect(trigger.getAttribute('data-shape-kind')).toBe('img');
@@ -712,7 +763,14 @@ describe('NodeStylePanel media tabs (39-04 ICON-03)', () => {
 
   it('active state: all-plain selection shows the geometric shape on the trigger', () => {
     const { container } = render(
-      <NodeStylePanel {...defaultProps} {...mediaProps} nodeShapes={['rect']} onShapeChange={vi.fn()} nodeIcon={null} nodeImage={null} />,
+      <NodeStylePanel
+        {...defaultProps}
+        {...mediaProps}
+        nodeShapes={['rect']}
+        onShapeChange={vi.fn()}
+        nodeIcon={null}
+        nodeImage={null}
+      />
     );
     const trigger = container.querySelector('[data-shape-trigger]') as HTMLElement;
     expect(trigger.getAttribute('data-shape-kind')).toBe('rect');
@@ -729,7 +787,7 @@ describe('NodeStylePanel media tabs (39-04 ICON-03)', () => {
         onShapeChange={vi.fn()}
         nodeIcon={undefined}
         nodeImage={undefined}
-      />,
+      />
     );
     const trigger = container.querySelector('[data-shape-trigger]') as HTMLElement;
     expect(trigger.getAttribute('data-shape-kind')).toBe('mixed');
@@ -740,7 +798,14 @@ describe('NodeStylePanel media tabs (39-04 ICON-03)', () => {
     const onIconChange = vi.fn();
     const onImageChange = vi.fn<(nodeIds: string[], img: ImgConfig | null) => void>();
     const { container } = render(
-      <NodeStylePanel {...defaultProps} {...mediaProps} onIconChange={onIconChange} onImageChange={onImageChange} nodeIcon={null} nodeImage={IMG_A} />,
+      <NodeStylePanel
+        {...defaultProps}
+        {...mediaProps}
+        onIconChange={onIconChange}
+        onImageChange={onImageChange}
+        nodeIcon={null}
+        nodeImage={IMG_A}
+      />
     );
     pickShape(container, '[data-special-shape="icon"]');
     expect(onImageChange).toHaveBeenCalledTimes(1);
@@ -752,7 +817,14 @@ describe('NodeStylePanel media tabs (39-04 ICON-03)', () => {
     const onIconChange = vi.fn<(nodeIds: string[], icon: IconConfig | null) => void>();
     const onImageChange = vi.fn();
     const { container } = render(
-      <NodeStylePanel {...defaultProps} {...mediaProps} onIconChange={onIconChange} onImageChange={onImageChange} nodeIcon={ICON_A} nodeImage={null} />,
+      <NodeStylePanel
+        {...defaultProps}
+        {...mediaProps}
+        onIconChange={onIconChange}
+        onImageChange={onImageChange}
+        nodeIcon={ICON_A}
+        nodeImage={null}
+      />
     );
     pickShape(container, '[data-special-shape="img"]');
     expect(onIconChange).toHaveBeenCalledTimes(1);
@@ -765,7 +837,16 @@ describe('NodeStylePanel media tabs (39-04 ICON-03)', () => {
     const onImageChange = vi.fn();
     const onShapeChange = vi.fn<(nodeIds: string[], shape: NodeShape) => void>();
     const { container } = render(
-      <NodeStylePanel {...defaultProps} {...mediaProps} onIconChange={onIconChange} onImageChange={onImageChange} onShapeChange={onShapeChange} nodeShapes={['rect']} nodeIcon={ICON_A} nodeImage={null} />,
+      <NodeStylePanel
+        {...defaultProps}
+        {...mediaProps}
+        onIconChange={onIconChange}
+        onImageChange={onImageChange}
+        onShapeChange={onShapeChange}
+        nodeShapes={['rect']}
+        nodeIcon={ICON_A}
+        nodeImage={null}
+      />
     );
     pickShape(container, '[data-shape-cell="diam"]');
     expect(onIconChange).toHaveBeenCalledWith(['A'], null);
@@ -789,7 +870,7 @@ describe('NodeStylePanel media tabs (39-04 ICON-03)', () => {
         nodeStyles={[{}, {}]}
         nodeIcon={undefined}
         nodeImage={undefined}
-      />,
+      />
     );
     pickShape(container, '[data-shape-cell="rect"]');
     expect(onIconChange).toHaveBeenCalledWith(['A', 'B'], null);
@@ -802,7 +883,16 @@ describe('NodeStylePanel media tabs (39-04 ICON-03)', () => {
     const onImageChange = vi.fn();
     const onShapeChange = vi.fn<(nodeIds: string[], shape: NodeShape) => void>();
     const { container } = render(
-      <NodeStylePanel {...defaultProps} {...mediaProps} onIconChange={onIconChange} onImageChange={onImageChange} onShapeChange={onShapeChange} nodeShapes={['rect']} nodeIcon={null} nodeImage={null} />,
+      <NodeStylePanel
+        {...defaultProps}
+        {...mediaProps}
+        onIconChange={onIconChange}
+        onImageChange={onImageChange}
+        onShapeChange={onShapeChange}
+        nodeShapes={['rect']}
+        nodeIcon={null}
+        nodeImage={null}
+      />
     );
     pickShape(container, '[data-shape-cell="circle"]');
     expect(onIconChange).not.toHaveBeenCalled();
@@ -814,7 +904,14 @@ describe('NodeStylePanel media tabs (39-04 ICON-03)', () => {
     const onIconChange = vi.fn();
     const onImageChange = vi.fn();
     const { container } = render(
-      <NodeStylePanel {...defaultProps} {...mediaProps} onIconChange={onIconChange} onImageChange={onImageChange} nodeIcon={null} nodeImage={null} />,
+      <NodeStylePanel
+        {...defaultProps}
+        {...mediaProps}
+        onIconChange={onIconChange}
+        onImageChange={onImageChange}
+        nodeIcon={null}
+        nodeImage={null}
+      />
     );
     pickShape(container, '[data-special-shape="icon"]');
     expect(onIconChange).not.toHaveBeenCalled();
@@ -824,9 +921,11 @@ describe('NodeStylePanel media tabs (39-04 ICON-03)', () => {
 
   it('icon param rows: Form renders exactly the 12.3 enums and marks the active one', () => {
     const { container } = render(
-      <NodeStylePanel {...defaultProps} {...mediaProps} nodeIcon={ICON_A} nodeImage={null} />,
+      <NodeStylePanel {...defaultProps} {...mediaProps} nodeIcon={ICON_A} nodeImage={null} />
     );
-    expect(container.querySelector('[data-icon-form="square"]')!.getAttribute('aria-pressed')).toBe('true');
+    expect(container.querySelector('[data-icon-form="square"]')!.getAttribute('aria-pressed')).toBe(
+      'true'
+    );
     expect(container.querySelector('[data-icon-form="circle"]')).not.toBeNull();
     expect(container.querySelector('[data-icon-form="rounded"]')).not.toBeNull();
     expect(screen.getByText('Square')).toBeInTheDocument();
@@ -836,10 +935,14 @@ describe('NodeStylePanel media tabs (39-04 ICON-03)', () => {
 
   it('icon param rows: Position marks the parsed pos; W shows the parsed value, H empty shows the Auto placeholder', () => {
     const { container } = render(
-      <NodeStylePanel {...defaultProps} {...mediaProps} nodeIcon={ICON_A} nodeImage={null} />,
+      <NodeStylePanel {...defaultProps} {...mediaProps} nodeIcon={ICON_A} nodeImage={null} />
     );
-    expect(container.querySelector('[data-icon-pos="t"]')!.getAttribute('aria-pressed')).toBe('true');
-    expect(container.querySelector('[data-icon-pos="b"]')!.getAttribute('aria-pressed')).toBe('false');
+    expect(container.querySelector('[data-icon-pos="t"]')!.getAttribute('aria-pressed')).toBe(
+      'true'
+    );
+    expect(container.querySelector('[data-icon-pos="b"]')!.getAttribute('aria-pressed')).toBe(
+      'false'
+    );
     const w = container.querySelector('[data-icon-w]') as HTMLInputElement;
     const h = container.querySelector('[data-icon-h]') as HTMLInputElement;
     expect(w.value).toBe('80');
@@ -849,7 +952,7 @@ describe('NodeStylePanel media tabs (39-04 ICON-03)', () => {
 
   it('the picked name truncates with the full value as its accessible title (iconChangeHint)', () => {
     const { container } = render(
-      <NodeStylePanel {...defaultProps} {...mediaProps} nodeIcon={ICON_A} nodeImage={null} />,
+      <NodeStylePanel {...defaultProps} {...mediaProps} nodeIcon={ICON_A} nodeImage={null} />
     );
     const trigger = container.querySelector('[data-icon-trigger]') as HTMLElement;
     expect(trigger.getAttribute('title')).toBe('Set icon: fa:user');
@@ -860,7 +963,13 @@ describe('NodeStylePanel media tabs (39-04 ICON-03)', () => {
   it('empty W input emits the config without w (param omitted on emit)', () => {
     const onIconChange = vi.fn<(nodeIds: string[], icon: IconConfig | null) => void>();
     const { container } = render(
-      <NodeStylePanel {...defaultProps} {...mediaProps} onIconChange={onIconChange} nodeIcon={ICON_A} nodeImage={null} />,
+      <NodeStylePanel
+        {...defaultProps}
+        {...mediaProps}
+        onIconChange={onIconChange}
+        nodeIcon={ICON_A}
+        nodeImage={null}
+      />
     );
     const w = container.querySelector('[data-icon-w]') as HTMLInputElement;
     fireEvent.change(w, { target: { value: '' } });
@@ -875,7 +984,13 @@ describe('NodeStylePanel media tabs (39-04 ICON-03)', () => {
   it('a numeric W entry emits through the mutator; invalid and negative entries are ignored (no emit)', () => {
     const onIconChange = vi.fn<(nodeIds: string[], icon: IconConfig | null) => void>();
     const { container } = render(
-      <NodeStylePanel {...defaultProps} {...mediaProps} onIconChange={onIconChange} nodeIcon={ICON_A} nodeImage={null} />,
+      <NodeStylePanel
+        {...defaultProps}
+        {...mediaProps}
+        onIconChange={onIconChange}
+        nodeIcon={ICON_A}
+        nodeImage={null}
+      />
     );
     const h = container.querySelector('[data-icon-h]') as HTMLInputElement;
     fireEvent.change(h, { target: { value: '99.5' } });
@@ -891,7 +1006,13 @@ describe('NodeStylePanel media tabs (39-04 ICON-03)', () => {
   it('Remove icon clears the params through the mutator with danger styling and no confirmation dialog', () => {
     const onIconChange = vi.fn<(nodeIds: string[], icon: IconConfig | null) => void>();
     const { container } = render(
-      <NodeStylePanel {...defaultProps} {...mediaProps} onIconChange={onIconChange} nodeIcon={ICON_A} nodeImage={null} />,
+      <NodeStylePanel
+        {...defaultProps}
+        {...mediaProps}
+        onIconChange={onIconChange}
+        nodeIcon={ICON_A}
+        nodeImage={null}
+      />
     );
     const remove = container.querySelector('[data-icon-remove]') as HTMLElement;
     expect(remove.style.color).toBe('var(--danger)');
@@ -903,7 +1024,13 @@ describe('NodeStylePanel media tabs (39-04 ICON-03)', () => {
   it('a Form segment pick composes the next config from the parsed data and emits it', () => {
     const onIconChange = vi.fn<(nodeIds: string[], icon: IconConfig | null) => void>();
     const { container } = render(
-      <NodeStylePanel {...defaultProps} {...mediaProps} onIconChange={onIconChange} nodeIcon={ICON_A} nodeImage={null} />,
+      <NodeStylePanel
+        {...defaultProps}
+        {...mediaProps}
+        onIconChange={onIconChange}
+        nodeIcon={ICON_A}
+        nodeImage={null}
+      />
     );
     fireEvent.click(container.querySelector('[data-icon-form="circle"]')!);
     expect(onIconChange).toHaveBeenCalledTimes(1);
@@ -921,7 +1048,7 @@ import { act } from '@testing-library/react';
 import { useState } from 'react';
 import { fileToCompressedDataUri, ImageCompressError } from '@/utils/imageCompress';
 
-vi.mock('@/utils/imageCompress', async (importOriginal) => {
+vi.mock('@/utils/imageCompress', async importOriginal => {
   const actual = await importOriginal<typeof import('@/utils/imageCompress')>();
   return {
     ...actual,
@@ -952,13 +1079,15 @@ vi.mock('@/components/shared/iconPickerPacks', () => ({
       key: 'regular',
       headerKey: 'visual.iconPacks.regular',
       prefix: 'far',
-      load: () => Promise.resolve({ prefix: 'fa6-regular', width: 512, height: 512, icons: {}, aliases: {} }),
+      load: () =>
+        Promise.resolve({ prefix: 'fa6-regular', width: 512, height: 512, icons: {}, aliases: {} }),
     },
     {
       key: 'brands',
       headerKey: 'visual.iconPacks.brands',
       prefix: 'fab',
-      load: () => Promise.resolve({ prefix: 'fa6-brands', width: 512, height: 512, icons: {}, aliases: {} }),
+      load: () =>
+        Promise.resolve({ prefix: 'fa6-brands', width: 512, height: 512, icons: {}, aliases: {} }),
     },
   ],
 }));
@@ -973,7 +1102,8 @@ describe('NodeStylePanel image tab (39-05 Task 1 ICON-03)', () => {
     onImageChange: vi.fn<(nodeIds: string[], img: ImgConfig | null) => void>(),
   };
 
-  const makePng = (name = 'photo.png'): File => new File([new Uint8Array([137, 80, 78, 71])], name, { type: 'image/png' });
+  const makePng = (name = 'photo.png'): File =>
+    new File([new Uint8Array([137, 80, 78, 71])], name, { type: 'image/png' });
 
   async function upload(container: HTMLElement, file: File): Promise<void> {
     const input = container.querySelector('[data-image-input]') as HTMLInputElement;
@@ -997,19 +1127,21 @@ describe('NodeStylePanel image tab (39-05 Task 1 ICON-03)', () => {
 
   it('empty state on a plain selection: the upload CTA + paste hint pair render — no dropzone chrome, no thumbnail', () => {
     const { container } = render(
-      <NodeStylePanel {...defaultProps} {...mediaProps} nodeIcon={null} nodeImage={null} />,
+      <NodeStylePanel {...defaultProps} {...mediaProps} nodeIcon={null} nodeImage={null} />
     );
     pickShape(container, '[data-special-shape="img"]');
     expect(container.querySelector('[data-image-upload]')).not.toBeNull();
     expect(container.querySelector('[data-image-hint]')).not.toBeNull();
     expect(container.querySelector('[data-image-thumbnail]')).toBeNull();
     expect(container.querySelector('[data-image-busy]')).toBeNull();
-    expect(container.querySelector('[data-shape-trigger]')!.getAttribute('data-shape-kind')).toBe('img');
+    expect(container.querySelector('[data-shape-trigger]')!.getAttribute('data-shape-kind')).toBe(
+      'img'
+    );
   });
 
   it('the hidden file input is limited to the declared four image mimes', () => {
     const { container } = render(
-      <NodeStylePanel {...defaultProps} {...mediaProps} nodeIcon={null} nodeImage={null} />,
+      <NodeStylePanel {...defaultProps} {...mediaProps} nodeIcon={null} nodeImage={null} />
     );
     pickShape(container, '[data-special-shape="img"]');
     const input = container.querySelector('[data-image-input]') as HTMLInputElement;
@@ -1019,14 +1151,21 @@ describe('NodeStylePanel image tab (39-05 Task 1 ICON-03)', () => {
   it('populated state: thumbnail + size readout + Replace + Remove (danger, no confirmation)', () => {
     const confirmSpy = vi.spyOn(window, 'confirm');
     const { container } = render(
-      <NodeStylePanel {...defaultProps} {...mediaProps} nodeIcon={null} nodeImage={{ img: IMG_BIG }} />,
+      <NodeStylePanel
+        {...defaultProps}
+        {...mediaProps}
+        nodeIcon={null}
+        nodeImage={{ img: IMG_BIG }}
+      />
     );
     const thumb = container.querySelector('[data-image-thumbnail]') as HTMLImageElement;
     expect(thumb).not.toBeNull();
     expect(thumb.src).toBe(IMG_BIG);
     expect(thumb.className).toContain('max-h-16');
     expect(thumb.className).toContain('object-contain');
-    expect(container.querySelector('[data-image-readout]')!.textContent).toBe('7 B after compression');
+    expect(container.querySelector('[data-image-readout]')!.textContent).toBe(
+      '7 B after compression'
+    );
     expect(container.querySelector('[data-image-replace]')).not.toBeNull();
     const remove = container.querySelector('[data-image-remove]') as HTMLElement;
     expect(remove.style.color).toBe('var(--danger)');
@@ -1040,7 +1179,7 @@ describe('NodeStylePanel image tab (39-05 Task 1 ICON-03)', () => {
   it('upload flows the file through fileToCompressedDataUri and emits the compressed URI through onImageChange (the mutator route)', async () => {
     vi.mocked(fileToCompressedDataUri).mockResolvedValue(IMG_COMPRESSED);
     const { container } = render(
-      <NodeStylePanel {...defaultProps} {...mediaProps} nodeIcon={null} nodeImage={null} />,
+      <NodeStylePanel {...defaultProps} {...mediaProps} nodeIcon={null} nodeImage={null} />
     );
     pickShape(container, '[data-special-shape="img"]');
     await upload(container, makePng());
@@ -1056,7 +1195,10 @@ describe('NodeStylePanel image tab (39-05 Task 1 ICON-03)', () => {
   it('in-flight compression shows the spinner slot with the compressing copy, then the populated state', async () => {
     let resolveCompress!: (v: string) => void;
     vi.mocked(fileToCompressedDataUri).mockImplementation(
-      () => new Promise<string>((res) => { resolveCompress = res; }),
+      () =>
+        new Promise<string>(res => {
+          resolveCompress = res;
+        })
     );
     // A stateful host wrapper — the real hosts feed the emitted config back
     // through parsed props, so the populated thumbnail follows the emit.
@@ -1085,14 +1227,18 @@ describe('NodeStylePanel image tab (39-05 Task 1 ICON-03)', () => {
       resolveCompress(IMG_COMPRESSED);
     });
     expect(container.querySelector('[data-image-busy]')).toBeNull();
-    expect((container.querySelector('[data-image-thumbnail]') as HTMLImageElement).src).toBe(IMG_COMPRESSED);
+    expect((container.querySelector('[data-image-thumbnail]') as HTMLImageElement).src).toBe(
+      IMG_COMPRESSED
+    );
     expect(mediaProps.onImageChange).toHaveBeenCalledWith(['A'], { img: IMG_COMPRESSED });
   });
 
   it('a typed validation failure renders the declared inline danger row and emits nothing', async () => {
-    vi.mocked(fileToCompressedDataUri).mockRejectedValue(new ImageCompressError('invalid-type', 'bad mime'));
+    vi.mocked(fileToCompressedDataUri).mockRejectedValue(
+      new ImageCompressError('invalid-type', 'bad mime')
+    );
     const { container } = render(
-      <NodeStylePanel {...defaultProps} {...mediaProps} nodeIcon={null} nodeImage={null} />,
+      <NodeStylePanel {...defaultProps} {...mediaProps} nodeIcon={null} nodeImage={null} />
     );
     pickShape(container, '[data-special-shape="img"]');
     await upload(container, makePng());
@@ -1104,9 +1250,11 @@ describe('NodeStylePanel image tab (39-05 Task 1 ICON-03)', () => {
   });
 
   it('the too-large failure interpolates the declared source-cap limit (8 MB)', async () => {
-    vi.mocked(fileToCompressedDataUri).mockRejectedValue(new ImageCompressError('too-large', 'huge'));
+    vi.mocked(fileToCompressedDataUri).mockRejectedValue(
+      new ImageCompressError('too-large', 'huge')
+    );
     const { container } = render(
-      <NodeStylePanel {...defaultProps} {...mediaProps} nodeIcon={null} nodeImage={null} />,
+      <NodeStylePanel {...defaultProps} {...mediaProps} nodeIcon={null} nodeImage={null} />
     );
     pickShape(container, '[data-special-shape="img"]');
     await upload(container, makePng());
@@ -1117,10 +1265,10 @@ describe('NodeStylePanel image tab (39-05 Task 1 ICON-03)', () => {
 
   it('a too-large failure carrying an explicit output limit interpolates that limit (300 KB)', async () => {
     vi.mocked(fileToCompressedDataUri).mockRejectedValue(
-      new ImageCompressError('too-large', 'output cap', 300 * 1024),
+      new ImageCompressError('too-large', 'output cap', 300 * 1024)
     );
     const { container } = render(
-      <NodeStylePanel {...defaultProps} {...mediaProps} nodeIcon={null} nodeImage={null} />,
+      <NodeStylePanel {...defaultProps} {...mediaProps} nodeIcon={null} nodeImage={null} />
     );
     pickShape(container, '[data-special-shape="img"]');
     await upload(container, makePng());
@@ -1129,10 +1277,12 @@ describe('NodeStylePanel image tab (39-05 Task 1 ICON-03)', () => {
   });
 
   it('validation rows are persistent until the next attempt clears them (inline, never a toast)', async () => {
-    vi.mocked(fileToCompressedDataUri).mockRejectedValueOnce(new ImageCompressError('invalid-type', 'bad mime'));
+    vi.mocked(fileToCompressedDataUri).mockRejectedValueOnce(
+      new ImageCompressError('invalid-type', 'bad mime')
+    );
     vi.mocked(fileToCompressedDataUri).mockResolvedValueOnce(IMG_COMPRESSED);
     const { container } = render(
-      <NodeStylePanel {...defaultProps} {...mediaProps} nodeIcon={null} nodeImage={null} />,
+      <NodeStylePanel {...defaultProps} {...mediaProps} nodeIcon={null} nodeImage={null} />
     );
     pickShape(container, '[data-special-shape="img"]');
     await upload(container, makePng());
@@ -1150,7 +1300,7 @@ describe('NodeStylePanel image tab (39-05 Task 1 ICON-03)', () => {
         {...mediaProps}
         nodeIcon={null}
         nodeImage={{ img: 'https://example.com/cat.png' }}
-      />,
+      />
     );
     const advisory = container.querySelector('[data-image-advisory]') as HTMLElement;
     expect(advisory).not.toBeNull();
@@ -1161,7 +1311,9 @@ describe('NodeStylePanel image tab (39-05 Task 1 ICON-03)', () => {
     // corrective action directly below the advisory).
     const uploadBtn = container.querySelector('[data-image-upload]') as HTMLElement;
     expect(uploadBtn).not.toBeNull();
-    expect(advisory.compareDocumentPosition(uploadBtn) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(
+      advisory.compareDocumentPosition(uploadBtn) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
     // Grey Area 2: no free-form URL input exists in the tab — the only
     // input besides the param rows is the hidden file input.
     expect(container.querySelector('input[data-image-url]')).toBeNull();
@@ -1170,7 +1322,12 @@ describe('NodeStylePanel image tab (39-05 Task 1 ICON-03)', () => {
 
   it('a compressed data URI shows no advisory', () => {
     const { container } = render(
-      <NodeStylePanel {...defaultProps} {...mediaProps} nodeIcon={null} nodeImage={{ img: IMG_BIG }} />,
+      <NodeStylePanel
+        {...defaultProps}
+        {...mediaProps}
+        nodeIcon={null}
+        nodeImage={{ img: IMG_BIG }}
+      />
     );
     expect(container.querySelector('[data-image-advisory]')).toBeNull();
   });
@@ -1184,7 +1341,7 @@ describe('NodeStylePanel image tab (39-05 Task 1 ICON-03)', () => {
         onImageChange={onImageChange}
         nodeIcon={null}
         nodeImage={{ img: IMG_BIG }}
-      />,
+      />
     );
     const toggle = container.querySelector('[data-image-constraint]') as HTMLElement;
     expect(toggle.getAttribute('aria-pressed')).toBe('false');
@@ -1201,14 +1358,24 @@ describe('NodeStylePanel image tab (39-05 Task 1 ICON-03)', () => {
         onImageChange={onImageChange}
         nodeIcon={null}
         nodeImage={{ img: IMG_BIG, constraint: 'on', pos: 'b' }}
-      />,
+      />
     );
-    expect(container.querySelector('[data-image-constraint]')!.getAttribute('aria-pressed')).toBe('true');
+    expect(container.querySelector('[data-image-constraint]')!.getAttribute('aria-pressed')).toBe(
+      'true'
+    );
     fireEvent.click(container.querySelector('[data-image-constraint]')!);
-    expect(onImageChange).toHaveBeenCalledWith(['A'], { img: IMG_BIG, constraint: 'off', pos: 'b' });
+    expect(onImageChange).toHaveBeenCalledWith(['A'], {
+      img: IMG_BIG,
+      constraint: 'off',
+      pos: 'b',
+    });
     // Position rows: the parsed pos is marked; clicking t emits it.
     fireEvent.click(container.querySelector('[data-image-pos="t"]')!);
-    expect(onImageChange).toHaveBeenLastCalledWith(['A'], { img: IMG_BIG, constraint: 'on', pos: 't' });
+    expect(onImageChange).toHaveBeenLastCalledWith(['A'], {
+      img: IMG_BIG,
+      constraint: 'on',
+      pos: 't',
+    });
   });
 
   it('absent image w/h render empty inputs with the Auto placeholder and omit the params on emit', () => {
@@ -1220,7 +1387,7 @@ describe('NodeStylePanel image tab (39-05 Task 1 ICON-03)', () => {
         onImageChange={onImageChange}
         nodeIcon={null}
         nodeImage={{ img: IMG_BIG, w: 120 }}
-      />,
+      />
     );
     const w = container.querySelector('[data-image-w]') as HTMLInputElement;
     const h = container.querySelector('[data-image-h]') as HTMLInputElement;
@@ -1241,7 +1408,13 @@ describe('NodeStylePanel image tab (39-05 Task 1 ICON-03)', () => {
   it('the icon trigger opens the fixed-position IconPicker and a pick emits through onIconChange', async () => {
     const onIconChange = vi.fn<(nodeIds: string[], icon: IconConfig | null) => void>();
     const { container } = render(
-      <NodeStylePanel {...defaultProps} {...mediaProps} onIconChange={onIconChange} nodeIcon={null} nodeImage={null} />,
+      <NodeStylePanel
+        {...defaultProps}
+        {...mediaProps}
+        onIconChange={onIconChange}
+        nodeIcon={null}
+        nodeImage={null}
+      />
     );
     pickShape(container, '[data-special-shape="icon"]');
     fireEvent.click(container.querySelector('[data-icon-trigger]') as HTMLElement);
@@ -1257,7 +1430,13 @@ describe('NodeStylePanel image tab (39-05 Task 1 ICON-03)', () => {
   it('a pick on an existing icon config composes the next config (icon replaced, params kept)', async () => {
     const onIconChange = vi.fn<(nodeIds: string[], icon: IconConfig | null) => void>();
     const { container } = render(
-      <NodeStylePanel {...defaultProps} {...mediaProps} onIconChange={onIconChange} nodeIcon={ICON_A} nodeImage={null} />,
+      <NodeStylePanel
+        {...defaultProps}
+        {...mediaProps}
+        onIconChange={onIconChange}
+        nodeIcon={ICON_A}
+        nodeImage={null}
+      />
     );
     fireEvent.click(container.querySelector('[data-icon-trigger]') as HTMLElement);
     await act(async () => {});
@@ -1269,7 +1448,13 @@ describe('NodeStylePanel image tab (39-05 Task 1 ICON-03)', () => {
   it('Escape closes the IconPicker first and the panel only on a second press', async () => {
     const onClose = vi.fn();
     const { container } = render(
-      <NodeStylePanel {...defaultProps} {...mediaProps} nodeIcon={ICON_A} nodeImage={null} onClose={onClose} />,
+      <NodeStylePanel
+        {...defaultProps}
+        {...mediaProps}
+        nodeIcon={ICON_A}
+        nodeImage={null}
+        onClose={onClose}
+      />
     );
     fireEvent.click(container.querySelector('[data-icon-trigger]') as HTMLElement);
     expect(container.querySelector('[data-icon-picker]')).not.toBeNull();
@@ -1291,7 +1476,8 @@ describe('NodeStylePanel paste flow (39-05 ICON-03 bind/unbind lifecycle)', () =
     onIconChange: vi.fn<(nodeIds: string[], icon: IconConfig | null) => void>(),
     onImageChange: vi.fn<(nodeIds: string[], img: ImgConfig | null) => void>(),
   };
-  const makePng = (name = 'pasted.png'): File => new File([new Uint8Array([137, 80, 78, 71])], name, { type: 'image/png' });
+  const makePng = (name = 'pasted.png'): File =>
+    new File([new Uint8Array([137, 80, 78, 71])], name, { type: 'image/png' });
 
   const pickShape = (container: HTMLElement, selector: string) => {
     fireEvent.click(container.querySelector('[data-shape-trigger]')!);
@@ -1301,7 +1487,11 @@ describe('NodeStylePanel paste flow (39-05 ICON-03 bind/unbind lifecycle)', () =
   const pasteEvent = async (file: File | null) => {
     await act(async () => {
       fireEvent.paste(document, {
-        clipboardData: { items: file ? [{ type: file.type, getAsFile: () => file }] : [{ type: 'text/plain', getAsFile: () => null }] },
+        clipboardData: {
+          items: file
+            ? [{ type: file.type, getAsFile: () => file }]
+            : [{ type: 'text/plain', getAsFile: () => null }],
+        },
       });
     });
   };
@@ -1316,7 +1506,7 @@ describe('NodeStylePanel paste flow (39-05 ICON-03 bind/unbind lifecycle)', () =
   it('a pasted image routes through fileToCompressedDataUri while the Image shape is active', async () => {
     vi.mocked(fileToCompressedDataUri).mockResolvedValue(IMG_COMPRESSED);
     const { container } = render(
-      <NodeStylePanel {...defaultProps} {...mediaProps} nodeIcon={null} nodeImage={null} />,
+      <NodeStylePanel {...defaultProps} {...mediaProps} nodeIcon={null} nodeImage={null} />
     );
     pickShape(container, '[data-special-shape="img"]');
     const file = makePng();
@@ -1328,7 +1518,14 @@ describe('NodeStylePanel paste flow (39-05 ICON-03 bind/unbind lifecycle)', () =
   it('the paste listener is removed on shape switch (ICON-03 bind/unbind lifecycle)', async () => {
     vi.mocked(fileToCompressedDataUri).mockResolvedValue(IMG_COMPRESSED);
     const { container } = render(
-      <NodeStylePanel {...defaultProps} {...mediaProps} nodeShapes={['rect']} onShapeChange={vi.fn()} nodeIcon={null} nodeImage={null} />,
+      <NodeStylePanel
+        {...defaultProps}
+        {...mediaProps}
+        nodeShapes={['rect']}
+        onShapeChange={vi.fn()}
+        nodeIcon={null}
+        nodeImage={null}
+      />
     );
     pickShape(container, '[data-special-shape="img"]');
     pickShape(container, '[data-shape-cell="rect"]');
@@ -1341,7 +1538,7 @@ describe('NodeStylePanel paste flow (39-05 ICON-03 bind/unbind lifecycle)', () =
   it('the paste listener is removed on unmount (ICON-03 bind/unbind lifecycle)', async () => {
     vi.mocked(fileToCompressedDataUri).mockResolvedValue(IMG_COMPRESSED);
     const { container, unmount } = render(
-      <NodeStylePanel {...defaultProps} {...mediaProps} nodeIcon={null} nodeImage={null} />,
+      <NodeStylePanel {...defaultProps} {...mediaProps} nodeIcon={null} nodeImage={null} />
     );
     pickShape(container, '[data-special-shape="img"]');
     unmount();
@@ -1354,7 +1551,7 @@ describe('NodeStylePanel paste flow (39-05 ICON-03 bind/unbind lifecycle)', () =
   it('a non-image paste item is not routed through the compression path', async () => {
     vi.mocked(fileToCompressedDataUri).mockResolvedValue(IMG_COMPRESSED);
     const { container } = render(
-      <NodeStylePanel {...defaultProps} {...mediaProps} nodeIcon={null} nodeImage={null} />,
+      <NodeStylePanel {...defaultProps} {...mediaProps} nodeIcon={null} nodeImage={null} />
     );
     pickShape(container, '[data-special-shape="img"]');
     await pasteEvent(null);
@@ -1369,7 +1566,7 @@ describe('NodeStylePanel paste flow (39-05 ICON-03 bind/unbind lifecycle)', () =
         {...mediaProps}
         nodeIcon={{ icon: 'fa:cloud', form: 'circle' }}
         nodeImage={null}
-      />,
+      />
     );
     const circleBtn = screen.getByRole('button', { name: /circle/i });
     fireEvent.click(circleBtn);

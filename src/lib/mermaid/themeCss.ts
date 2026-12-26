@@ -102,9 +102,7 @@ function findFrontmatterRange(lines: string[]): { open: number; close: number } 
   return null;
 }
 
-function parseKeyLine(
-  line: string
-): { indent: number; key: string; rest: string } | null {
+function parseKeyLine(line: string): { indent: number; key: string; rest: string } | null {
   const withoutCr = line.replace(/\r$/, '');
   const trimmed = withoutCr.trim();
   if (!trimmed || trimmed.startsWith('#')) return null;
@@ -212,7 +210,10 @@ interface BlockScalarHeader {
 }
 
 function parseBlockScalarHeader(rest: string): BlockScalarHeader | null {
-  const trimmed = rest.trim().replace(/[ \t]+#.*$/, '').trim();
+  const trimmed = rest
+    .trim()
+    .replace(/[ \t]+#.*$/, '')
+    .trim();
   const match = trimmed.match(/^([|>])(?:([+-])(\d)?|(\d)([+-])?)?$/);
   if (!match) return null;
   const chompSign = match[2] ?? match[5] ?? '';
@@ -250,9 +251,7 @@ function readBlockScalar(
   }
   const literalRaw = contentLines.join('\n') + (contentLines.length > 0 ? '\n' : '');
   const raw =
-    header.style === 'folded'
-      ? literalRaw.replace(/([^\n])\n(?=[^\n])/g, '$1 ')
-      : literalRaw;
+    header.style === 'folded' ? literalRaw.replace(/([^\n])\n(?=[^\n])/g, '$1 ') : literalRaw;
   const trimmedEnd = raw.replace(/\n+$/, '');
   let value: string;
   if (header.chomp === 'strip') value = trimmedEnd;
@@ -540,8 +539,7 @@ function scanFrontmatter(lines: string[], range: { open: number; close: number }
               } else {
                 const lastNoCr = lines[end.endLine].replace(/\r$/, '');
                 const suffix = lastNoCr.slice(end.endCol + 1).trim();
-                cleanedLines[i] =
-                  prefix + processed.text + (suffix ? ` ${suffix}` : '') + cr;
+                cleanedLines[i] = prefix + processed.text + (suffix ? ` ${suffix}` : '') + cr;
                 for (let idx = i + 1; idx <= end.endLine; idx++) {
                   cleanedLines[idx] = commentOutLine(lines[idx]);
                 }
@@ -1003,8 +1001,7 @@ export function normalizeRenderInput(
     cleanContent = rewritten;
   }
 
-  let resolvedHandDrawn =
-    handDrawn || init.handDrawn || looks.some(look => look === 'handDrawn');
+  let resolvedHandDrawn = handDrawn || init.handDrawn || looks.some(look => look === 'handDrawn');
   if (options.diagramType === 'wardley') {
     resolvedHandDrawn = false;
   }

@@ -95,7 +95,7 @@ describe('MobileTopBar undo/redo buttons', () => {
     render(<MobileTopBar {...defaultProps} />);
     const undoBtn = screen.getByTestId('mobile-topbar-undo');
     const prevented = !undoBtn.dispatchEvent(
-      new MouseEvent('pointerdown', { bubbles: true, cancelable: true }),
+      new MouseEvent('pointerdown', { bubbles: true, cancelable: true })
     );
     expect(prevented).toBe(true);
   });

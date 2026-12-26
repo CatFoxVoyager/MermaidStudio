@@ -170,7 +170,14 @@ describe('AppLayout Component', () => {
 
   describe('AI Panel', () => {
     it('should render AI panel when showAI is true', async () => {
-      const activeTab = { id: '1', title: 'Test', content: 'test', diagram_id: 'd1', saved_content: 'test', is_dirty: false };
+      const activeTab = {
+        id: '1',
+        title: 'Test',
+        content: 'test',
+        diagram_id: 'd1',
+        saved_content: 'test',
+        is_dirty: false,
+      };
       render(
         <Suspense fallback={<div>Loading...</div>}>
           <AppLayout {...mockProps} showAI={true} activeTab={activeTab as any} />
@@ -187,7 +194,14 @@ describe('AppLayout Component', () => {
 
   describe('Diagram Colors Panel', () => {
     it('should render diagram colors panel when showDiagramColors is true and active tab exists', async () => {
-      const activeTab = { id: '1', title: 'Test', content: 'test', diagram_id: 'd1', saved_content: 'test', is_dirty: false };
+      const activeTab = {
+        id: '1',
+        title: 'Test',
+        content: 'test',
+        diagram_id: 'd1',
+        saved_content: 'test',
+        is_dirty: false,
+      };
       render(
         <Suspense fallback={<div>Loading...</div>}>
           <AppLayout {...mockProps} showDiagramColors={true} activeTab={activeTab as any} />
@@ -204,7 +218,14 @@ describe('AppLayout Component', () => {
 
   describe('Advanced Style Panel', () => {
     it('should render advanced style panel when showAdvancedStyle is true and active tab exists', async () => {
-      const activeTab = { id: '1', title: 'Test', content: 'test', diagram_id: 'd1', saved_content: 'test', is_dirty: false };
+      const activeTab = {
+        id: '1',
+        title: 'Test',
+        content: 'test',
+        diagram_id: 'd1',
+        saved_content: 'test',
+        is_dirty: false,
+      };
       render(
         <Suspense fallback={<div>Loading...</div>}>
           <AppLayout {...mockProps} showAdvancedStyle={true} activeTab={activeTab as any} />
@@ -242,7 +263,14 @@ describe('AppLayout Component', () => {
     });
 
     it('should call onDiagramColorsClose when close button clicked', () => {
-      const activeTab = { id: '1', title: 'Test', content: 'test', diagram_id: 'd1', saved_content: 'test', is_dirty: false };
+      const activeTab = {
+        id: '1',
+        title: 'Test',
+        content: 'test',
+        diagram_id: 'd1',
+        saved_content: 'test',
+        is_dirty: false,
+      };
       render(<AppLayout {...mockProps} showDiagramColors={true} activeTab={activeTab as any} />);
       const closeButton = screen.getByText('Close');
       closeButton.click();
@@ -250,7 +278,14 @@ describe('AppLayout Component', () => {
     });
 
     it('should call onAIApply when apply button clicked', () => {
-      const activeTab = { id: '1', title: 'Test', content: 'test', diagram_id: 'd1', saved_content: 'test', is_dirty: false };
+      const activeTab = {
+        id: '1',
+        title: 'Test',
+        content: 'test',
+        diagram_id: 'd1',
+        saved_content: 'test',
+        is_dirty: false,
+      };
       render(<AppLayout {...mockProps} showAI={true} activeTab={activeTab as any} />);
       const applyButton = screen.getByText('Apply');
       applyButton.click();
@@ -295,7 +330,14 @@ describe('AppLayout Component', () => {
     });
 
     it('should render all panels when all flags are true and active tab exists', async () => {
-      const activeTab = { id: '1', title: 'Test', content: 'test', diagram_id: 'd1', saved_content: 'test', is_dirty: false };
+      const activeTab = {
+        id: '1',
+        title: 'Test',
+        content: 'test',
+        diagram_id: 'd1',
+        saved_content: 'test',
+        is_dirty: false,
+      };
       render(
         <Suspense fallback={<div>Loading...</div>}>
           <AppLayout
@@ -315,7 +357,14 @@ describe('AppLayout Component', () => {
     });
 
     it('should call onContentChange with active tab ID when diagram colors panel changes content', async () => {
-      const activeTab = { id: 'tab1', title: 'Test', content: 'test', diagram_id: 'd1', saved_content: 'test', is_dirty: false };
+      const activeTab = {
+        id: 'tab1',
+        title: 'Test',
+        content: 'test',
+        diagram_id: 'd1',
+        saved_content: 'test',
+        is_dirty: false,
+      };
       render(
         <Suspense fallback={<div>Loading...</div>}>
           <AppLayout {...mockProps} showDiagramColors={true} activeTab={activeTab as any} />
@@ -328,7 +377,14 @@ describe('AppLayout Component', () => {
     });
 
     it('should call onContentChange with active tab ID when advanced style panel changes content', async () => {
-      const activeTab = { id: 'tab2', title: 'Test', content: 'test', diagram_id: 'd1', saved_content: 'test', is_dirty: false };
+      const activeTab = {
+        id: 'tab2',
+        title: 'Test',
+        content: 'test',
+        diagram_id: 'd1',
+        saved_content: 'test',
+        is_dirty: false,
+      };
       render(
         <Suspense fallback={<div>Loading...</div>}>
           <AppLayout {...mockProps} showAdvancedStyle={true} activeTab={activeTab as any} />
@@ -350,7 +406,7 @@ describe('AppLayout Component', () => {
     it('should render with multiple tabs', () => {
       const tabs = [
         { id: '1', name: 'Tab 1', content: 'content1', dirty: false },
-        { id: '2', name: 'Tab 2', content: 'content2', dirty: false }
+        { id: '2', name: 'Tab 2', content: 'content2', dirty: false },
       ];
       render(<AppLayout {...mockProps} tabs={tabs as any} />);
       expect(screen.getByTestId('workspace-panel')).toBeInTheDocument();

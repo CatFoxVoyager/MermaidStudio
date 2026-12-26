@@ -778,7 +778,9 @@ describe('mermaid 13 SMIL edge animation allowlist', () => {
 
   it('keeps the stroke-dashoffset animation Mermaid 13 emits for animated edges', () => {
     const out = sanitizeMermaidSVG(
-      wrap('<animate attributeName="stroke-dashoffset" from="900" to="0" dur="20" repeatCount="indefinite"/>')
+      wrap(
+        '<animate attributeName="stroke-dashoffset" from="900" to="0" dur="20" repeatCount="indefinite"/>'
+      )
     );
     const animate = parse(out).querySelector('animate');
     expect(animate?.getAttribute('attributeName')).toBe('stroke-dashoffset');

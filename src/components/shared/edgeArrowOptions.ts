@@ -80,6 +80,8 @@ export const EDGE_CURVE_OPTIONS: { value: string; labelKey: string }[] = [
  * EDGE_CURVE_OPTIONS (e.g. `natural`, drawn as Smooth by Mermaid 13).
  * Null for '' (Default) and for listed values. */
 export function extraCurveOption(curve: string | undefined): string | null {
-  if (!curve || EDGE_CURVE_OPTIONS.some(opt => opt.value === curve)) {return null;}
+  if (!curve || EDGE_CURVE_OPTIONS.some(opt => opt.value === curve)) {
+    return null;
+  }
   return curve;
 }

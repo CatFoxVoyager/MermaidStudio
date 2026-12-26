@@ -30,11 +30,13 @@ describe('Wendake complex diagram regressions (B1..B14)', () => {
     const parsed = parseDiagram(src);
     expect(parsed.nodeClasses.get('WAN1')).toEqual(['device']);
     expect(parsed.nodeClasses.get('WAN2')).toEqual(['device']);
-    expect(getNodeStyle(parsed.styles, parsed.classDefs, parsed.nodeClasses, 'WAN1')).toMatchObject({
-      fill: '#191919',
-      stroke: '#cccccc',
-      color: '#eeeeee',
-    });
+    expect(getNodeStyle(parsed.styles, parsed.classDefs, parsed.nodeClasses, 'WAN1')).toMatchObject(
+      {
+        fill: '#191919',
+        stroke: '#cccccc',
+        color: '#eeeeee',
+      }
+    );
 
     // Resetting/restyling WAN1 alone must NOT wipe classDef device or unstyle WAN2 & FW!
     const afterSingleReset = removeNodeStyles(src, ['WAN1']);
@@ -100,14 +102,16 @@ describe('Wendake complex diagram regressions (B1..B14)', () => {
   });
 
   it('B8: auto-mints edge IDs on standard edges for animate, metadata, preset, and manual ID assignment', () => {
-    const src = [
-      'flowchart TB',
-      '  WAN1 -->|"port33"| FW',
-      '  WAN2 -->|"port34"| FW',
-    ].join('\n');
+    const src = ['flowchart TB', '  WAN1 -->|"port33"| FW', '  WAN2 -->|"port34"| FW'].join('\n');
 
     // Animate on 2nd edge (index 1) auto-mints e1@ on WAN2 --> FW
-    const animated = upsertEdgeMetadataAtIndex(src, 1, { animate: true, animation: 'fast' }, 'WAN2', 'FW');
+    const animated = upsertEdgeMetadataAtIndex(
+      src,
+      1,
+      { animate: true, animation: 'fast' },
+      'WAN2',
+      'FW'
+    );
     const parsed1 = parseDiagram(animated);
     expect(parsed1.edges[0].edgeId).toBeUndefined();
     expect(parsed1.edges[1].edgeId).toBe('e1');
@@ -188,7 +192,10 @@ describe('Wendake complex diagram regressions (B1..B14)', () => {
     const legacyHandDrawnLook = 'handDrawn' as const;
     const legacyNeoLook = 'neo' as const;
 
-    const withFont = applyStyleToContent(clean, { look: legacyHandDrawnLook, fontFamily: 'Recursive, sans-serif' });
+    const withFont = applyStyleToContent(clean, {
+      look: legacyHandDrawnLook,
+      fontFamily: 'Recursive, sans-serif',
+    });
     expect(withFont).toContain('handDrawn: true');
     expect(withFont).not.toMatch(/\blook\s*:/);
     expect(withFont).toContain("fontFamily: 'Recursive, sans-serif'");
@@ -199,7 +206,10 @@ describe('Wendake complex diagram regressions (B1..B14)', () => {
     expect(withNeoGrad).not.toMatch(/\blook\s*:/);
     expect(withNeoGrad).toContain('useGradient: true');
 
-    const customColorsWithGrad = applyStyleToContent(clean, { primaryColor: '#191919', useGradient: true });
+    const customColorsWithGrad = applyStyleToContent(clean, {
+      primaryColor: '#191919',
+      useGradient: true,
+    });
     expect(customColorsWithGrad).toContain("theme: 'base'");
     expect(customColorsWithGrad).toContain("gradientStart: '#0042eb'");
     expect(customColorsWithGrad).toContain("gradientStop: '#eb0042'");
@@ -221,11 +231,27 @@ describe('Wendake complex diagram regressions (B1..B14)', () => {
 
     // Mock non-zero bounding rects so extractSvgNodes produces overlays in JSDOM
     vi.spyOn(container, 'getBoundingClientRect').mockReturnValue({
-      x: 0, y: 0, left: 0, top: 0, right: 300, bottom: 200, width: 300, height: 200, toJSON: () => ({}),
+      x: 0,
+      y: 0,
+      left: 0,
+      top: 0,
+      right: 300,
+      bottom: 200,
+      width: 300,
+      height: 200,
+      toJSON: () => ({}),
     });
     Array.from(svg.querySelectorAll('g.rough-node')).forEach((el, idx) => {
       vi.spyOn(el, 'getBoundingClientRect').mockReturnValue({
-        x: idx * 120, y: 0, left: idx * 120, top: 0, right: idx * 120 + 80, bottom: 40, width: 80, height: 40, toJSON: () => ({}),
+        x: idx * 120,
+        y: 0,
+        left: idx * 120,
+        top: 0,
+        right: idx * 120 + 80,
+        bottom: 40,
+        width: 80,
+        height: 40,
+        toJSON: () => ({}),
       });
     });
     const overlays = extractSvgNodes(container, 1);

@@ -15,7 +15,14 @@ export const MERMAID13_URL = 'https://github.com/mermaid-js/mermaid/releases';
  * releaseNotes.test) is a 4.x and retires on its own at 5.0. */
 export const MERMAID13_APP_MAJOR = 4;
 
-const MERMAID13_HIGHLIGHT_KEYS = ['engine', 'themes', 'layouts', 'formats', 'ascii', 'clickToSource'] as const;
+const MERMAID13_HIGHLIGHT_KEYS = [
+  'engine',
+  'themes',
+  'layouts',
+  'formats',
+  'ascii',
+  'clickToSource',
+] as const;
 
 export function GitHubIcon({ size = 18 }: { size?: number }) {
   return (
@@ -31,13 +38,7 @@ interface Props {
 
 type TranslateFn = ReturnType<typeof useTranslation>['t'];
 
-function SectionBlock({
-  section,
-  t,
-}: {
-  section: ReleaseSection;
-  t: TranslateFn;
-}) {
+function SectionBlock({ section, t }: { section: ReleaseSection; t: TranslateFn }) {
   const meta =
     section.kind === 'breaking'
       ? {
@@ -80,7 +81,10 @@ function SectionBlock({
             className="flex items-start gap-2 text-xs leading-relaxed"
             style={{ color: 'var(--text-primary)' }}
           >
-            <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: meta.color }} />
+            <span
+              className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full"
+              style={{ background: meta.color }}
+            />
             <span>
               {item.scope && (
                 <span
@@ -99,13 +103,7 @@ function SectionBlock({
   );
 }
 
-function ReleaseSections({
-  release,
-  t,
-}: {
-  release: ReleaseEntry;
-  t: TranslateFn;
-}) {
+function ReleaseSections({ release, t }: { release: ReleaseEntry; t: TranslateFn }) {
   return (
     <div className="space-y-3">
       {release.sections.map(section => (
@@ -133,7 +131,11 @@ function Mermaid13Card({ t }: { t: TranslateFn }) {
           13
         </span>
         <div className="min-w-0 space-y-1">
-          <h3 id="mermaid13-card-title" className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>
+          <h3
+            id="mermaid13-card-title"
+            className="text-sm font-semibold"
+            style={{ color: 'var(--text-primary)' }}
+          >
             {t('welcome.mermaid13.title')}
           </h3>
           <p className="text-xs leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
@@ -148,7 +150,12 @@ function Mermaid13Card({ t }: { t: TranslateFn }) {
             className="flex items-start gap-2 text-xs leading-relaxed"
             style={{ color: 'var(--text-primary)' }}
           >
-            <Check size={13} className="mt-0.5 shrink-0" style={{ color: 'var(--accent)' }} aria-hidden="true" />
+            <Check
+              size={13}
+              className="mt-0.5 shrink-0"
+              style={{ color: 'var(--accent)' }}
+              aria-hidden="true"
+            />
             <span>{t(`welcome.mermaid13.${key}`)}</span>
           </li>
         ))}

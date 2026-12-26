@@ -145,7 +145,7 @@ describe('useMobileShell', () => {
       const { result } = renderHook(() => useMobileShell());
       const stylePanelIds = ['colors', 'advanced', 'node', 'edge', 'subgraph'] as const;
 
-      stylePanelIds.forEach((drawerId) => {
+      stylePanelIds.forEach(drawerId => {
         act(() => {
           result.current.setActiveDrawer(drawerId);
         });
@@ -207,7 +207,7 @@ describe('useMobileShell', () => {
 
       const stylePanelIds = ['colors', 'advanced', 'node', 'edge', 'subgraph'] as const;
 
-      stylePanelIds.forEach((drawerId) => {
+      stylePanelIds.forEach(drawerId => {
         act(() => {
           result.current.setActiveDrawer(drawerId);
         });

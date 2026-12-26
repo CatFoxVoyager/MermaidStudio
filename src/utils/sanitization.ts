@@ -202,12 +202,7 @@ function installImageHrefAllowlist(): void {
       const len = tagName.length;
       if (len === 3 || len === 5 || len === 6) {
         const firstLower = tagName.charCodeAt(0) | 32;
-        if (
-          firstLower === 105 ||
-          firstLower === 115 ||
-          firstLower === 118 ||
-          firstLower === 97
-        ) {
+        if (firstLower === 105 || firstLower === 115 || firstLower === 118 || firstLower === 97) {
           srcAttrs = MEDIA_SRC_ATTRS_BY_NAME.get(tagName.toLowerCase());
         }
       }
@@ -302,7 +297,8 @@ installAnchorHrefAllowlist();
 // DOMPurify defaults it had before (animateMotion / animateTransform from
 // icon packs survive as they did, without from/to).
 const SMIL_NUMBER = /^-?\d+(?:\.\d+)?(?:e[-+]?\d+)?$/i;
-const SMIL_NUMBER_LIST = /^-?\d+(?:\.\d+)?(?:e[-+]?\d+)?(?:\s*;\s*-?\d+(?:\.\d+)?(?:e[-+]?\d+)?)*;?$/i;
+const SMIL_NUMBER_LIST =
+  /^-?\d+(?:\.\d+)?(?:e[-+]?\d+)?(?:\s*;\s*-?\d+(?:\.\d+)?(?:e[-+]?\d+)?)*;?$/i;
 const SMIL_CALC_MODE = /^(?:discrete|linear|paced)$/;
 const ANIMATE_ALLOWED_ATTRS: Record<string, RegExp> = {
   attributename: /^(?:stroke-dashoffset|opacity)$/,
@@ -342,7 +338,8 @@ function installSmilAllowlist(): void {
     for (const attr of Array.from(el.attributes)) {
       const name = attr.name.toLowerCase();
       if (!SMIL_ONLY_ATTRS[name]) continue;
-      const keep = tag === 'animatemotion' && name === 'calcmode' && SMIL_CALC_MODE.test(attr.value.trim());
+      const keep =
+        tag === 'animatemotion' && name === 'calcmode' && SMIL_CALC_MODE.test(attr.value.trim());
       if (!keep) el.removeAttribute(attr.name);
     }
   });

@@ -44,17 +44,19 @@ export class ErrorBoundary extends Component<Props, State> {
       }
 
       return (
-        <div style={{
-          padding: '2rem',
-          textAlign: 'center',
-          background: 'var(--surface-base, #161b22)',
-          color: 'var(--text-primary, #f0f6fc)',
-          minHeight: 'calc(100vh / var(--ui-scale))',
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          justifyContent: 'center'
-        }}>
+        <div
+          style={{
+            padding: '2rem',
+            textAlign: 'center',
+            background: 'var(--surface-base, #161b22)',
+            color: 'var(--text-primary, #f0f6fc)',
+            minHeight: 'calc(100vh / var(--ui-scale))',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
           <h2 style={{ marginBottom: '1rem' }}>Something went wrong</h2>
           <p style={{ marginBottom: '1.5rem', opacity: 0.8 }}>
             {this.state.error?.message || 'An unexpected error occurred'}
@@ -70,10 +72,10 @@ export class ErrorBoundary extends Component<Props, State> {
               cursor: 'pointer',
               fontSize: '1rem',
               fontWeight: 500,
-              transition: 'opacity 0.2s'
+              transition: 'opacity 0.2s',
             }}
-            onMouseEnter={(e) => e.currentTarget.style.opacity = '0.9'}
-            onMouseLeave={(e) => e.currentTarget.style.opacity = '1'}
+            onMouseEnter={e => (e.currentTarget.style.opacity = '0.9')}
+            onMouseLeave={e => (e.currentTarget.style.opacity = '1')}
           >
             Try Again
           </button>

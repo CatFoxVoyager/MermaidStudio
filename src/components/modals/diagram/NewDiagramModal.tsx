@@ -26,7 +26,9 @@ export function NewDiagramModal({ draft, onConfirm, onCancel }: NewDiagramModalP
 
   function submit() {
     const trimmed = name.trim();
-    if (!trimmed) {return;}
+    if (!trimmed) {
+      return;
+    }
     onConfirm(trimmed);
   }
 
@@ -55,7 +57,13 @@ export function NewDiagramModal({ draft, onConfirm, onCancel }: NewDiagramModalP
   );
 
   return (
-    <Modal isOpen={true} onClose={onCancel} title={t('newDiagramDialog.title')} size="sm" footer={footer}>
+    <Modal
+      isOpen={true}
+      onClose={onCancel}
+      title={t('newDiagramDialog.title')}
+      size="sm"
+      footer={footer}
+    >
       <form
         id="new-diagram-form"
         className="p-5 space-y-3"
@@ -81,7 +89,11 @@ export function NewDiagramModal({ draft, onConfirm, onCancel }: NewDiagramModalP
             onChange={e => setName(e.target.value)}
             placeholder={t('newDiagramDialog.namePlaceholder')}
             className="w-full px-3 py-2 text-sm rounded-lg border outline-hidden transition-colors"
-            style={{ background: 'var(--surface-base)', borderColor: 'var(--border-subtle)', color: 'var(--text-primary)' }}
+            style={{
+              background: 'var(--surface-base)',
+              borderColor: 'var(--border-subtle)',
+              color: 'var(--text-primary)',
+            }}
             onFocus={e => (e.target.style.borderColor = 'var(--accent)')}
             onBlur={e => (e.target.style.borderColor = 'var(--border-subtle)')}
           />
@@ -95,7 +107,11 @@ export function NewDiagramModal({ draft, onConfirm, onCancel }: NewDiagramModalP
             inputRef.current?.focus();
           }}
           className="w-full px-3 py-2 rounded-lg text-xs font-medium border transition-all duration-150"
-          style={{ background: 'var(--surface-floating)', color: 'var(--text-secondary)', borderColor: 'var(--border-subtle)' }}
+          style={{
+            background: 'var(--surface-floating)',
+            color: 'var(--text-secondary)',
+            borderColor: 'var(--border-subtle)',
+          }}
         >
           {draft.defaultName}
         </button>

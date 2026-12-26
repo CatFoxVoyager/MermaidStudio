@@ -216,7 +216,9 @@ describe('CodeSearchBar integrated in CodeEditor', () => {
 
   it('exposes imperative CodeEditorRef.openSearch and registers/unregisters search opener with ownership protection', async () => {
     const ref = createRef<CodeEditorRef>();
-    const { unmount } = render(<ControlledEditor initialValue={'graph TD\nA-->B'} editorRef={ref} />);
+    const { unmount } = render(
+      <ControlledEditor initialValue={'graph TD\nA-->B'} editorRef={ref} />
+    );
 
     await waitFor(() => expect(ref.current?.getView()).not.toBeNull());
     expect(getSearchOpener()).not.toBeNull();

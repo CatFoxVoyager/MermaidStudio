@@ -116,11 +116,7 @@ function rootStyleDeclarations(svg: string): Map<string, string> {
   return decls;
 }
 
-function resolveVarChain(
-  decls: Map<string, string>,
-  value: string | undefined,
-  depth = 0
-): string {
+function resolveVarChain(decls: Map<string, string>, value: string | undefined, depth = 0): string {
   if (value === undefined || value === '') {
     throw new Error('Probe-validated observable missing: empty CSS variable value');
   }

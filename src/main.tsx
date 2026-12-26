@@ -18,7 +18,7 @@ if ('serviceWorker' in navigator && import.meta.env.PROD) {
     // updates and prompt before reloading, avoiding surprise reloads mid-edit).
 
     // Listen for sync complete events with origin validation
-    navigator.serviceWorker.addEventListener('message', (event) => {
+    navigator.serviceWorker.addEventListener('message', event => {
       if (event.origin !== window.location.origin) return;
       if (event.data?.type === 'SYNC_COMPLETE') {
         // Background sync completed

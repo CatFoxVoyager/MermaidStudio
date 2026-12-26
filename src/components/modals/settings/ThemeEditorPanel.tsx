@@ -90,13 +90,15 @@ ${Object.entries(vars)
 
 ${SAMPLE_DIAGRAM}`;
 
-      renderDiagram(frontmatter, `theme_preview_${id}_${Date.now()}`).then(({ svg }) => {
-        if (svg && id === previewIdRef.current) {
-          setPreviewSvg(svg);
-        }
-      }).catch(err => {
-        console.error('Preview render failed:', err);
-      });
+      renderDiagram(frontmatter, `theme_preview_${id}_${Date.now()}`)
+        .then(({ svg }) => {
+          if (svg && id === previewIdRef.current) {
+            setPreviewSvg(svg);
+          }
+        })
+        .catch(err => {
+          console.error('Preview render failed:', err);
+        });
     }, 200);
 
     return () => clearTimeout(debounceRef.current);
@@ -117,7 +119,8 @@ ${SAMPLE_DIAGRAM}`;
     const newTheme: MermaidTheme = {
       id: initialTheme?.id || `custom-${Date.now()}`,
       name: themeName.trim() || `Custom ${new Date().toLocaleDateString()}`,
-      description: initialTheme?.description || t('themeEditor.customThemeDescription') || 'Custom theme',
+      description:
+        initialTheme?.description || t('themeEditor.customThemeDescription') || 'Custom theme',
       isBuiltin: false,
       coreColors: { ...localColors },
     };
@@ -137,7 +140,10 @@ ${SAMPLE_DIAGRAM}`;
         style={{ borderColor: 'var(--border-subtle)' }}
       >
         <div className="flex items-center gap-2">
-          <div className="w-6 h-6 rounded-lg flex items-center justify-center" style={{ background: 'var(--accent-dim)' }}>
+          <div
+            className="w-6 h-6 rounded-lg flex items-center justify-center"
+            style={{ background: 'var(--accent-dim)' }}
+          >
             <Palette size={12} style={{ color: 'var(--accent)' }} />
           </div>
           <span className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>
@@ -175,7 +181,10 @@ ${SAMPLE_DIAGRAM}`;
 
       <div className="flex-1 overflow-y-auto px-3 py-2 space-y-2">
         <div>
-          <label className="text-[11px] font-medium uppercase tracking-wider block mb-1" style={{ color: 'var(--text-tertiary)' }}>
+          <label
+            className="text-[11px] font-medium uppercase tracking-wider block mb-1"
+            style={{ color: 'var(--text-tertiary)' }}
+          >
             {t('themeEditor.themeName')}
           </label>
           <input
@@ -201,7 +210,10 @@ ${SAMPLE_DIAGRAM}`;
               if (slot.key === 'fontFamily') {
                 return (
                   <div key={slot.key} className="space-y-1">
-                    <label className="text-[11px] font-medium uppercase tracking-wider block" style={{ color: 'var(--text-tertiary)' }}>
+                    <label
+                      className="text-[11px] font-medium uppercase tracking-wider block"
+                      style={{ color: 'var(--text-tertiary)' }}
+                    >
                       {t(slot.labelKey)}
                     </label>
                     <select
@@ -226,11 +238,14 @@ ${SAMPLE_DIAGRAM}`;
                   </div>
                 );
               }
-              
+
               if (slot.key === 'fontSize') {
                 return (
                   <div key={slot.key} className="space-y-1">
-                    <label className="text-[11px] font-medium uppercase tracking-wider block" style={{ color: 'var(--text-tertiary)' }}>
+                    <label
+                      className="text-[11px] font-medium uppercase tracking-wider block"
+                      style={{ color: 'var(--text-tertiary)' }}
+                    >
                       {t(slot.labelKey)}
                     </label>
                     <input
@@ -261,8 +276,14 @@ ${SAMPLE_DIAGRAM}`;
           </div>
         ))}
 
-        <div className="border rounded-lg overflow-hidden" style={{ borderColor: 'var(--border-subtle)' }}>
-          <div className="px-3 py-2 border-b" style={{ borderColor: 'var(--border-subtle)', background: 'var(--surface-base)' }}>
+        <div
+          className="border rounded-lg overflow-hidden"
+          style={{ borderColor: 'var(--border-subtle)' }}
+        >
+          <div
+            className="px-3 py-2 border-b"
+            style={{ borderColor: 'var(--border-subtle)', background: 'var(--surface-base)' }}
+          >
             <span className="text-[11px] font-medium" style={{ color: 'var(--text-secondary)' }}>
               {t('themeEditor.preview')}
             </span>

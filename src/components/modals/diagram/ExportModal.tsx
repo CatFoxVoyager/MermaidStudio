@@ -18,10 +18,7 @@ import { detectDiagramType } from '@/lib/mermaid/diagramType';
 import { parseFrontmatter, parseDiagram, generateFrontmatter } from '@/lib/mermaid/codeUtils';
 import { sanitizeCssValue } from '@/utils/sanitization';
 import { oklchToHex } from '@/utils/oklch';
-import {
-  collectExternalImageHrefs,
-  fetchImagesAsDataUris,
-} from '@/utils/exportMedia';
+import { collectExternalImageHrefs, fetchImagesAsDataUris } from '@/utils/exportMedia';
 import { buildMermaidEmbedSnippet } from '@/constants/cdnEmbed';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { Modal } from '@/components/shared/Modal';
@@ -95,10 +92,11 @@ const embeddedFontCache = new Map<string, string>();
 async function fetchEmbeddedFontCss(customFont?: string | null): Promise<string> {
   // Always include Inter and JetBrains Mono as base fonts
   const inter = findGoogleFont('Inter') || SUPPORTED_GOOGLE_FONTS[0];
-  const jetbrains = findGoogleFont('JetBrains Mono') || SUPPORTED_GOOGLE_FONTS[SUPPORTED_GOOGLE_FONTS.length - 1];
+  const jetbrains =
+    findGoogleFont('JetBrains Mono') || SUPPORTED_GOOGLE_FONTS[SUPPORTED_GOOGLE_FONTS.length - 1];
   const baseFonts = [inter, jetbrains];
   const fontsToFetch = [...baseFonts];
-  
+
   // If a custom font is requested and supported, add it
   if (customFont) {
     const supported = findGoogleFont(customFont);
@@ -107,12 +105,15 @@ async function fetchEmbeddedFontCss(customFont?: string | null): Promise<string>
     }
   }
 
-  const cacheKey = fontsToFetch.map(f => f.name).sort().join('|');
+  const cacheKey = fontsToFetch
+    .map(f => f.name)
+    .sort()
+    .join('|');
   if (embeddedFontCache.has(cacheKey)) return embeddedFontCache.get(cacheKey)!;
 
   try {
     const responses = await Promise.all(fontsToFetch.map(f => fetch(f.url)));
-    
+
     for (const resp of responses) {
       if (!resp.ok) throw new Error(`Failed to fetch font CSS`);
     }
@@ -121,15 +122,15 @@ async function fetchEmbeddedFontCss(customFont?: string | null): Promise<string>
 
     // Extract all woff2 font URLs from all CSS responses
     const urlRegex = /url\((https:\/\/fonts\.gstatic\.com\/s\/[^)]+\.woff2)\)/g;
-    const allFontUrls = [...new Set(
-      cssTexts.flatMap(css => Array.from(css.matchAll(urlRegex), m => m[1]))
-    )];
+    const allFontUrls = [
+      ...new Set(cssTexts.flatMap(css => Array.from(css.matchAll(urlRegex), m => m[1]))),
+    ];
 
     if (allFontUrls.length === 0) throw new Error('No font URLs found in CSS');
 
     // Fetch each font file and convert to base64
     const fontResults = await Promise.all(
-      allFontUrls.map(async (url) => {
+      allFontUrls.map(async url => {
         try {
           const resp = await fetch(url);
           if (!resp.ok) return null;
@@ -146,14 +147,17 @@ async function fetchEmbeddedFontCss(customFont?: string | null): Promise<string>
           console.error(`Failed to fetch font file: ${url}`, e);
           return null;
         }
-      }),
+      })
     );
 
     // Replace URLs in combined CSS with base64 data URIs
     let result = cssTexts.join('\n');
     for (const font of fontResults) {
       if (font) {
-        result = result.replaceAll(`url(${font.url})`, `url(data:font/woff2;base64,${font.base64})`);
+        result = result.replaceAll(
+          `url(${font.url})`,
+          `url(data:font/woff2;base64,${font.base64})`
+        );
       }
     }
 
@@ -182,7 +186,13 @@ interface ExportOption {
   focusRing?: boolean;
 }
 
-export function ExportModal({ isOpen = true, diagramTitle, diagramContent, onClose, onCopyLink }: Props) {
+export function ExportModal({
+  isOpen = true,
+  diagramTitle,
+  diagramContent,
+  onClose,
+  onCopyLink,
+}: Props) {
   const { t } = useTranslation();
   const [done, setDone] = useState<string | null>(null);
   const [exportError, setExportError] = useState<string | null>(null);
@@ -234,7 +244,10 @@ export function ExportModal({ isOpen = true, diagramTitle, diagramContent, onClo
   }
 
   async function getSvgString(contentOverride?: string): Promise<string | null> {
-    const { svg, error } = await renderDiagram(contentOverride ?? diagramContent, `export_${Date.now()}`);
+    const { svg, error } = await renderDiagram(
+      contentOverride ?? diagramContent,
+      `export_${Date.now()}`
+    );
     if (error || !svg) return null;
     // Same post-processing as the preview (label fixes + edge style cleanup),
     // so exports match what the user sees — e.g. linkStyle fill must not be
@@ -245,7 +258,10 @@ export function ExportModal({ isOpen = true, diagramTitle, diagramContent, onClo
   async function exportSvg() {
     try {
       const svgStr = await getSvgString();
-      if (!svgStr) { markExportError(); return; }
+      if (!svgStr) {
+        markExportError();
+        return;
+      }
 
       // Embed fonts into the SVG so they display correctly when opened standalone.
       // Escape user-provided font names: this <style> ends up inside the exported
@@ -268,7 +284,9 @@ export function ExportModal({ isOpen = true, diagramTitle, diagramContent, onClo
       const blob = new Blob([finalSvg], { type: 'image/svg+xml;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      a.href = url; a.download = `${diagramTitle.replace(/\s+/g, '_')}.svg`; a.click();
+      a.href = url;
+      a.download = `${diagramTitle.replace(/\s+/g, '_')}.svg`;
+      a.click();
       URL.revokeObjectURL(url);
       markDone('svg');
     } catch (err) {
@@ -287,12 +305,17 @@ export function ExportModal({ isOpen = true, diagramTitle, diagramContent, onClo
     // so step-number badges freeze into the bitmap. The override lives only in
     // this function call — SVG export and copy actions ignore the toggle
     // entirely (no effect, no warning).
-    const svgStr = await getSvgString(stepNumbers ? buildStepNumbersRenderContent(diagramContent) : undefined);
-    if (!svgStr) { markExportError(); return; }
+    const svgStr = await getSvgString(
+      stepNumbers ? buildStepNumbersRenderContent(diagramContent) : undefined
+    );
+    if (!svgStr) {
+      markExportError();
+      return;
+    }
 
     try {
       // Clean the SVG string - convert all oklch colors to hex for compatibility
-      let cleanSvg = svgStr.replace(/oklch\([^)]+\)/gi, (match) => {
+      let cleanSvg = svgStr.replace(/oklch\([^)]+\)/gi, match => {
         try {
           return oklchToHex(match);
         } catch {
@@ -308,12 +331,18 @@ export function ExportModal({ isOpen = true, diagramTitle, diagramContent, onClo
 
       // Fix edge label backgrounds: white backgrounds (#ffffff) should be transparent in PNG export
       // This prevents unwanted white boxes on edge labels that are invisible in SVG
-      cleanSvg = cleanSvg.replace(/(<rect class="background")([^>]*fill\s*=\s*")#ffffff(")/gi, (match, prefix, middle, end) => {
-        return `${prefix}${middle}none${end}`;
-      });
-      cleanSvg = cleanSvg.replace(/(<rect class="background")([^>]*fill\s*=\s*")white(")/gi, (match, prefix, middle, end) => {
-        return `${prefix}${middle}none${end}`;
-      });
+      cleanSvg = cleanSvg.replace(
+        /(<rect class="background")([^>]*fill\s*=\s*")#ffffff(")/gi,
+        (match, prefix, middle, end) => {
+          return `${prefix}${middle}none${end}`;
+        }
+      );
+      cleanSvg = cleanSvg.replace(
+        /(<rect class="background")([^>]*fill\s*=\s*")white(")/gi,
+        (match, prefix, middle, end) => {
+          return `${prefix}${middle}none${end}`;
+        }
+      );
 
       // Embed fonts only if we want to risk tainting (not for PNG usually)
       // For PNG, we prefer success over custom fonts if it taints the canvas.
@@ -324,7 +353,8 @@ export function ExportModal({ isOpen = true, diagramTitle, diagramContent, onClo
 
       const styleParts = [];
       if (fontCss) styleParts.push(fontCss);
-      if (safeFontFamily) styleParts.push(`* { font-family: ${safeFontFamily}, sans-serif !important; }`);
+      if (safeFontFamily)
+        styleParts.push(`* { font-family: ${safeFontFamily}, sans-serif !important; }`);
 
       if (styleParts.length > 0) {
         const styleTag = `<style>${styleParts.join('\n')}</style>`;
@@ -353,7 +383,11 @@ export function ExportModal({ isOpen = true, diagramTitle, diagramContent, onClo
       // vector rasterization stays crisp at >1x.
       const { width: baseWidth, height: baseHeight } = extractSvgViewBoxDimensions(cleanSvg);
       const effectiveScale = isMobile ? 1 : pngScale;
-      const { targetW, targetH } = computeScaledPngDimensions(baseWidth, baseHeight, effectiveScale);
+      const { targetW, targetH } = computeScaledPngDimensions(
+        baseWidth,
+        baseHeight,
+        effectiveScale
+      );
       cleanSvg = applyScaledSvgDimensions(cleanSvg, targetW, targetH);
 
       // Prefer the diagram's authored themeVariables.background (e.g. #111111 on dark topology diagrams),
@@ -361,7 +395,9 @@ export function ExportModal({ isOpen = true, diagramTitle, diagramContent, onClo
       const authoredBg = extractBackgroundFromContent(diagramContent);
       const bgColor = transparentBg
         ? 'transparent'
-        : authoredBg || getComputedStyle(document.documentElement).getPropertyValue('--surface-base').trim() || '#ffffff';
+        : authoredBg ||
+          getComputedStyle(document.documentElement).getPropertyValue('--surface-base').trim() ||
+          '#ffffff';
 
       // Use a data URL for the image to avoid cross-origin issues
       const img = new Image();
@@ -376,7 +412,9 @@ export function ExportModal({ isOpen = true, diagramTitle, diagramContent, onClo
         if (svgEl) {
           cleanSvg = new XMLSerializer().serializeToString(svgEl);
         }
-      } catch { /* fall through with original cleanSvg */ }
+      } catch {
+        /* fall through with original cleanSvg */
+      }
       // Encode SVG as base64 data URL (more reliable than blob URL for canvas)
       const svgBase64 = btoa(unescape(encodeURIComponent(cleanSvg)));
       const url = `data:image/svg+xml;base64,${svgBase64}`;
@@ -398,7 +436,7 @@ export function ExportModal({ isOpen = true, diagramTitle, diagramContent, onClo
           // Draw the image at full canvas size
           ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
 
-          canvas.toBlob((blob) => {
+          canvas.toBlob(blob => {
             if (blob) {
               const pngUrl = URL.createObjectURL(blob);
               const a = document.createElement('a');
@@ -419,7 +457,7 @@ export function ExportModal({ isOpen = true, diagramTitle, diagramContent, onClo
         }
       };
 
-      img.onerror = (err) => {
+      img.onerror = err => {
         console.error('Failed to load SVG into image for PNG export:', err);
         markExportError();
       };
@@ -523,13 +561,57 @@ export function ExportModal({ isOpen = true, diagramTitle, diagramContent, onClo
   }
 
   const options: ExportOption[] = [
-    { id: 'svg', icon: <FileText size={18} />, label: t('export.exportSvg'), desc: t('export.exportSvgDesc'), action: exportSvg },
-    { id: 'png', icon: <ImageIcon size={18} />, label: t('export.exportPng'), desc: t('export.exportPngDesc'), action: exportPng },
-    { id: 'export-ascii', icon: <Terminal size={18} />, label: t('export.exportAscii'), desc: t('export.exportAsciiDesc'), action: exportAscii, focusRing: true },
-    { id: 'copy-ascii', icon: <Copy size={18} />, label: t('export.copyAscii'), desc: t('export.copyAsciiDesc'), action: copyAscii, focusRing: true },
-    { id: 'md', icon: <Code size={18} />, label: t('export.copyMarkdown'), desc: t('export.copyMarkdownDesc'), action: copyMarkdown },
-    { id: 'embed', icon: <Braces size={18} />, label: t('export.copyEmbedCode'), desc: t('export.copyEmbedDesc'), action: copyEmbedCode },
-    { id: 'link', icon: <Share2 size={18} />, label: t('export.copyShareLink'), desc: t('export.copyShareLinkDesc'), action: handleCopyLink },
+    {
+      id: 'svg',
+      icon: <FileText size={18} />,
+      label: t('export.exportSvg'),
+      desc: t('export.exportSvgDesc'),
+      action: exportSvg,
+    },
+    {
+      id: 'png',
+      icon: <ImageIcon size={18} />,
+      label: t('export.exportPng'),
+      desc: t('export.exportPngDesc'),
+      action: exportPng,
+    },
+    {
+      id: 'export-ascii',
+      icon: <Terminal size={18} />,
+      label: t('export.exportAscii'),
+      desc: t('export.exportAsciiDesc'),
+      action: exportAscii,
+      focusRing: true,
+    },
+    {
+      id: 'copy-ascii',
+      icon: <Copy size={18} />,
+      label: t('export.copyAscii'),
+      desc: t('export.copyAsciiDesc'),
+      action: copyAscii,
+      focusRing: true,
+    },
+    {
+      id: 'md',
+      icon: <Code size={18} />,
+      label: t('export.copyMarkdown'),
+      desc: t('export.copyMarkdownDesc'),
+      action: copyMarkdown,
+    },
+    {
+      id: 'embed',
+      icon: <Braces size={18} />,
+      label: t('export.copyEmbedCode'),
+      desc: t('export.copyEmbedDesc'),
+      action: copyEmbedCode,
+    },
+    {
+      id: 'link',
+      icon: <Share2 size={18} />,
+      label: t('export.copyShareLink'),
+      desc: t('export.copyShareLinkDesc'),
+      action: handleCopyLink,
+    },
   ];
 
   // Mobile keeps ALL options (critique iter-8 P0): the previous filter hid
@@ -542,7 +624,9 @@ export function ExportModal({ isOpen = true, diagramTitle, diagramContent, onClo
     ? options
     : options.filter(opt => opt.id !== 'export-ascii' && opt.id !== 'copy-ascii');
 
-  if (!isOpen) {return null;}
+  if (!isOpen) {
+    return null;
+  }
 
   // Shared Modal gives role="dialog"/aria-modal, the visibility-filtered
   // focus trap, Escape, and a labeled 44px close — all missing from the
@@ -561,7 +645,11 @@ export function ExportModal({ isOpen = true, diagramTitle, diagramContent, onClo
     >
       <div className="p-4 space-y-3">
         {exportError && (
-          <p className="flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium" role="alert" style={{ background: 'var(--danger-dim)', color: 'var(--danger)' }}>
+          <p
+            className="flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium"
+            role="alert"
+            style={{ background: 'var(--danger-dim)', color: 'var(--danger)' }}
+          >
             {exportError}
           </p>
         )}
@@ -569,7 +657,11 @@ export function ExportModal({ isOpen = true, diagramTitle, diagramContent, onClo
             images could not be embedded. Sits in the same notice channel as
             exportError but is a status (not an alert) — the export succeeded. */}
         {inlineFailedCount > 0 && (
-          <p className="flex items-center gap-2 px-3 py-2 rounded-lg text-xs" role="status" style={{ background: 'var(--surface-floating)', color: 'var(--text-secondary)' }}>
+          <p
+            className="flex items-center gap-2 px-3 py-2 rounded-lg text-xs"
+            role="status"
+            style={{ background: 'var(--surface-floating)', color: 'var(--text-secondary)' }}
+          >
             <TriangleAlert size={14} aria-hidden="true" className="shrink-0" />
             <span>{t('export.pngImageWarning', { count: inlineFailedCount })}</span>
           </p>
@@ -578,7 +670,11 @@ export function ExportModal({ isOpen = true, diagramTitle, diagramContent, onClo
             line when the ASCII render returned engine warnings. Raw engine
             warning text is never rendered (T-53-12). */}
         {asciiNotice && (
-          <p className="flex items-center gap-2 px-3 py-2 rounded-lg text-xs" role="status" style={{ background: 'var(--surface-floating)', color: 'var(--text-secondary)' }}>
+          <p
+            className="flex items-center gap-2 px-3 py-2 rounded-lg text-xs"
+            role="status"
+            style={{ background: 'var(--surface-floating)', color: 'var(--text-secondary)' }}
+          >
             <TriangleAlert size={14} aria-hidden="true" className="shrink-0" />
             <span>{t('export.asciiNotice')}</span>
           </p>
@@ -586,33 +682,49 @@ export function ExportModal({ isOpen = true, diagramTitle, diagramContent, onClo
         {/* Actions first, options after (iter-22 P2: the PNG-only transparent
             toggle owned the first slot of the sheet's most-used moment). */}
         {visibleOptions.map(opt => (
-          <button key={opt.id} onClick={opt.action}
+          <button
+            key={opt.id}
+            onClick={opt.action}
             className={`w-full flex items-center gap-3 px-4 py-3 min-h-[52px] rounded-xl text-left border border-[var(--border-subtle)] hover:border-[var(--accent)] active:bg-[var(--state-pressed)] transition-all duration-150${opt.focusRing ? ` ${FOCUS_RING_CLASSES}` : ''}`}
-            style={{ background: 'var(--surface-floating)', color: 'var(--text-primary)' }}>
-            <span className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0"
-              style={{ background: 'var(--accent-dim)', color: done === opt.id ? '#22c55e' : 'var(--accent)' }}>
+            style={{ background: 'var(--surface-floating)', color: 'var(--text-primary)' }}
+          >
+            <span
+              className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0"
+              style={{
+                background: 'var(--accent-dim)',
+                color: done === opt.id ? '#22c55e' : 'var(--accent)',
+              }}
+            >
               {done === opt.id ? <Check size={16} /> : opt.icon}
             </span>
             <div>
               <p className="text-sm font-medium">{opt.label}</p>
-              <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>{opt.desc}</p>
+              <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>
+                {opt.desc}
+              </p>
             </div>
           </button>
         ))}
 
         {/* Transparent-background is PNG-only — it trails the actions it
             serves instead of owning the sheet's first slot (iter-22 P2). */}
-        <label className="flex items-center gap-3 px-3 py-2 rounded-lg border cursor-pointer transition-all"
-          style={{ background: 'var(--surface-floating)', borderColor: 'var(--border-subtle)' }}>
+        <label
+          className="flex items-center gap-3 px-3 py-2 rounded-lg border cursor-pointer transition-all"
+          style={{ background: 'var(--surface-floating)', borderColor: 'var(--border-subtle)' }}
+        >
           <input
             type="checkbox"
             checked={transparentBg}
             onChange={e => setTransparentBg(e.target.checked)}
             className="peer sr-only"
           />
-          <div aria-hidden="true"
-            className={`relative w-9 h-5 rounded-full transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-[var(--accent)] peer-focus-visible:ring-offset-2 ${transparentBg ? 'bg-[var(--accent)]' : 'bg-[var(--text-tertiary)]'}`}>
-            <div className={`absolute top-0.5 w-4 h-4 bg-white rounded-full shadow transition-all ${transparentBg ? 'left-[18px]' : 'left-0.5'}`} />
+          <div
+            aria-hidden="true"
+            className={`relative w-9 h-5 rounded-full transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-[var(--accent)] peer-focus-visible:ring-offset-2 ${transparentBg ? 'bg-[var(--accent)]' : 'bg-[var(--text-tertiary)]'}`}
+          >
+            <div
+              className={`absolute top-0.5 w-4 h-4 bg-white rounded-full shadow transition-all ${transparentBg ? 'left-[18px]' : 'left-0.5'}`}
+            />
           </div>
           <div>
             <p className="text-sm font-medium" style={{ color: 'var(--text-primary)' }}>
@@ -628,17 +740,23 @@ export function ExportModal({ isOpen = true, diagramTitle, diagramContent, onClo
             actions it serves, defaults off, and its override is scoped to
             the PNG render call only (EDGE-04, Surface 5). SVG export and
             the copy actions ignore it entirely: no effect, no warning. */}
-        <label className="flex items-center gap-3 px-3 py-2 rounded-lg border cursor-pointer transition-all"
-          style={{ background: 'var(--surface-floating)', borderColor: 'var(--border-subtle)' }}>
+        <label
+          className="flex items-center gap-3 px-3 py-2 rounded-lg border cursor-pointer transition-all"
+          style={{ background: 'var(--surface-floating)', borderColor: 'var(--border-subtle)' }}
+        >
           <input
             type="checkbox"
             checked={stepNumbers}
             onChange={e => setStepNumbers(e.target.checked)}
             className="peer sr-only"
           />
-          <div aria-hidden="true"
-            className={`relative w-9 h-5 rounded-full transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-[var(--accent)] peer-focus-visible:ring-offset-2 ${stepNumbers ? 'bg-[var(--accent)]' : 'bg-[var(--text-tertiary)]'}`}>
-            <div className={`absolute top-0.5 w-4 h-4 bg-white rounded-full shadow transition-all ${stepNumbers ? 'left-[18px]' : 'left-0.5'}`} />
+          <div
+            aria-hidden="true"
+            className={`relative w-9 h-5 rounded-full transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-[var(--accent)] peer-focus-visible:ring-offset-2 ${stepNumbers ? 'bg-[var(--accent)]' : 'bg-[var(--text-tertiary)]'}`}
+          >
+            <div
+              className={`absolute top-0.5 w-4 h-4 bg-white rounded-full shadow transition-all ${stepNumbers ? 'left-[18px]' : 'left-0.5'}`}
+            />
           </div>
           <div>
             <p className="text-sm font-medium" style={{ color: 'var(--text-primary)' }}>

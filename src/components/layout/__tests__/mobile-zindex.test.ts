@@ -9,7 +9,8 @@ describe('Phase 14: Z-Index Ordering Invariant (MFDN-04)', () => {
     const cssContent = readFileSync(cssPath, 'utf8');
 
     // Extract all --z-* token declarations from :root block
-    const tokenRegex = /--z-(base|visual-overlay|top-bar|panel|bottom-nav|modal|drawer|toast):\s*(\d+)/g;
+    const tokenRegex =
+      /--z-(base|visual-overlay|top-bar|panel|bottom-nav|modal|drawer|toast):\s*(\d+)/g;
     const tokens: { [key: string]: number } = {};
     let match;
 
@@ -19,7 +20,16 @@ describe('Phase 14: Z-Index Ordering Invariant (MFDN-04)', () => {
     }
 
     // Verify all 8 tokens exist
-    const requiredTokens = ['base', 'visual-overlay', 'top-bar', 'panel', 'bottom-nav', 'modal', 'drawer', 'toast'];
+    const requiredTokens = [
+      'base',
+      'visual-overlay',
+      'top-bar',
+      'panel',
+      'bottom-nav',
+      'modal',
+      'drawer',
+      'toast',
+    ];
     for (const token of requiredTokens) {
       if (!(token in tokens)) {
         throw new Error(`Missing required z-index token: --z-${token}`);
@@ -68,7 +78,16 @@ describe('Phase 14: Z-Index Ordering Invariant (MFDN-04)', () => {
     expect(cssContent).toContain('--z-toast:');
 
     // Verify no duplicate declarations (each token appears exactly once)
-    const tokens = ['base', 'visual-overlay', 'top-bar', 'panel', 'bottom-nav', 'modal', 'drawer', 'toast'];
+    const tokens = [
+      'base',
+      'visual-overlay',
+      'top-bar',
+      'panel',
+      'bottom-nav',
+      'modal',
+      'drawer',
+      'toast',
+    ];
     for (const token of tokens) {
       const regex = new RegExp(`--z-${token}:`, 'g');
       const matches = cssContent.match(regex);

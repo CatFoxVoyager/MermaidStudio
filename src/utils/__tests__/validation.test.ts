@@ -120,9 +120,7 @@ describe('Validation Utilities', () => {
         // core.test.ts pins renderDiagram rejecting A[onclick="alert('xss')"]:
         // a label with NO tag but an executable (quoted) value stays flagged,
         // so the narrowing must keep the executable-value arm.
-        const result = validateDiagramContent(
-          'flowchart TD\n  A[onclick="alert(\'xss\')"] --> B'
-        );
+        const result = validateDiagramContent('flowchart TD\n  A[onclick="alert(\'xss\')"] --> B');
         expect(result.valid).toBe(false);
         expect(result.error).toContain('potentially malicious');
       });

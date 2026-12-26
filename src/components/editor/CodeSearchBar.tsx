@@ -175,7 +175,11 @@ export function CodeSearchBar({
           className={iconButtonBase}
           style={{ color: 'var(--text-secondary)' }}
         >
-          {showReplace ? <ChevronDown size={14} aria-hidden="true" /> : <ChevronRight size={14} aria-hidden="true" />}
+          {showReplace ? (
+            <ChevronDown size={14} aria-hidden="true" />
+          ) : (
+            <ChevronRight size={14} aria-hidden="true" />
+          )}
         </button>
 
         <input
@@ -241,7 +245,13 @@ export function CodeSearchBar({
           <span
             data-testid="code-search-count"
             aria-live="polite"
-            aria-label={stats.invalidRegex ? t('editor.search.invalidRegex') : search.length > 0 ? counterAriaLabel : undefined}
+            aria-label={
+              stats.invalidRegex
+                ? t('editor.search.invalidRegex')
+                : search.length > 0
+                  ? counterAriaLabel
+                  : undefined
+            }
             className="text-[11px] tabular-nums px-1.5 min-w-[44px] text-center select-none"
             style={{ color: stats.invalidRegex ? 'var(--danger)' : 'var(--text-tertiary)' }}
           >

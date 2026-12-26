@@ -5,11 +5,7 @@ import { describe, it, expect } from 'vitest';
 // import-free apart from the erased `import type` (PERF-01 parser purity).
 import { detectDiagramType } from '@/lib/mermaid/diagramType';
 import { DIAGRAM_LABELS } from '@/constants/diagramLabels';
-import {
-  getStylingCapabilities,
-  supportsGridLayout,
-  type DiagramStyleOptions,
-} from '@/types';
+import { getStylingCapabilities, supportsGridLayout, type DiagramStyleOptions } from '@/types';
 
 /**
  * Parity suite for the detectDiagramType relocation (29-02, PERF-01).
@@ -28,23 +24,19 @@ describe('detectDiagramType (core-free module parity)', () => {
   });
 
   it('detects through YAML frontmatter', () => {
-    expect(
-      detectDiagramType('---\ntitle: X\n---\nflowchart LR\n  A --> B'),
-    ).toBe('flowchart');
+    expect(detectDiagramType('---\ntitle: X\n---\nflowchart LR\n  A --> B')).toBe('flowchart');
   });
 
   it('detects through an init directive', () => {
-    expect(
-      detectDiagramType(
-        "%%{init: {'theme': 'dark'}}%%\nsequenceDiagram\n  A->>B: hi",
-      ),
-    ).toBe('sequence');
+    expect(detectDiagramType("%%{init: {'theme': 'dark'}}%%\nsequenceDiagram\n  A->>B: hi")).toBe(
+      'sequence'
+    );
   });
 
   it('detects through leading Mermaid comments', () => {
-    expect(
-      detectDiagramType('%% @theme corporate_blue\n%% another comment\npie\n  "a": 1'),
-    ).toBe('pie');
+    expect(detectDiagramType('%% @theme corporate_blue\n%% another comment\npie\n  "a": 1')).toBe(
+      'pie'
+    );
   });
 
   it('returns unknown for empty content', () => {
@@ -96,7 +88,9 @@ describe('detectDiagramType (core-free module parity)', () => {
         detectDiagramType('---\nconfig:\n  theme: base\n---\n%% comment\ntreeView-beta\n  app/')
       ).toBe('treeView');
       expect(
-        detectDiagramType("%%{init: {'theme': 'dark'}}%%\nswimlane-beta\n  subgraph S\n    A\n  end")
+        detectDiagramType(
+          "%%{init: {'theme': 'dark'}}%%\nswimlane-beta\n  subgraph S\n    A\n  end"
+        )
       ).toBe('swimlane');
     });
 
@@ -128,18 +122,12 @@ describe('detectDiagramType (core-free module parity)', () => {
     });
 
     it('detects json/yaml behind frontmatter, init directives and comments', () => {
-      expect(
-        detectDiagramType('---\ntitle: Payload\n---\njson\n{\n  "a": 1\n}'),
-      ).toBe('json');
-      expect(
-        detectDiagramType("%%{init: {'theme': 'dark'}}%%\nyaml-beta\nkey: value"),
-      ).toBe('yaml');
-      expect(
-        detectDiagramType('%% leading comment\njson-beta\n{\n  "a": 1\n}'),
-      ).toBe('json');
-      expect(
-        detectDiagramType('%% another comment\n%% second\nyaml\nkey: value'),
-      ).toBe('yaml');
+      expect(detectDiagramType('---\ntitle: Payload\n---\njson\n{\n  "a": 1\n}')).toBe('json');
+      expect(detectDiagramType("%%{init: {'theme': 'dark'}}%%\nyaml-beta\nkey: value")).toBe(
+        'yaml'
+      );
+      expect(detectDiagramType('%% leading comment\njson-beta\n{\n  "a": 1\n}')).toBe('json');
+      expect(detectDiagramType('%% another comment\n%% second\nyaml\nkey: value')).toBe('yaml');
     });
 
     it('returns unknown for empty and whitespace-only content', () => {

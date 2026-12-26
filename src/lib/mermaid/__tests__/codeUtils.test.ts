@@ -145,7 +145,8 @@ describe('Mermaid Code Utilities', () => {
     });
 
     it('should parse FontAwesome icon syntax', () => {
-      const source = 'flowchart TD\nA[@{ icon: "fa:user", form: "square", label: "User", pos: "t", h: 60 }]';
+      const source =
+        'flowchart TD\nA[@{ icon: "fa:user", form: "square", label: "User", pos: "t", h: 60 }]';
       const result = parseDiagram(source);
 
       expect(result.nodes[0].icon).toBeDefined();
@@ -160,17 +161,26 @@ describe('Mermaid Code Utilities', () => {
     // land as typed IconConfig/ImgConfig on ParsedNode.icon/img. =====
 
     it('parses a standalone directive icon span to typed ParsedNode.icon', () => {
-      const source = 'flowchart TD\nA@{ shape: "doc", label: "D", icon: "fa:user", form: "square", pos: "t", w: 24, h: 60 }';
+      const source =
+        'flowchart TD\nA@{ shape: "doc", label: "D", icon: "fa:user", form: "square", pos: "t", w: 24, h: 60 }';
       const result = parseDiagram(source);
 
       expect(result.nodes).toHaveLength(1);
-      expect(result.nodes[0].icon).toEqual({ icon: 'fa:user', form: 'square', pos: 't', w: 24, h: 60 });
+      expect(result.nodes[0].icon).toEqual({
+        icon: 'fa:user',
+        form: 'square',
+        pos: 't',
+        w: 24,
+        h: 60,
+      });
       // Typed params leave unknownParams — the span is fully consumed.
       expect(result.nodes[0].unknownParams).toHaveLength(0);
     });
 
     it('parses a bare icon span (no shape key) to a rect node with typed icon', () => {
-      const result = parseDiagram('flowchart TD\nA@{ icon: "fa:user", form: "square", label: "U" }');
+      const result = parseDiagram(
+        'flowchart TD\nA@{ icon: "fa:user", form: "square", label: "U" }'
+      );
       expect(result.nodes).toHaveLength(1);
       expect(result.nodes[0].shape).toBe('rect');
       expect(result.nodes[0].label).toBe('U');
@@ -180,14 +190,24 @@ describe('Mermaid Code Utilities', () => {
 
     it('parses img params to typed ParsedNode.img beside icon', () => {
       const uri = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUg==';
-      const result = parseDiagram(`flowchart TD\nA@{ img: "${uri}", constraint: "on", pos: "b", w: 120.5, h: 80 }`);
-      expect(result.nodes[0].img).toEqual({ img: uri, pos: 'b', w: 120.5, h: 80, constraint: 'on' });
+      const result = parseDiagram(
+        `flowchart TD\nA@{ img: "${uri}", constraint: "on", pos: "b", w: 120.5, h: 80 }`
+      );
+      expect(result.nodes[0].img).toEqual({
+        img: uri,
+        pos: 'b',
+        w: 120.5,
+        h: 80,
+        constraint: 'on',
+      });
       expect(result.nodes[0].icon).toBeUndefined();
       expect(result.nodes[0].unknownParams).toHaveLength(0);
     });
 
     it('parses icon params on edge-line source and target spans', () => {
-      const result = parseDiagram('flowchart TD\nA@{ icon: "fa:user", form: "circle" } --> B@{ img: "data:image/png;base64,AA" }');
+      const result = parseDiagram(
+        'flowchart TD\nA@{ icon: "fa:user", form: "circle" } --> B@{ img: "data:image/png;base64,AA" }'
+      );
       const a = result.nodes.find(n => n.id === 'A');
       const b = result.nodes.find(n => n.id === 'B');
       expect(a?.icon).toEqual({ icon: 'fa:user', form: 'circle' });
@@ -202,7 +222,8 @@ describe('Mermaid Code Utilities', () => {
     });
 
     it('should parse click events and skip them', () => {
-      const source = 'flowchart TD\nA-->B\nclick A "https://example.com"\nclick B callback "Tooltip"';
+      const source =
+        'flowchart TD\nA-->B\nclick A "https://example.com"\nclick B callback "Tooltip"';
       const result = parseDiagram(source);
 
       // Should not crash, click events are skipped
@@ -385,12 +406,13 @@ describe('Mermaid Code Utilities', () => {
 
     it('returns false for the bare post-id form now that the parser consumes it', () => {
       expect(
-        bodyHasUnparsedAtDirective('flowchart TD\n  A-->B\n  B@{ shape: "doc", label: "Doc" }'),
+        bodyHasUnparsedAtDirective('flowchart TD\n  A-->B\n  B@{ shape: "doc", label: "Doc" }')
       ).toBe(false);
     });
 
     it('returns false when the only occurrence sits inside frontmatter (THM-03 config is legitimate)', () => {
-      const source = '---\ntitle: T\nconfig:\n  metadata: "@{ view: collapsed }"\n---\nflowchart TD\n  A --> B';
+      const source =
+        '---\ntitle: T\nconfig:\n  metadata: "@{ view: collapsed }"\n---\nflowchart TD\n  A --> B';
       expect(bodyHasUnparsedAtDirective(source)).toBe(false);
     });
 
@@ -400,7 +422,9 @@ describe('Mermaid Code Utilities', () => {
     });
 
     it('lets a well-formed standalone directive node through (editable)', () => {
-      expect(bodyHasUnparsedAtDirective('flowchart TD\nA@{ shape: "person", label: "Alice" }')).toBe(false);
+      expect(
+        bodyHasUnparsedAtDirective('flowchart TD\nA@{ shape: "person", label: "Alice" }')
+      ).toBe(false);
     });
 
     // ===== Full contract (27-01 Task 3): the residual read-only set is
@@ -409,23 +433,35 @@ describe('Mermaid Code Utilities', () => {
     // Everything below the keep-side trio is the editable side. =====
 
     it('returns false for an unknown shape key (preserved verbatim, editable)', () => {
-      expect(bodyHasUnparsedAtDirective('flowchart TD\nA@{ shape: "future-shape", label: "X" }')).toBe(false);
+      expect(
+        bodyHasUnparsedAtDirective('flowchart TD\nA@{ shape: "future-shape", label: "X" }')
+      ).toBe(false);
     });
 
     it('returns false for an escaped-quote label (parse unescapes, writer re-escapes)', () => {
-      expect(bodyHasUnparsedAtDirective('flowchart TD\nA@{ shape: "person", label: "He said \\"hi\\"" }')).toBe(false);
+      expect(
+        bodyHasUnparsedAtDirective('flowchart TD\nA@{ shape: "person", label: "He said \\"hi\\"" }')
+      ).toBe(false);
     });
 
     it('returns false for a multi-param span (unknown params preserved)', () => {
-      expect(bodyHasUnparsedAtDirective('flowchart TD\nA@{ shape: "delay", label: "W", w: 80 }')).toBe(false);
+      expect(
+        bodyHasUnparsedAtDirective('flowchart TD\nA@{ shape: "delay", label: "W", w: 80 }')
+      ).toBe(false);
     });
 
     it('returns true for an unclosed at-brace span (malformed)', () => {
-      expect(bodyHasUnparsedAtDirective('flowchart TD\n  A[Start] --> B\n  B@{ shape: "doc", label: "Doc"')).toBe(true);
+      expect(
+        bodyHasUnparsedAtDirective(
+          'flowchart TD\n  A[Start] --> B\n  B@{ shape: "doc", label: "Doc"'
+        )
+      ).toBe(true);
     });
 
     it('returns true for a subgraph header carrying a directive', () => {
-      expect(bodyHasUnparsedAtDirective('flowchart TD\nsubgraph S1 @{ view: collapsed }\nA --> B\nend')).toBe(true);
+      expect(
+        bodyHasUnparsedAtDirective('flowchart TD\nsubgraph S1 @{ view: collapsed }\nA --> B\nend')
+      ).toBe(true);
     });
 
     // ===== 39-01 (ICON-01): the deliberate NARROWING of the 38-03 fence.
@@ -438,32 +474,56 @@ describe('Mermaid Code Utilities', () => {
       // The bare icon form, and an icon param riding on a shape span — both
       // fully consumed, both editable (the A5 drop concern is closed by the
       // media-preserving rebuilds, pinned below).
-      expect(bodyHasUnparsedAtDirective('flowchart TD\nA@{ icon: "fa:user", form: "square", label: "U" }')).toBe(false);
-      expect(bodyHasUnparsedAtDirective('flowchart TD\nA@{ shape: "doc", label: "D", icon: "fa:user" }')).toBe(false);
+      expect(
+        bodyHasUnparsedAtDirective(
+          'flowchart TD\nA@{ icon: "fa:user", form: "square", label: "U" }'
+        )
+      ).toBe(false);
+      expect(
+        bodyHasUnparsedAtDirective('flowchart TD\nA@{ shape: "doc", label: "D", icon: "fa:user" }')
+      ).toBe(false);
     });
 
     it('opens well-formed img-param lines (typed parse)', () => {
-      expect(bodyHasUnparsedAtDirective('flowchart TD\nA@{ img: "data:image/png;base64,AAAA", constraint: "on", label: "Pic" }')).toBe(false);
-      expect(bodyHasUnparsedAtDirective('flowchart TD\nA@{ shape: "doc", label: "D", img: "https://example.com/pic.png" }')).toBe(false);
+      expect(
+        bodyHasUnparsedAtDirective(
+          'flowchart TD\nA@{ img: "data:image/png;base64,AAAA", constraint: "on", label: "Pic" }'
+        )
+      ).toBe(false);
+      expect(
+        bodyHasUnparsedAtDirective(
+          'flowchart TD\nA@{ shape: "doc", label: "D", img: "https://example.com/pic.png" }'
+        )
+      ).toBe(false);
     });
 
     it('still fences media params that failed their enum/shape checks', () => {
       // Out-of-enum form (the pre-38 spelling) and a non-numeric w stay
       // unparsed verbatim — never silently typed (T-39-01).
-      expect(bodyHasUnparsedAtDirective('flowchart TD\nA@{ icon: "fa:user", form: "squircle" }')).toBe(true);
+      expect(
+        bodyHasUnparsedAtDirective('flowchart TD\nA@{ icon: "fa:user", form: "squircle" }')
+      ).toBe(true);
       expect(bodyHasUnparsedAtDirective('flowchart TD\nA@{ icon: "fa:user", w: 1e3 }')).toBe(true);
       // An unterminated img value is a malformed span.
-      expect(bodyHasUnparsedAtDirective('flowchart TD\nA@{ img: "data:image/png;base64,AAA }')).toBe(true);
+      expect(
+        bodyHasUnparsedAtDirective('flowchart TD\nA@{ img: "data:image/png;base64,AAA }')
+      ).toBe(true);
       // Typed media beside an unparsed sibling: re-emission would reorder.
-      expect(bodyHasUnparsedAtDirective('flowchart TD\nA@{ img: "https://example.com/p.png", bogus: 1 }')).toBe(true);
+      expect(
+        bodyHasUnparsedAtDirective('flowchart TD\nA@{ img: "https://example.com/p.png", bogus: 1 }')
+      ).toBe(true);
     });
 
     // Phase 27 review WR-04: the space-separated directive form is invalid
     // mermaid 12.1.0 — declined standalone (pinned above) and, since this
     // fix, declined on edge lines too (both source and target attachment).
     it('returns true for the space-separated directive form on an edge line', () => {
-      expect(bodyHasUnparsedAtDirective('flowchart TD\nA @{ shape: "person", label: "P" } --> B')).toBe(true);
-      expect(bodyHasUnparsedAtDirective('flowchart TD\nA --> B @{ shape: "person", label: "P" }')).toBe(true);
+      expect(
+        bodyHasUnparsedAtDirective('flowchart TD\nA @{ shape: "person", label: "P" } --> B')
+      ).toBe(true);
+      expect(
+        bodyHasUnparsedAtDirective('flowchart TD\nA --> B @{ shape: "person", label: "P" }')
+      ).toBe(true);
     });
 
     // Phase 27 review WR-03: unquoted shape values are token-validated and
@@ -471,7 +531,9 @@ describe('Mermaid Code Utilities', () => {
     // as one editable rect whose shape token was the junk string
     // `person } @{ shape: doc`, and a rename would re-emit it quoted.
     it('returns true for a junk two-span directive line (unquoted shape token)', () => {
-      expect(bodyHasUnparsedAtDirective('flowchart TD\nA@{ shape: person } @{ shape: doc }')).toBe(true);
+      expect(bodyHasUnparsedAtDirective('flowchart TD\nA@{ shape: person } @{ shape: doc }')).toBe(
+        true
+      );
     });
 
     it('returns false for a bare unquoted shape token (still editable)', () => {
@@ -500,11 +562,15 @@ describe('Mermaid Code Utilities', () => {
     });
 
     it('does not fence @ followed by a letter (emails, mentions in labels)', () => {
-      expect(bodyHasUnparsedAtDirective('flowchart LR\n  A[contact user@site.com] --> B')).toBe(false);
+      expect(bodyHasUnparsedAtDirective('flowchart LR\n  A[contact user@site.com] --> B')).toBe(
+        false
+      );
     });
 
     it('still lets a consumed metadata edge span through', () => {
-      expect(bodyHasUnparsedAtDirective('flowchart LR\n  A e1@{ shape: "person" } --> B')).toBe(false);
+      expect(bodyHasUnparsedAtDirective('flowchart LR\n  A e1@{ shape: "person" } --> B')).toBe(
+        false
+      );
     });
 
     it('does not fence single-hop lines', () => {
@@ -525,7 +591,9 @@ describe('Mermaid Code Utilities', () => {
     // are unfenced too.
     it('does not fence step-metadata flowcharts', () => {
       expect(
-        bodyHasUnparsedAtDirective('flowchart LR\n  A e1@--> B e2@--> C\n  e1@{ step: 1 }\n  e2@{ step: 2 }')
+        bodyHasUnparsedAtDirective(
+          'flowchart LR\n  A e1@--> B e2@--> C\n  e1@{ step: 1 }\n  e2@{ step: 2 }'
+        )
       ).toBe(false);
     });
   });
@@ -929,9 +997,19 @@ describe('Mermaid Code Utilities', () => {
     // fallback a missing switch case degrades to. person and doc arrive green
     // from 27-01; the other ten go red until their writer cases land.
     it.each([
-      ['person'], ['doc'], ['delay'], ['sl-rect'], ['div-rect'], ['folder'],
-      ['datastore'], ['cloud'], ['browser'], ['bolt'], ['tri'], ['hourglass'],
-    ] as NodeShape[][])('emits the directive wrap when changing shape to %s', (key) => {
+      ['person'],
+      ['doc'],
+      ['delay'],
+      ['sl-rect'],
+      ['div-rect'],
+      ['folder'],
+      ['datastore'],
+      ['cloud'],
+      ['browser'],
+      ['bolt'],
+      ['tri'],
+      ['hourglass'],
+    ] as NodeShape[][])('emits the directive wrap when changing shape to %s', key => {
       const result = updateNodeShape('flowchart TD\nA[Box]', 'A', key);
 
       expect(result).toBe(`flowchart TD\nA@{ shape: "${key}", label: "Box" }`);
@@ -954,13 +1032,17 @@ describe('Mermaid Code Utilities', () => {
   // silently drop the icon/img config (the A5 concern the 38-03 fence used
   // to mask). =====
   describe('directive media round-trip (39-01)', () => {
-    const ICON_SPAN = 'A@{ shape: "doc", label: "D", icon: "fa:user", form: "square", pos: "t", w: 24, h: 60 }';
-    const URI = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=';
+    const ICON_SPAN =
+      'A@{ shape: "doc", label: "D", icon: "fa:user", form: "square", pos: "t", w: 24, h: 60 }';
+    const URI =
+      'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=';
 
     it('re-labels a shaped icon span byte-stably (only the label changes)', () => {
       const source = `flowchart TD\n${ICON_SPAN}`;
       const relabeled = updateNodeLabel(source, 'A', 'New');
-      expect(relabeled).toBe('flowchart TD\nA@{ shape: "doc", label: "New", icon: "fa:user", form: "square", pos: "t", w: 24, h: 60 }');
+      expect(relabeled).toBe(
+        'flowchart TD\nA@{ shape: "doc", label: "New", icon: "fa:user", form: "square", pos: "t", w: 24, h: 60 }'
+      );
       // Identity round-trip: the same label re-emits the original bytes.
       expect(updateNodeLabel(relabeled, 'A', 'D')).toBe(source);
     });
@@ -968,7 +1050,9 @@ describe('Mermaid Code Utilities', () => {
     it('re-labels a shaped img span byte-stably and re-parses to the same config', () => {
       const source = `flowchart TD\nA@{ shape: "rect", label: "P", img: "${URI}", constraint: "on" }`;
       const relabeled = updateNodeLabel(source, 'A', 'Pic');
-      expect(relabeled).toBe(`flowchart TD\nA@{ shape: "rect", label: "Pic", img: "${URI}", constraint: "on" }`);
+      expect(relabeled).toBe(
+        `flowchart TD\nA@{ shape: "rect", label: "Pic", img: "${URI}", constraint: "on" }`
+      );
       expect(parseDiagram(relabeled).nodes[0].img).toEqual({ img: URI, constraint: 'on' });
     });
 
@@ -977,7 +1061,9 @@ describe('Mermaid Code Utilities', () => {
       const relabeled = updateNodeLabel(source, 'A', 'Z');
       expect(relabeled).toBe('flowchart TD\nA@{ icon: "fa:user", form: "square", label: "Z" }');
       // No label param in source + same effective label → still no label param.
-      expect(updateNodeLabel('flowchart TD\nA@{ icon: "fa:user" }', 'A', 'A')).toBe('flowchart TD\nA@{ icon: "fa:user" }');
+      expect(updateNodeLabel('flowchart TD\nA@{ icon: "fa:user" }', 'A', 'A')).toBe(
+        'flowchart TD\nA@{ icon: "fa:user" }'
+      );
     });
 
     it('renames a bare img node on an edge line without inserting a shape key', () => {
@@ -986,20 +1072,33 @@ describe('Mermaid Code Utilities', () => {
       // The edge-source rebuild keeps the writer's established compact
       // arrow spacing (`}-->B`) — pre-existing 27-01 output contract.
       expect(relabeled).toBe(`flowchart TD\nA@{ img: "${URI}", label: "Photo" }-->B`);
-      expect(parseDiagram(relabeled).nodes.find(n => n.id === 'A')?.img).toEqual({ img: URI, label: 'Photo' });
+      expect(parseDiagram(relabeled).nodes.find(n => n.id === 'A')?.img).toEqual({
+        img: URI,
+        label: 'Photo',
+      });
     });
 
     it('shape change on a media span re-emits the directive form with media preserved', () => {
       const source = `flowchart TD\n${ICON_SPAN}`;
       const reshaped = updateNodeShape(source, 'A', 'hex');
-      expect(reshaped).toBe('flowchart TD\nA@{ shape: "hex", label: "D", icon: "fa:user", form: "square", pos: "t", w: 24, h: 60 }');
-      expect(parseDiagram(reshaped).nodes[0].icon).toEqual({ icon: 'fa:user', form: 'square', pos: 't', w: 24, h: 60 });
+      expect(reshaped).toBe(
+        'flowchart TD\nA@{ shape: "hex", label: "D", icon: "fa:user", form: "square", pos: "t", w: 24, h: 60 }'
+      );
+      expect(parseDiagram(reshaped).nodes[0].icon).toEqual({
+        icon: 'fa:user',
+        form: 'square',
+        pos: 't',
+        w: 24,
+        h: 60,
+      });
     });
 
     it('escapes a label containing a double quote through the media rebuild (CR-01)', () => {
       const source = `flowchart TD\n${ICON_SPAN}`;
       const relabeled = updateNodeLabel(source, 'A', 'Say "hi"');
-      expect(relabeled).toBe('flowchart TD\nA@{ shape: "doc", label: "Say \\"hi\\"", icon: "fa:user", form: "square", pos: "t", w: 24, h: 60 }');
+      expect(relabeled).toBe(
+        'flowchart TD\nA@{ shape: "doc", label: "Say \\"hi\\"", icon: "fa:user", form: "square", pos: "t", w: 24, h: 60 }'
+      );
       // Re-parse round-trips the escaped label back to the original value.
       expect(parseDiagram(relabeled).nodes[0].label).toBe('Say "hi"');
     });
@@ -1007,7 +1106,9 @@ describe('Mermaid Code Utilities', () => {
     it('edge-line rename preserves media on both endpoint spans', () => {
       const source = `flowchart TD\nA@{ shape: "doc", label: "S", icon: "fa:user" } --> B@{ shape: "rect", label: "T", img: "${URI}" }`;
       const relabeled = updateNodeLabel(source, 'B', 'Target2');
-      expect(relabeled).toBe(`flowchart TD\nA@{ shape: "doc", label: "S", icon: "fa:user" } --> B@{ shape: "rect", label: "Target2", img: "${URI}" }`);
+      expect(relabeled).toBe(
+        `flowchart TD\nA@{ shape: "doc", label: "S", icon: "fa:user" } --> B@{ shape: "rect", label: "Target2", img: "${URI}" }`
+      );
     });
   });
 
@@ -1015,14 +1116,25 @@ describe('Mermaid Code Utilities', () => {
   // path for media params (Surface-1 switch semantics through the
   // directiveWrap choke point). =====
   describe('media mutators (39-01 Surface-1 cross-strip)', () => {
-    const URI = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=';
+    const URI =
+      'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=';
 
     it('sets icon params on a plain directive node in canonical order', () => {
       const source = 'flowchart TD\nA@{ shape: "rect", label: "N" }';
-      const result = updateNodeIcon(source, 'A', { icon: 'fa:user', form: 'square', pos: 't', w: 24, h: 60 });
-      expect(result).toBe('flowchart TD\nA@{ shape: "rect", label: "N", icon: "fa:user", form: "square", pos: "t", w: 24, h: 60 }');
+      const result = updateNodeIcon(source, 'A', {
+        icon: 'fa:user',
+        form: 'square',
+        pos: 't',
+        w: 24,
+        h: 60,
+      });
+      expect(result).toBe(
+        'flowchart TD\nA@{ shape: "rect", label: "N", icon: "fa:user", form: "square", pos: "t", w: 24, h: 60 }'
+      );
       // Idempotent: the same set re-emits the same bytes.
-      expect(updateNodeIcon(result, 'A', { icon: 'fa:user', form: 'square', pos: 't', w: 24, h: 60 })).toBe(result);
+      expect(
+        updateNodeIcon(result, 'A', { icon: 'fa:user', form: 'square', pos: 't', w: 24, h: 60 })
+      ).toBe(result);
     });
 
     it('converts a bracket-form node to the canonical directive span when media arrives', () => {
@@ -1030,47 +1142,62 @@ describe('Mermaid Code Utilities', () => {
       const result = updateNodeIcon(source, 'A', { icon: 'fa:user' });
       expect(result).toBe('flowchart TD\nA@{ shape: "rect", label: "Start", icon: "fa:user" }');
       // The edge tail survives the conversion byte-for-byte.
-      expect(updateNodeIcon('flowchart TD\nA[Start] --> B', 'A', { icon: 'fa:user' }))
-        .toBe('flowchart TD\nA@{ shape: "rect", label: "Start", icon: "fa:user" } --> B');
+      expect(updateNodeIcon('flowchart TD\nA[Start] --> B', 'A', { icon: 'fa:user' })).toBe(
+        'flowchart TD\nA@{ shape: "rect", label: "Start", icon: "fa:user" } --> B'
+      );
     });
 
     it('cross-strips: setting icon strips img params and vice versa', () => {
       const imgNode = `flowchart TD\nA@{ shape: "rect", label: "N", img: "${URI}" }`;
       const toIcon = updateNodeIcon(imgNode, 'A', { icon: 'fa:user', form: 'circle' });
-      expect(toIcon).toBe('flowchart TD\nA@{ shape: "rect", label: "N", icon: "fa:user", form: "circle" }');
+      expect(toIcon).toBe(
+        'flowchart TD\nA@{ shape: "rect", label: "N", icon: "fa:user", form: "circle" }'
+      );
       expect(toIcon).not.toContain('img:');
 
-      const iconNode = 'flowchart TD\nA@{ shape: "rect", label: "N", icon: "fa:user", form: "circle" }';
+      const iconNode =
+        'flowchart TD\nA@{ shape: "rect", label: "N", icon: "fa:user", form: "circle" }';
       const toImg = updateNodeImg(iconNode, 'A', { img: URI, constraint: 'on' });
-      expect(toImg).toBe(`flowchart TD\nA@{ shape: "rect", label: "N", img: "${URI}", constraint: "on" }`);
+      expect(toImg).toBe(
+        `flowchart TD\nA@{ shape: "rect", label: "N", img: "${URI}", constraint: "on" }`
+      );
       expect(toImg).not.toContain('icon:');
     });
 
     it('null clears only that media; the other media survives', () => {
       // Bare span with label param — clear icon keeps the label as a media param.
       const bareIcon = 'flowchart TD\nA@{ icon: "fa:user", form: "square", label: "U" }';
-      expect(updateNodeIcon(bareIcon, 'A', null)).toBe('flowchart TD\nA@{ shape: "rect", label: "U" }');
+      expect(updateNodeIcon(bareIcon, 'A', null)).toBe(
+        'flowchart TD\nA@{ shape: "rect", label: "U" }'
+      );
       // Clearing img from an img+... span keeps icon params untouched.
       const both = 'flowchart TD\nA@{ shape: "rect", label: "N", icon: "fa:user", img: "x.png" }';
-      expect(updateNodeImg(both, 'A', null)).toBe('flowchart TD\nA@{ shape: "rect", label: "N", icon: "fa:user" }');
+      expect(updateNodeImg(both, 'A', null)).toBe(
+        'flowchart TD\nA@{ shape: "rect", label: "N", icon: "fa:user" }'
+      );
       // Clearing media on a bracket node is a no-op (nothing to remove).
       expect(updateNodeImg('flowchart TD\nA[Start]', 'A', null)).toBe('flowchart TD\nA[Start]');
     });
 
     it('shape, styles, and label values survive every mutation verbatim', () => {
-      const source = 'flowchart TD\nA@{ shape: "hex", label: "Deep node", foo: "bar" }\nstyle A fill:#f00';
+      const source =
+        'flowchart TD\nA@{ shape: "hex", label: "Deep node", foo: "bar" }\nstyle A fill:#f00';
       const result = updateNodeImg(source, 'A', { img: URI });
       expect(result).toContain('style A fill:#f00');
-      expect(result).toBe(`flowchart TD\nA@{ shape: "hex", label: "Deep node", img: "${URI}", foo: "bar" }\nstyle A fill:#f00`);
+      expect(result).toBe(
+        `flowchart TD\nA@{ shape: "hex", label: "Deep node", img: "${URI}", foo: "bar" }\nstyle A fill:#f00`
+      );
     });
 
     it('a label containing a double quote or backslash survives set-icon (CR-01 order)', () => {
       const quotedSource = 'flowchart TD\nA@{ shape: "rect", label: "Say \\"hi\\"" }';
-      expect(updateNodeIcon(quotedSource, 'A', { icon: 'fa:user' }))
-        .toBe('flowchart TD\nA@{ shape: "rect", label: "Say \\"hi\\"", icon: "fa:user" }');
+      expect(updateNodeIcon(quotedSource, 'A', { icon: 'fa:user' })).toBe(
+        'flowchart TD\nA@{ shape: "rect", label: "Say \\"hi\\"", icon: "fa:user" }'
+      );
       const backslashSource = 'flowchart TD\nA@{ shape: "rect", label: "C:\\\\path" }';
-      expect(updateNodeIcon(backslashSource, 'A', { icon: 'fa:user' }))
-        .toBe('flowchart TD\nA@{ shape: "rect", label: "C:\\\\path", icon: "fa:user" }');
+      expect(updateNodeIcon(backslashSource, 'A', { icon: 'fa:user' })).toBe(
+        'flowchart TD\nA@{ shape: "rect", label: "C:\\\\path", icon: "fa:user" }'
+      );
     });
 
     it('a data-URI img value round-trips byte-stably through set -> parse -> emit', () => {
@@ -1143,17 +1270,22 @@ describe('Mermaid Code Utilities', () => {
       it('absent w/h omit those params on emit (icon and img alike)', () => {
         const plain = 'flowchart TD\nA@{ shape: "rect", label: "N" }';
         const withIcon = updateNodeIcon(plain, 'A', { icon: 'fa:user', form: 'square' });
-        expect(withIcon).toBe('flowchart TD\nA@{ shape: "rect", label: "N", icon: "fa:user", form: "square" }');
+        expect(withIcon).toBe(
+          'flowchart TD\nA@{ shape: "rect", label: "N", icon: "fa:user", form: "square" }'
+        );
         expect(withIcon).not.toMatch(/[wh]:/);
         const withImg = updateNodeImg(plain, 'A', { img: 'https://example.com/p.png' });
-        expect(withImg).toBe('flowchart TD\nA@{ shape: "rect", label: "N", img: "https://example.com/p.png" }');
+        expect(withImg).toBe(
+          'flowchart TD\nA@{ shape: "rect", label: "N", img: "https://example.com/p.png" }'
+        );
         expect(withImg).not.toMatch(/[wh]:/);
       });
     });
 
     describe('precision — decimal literals round-trip without coercion', () => {
       it('w: 12.5 and h: 80.25 re-emit at the same numeric values (icon)', () => {
-        const source = 'flowchart TD\nA@{ shape: "rect", label: "N", icon: "fa:user", w: 12.5, h: 80.25 }';
+        const source =
+          'flowchart TD\nA@{ shape: "rect", label: "N", icon: "fa:user", w: 12.5, h: 80.25 }';
         const icon = parseDiagram(source).nodes[0].icon;
         expect(icon?.w).toBe(12.5);
         expect(icon?.h).toBe(80.25);
@@ -1191,7 +1323,9 @@ describe('Mermaid Code Utilities', () => {
 
     describe('fence-still-fires — typed parsing never widens past well-formed media', () => {
       it('an unterminated media value fences the document', () => {
-        expect(bodyHasUnparsedAtDirective('flowchart TD\nA@{ img: "data:image/png;base64,AAA }')).toBe(true);
+        expect(
+          bodyHasUnparsedAtDirective('flowchart TD\nA@{ img: "data:image/png;base64,AAA }')
+        ).toBe(true);
         expect(bodyHasUnparsedAtDirective('flowchart TD\nA@{ icon: "fa:user }')).toBe(true);
       });
 
@@ -1397,7 +1531,8 @@ describe('Mermaid Code Utilities', () => {
 
   describe('removeSubgraph', () => {
     it('should remove the block but keep child nodes (de-nesting)', () => {
-      const source = 'flowchart TD\nsubgraph sg1["Group"]\n  A[Node A]\n  B[Node B]\nend\nC[Node C]';
+      const source =
+        'flowchart TD\nsubgraph sg1["Group"]\n  A[Node A]\n  B[Node B]\nend\nC[Node C]';
       const result = removeSubgraph(source, 'sg1');
 
       expect(result).not.toContain('subgraph sg1');
@@ -1417,7 +1552,8 @@ describe('Mermaid Code Utilities', () => {
     });
 
     it('should remove the subgraph style but keep children styles', () => {
-      const source = 'flowchart TD\nsubgraph sg1\n  A --> B\nend\nstyle sg1 fill:red\nstyle A fill:blue';
+      const source =
+        'flowchart TD\nsubgraph sg1\n  A --> B\nend\nstyle sg1 fill:red\nstyle A fill:blue';
       const result = removeSubgraph(source, 'sg1');
 
       expect(result).not.toContain('style sg1');
@@ -1425,7 +1561,8 @@ describe('Mermaid Code Utilities', () => {
     });
 
     it('should handle nesting: removing the outer keeps the inner block intact', () => {
-      const source = 'flowchart TD\nsubgraph sg1\n  subgraph sg2\n    A --> B\n  end\n  C --> D\nend';
+      const source =
+        'flowchart TD\nsubgraph sg1\n  subgraph sg2\n    A --> B\n  end\n  C --> D\nend';
       const result = removeSubgraph(source, 'sg1');
 
       expect(result).not.toContain('subgraph sg1');
@@ -1436,7 +1573,8 @@ describe('Mermaid Code Utilities', () => {
     });
 
     it('should remove an inner subgraph without touching the outer', () => {
-      const source = 'flowchart TD\nsubgraph sg1\n  subgraph sg2\n    A --> B\n  end\n  C --> D\nend';
+      const source =
+        'flowchart TD\nsubgraph sg1\n  subgraph sg2\n    A --> B\n  end\n  C --> D\nend';
       const result = removeSubgraph(source, 'sg2');
 
       expect(result).toContain('subgraph sg1');
@@ -1579,7 +1717,8 @@ A-->B`;
       expect(result.frontmatter.config?.theme).toBe('base');
       // themeVariables comes out of the YAML parser as an opaque value; the
       // test asserts its shape, so narrow it explicitly.
-      const themeVariables = result.frontmatter.config?.themeVariables as Record<string, string> | undefined;
+      const themeVariables = result.frontmatter.config?.themeVariables as
+        Record<string, string> | undefined;
       expect(themeVariables?.primaryColor).toBe('#ff0000');
       expect(result.body).toContain('flowchart TD');
     });
@@ -1638,7 +1777,9 @@ A-->B`;
       // The regenerated frontmatter config carries the theme's own colors:
       // sunset.primaryColor passes through the derivation untouched.
       expect(reparsed.frontmatter.config?.theme).toBe('base');
-      expect((reparsed.frontmatter.config?.themeVariables as Record<string, string>)?.primaryColor).toBe('#FED7AA');
+      expect(
+        (reparsed.frontmatter.config?.themeVariables as Record<string, string>)?.primaryColor
+      ).toBe('#FED7AA');
     });
 
     it('@{...} node-attribute syntax: v11 shape/label attributes parse and regenerate without corruption (D9)', () => {
@@ -1795,7 +1936,8 @@ A-->B`;
   describe('Extended NodeStyle', () => {
     describe('parseStyleValue', () => {
       it('should parse comma-separated classDef string with all 10 properties', () => {
-        const source = 'flowchart TD\nA-->B\nclassDef myClass fill:red,stroke:blue,stroke-width:2px,stroke-dasharray:5 5,color:white,font-weight:bold,font-size:16px,rx:10,ry:10,opacity:0.5';
+        const source =
+          'flowchart TD\nA-->B\nclassDef myClass fill:red,stroke:blue,stroke-width:2px,stroke-dasharray:5 5,color:white,font-weight:bold,font-size:16px,rx:10,ry:10,opacity:0.5';
         const result = parseDiagram(source);
 
         expect(result.classDefs.get('myClass')).toEqual({
@@ -1813,7 +1955,8 @@ A-->B`;
       });
 
       it('should parse semicolon-separated style string with all 10 properties', () => {
-        const source = 'flowchart TD\nA-->B\nclassDef myClass fill:red;stroke:blue;stroke-width:2px;stroke-dasharray:5 5;color:white;font-weight:bold;font-size:16px;rx:10;ry:10;opacity:0.5';
+        const source =
+          'flowchart TD\nA-->B\nclassDef myClass fill:red;stroke:blue;stroke-width:2px;stroke-dasharray:5 5;color:white;font-weight:bold;font-size:16px;rx:10;ry:10;opacity:0.5';
         const result = parseDiagram(source);
 
         expect(result.classDefs.get('myClass')).toEqual({
@@ -1837,7 +1980,8 @@ A-->B`;
       });
 
       it('should be backward-compatible with old 4-property input', () => {
-        const source = 'flowchart TD\nA-->B\nclassDef myClass fill:red,stroke:blue,stroke-width:2px,color:white';
+        const source =
+          'flowchart TD\nA-->B\nclassDef myClass fill:red,stroke:blue,stroke-width:2px,color:white';
         const result = parseDiagram(source);
         expect(result.classDefs.get('myClass')).toEqual({
           fill: 'red',
@@ -1876,7 +2020,8 @@ A-->B`;
 
     describe('parseDiagram extended', () => {
       it('should correctly parse classDef lines with new properties', () => {
-        const source = 'flowchart TD\nA-->B\nclassDef myClass fill:red,stroke-dasharray:5 5,font-weight:bold';
+        const source =
+          'flowchart TD\nA-->B\nclassDef myClass fill:red,stroke-dasharray:5 5,font-weight:bold';
         const result = parseDiagram(source);
 
         expect(result.classDefs.get('myClass')).toEqual({
@@ -1934,7 +2079,6 @@ A-->B`;
 
         expect(result.size).toBe(0);
       });
-
     });
 
     describe('edgeStyleToString', () => {
@@ -1956,7 +2100,6 @@ A-->B`;
         const result = edgeStyleToString({ stroke: 'blue' });
         expect(result).toBe('stroke:blue');
       });
-
     });
 
     describe('updateLinkStyle', () => {
@@ -1991,7 +2134,6 @@ A-->B`;
         const linkStyle1Idx = lines.findIndex(l => l.includes('linkStyle 1'));
         expect(linkStyle1Idx).toBeGreaterThan(linkStyle0Idx);
       });
-
     });
 
     describe('removeLinkStyles', () => {
@@ -2004,7 +2146,8 @@ A-->B`;
       });
 
       it('should handle multiple indices', () => {
-        const source = 'flowchart TD\nA-->B\nlinkStyle 0 stroke:red\nlinkStyle 1 stroke:blue\nlinkStyle 2 stroke:green';
+        const source =
+          'flowchart TD\nA-->B\nlinkStyle 0 stroke:red\nlinkStyle 1 stroke:blue\nlinkStyle 2 stroke:green';
         const result = removeLinkStyles(source, [0, 2]);
 
         expect(result).not.toContain('linkStyle 0');
@@ -2020,7 +2163,6 @@ A-->B`;
         expect(result).toContain('A-->B');
         expect(result).toContain('C-->D');
       });
-
     });
 
     describe('updateEdgeArrowType', () => {
@@ -2193,17 +2335,20 @@ describe('canonical codeUtils vocabulary (38-02 Task 1)', () => {
     ['manual-input', 'sl-rect'],
     ['procs', 'st-rect'],
     ['paper-tape', 'flag'],
-  ] as [string, string][])('parses alias token %s to canonical %s with authoredShape preserved', (member, canonical) => {
-    const source = `flowchart TD\nA@{ shape: "${member}", label: "Box" }`;
-    const node = parseDiagram(source).nodes.find(n => n.id === 'A');
-    expect(node?.shape).toBe(canonical);
-    expect(node?.authoredShape).toBe(member);
+  ] as [string, string][])(
+    'parses alias token %s to canonical %s with authoredShape preserved',
+    (member, canonical) => {
+      const source = `flowchart TD\nA@{ shape: "${member}", label: "Box" }`;
+      const node = parseDiagram(source).nodes.find(n => n.id === 'A');
+      expect(node?.shape).toBe(canonical);
+      expect(node?.authoredShape).toBe(member);
 
-    // Re-emission through the mutator never carries the alias literal.
-    const reshaped = updateNodeShape(source, 'A', canonical as NodeShape);
-    expect(reshaped).toBe(`flowchart TD\nA@{ shape: "${canonical}", label: "Box" }`);
-    expect(reshaped).not.toContain(`shape: "${member}"`);
-  });
+      // Re-emission through the mutator never carries the alias literal.
+      const reshaped = updateNodeShape(source, 'A', canonical as NodeShape);
+      expect(reshaped).toBe(`flowchart TD\nA@{ shape: "${canonical}", label: "Box" }`);
+      expect(reshaped).not.toContain(`shape: "${member}"`);
+    }
+  );
 
   it('keeps an adversarial backslash+quote label byte-faithful through a shape change (CR-01 order)', () => {
     // The label carries BOTH a backslash and a double quote — the CR-01
@@ -2245,11 +2390,13 @@ describe('full-domain round-trip battery (38-02 Task 2)', () => {
   // the canonical key.
   it.each(CANONICAL_SHAPES.map(s => [s.shortName] as [string]))(
     'canonical sweep: %s parses and round-trips losslessly',
-    (shortName) => {
+    shortName => {
       const source = `flowchart TD\nA@{ shape: "${shortName}", label: "X" }`;
       const parsed = parseDiagram(source);
       const node = parsed.nodes.find(n => n.id === 'A');
-      if (!node) {throw new Error('canonical sweep: node A missing');}
+      if (!node) {
+        throw new Error('canonical sweep: node A missing');
+      }
       expect(node.shape).toBe(shortName);
       expect(node.authoredShape).toBeUndefined();
 
@@ -2264,7 +2411,7 @@ describe('full-domain round-trip battery (38-02 Task 2)', () => {
         // Bracket-form family: the emission is delimiters, never a span.
         expect(emitted).not.toContain('@{');
       }
-    },
+    }
   );
 
   // (2) Alias sweep: every catalog entry parses to its canonical target with
@@ -2280,7 +2427,9 @@ describe('full-domain round-trip battery (38-02 Task 2)', () => {
       const source = `flowchart TD\nA@{ shape: "${alias}", label: "X" }`;
       const parsed = parseDiagram(source);
       const node = parsed.nodes.find(n => n.id === 'A');
-      if (!node) {throw new Error('alias sweep: node A missing');}
+      if (!node) {
+        throw new Error('alias sweep: node A missing');
+      }
       expect(node.shape).toBe(target);
       if (alias === target) {
         expect(node.authoredShape).toBeUndefined();
@@ -2311,7 +2460,7 @@ describe('full-domain round-trip battery (38-02 Task 2)', () => {
       } else {
         expect(rnode?.authoredShape).toBe(alias);
       }
-    },
+    }
   );
 
   // (3) Legacy delimiter-family byte-identity — all 14 SHAPE_PATTERNS
@@ -2342,11 +2491,13 @@ describe('full-domain round-trip battery (38-02 Task 2)', () => {
         const source = `flowchart TD\n${line}`;
         const parsed = parseDiagram(source);
         const node = parsed.nodes.find(n => n.id === 'A');
-        if (!node) {throw new Error(`byte-identity: node A missing for ${line}`);}
+        if (!node) {
+          throw new Error(`byte-identity: node A missing for ${line}`);
+        }
         const emitted = updateNodeShape(source, 'A', node.shape);
         expect(emitted).toBe(source);
       }
-    },
+    }
   );
 
   // (4) Ellipse verbatim pin — `A(-label-)` parses in the paren family with
@@ -2359,7 +2510,9 @@ describe('full-domain round-trip battery (38-02 Task 2)', () => {
     const source = 'flowchart TD\nA(-label-) --> B';
     const parsed = parseDiagram(source);
     const a = parsed.nodes.find(n => n.id === 'A');
-    if (!a) {throw new Error('ellipse pin: node A missing');}
+    if (!a) {
+      throw new Error('ellipse pin: node A missing');
+    }
     expect(a.label).toBe('-label-');
     expect(a.shape).toBe('rounded');
     expect(a.raw).toBe('(-label-)');
@@ -2397,7 +2550,8 @@ describe('full-domain round-trip battery (38-02 Task 2)', () => {
   // (5) Adjacency: two directive blocks on ONE node line parse
   // independently, each with its own shape and label.
   it('parses two directive blocks on one edge line independently', () => {
-    const source = 'flowchart TD\nA@{ shape: "rect", label: "One" } --> B@{ shape: "circle", label: "Two" }';
+    const source =
+      'flowchart TD\nA@{ shape: "rect", label: "One" } --> B@{ shape: "circle", label: "Two" }';
     const parsed = parseDiagram(source);
     const a = parsed.nodes.find(n => n.id === 'A');
     const b = parsed.nodes.find(n => n.id === 'B');
@@ -2452,14 +2606,21 @@ describe('full-domain round-trip battery (38-02 Task 2)', () => {
   it('re-emits unknown params in their original order after the label', () => {
     const source = 'flowchart TD\nA@{ shape: "rect", label: "X", w: 40, h: 20, foo: "bar" }';
     const parsed = parseDiagram(source);
-    expect(parsed.nodes.find(n => n.id === 'A')?.unknownParams)
-      .toEqual(['w: 40', 'h: 20', 'foo: "bar"']);
+    expect(parsed.nodes.find(n => n.id === 'A')?.unknownParams).toEqual([
+      'w: 40',
+      'h: 20',
+      'foo: "bar"',
+    ]);
 
     const renamed = updateNodeLabel(source, 'A', 'New');
-    expect(renamed).toBe('flowchart TD\nA@{ shape: "rect", label: "New", w: 40, h: 20, foo: "bar" }');
+    expect(renamed).toBe(
+      'flowchart TD\nA@{ shape: "rect", label: "New", w: 40, h: 20, foo: "bar" }'
+    );
 
     const reshaped = updateNodeShape(source, 'A', 'person');
-    expect(reshaped).toBe('flowchart TD\nA@{ shape: "person", label: "X", w: 40, h: 20, foo: "bar" }');
+    expect(reshaped).toBe(
+      'flowchart TD\nA@{ shape: "person", label: "X", w: 40, h: 20, foo: "bar" }'
+    );
   });
 });
 
@@ -2509,7 +2670,7 @@ describe('ghost-node cascade delete (38-03 Task 1)', () => {
     expect(out).not.toContain('animate');
     // Everything else survives in its original order.
     expect(out).toBe(
-      'flowchart LR\n  B\n  e1\n  subgraph SG [Box]\n  end\n  SG@{ view: collapsed }',
+      'flowchart LR\n  B\n  e1\n  subgraph SG [Box]\n  end\n  SG@{ view: collapsed }'
     );
   });
 
@@ -2561,7 +2722,8 @@ describe('ghost-node cascade delete (38-03 Task 1)', () => {
   });
 
   it('removeNode cascades a linked node directive line generic by id', () => {
-    const source = 'flowchart TD\n  A@{ shape: rect, label: "A" }\n  e1@--> A\n  e1@{ animate: true }';
+    const source =
+      'flowchart TD\n  A@{ shape: rect, label: "A" }\n  e1@--> A\n  e1@{ animate: true }';
     const out = removeNode(source, 'A');
     expect(out).not.toContain('animate');
     expect(out.split('\n')).toContain('  e1');
@@ -2587,7 +2749,9 @@ describe('ghost-node cascade delete (38-03 Task 1)', () => {
       '  D@{ shape: doc, label: "D" }',
     ].join('\n');
     const out = removeNode(source, 'C');
-    expect(out).toBe('flowchart LR\n  A\n  B@{ shape: rect, label: "B" }\n  D@{ shape: doc, label: "D" }');
+    expect(out).toBe(
+      'flowchart LR\n  A\n  B@{ shape: rect, label: "B" }\n  D@{ shape: doc, label: "D" }'
+    );
   });
 
   it('removeSubgraph cascades the subgraph directive line', () => {
@@ -2601,7 +2765,8 @@ describe('ghost-node cascade delete (38-03 Task 1)', () => {
   });
 
   it('a two-span edge line fences when one span is malformed and stays editable when both parse', () => {
-    const wellFormed = 'flowchart TD\nA@{ shape: rect, label: "A" } --> B@{ shape: doc, label: "B" }';
+    const wellFormed =
+      'flowchart TD\nA@{ shape: rect, label: "A" } --> B@{ shape: doc, label: "B" }';
     expect(bodyHasUnparsedAtDirective(wellFormed)).toBe(false);
     const malformed = 'flowchart TD\nA@{ shape: rect, label: "A" } --> B@{ shape: doc, label: "B"';
     expect(bodyHasUnparsedAtDirective(malformed)).toBe(true);
@@ -2614,18 +2779,59 @@ describe('ghost-node cascade delete (38-03 Task 1)', () => {
     // union and this record can never drift. The runtime assertion below
     // then pins the record's keys to the registry — union ≡ record ≡ 53.
     const UNION_MEMBERS: Record<NodeShape, true> = {
-      rect: true, rounded: true, stadium: true, 'fr-rect': true, cyl: true,
-      datastore: true, folder: true, bucket: true, console: true, browser: true,
-      person: true, circle: true, bang: true, cloud: true, diam: true, hex: true,
-      'lean-r': true, 'lean-l': true, 'trap-b': true, 'trap-t': true,
-      'dbl-circ': true, text: true, 'notch-rect': true, 'lin-rect': true,
-      'sm-circ': true, 'fr-circ': true, fork: true, hourglass: true, brace: true,
-      'brace-r': true, braces: true, bolt: true, doc: true, delay: true,
-      'h-cyl': true, 'lin-cyl': true, 'curv-trap': true, 'div-rect': true,
-      tri: true, 'win-pane': true, 'f-circ': true, 'notch-pent': true,
-      'flip-tri': true, 'sl-rect': true, docs: true, 'st-rect': true,
-      'bow-rect': true, 'cross-circ': true, 'tag-doc': true, 'tag-rect': true,
-      flag: true, odd: true, 'lin-doc': true,
+      rect: true,
+      rounded: true,
+      stadium: true,
+      'fr-rect': true,
+      cyl: true,
+      datastore: true,
+      folder: true,
+      bucket: true,
+      console: true,
+      browser: true,
+      person: true,
+      circle: true,
+      bang: true,
+      cloud: true,
+      diam: true,
+      hex: true,
+      'lean-r': true,
+      'lean-l': true,
+      'trap-b': true,
+      'trap-t': true,
+      'dbl-circ': true,
+      text: true,
+      'notch-rect': true,
+      'lin-rect': true,
+      'sm-circ': true,
+      'fr-circ': true,
+      fork: true,
+      hourglass: true,
+      brace: true,
+      'brace-r': true,
+      braces: true,
+      bolt: true,
+      doc: true,
+      delay: true,
+      'h-cyl': true,
+      'lin-cyl': true,
+      'curv-trap': true,
+      'div-rect': true,
+      tri: true,
+      'win-pane': true,
+      'f-circ': true,
+      'notch-pent': true,
+      'flip-tri': true,
+      'sl-rect': true,
+      docs: true,
+      'st-rect': true,
+      'bow-rect': true,
+      'cross-circ': true,
+      'tag-doc': true,
+      'tag-rect': true,
+      flag: true,
+      odd: true,
+      'lin-doc': true,
     };
 
     it('the NodeShape union is exactly the registry 53 canonical shortNames (no legacy member remains)', () => {
@@ -2635,9 +2841,22 @@ describe('ghost-node cascade delete (38-03 Task 1)', () => {
       // The deleted legacy keys are absent from the type vocabulary (the
       // Record above IS the union) and their registry alias entries still
       // resolve — legacy tokens survive only as lookup inputs.
-      for (const legacy of ['round', 'rhombus', 'hexagon', 'parallelogram', 'parallelogram-alt',
-        'trapezoid', 'trapezoid-alt', 'asymmetric', 'subroutine', 'cylinder',
-        'manual-file', 'manual-input', 'procs', 'paper-tape']) {
+      for (const legacy of [
+        'round',
+        'rhombus',
+        'hexagon',
+        'parallelogram',
+        'parallelogram-alt',
+        'trapezoid',
+        'trapezoid-alt',
+        'asymmetric',
+        'subroutine',
+        'cylinder',
+        'manual-file',
+        'manual-input',
+        'procs',
+        'paper-tape',
+      ]) {
         expect(Object.hasOwn(UNION_MEMBERS, legacy)).toBe(false);
         expect(ALIAS_TO_CANONICAL.has(legacy)).toBe(true);
       }
@@ -2679,15 +2898,19 @@ describe('ghost-node cascade delete (38-03 Task 1)', () => {
 describe('bodyHasEmbeddedDiagram (FEAT-04 embedded-block gate)', () => {
   it('detects untitled and titled embedded blocks in the diagram body', () => {
     expect(
-      bodyHasEmbeddedDiagram('flowchart TD\n  A --> B\n  mermaid seq {\n    sequenceDiagram\n      X->>Y: hi\n  }'),
-    ).toBe(true);
-    expect(
-      bodyHasEmbeddedDiagram('flowchart TD\n  mermaid seq["Title"] {\n    sequenceDiagram\n      X->>Y: hi\n  }'),
+      bodyHasEmbeddedDiagram(
+        'flowchart TD\n  A --> B\n  mermaid seq {\n    sequenceDiagram\n      X->>Y: hi\n  }'
+      )
     ).toBe(true);
     expect(
       bodyHasEmbeddedDiagram(
-        'stateDiagram-v2\n  [*] --> A\n  mermaid chart {\n    pie\n      "One": 1\n  }',
-      ),
+        'flowchart TD\n  mermaid seq["Title"] {\n    sequenceDiagram\n      X->>Y: hi\n  }'
+      )
+    ).toBe(true);
+    expect(
+      bodyHasEmbeddedDiagram(
+        'stateDiagram-v2\n  [*] --> A\n  mermaid chart {\n    pie\n      "One": 1\n  }'
+      )
     ).toBe(true);
   });
 
@@ -2705,8 +2928,8 @@ describe('bodyHasEmbeddedDiagram (FEAT-04 embedded-block gate)', () => {
   it('detects a semicolon-separated embedded block on a shared line', () => {
     expect(
       bodyHasEmbeddedDiagram(
-        'flowchart TD\n  A --> B; mermaid seq {\n    sequenceDiagram\n      A->>B: hi\n  }',
-      ),
+        'flowchart TD\n  A --> B; mermaid seq {\n    sequenceDiagram\n      A->>B: hi\n  }'
+      )
     ).toBe(true);
   });
 
@@ -2727,16 +2950,12 @@ flowchart TD
   });
 
   it('returns false for a %% comment line carrying the block text', () => {
-    expect(
-      bodyHasEmbeddedDiagram('%% mermaid seq {\nflowchart TD\n  A --> B'),
-    ).toBe(false);
+    expect(bodyHasEmbeddedDiagram('%% mermaid seq {\nflowchart TD\n  A --> B')).toBe(false);
   });
 
   it('returns false for plain flowcharts and node labels mentioning mermaid', () => {
     expect(bodyHasEmbeddedDiagram('flowchart TD\n  A[Start] --> B[End]')).toBe(false);
-    expect(
-      bodyHasEmbeddedDiagram('flowchart TD\n  A["mermaid seq {"] --> B[End]'),
-    ).toBe(false);
+    expect(bodyHasEmbeddedDiagram('flowchart TD\n  A["mermaid seq {"] --> B[End]')).toBe(false);
   });
 
   it('handles a long adversarial line without pathological behavior', () => {

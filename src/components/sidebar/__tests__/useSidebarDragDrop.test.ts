@@ -179,9 +179,9 @@ describe('useSidebarDragDrop', () => {
 
     const dt = createMockDataTransfer();
     act(() => {
-      result.current.getDiagramDragProps(diagrams[0], true).onDragStart?.(
-        createMockDragEvent({ dataTransfer: dt })
-      );
+      result.current
+        .getDiagramDragProps(diagrams[0], true)
+        .onDragStart?.(createMockDragEvent({ dataTransfer: dt }));
     });
 
     expect(result.current.draggedIds).toEqual(['diagram-in-a', 'diagram-root']);
@@ -199,15 +199,15 @@ describe('useSidebarDragDrop', () => {
     // Dragging an unselected diagram while others are selected drags ONLY that diagram
     const dtUnselected = createMockDataTransfer();
     act(() => {
-      result.current.getDiagramDragProps(diagrams[3], true).onDragStart?.(
-        createMockDragEvent({ dataTransfer: dtUnselected })
-      );
+      result.current
+        .getDiagramDragProps(diagrams[3], true)
+        .onDragStart?.(createMockDragEvent({ dataTransfer: dtUnselected }));
     });
     expect(result.current.draggedIds).toEqual(['diagram-other']);
     act(() => {
-      result.current.getDiagramDragProps(diagrams[3], true).onDragEnd?.(
-        createMockDragEvent({ dataTransfer: dtUnselected })
-      );
+      result.current
+        .getDiagramDragProps(diagrams[3], true)
+        .onDragEnd?.(createMockDragEvent({ dataTransfer: dtUnselected }));
     });
 
     // All-in-same-folder no-op batch
@@ -216,9 +216,9 @@ describe('useSidebarDragDrop', () => {
 
     const dtNoOp = createMockDataTransfer();
     act(() => {
-      result.current.getDiagramDragProps(diagrams[0], true).onDragStart?.(
-        createMockDragEvent({ dataTransfer: dtNoOp })
-      );
+      result.current
+        .getDiagramDragProps(diagrams[0], true)
+        .onDragStart?.(createMockDragEvent({ dataTransfer: dtNoOp }));
     });
 
     expect(result.current.isValidDropTarget('folder-a')).toBe(false);
@@ -297,27 +297,27 @@ describe('useSidebarDragDrop', () => {
 
     const dt = createMockDataTransfer();
     act(() => {
-      result.current.getDiagramDragProps(diagrams[2], true).onDragStart?.(
-        createMockDragEvent({ dataTransfer: dt })
-      );
+      result.current
+        .getDiagramDragProps(diagrams[2], true)
+        .onDragStart?.(createMockDragEvent({ dataTransfer: dt }));
     });
 
     // Repeated dragOver ticks on collapsed folder should fire auto-expand only once after 500ms
     act(() => {
-      result.current.getFolderDropProps('folder-a', false).onDragOver?.(
-        createMockDragEvent({ dataTransfer: dt })
-      );
+      result.current
+        .getFolderDropProps('folder-a', false)
+        .onDragOver?.(createMockDragEvent({ dataTransfer: dt }));
       vi.advanceTimersByTime(250);
-      result.current.getFolderDropProps('folder-a', false).onDragOver?.(
-        createMockDragEvent({ dataTransfer: dt })
-      );
+      result.current
+        .getFolderDropProps('folder-a', false)
+        .onDragOver?.(createMockDragEvent({ dataTransfer: dt }));
     });
 
     // Child dragleave inside currentTarget must keep dropTarget and timer intact
     act(() => {
-      result.current.getFolderDropProps('folder-a', false).onDragLeave?.(
-        createMockDragEvent({ dataTransfer: dt, containsRelatedTarget: true })
-      );
+      result.current
+        .getFolderDropProps('folder-a', false)
+        .onDragLeave?.(createMockDragEvent({ dataTransfer: dt, containsRelatedTarget: true }));
     });
     expect(result.current.dropTarget).toBe('folder-a');
 
@@ -330,34 +330,34 @@ describe('useSidebarDragDrop', () => {
     // Already expanded folder does not schedule auto-expand
     onAutoExpandFolder.mockClear();
     act(() => {
-      result.current.getFolderDropProps('folder-a', true).onDragOver?.(
-        createMockDragEvent({ dataTransfer: dt })
-      );
+      result.current
+        .getFolderDropProps('folder-a', true)
+        .onDragOver?.(createMockDragEvent({ dataTransfer: dt }));
       vi.advanceTimersByTime(AUTO_EXPAND_DELAY_MS + 100);
     });
     expect(onAutoExpandFolder).not.toHaveBeenCalled();
 
     // Leaving folder-b outside currentTarget cancels timer and clears dropTarget
     act(() => {
-      result.current.getFolderDropProps('folder-b', false).onDragOver?.(
-        createMockDragEvent({ dataTransfer: dt })
-      );
+      result.current
+        .getFolderDropProps('folder-b', false)
+        .onDragOver?.(createMockDragEvent({ dataTransfer: dt }));
     });
     expect(result.current.dropTarget).toBe('folder-b');
 
     // Leaving a DIFFERENT folder ('folder-a') must NOT clear dropTarget ('folder-b')
     act(() => {
-      result.current.getFolderDropProps('folder-a', false).onDragLeave?.(
-        createMockDragEvent({ dataTransfer: dt, containsRelatedTarget: false })
-      );
+      result.current
+        .getFolderDropProps('folder-a', false)
+        .onDragLeave?.(createMockDragEvent({ dataTransfer: dt, containsRelatedTarget: false }));
     });
     expect(result.current.dropTarget).toBe('folder-b');
 
     // Leaving 'folder-b' clears dropTarget and cancels its pending timer
     act(() => {
-      result.current.getFolderDropProps('folder-b', false).onDragLeave?.(
-        createMockDragEvent({ dataTransfer: dt, containsRelatedTarget: false })
-      );
+      result.current
+        .getFolderDropProps('folder-b', false)
+        .onDragLeave?.(createMockDragEvent({ dataTransfer: dt, containsRelatedTarget: false }));
       vi.advanceTimersByTime(AUTO_EXPAND_DELAY_MS + 100);
     });
     expect(result.current.dropTarget).toBeNull();
@@ -365,9 +365,9 @@ describe('useSidebarDragDrop', () => {
 
     // Unmount cancels any pending auto-expand timer
     act(() => {
-      result.current.getFolderDropProps('folder-b', false).onDragOver?.(
-        createMockDragEvent({ dataTransfer: dt })
-      );
+      result.current
+        .getFolderDropProps('folder-b', false)
+        .onDragOver?.(createMockDragEvent({ dataTransfer: dt }));
     });
     unmount();
     act(() => {
@@ -392,23 +392,23 @@ describe('useSidebarDragDrop', () => {
 
     const dt = createMockDataTransfer();
     act(() => {
-      result.current.getDiagramDragProps(diagrams[0], true).onDragStart?.(
-        createMockDragEvent({ dataTransfer: dt })
-      );
+      result.current
+        .getDiagramDragProps(diagrams[0], true)
+        .onDragStart?.(createMockDragEvent({ dataTransfer: dt }));
     });
     expect(result.current.showRootDropZone).toBe(true);
 
     act(() => {
-      result.current.getFolderDropProps('folder-b', false).onDragOver?.(
-        createMockDragEvent({ dataTransfer: dt })
-      );
+      result.current
+        .getFolderDropProps('folder-b', false)
+        .onDragOver?.(createMockDragEvent({ dataTransfer: dt }));
     });
     expect(result.current.dropTarget).toBe('folder-b');
 
     act(() => {
-      result.current.getDiagramDragProps(diagrams[0], true).onDragEnd?.(
-        createMockDragEvent({ dataTransfer: dt })
-      );
+      result.current
+        .getDiagramDragProps(diagrams[0], true)
+        .onDragEnd?.(createMockDragEvent({ dataTransfer: dt }));
       vi.advanceTimersByTime(AUTO_EXPAND_DELAY_MS + 100);
     });
 
@@ -422,9 +422,9 @@ describe('useSidebarDragDrop', () => {
     // Root drop flow also clears state properly
     const dt2 = createMockDataTransfer();
     act(() => {
-      result.current.getDiagramDragProps(diagrams[0], true).onDragStart?.(
-        createMockDragEvent({ dataTransfer: dt2 })
-      );
+      result.current
+        .getDiagramDragProps(diagrams[0], true)
+        .onDragStart?.(createMockDragEvent({ dataTransfer: dt2 }));
       result.current.getRootDropProps().onDragOver?.(createMockDragEvent({ dataTransfer: dt2 }));
     });
     expect(result.current.dropTarget).toBe(ROOT_DROP_TARGET);

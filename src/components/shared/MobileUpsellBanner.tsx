@@ -22,10 +22,20 @@ export function MobileUpsellBanner({ featureName }: MobileUpsellBannerProps) {
   // (rules of hooks). Same single isNativeShell() source as the menu sheet.
   if (isNativeShell()) return null;
   return (
-    <p className="flex items-start gap-2 py-1 text-xs leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-      <Smartphone size={16} aria-hidden="true" className="mt-0.5 shrink-0" style={{ color: 'var(--text-tertiary)' }} />
+    <p
+      className="flex items-start gap-2 py-1 text-xs leading-relaxed"
+      style={{ color: 'var(--text-secondary)' }}
+    >
+      <Smartphone
+        size={16}
+        aria-hidden="true"
+        className="mt-0.5 shrink-0"
+        style={{ color: 'var(--text-tertiary)' }}
+      />
       <span>
-        <span className="font-medium" style={{ color: 'var(--text-primary)' }}>{featureName}</span>
+        <span className="font-medium" style={{ color: 'var(--text-primary)' }}>
+          {featureName}
+        </span>
         {': '}
         {t('common.mobileAppNote', 'Available in the mobile app on Google Play.')}
       </span>

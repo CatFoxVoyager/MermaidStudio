@@ -283,7 +283,8 @@ function resolveV13Expression(
   const trimmed = expression.trim();
   if (!trimmed) throw new Error('v13 resolver: empty variable expression');
   // A bare `--_x` alias is equivalent to `var(--_x)` with no inline fallback.
-  const normalized = trimmed.startsWith('--') && !trimmed.includes('(') ? `var(${trimmed})` : trimmed;
+  const normalized =
+    trimmed.startsWith('--') && !trimmed.includes('(') ? `var(${trimmed})` : trimmed;
   const call = parseVarCall(normalized);
   if (!call) return normalized; // literal hex / color keyword fallback
   const declared = declarations.get(call.name);
@@ -445,8 +446,7 @@ describe('theme matrix — v13 variable resolver contract', () => {
   });
 
   it('throws on a cycle instead of looping or returning empty', () => {
-    const cyclic =
-      '--_a:var(--mermaid-a,var(--_b));--_b:var(--mermaid-b,var(--_a))';
+    const cyclic = '--_a:var(--mermaid-a,var(--_b));--_b:var(--mermaid-b,var(--_a))';
     expect(() => resolveV13Variable(cyclic, '--_a')).toThrow(/cycle/);
   });
 });
@@ -501,7 +501,10 @@ describe('theme matrix — input routing (E6-empty)', { timeout: 30000 }, () => 
     try {
       const { svg, error } = await renderDiagram('', id);
       expect(svg).toBe('');
-      expect(error, 'empty input must produce an error, never a blank palette state').not.toBeNull();
+      expect(
+        error,
+        'empty input must produce an error, never a blank palette state'
+      ).not.toBeNull();
       expect(document.getElementById(id)).toBeNull();
       expect(document.getElementById(`d${id}`)).toBeNull();
     } finally {
@@ -547,29 +550,74 @@ const PHASE_41_THEMEABLE_FIXTURES: Record<string, string> = {
   curve Team{80, 60, 90}`,
 };
 
-describe('Phase 41 themeable families — family-scoped themeVariables render (DIAG-04/05)', { timeout: 30000 }, () => {
-  for (const mode of MODES) {
-    it.each(Object.entries(PHASE_41_THEMEABLE_FIXTURES))(
-      'renders %s (' + mode + ') with family-scoped themeVariables and custom palette',
-      async (family, source) => {
-        const proto = (
-          globalThis as unknown as { SVGElement?: { prototype: Record<string, unknown> } }
-        ).SVGElement?.prototype;
-        if (proto && typeof proto.getComputedTextLength !== 'function') {
-          proto.getComputedTextLength = function getComputedTextLength(this: SVGElement): number {
-            return (this.textContent ?? '').length * 8;
-          };
-        }
-        const palette = PALETTES[0];
-        initMermaid(mode, 'base', null);
-        const id = `tmx41_${family}_${mode}`;
-        try {
-          const { svg, error } = await renderDiagram(source, id, palette.renderThemeId);
-          if (error && !GETBBOX_JSDOM_LIMITATION.test(error)) {
-            throw new Error(`Unexpected render error for ${family} (${mode}): ${error}`);
+describe(
+  'Phase 41 themeable families — family-scoped themeVariables render (DIAG-04/05)',
+  { timeout: 30000 },
+  () => {
+    for (const mode of MODES) {
+      it.each(Object.entries(PHASE_41_THEMEABLE_FIXTURES))(
+        'renders %s (' + mode + ') with family-scoped themeVariables and custom palette',
+        async (family, source) => {
+          const proto = (
+            globalThis as unknown as { SVGElement?: { prototype: Record<string, unknown> } }
+          ).SVGElement?.prototype;
+          if (proto && typeof proto.getComputedTextLength !== 'function') {
+            proto.getComputedTextLength = function getComputedTextLength(this: SVGElement): number {
+              return (this.textContent ?? '').length * 8;
+            };
           }
-          expect(svg).not.toBe('');
-          expect(svg).toMatch(/<(path|rect|circle|polygon|text|line)[\s>]/);
+          const palette = PALETTES[0];
+          initMermaid(mode, 'base', null);
+          const id = `tmx41_${family}_${mode}`;
+          try {
+            const { svg, error } = await renderDiagram(source, id, palette.renderThemeId);
+            if (error && !GETBBOX_JSDOM_LIMITATION.test(error)) {
+              throw new Error(`Unexpected render error for ${family} (${mode}): ${error}`);
+            }
+            expect(svg).not.toBe('');
+            expect(svg).toMatch(/<(path|rect|circle|polygon|text|line)[\s>]/);
+          } finally {
+            document.getElementById(id)?.remove();
+            document.getElementById(`d${id}`)?.remove();
+          }
+        }
+      );
+    }
+  }
+);
+
+describe(
+  'Phase 44 THM-01 — all 11 official Mermaid v12 native themes render cleanly',
+  { timeout: 60000 },
+  () => {
+    const NATIVE_THEMES = [
+      'redux-color',
+      'redux-dark-color',
+      'redux',
+      'redux-dark',
+      'neo',
+      'neo-dark',
+      'default',
+      'neutral',
+      'dark',
+      'forest',
+      'base',
+    ] as const;
+
+    it.each(NATIVE_THEMES)(
+      'renders flowchart with native theme "%s" via renderDiagram',
+      async nativeTheme => {
+        initMermaid(nativeTheme.includes('dark') ? 'dark' : 'light', nativeTheme, null);
+        const id = `tmx44_native_${nativeTheme.replace(/-/g, '_')}`;
+        try {
+          const { svg, error } = await renderDiagram(
+            FAMILY_FIXTURES.flowchart,
+            id,
+            `mermaid-${nativeTheme}`
+          );
+          expect(error, `native theme "${nativeTheme}" returned an error: ${error}`).toBeNull();
+          expect(svg).toContain('<svg');
+          expect(svg).toMatch(/<(path|rect|polygon)[\s>]/);
         } finally {
           document.getElementById(id)?.remove();
           document.getElementById(`d${id}`)?.remove();
@@ -577,37 +625,7 @@ describe('Phase 41 themeable families — family-scoped themeVariables render (D
       }
     );
   }
-});
-
-describe('Phase 44 THM-01 — all 11 official Mermaid v12 native themes render cleanly', { timeout: 60000 }, () => {
-  const NATIVE_THEMES = [
-    'redux-color',
-    'redux-dark-color',
-    'redux',
-    'redux-dark',
-    'neo',
-    'neo-dark',
-    'default',
-    'neutral',
-    'dark',
-    'forest',
-    'base',
-  ] as const;
-
-  it.each(NATIVE_THEMES)('renders flowchart with native theme "%s" via renderDiagram', async (nativeTheme) => {
-    initMermaid(nativeTheme.includes('dark') ? 'dark' : 'light', nativeTheme, null);
-    const id = `tmx44_native_${nativeTheme.replace(/-/g, '_')}`;
-    try {
-      const { svg, error } = await renderDiagram(FAMILY_FIXTURES.flowchart, id, `mermaid-${nativeTheme}`);
-      expect(error, `native theme "${nativeTheme}" returned an error: ${error}`).toBeNull();
-      expect(svg).toContain('<svg');
-      expect(svg).toMatch(/<(path|rect|polygon)[\s>]/);
-    } finally {
-      document.getElementById(id)?.remove();
-      document.getElementById(`d${id}`)?.remove();
-    }
-  });
-});
+);
 
 // ---------------------------------------------------------------------------
 // Phase 51 THM-04/THM-05 — native 13-theme audit matrix.
@@ -636,7 +654,12 @@ const NATIVE_V13_SPECS: Record<string, NativeV13Spec> = {
   'redux-color': { family: 'redux', fontStack: 'Recursive', fontSize: '14px', mainBkg: '#ffffff' },
   redux: { family: 'redux', fontStack: 'Recursive', fontSize: '14px', mainBkg: '#ffffff' },
   'redux-dark': { family: 'redux', fontStack: 'Recursive', fontSize: '14px', mainBkg: '#111113' },
-  'redux-dark-color': { family: 'redux', fontStack: 'Recursive', fontSize: '14px', mainBkg: '#111113' },
+  'redux-dark-color': {
+    family: 'redux',
+    fontStack: 'Recursive',
+    fontSize: '14px',
+    mainBkg: '#111113',
+  },
   classic: { family: 'classic', fontStack: 'Arimo', fontSize: '16px', mainBkg: '#ececff' },
   'classic-dark': { family: 'classic', fontStack: 'Arimo', fontSize: '16px', mainBkg: '#1f2020' },
   forest: { family: 'classic', fontStack: 'Arimo', fontSize: '16px', mainBkg: '#cde498' },
@@ -655,17 +678,19 @@ async function renderCapturingWarnings(content: string, id: string, themeId?: st
   ) => Promise<RenderResult>;
   const original = mermaid.render.bind(mermaid) as RawRender;
   let warnings: unknown = undefined;
-  const spy = vi.spyOn(mermaid, 'render').mockImplementation(
-    async (
-      renderId: string,
-      text: string,
-      containerOrOptions?: unknown
-    ): Promise<RenderResult> => {
-      const result = await original(renderId, text, containerOrOptions);
-      warnings = result.warnings;
-      return result;
-    }
-  );
+  const spy = vi
+    .spyOn(mermaid, 'render')
+    .mockImplementation(
+      async (
+        renderId: string,
+        text: string,
+        containerOrOptions?: unknown
+      ): Promise<RenderResult> => {
+        const result = await original(renderId, text, containerOrOptions);
+        warnings = result.warnings;
+        return result;
+      }
+    );
   try {
     const out = await renderDiagram(content, id, themeId);
     return { ...out, warnings };
@@ -674,63 +699,75 @@ async function renderCapturingWarnings(content: string, id: string, themeId?: st
   }
 }
 
-describe('Phase 51 THM-04/THM-05 — all 13 native themes audited in light and dark', { timeout: 60000 }, () => {
-  it('covers every NATIVE_MERMAID_THEMES entry with a v13 spec row', () => {
-    expect(NATIVE_MERMAID_THEMES).toHaveLength(13);
-    for (const theme of NATIVE_MERMAID_THEMES) {
-      const baseTheme = theme.baseTheme ?? '';
-      expect(
-        NATIVE_V13_SPECS[baseTheme],
-        `NATIVE_V13_SPECS is missing the v13 spec row for "${baseTheme}"`
-      ).toBeDefined();
-    }
-  });
-
-  const cases = NATIVE_MERMAID_THEMES.flatMap(theme =>
-    MODES.map(mode => ({ theme, baseTheme: theme.baseTheme ?? '', mode }))
-  );
-
-  it.each(cases)(
-    '[$baseTheme × $mode] resolves family fonts, fontSize and mainBkg with no removed-key warning',
-    async ({ theme, baseTheme, mode }) => {
-      const spec = NATIVE_V13_SPECS[baseTheme];
-      if (!spec) throw new Error(`missing v13 spec row for ${baseTheme}`);
-      initMermaid(mode, 'base', null);
-      const id = `tmx51_native_${baseTheme.replace(/-/g, '_')}_${mode}`;
-      const result = await renderCapturingWarnings(FAMILY_FIXTURES.flowchart, id, theme.id);
-      try {
-        expect(result.error, `native theme "${baseTheme}" returned an error: ${result.error}`).toBeNull();
-        const warnings = Array.isArray(result.warnings) ? result.warnings : [];
-        const codes = warnings.map(warning =>
-          String((warning as { code?: string })?.code ?? warning)
-        );
-        expect(codes, `${baseTheme} (${mode}) warnings`).not.toContain('LOOK_REMOVED');
-        expect(codes, `${baseTheme} (${mode}) warnings`).not.toContain('CONFIG_REMOVED_KEY');
-
-        const doc = new DOMParser().parseFromString(result.svg, 'image/svg+xml');
-        const rootStyle = doc.querySelector('svg')?.getAttribute('style') ?? '';
-        expect(rootStyle, `${baseTheme} (${mode}) root style`).not.toBe('');
-
-        const fontStack = resolveV13Variable(rootStyle, '--_ff');
-        if (spec.fontStack === 'Recursive') {
-          expect(fontStack, `${baseTheme} (${mode}) --_ff`).toMatch(/^"Recursive Variable", Recursive\b/);
-        } else {
-          expect(fontStack, `${baseTheme} (${mode}) --_ff`).toMatch(/^Arimo\b/);
-          expect(fontStack, `${baseTheme} (${mode}) --_ff`).not.toContain('Recursive');
-        }
-
-        expect(resolveV13Variable(rootStyle, '--_fs')).toBe(spec.fontSize);
-        expect(toHex(resolveV13Variable(rootStyle, '--_mb'))).toBe(toHex(spec.mainBkg));
-      } finally {
-        document.getElementById(id)?.remove();
-        document.getElementById(`d${id}`)?.remove();
+describe(
+  'Phase 51 THM-04/THM-05 — all 13 native themes audited in light and dark',
+  { timeout: 60000 },
+  () => {
+    it('covers every NATIVE_MERMAID_THEMES entry with a v13 spec row', () => {
+      expect(NATIVE_MERMAID_THEMES).toHaveLength(13);
+      for (const theme of NATIVE_MERMAID_THEMES) {
+        const baseTheme = theme.baseTheme ?? '';
+        expect(
+          NATIVE_V13_SPECS[baseTheme],
+          `NATIVE_V13_SPECS is missing the v13 spec row for "${baseTheme}"`
+        ).toBeDefined();
       }
-    }
-  );
-});
+    });
 
-describe('Phase 46 AGF-01 — agentflow renders cleanly with custom & native themes', { timeout: 30000 }, () => {
-  const AGENTFLOW_FIXTURE = `agentflow-beta TB
+    const cases = NATIVE_MERMAID_THEMES.flatMap(theme =>
+      MODES.map(mode => ({ theme, baseTheme: theme.baseTheme ?? '', mode }))
+    );
+
+    it.each(cases)(
+      '[$baseTheme × $mode] resolves family fonts, fontSize and mainBkg with no removed-key warning',
+      async ({ theme, baseTheme, mode }) => {
+        const spec = NATIVE_V13_SPECS[baseTheme];
+        if (!spec) throw new Error(`missing v13 spec row for ${baseTheme}`);
+        initMermaid(mode, 'base', null);
+        const id = `tmx51_native_${baseTheme.replace(/-/g, '_')}_${mode}`;
+        const result = await renderCapturingWarnings(FAMILY_FIXTURES.flowchart, id, theme.id);
+        try {
+          expect(
+            result.error,
+            `native theme "${baseTheme}" returned an error: ${result.error}`
+          ).toBeNull();
+          const warnings = Array.isArray(result.warnings) ? result.warnings : [];
+          const codes = warnings.map(warning =>
+            String((warning as { code?: string })?.code ?? warning)
+          );
+          expect(codes, `${baseTheme} (${mode}) warnings`).not.toContain('LOOK_REMOVED');
+          expect(codes, `${baseTheme} (${mode}) warnings`).not.toContain('CONFIG_REMOVED_KEY');
+
+          const doc = new DOMParser().parseFromString(result.svg, 'image/svg+xml');
+          const rootStyle = doc.querySelector('svg')?.getAttribute('style') ?? '';
+          expect(rootStyle, `${baseTheme} (${mode}) root style`).not.toBe('');
+
+          const fontStack = resolveV13Variable(rootStyle, '--_ff');
+          if (spec.fontStack === 'Recursive') {
+            expect(fontStack, `${baseTheme} (${mode}) --_ff`).toMatch(
+              /^"Recursive Variable", Recursive\b/
+            );
+          } else {
+            expect(fontStack, `${baseTheme} (${mode}) --_ff`).toMatch(/^Arimo\b/);
+            expect(fontStack, `${baseTheme} (${mode}) --_ff`).not.toContain('Recursive');
+          }
+
+          expect(resolveV13Variable(rootStyle, '--_fs')).toBe(spec.fontSize);
+          expect(toHex(resolveV13Variable(rootStyle, '--_mb'))).toBe(toHex(spec.mainBkg));
+        } finally {
+          document.getElementById(id)?.remove();
+          document.getElementById(`d${id}`)?.remove();
+        }
+      }
+    );
+  }
+);
+
+describe(
+  'Phase 46 AGF-01 — agentflow renders cleanly with custom & native themes',
+  { timeout: 30000 },
+  () => {
+    const AGENTFLOW_FIXTURE = `agentflow-beta TB
   connector crm["CRM"]
   flow triage["Triage"]
     inp@{ shape: input, label: "Ticket" }
@@ -738,22 +775,23 @@ describe('Phase 46 AGF-01 — agentflow renders cleanly with custom & native the
     inp --> t1
   end`;
 
-  for (const mode of MODES) {
-    it(`renders agentflow (${mode}) with family-scoped themeVariables and flowContainerStroke`, async () => {
-      const palette = PALETTES[0];
-      initMermaid(mode, 'base', null);
-      const id = `tmx46_agentflow_${mode}`;
-      try {
-        const { svg, error } = await renderDiagram(AGENTFLOW_FIXTURE, id, palette.renderThemeId);
-        if (error && !GETBBOX_JSDOM_LIMITATION.test(error)) {
-          throw new Error(`Unexpected render error for agentflow (${mode}): ${error}`);
+    for (const mode of MODES) {
+      it(`renders agentflow (${mode}) with family-scoped themeVariables and flowContainerStroke`, async () => {
+        const palette = PALETTES[0];
+        initMermaid(mode, 'base', null);
+        const id = `tmx46_agentflow_${mode}`;
+        try {
+          const { svg, error } = await renderDiagram(AGENTFLOW_FIXTURE, id, palette.renderThemeId);
+          if (error && !GETBBOX_JSDOM_LIMITATION.test(error)) {
+            throw new Error(`Unexpected render error for agentflow (${mode}): ${error}`);
+          }
+          expect(svg).not.toBe('');
+          expect(svg).toMatch(/<(path|rect|circle|polygon|text|line)[\s>]/);
+        } finally {
+          document.getElementById(id)?.remove();
+          document.getElementById(`d${id}`)?.remove();
         }
-        expect(svg).not.toBe('');
-        expect(svg).toMatch(/<(path|rect|circle|polygon|text|line)[\s>]/);
-      } finally {
-        document.getElementById(id)?.remove();
-        document.getElementById(`d${id}`)?.remove();
-      }
-    });
+      });
+    }
   }
-});
+);

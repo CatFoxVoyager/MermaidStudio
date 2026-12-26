@@ -1,16 +1,82 @@
 import React, { useEffect, useRef, useState, useCallback, useMemo } from 'react';
-import { ZoomIn, ZoomOut, Maximize2, RefreshCw, AlertTriangle, Copy, Check, Download, Scan, Group, Hand } from 'lucide-react';
+import {
+  ZoomIn,
+  ZoomOut,
+  Maximize2,
+  RefreshCw,
+  AlertTriangle,
+  Copy,
+  Check,
+  Download,
+  Scan,
+  Group,
+  Hand,
+} from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { renderDiagram, detectDiagramType, bindRenderedSvgIn, prepareAstMap } from '@/lib/mermaid/core';
+import {
+  renderDiagram,
+  detectDiagramType,
+  bindRenderedSvgIn,
+  prepareAstMap,
+} from '@/lib/mermaid/core';
 import { FOCUS_RING_CLASSES } from '@/components/shared/touchTargets';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { extractThemeIdFromContent } from '@/constants/themeDerivation';
 import { getThemeById } from '@/constants/themes';
 import { sanitizeCssValue } from '@/utils/sanitization';
 import * as svgPostProcessing from '@/utils/svgPostProcessing';
-import { buildSvgToParsedEdgeMap, collectFlowchartEdgePaths, resolveSvgNodeId, isCollapsedSubgraphGroup, COLLAPSED_GROUP_SELECTOR } from '@/utils/svgEdgeMatching';
-import { parseDiagram, getNodeStyle, removeNodeStyles, parseFrontmatter, updateLinkStyle, removeLinkStyles, updateEdgeArrowType, updateEdgeLabel, assignOrUpdateEdgeId, upsertEdgeMetadataAtIndex, applyEdgeAnimatePreset, parseLinkStyles, edgeStyleToString, updateNodeStyle, updateNodeShape, addNode, addEdge, generateNodeId, removeNode, removeEdge, removeSubgraph, updateNodeLabel, updateSubgraphLabel, updateSubgraphView, addSubgraph, moveNodeToSubgraph, applyNodePreset, updatePresetColors, bodyHasUnparsedAtDirective, bodyHasEmbeddedDiagram, updateNodeIcon, updateNodeImg } from '@/lib/mermaid/codeUtils';
-import type { NodeStyle, EdgeStyle, EdgeMetadata, ParsedEdge, NodeShape, PresetType, PresetColors, IconConfig, ImgConfig } from '@/lib/mermaid/codeUtils';
+import {
+  buildSvgToParsedEdgeMap,
+  collectFlowchartEdgePaths,
+  resolveSvgNodeId,
+  isCollapsedSubgraphGroup,
+  COLLAPSED_GROUP_SELECTOR,
+} from '@/utils/svgEdgeMatching';
+import {
+  parseDiagram,
+  getNodeStyle,
+  removeNodeStyles,
+  parseFrontmatter,
+  updateLinkStyle,
+  removeLinkStyles,
+  updateEdgeArrowType,
+  updateEdgeLabel,
+  assignOrUpdateEdgeId,
+  upsertEdgeMetadataAtIndex,
+  applyEdgeAnimatePreset,
+  parseLinkStyles,
+  edgeStyleToString,
+  updateNodeStyle,
+  updateNodeShape,
+  addNode,
+  addEdge,
+  generateNodeId,
+  removeNode,
+  removeEdge,
+  removeSubgraph,
+  updateNodeLabel,
+  updateSubgraphLabel,
+  updateSubgraphView,
+  addSubgraph,
+  moveNodeToSubgraph,
+  applyNodePreset,
+  updatePresetColors,
+  bodyHasUnparsedAtDirective,
+  bodyHasEmbeddedDiagram,
+  updateNodeIcon,
+  updateNodeImg,
+} from '@/lib/mermaid/codeUtils';
+import type {
+  NodeStyle,
+  EdgeStyle,
+  EdgeMetadata,
+  ParsedEdge,
+  NodeShape,
+  PresetType,
+  PresetColors,
+  IconConfig,
+  ImgConfig,
+} from '@/lib/mermaid/codeUtils';
 import { shapeSupportsBorderRadius } from '@/lib/mermaid/shapes';
 import { NodeStylePanel } from './NodeStylePanel';
 import { EdgeStylePanel } from './EdgeStylePanel';
@@ -103,7 +169,7 @@ function extractSvgNodes(
   svg: SVGSVGElement,
   offsetX: number,
   offsetY: number,
-  hasCollapsedGroups: boolean,
+  hasCollapsedGroups: boolean
 ): NodeOverlay[] {
   // 39-04 (ICON-03, UI-SPEC Surface 4): widened to mermaid 12.3's
   // special-shape groups — measured live DOM: img nodes emit
@@ -111,7 +177,9 @@ function extractSvgNodes(
   // <g class="icon-shape default"> with NO `node` class, so g.node missed
   // them. Identical widening to VisualEditorCanvas.extractSvgNodes (parity
   // means identical); the flowchart id regex below is unchanged.
-  const nodeElements = svg.querySelectorAll('g.node, g.rough-node, g.nodeLabel, g.icon-shape, g.image-shape');
+  const nodeElements = svg.querySelectorAll(
+    'g.node, g.rough-node, g.nodeLabel, g.icon-shape, g.image-shape'
+  );
   const overlays: NodeOverlay[] = [];
   const seen = new Set<string>();
 
@@ -121,12 +189,16 @@ function extractSvgNodes(
     // shared resolver reads data-id first and keeps the legacy id regex as
     // the tested fallback for existing flowchart-shaped fixtures.
     const nodeId = resolveSvgNodeId(el);
-    if (!nodeId || seen.has(nodeId)) {continue;}
+    if (!nodeId || seen.has(nodeId)) {
+      continue;
+    }
     // 40-04 (EDGE-05, UI-SPEC Grey Area 7): a collapsed subgraph wears a
     // node shape inside g.nodes (mermaid puts `.collapsed-group` on its
     // child <rect>/<path>, or on the group itself in mocks) — it IS the
     // subgraph, never a node. Excluded here so no node overlay can attach.
-    if (hasCollapsedGroups && isCollapsedSubgraphGroup(el)) {continue;}
+    if (hasCollapsedGroups && isCollapsedSubgraphGroup(el)) {
+      continue;
+    }
     seen.add(nodeId);
 
     try {
@@ -151,7 +223,7 @@ function extractSubgraphOverlays(
   offsetX: number,
   offsetY: number,
   knownSubgraphIds: string[],
-  hasCollapsedGroups: boolean,
+  hasCollapsedGroups: boolean
 ): SubgraphOverlay[] {
   if (knownSubgraphIds.length === 0) return [];
 
@@ -243,7 +315,19 @@ function extractSubgraphOverlays(
       const width = clusterWidth;
       const height = isCollapsed ? clusterHeight : Math.min(clusterHeight, 30); // Use top 30px as label area
 
-      overlays.push({ id: sgId, label, x, y, width, height, clusterX, clusterY, clusterWidth, clusterHeight, isCollapsed });
+      overlays.push({
+        id: sgId,
+        label,
+        x,
+        y,
+        width,
+        height,
+        clusterX,
+        clusterY,
+        clusterWidth,
+        clusterHeight,
+        isCollapsed,
+      });
     } catch {
       // skip
     }
@@ -257,7 +341,7 @@ function addEdgeClickTargets(
   containerEl: HTMLDivElement,
   onEdgeClick: (index: number) => void,
   parsedEdges: ParsedEdge[],
-  isConnectMode: () => boolean,
+  isConnectMode: () => boolean
 ): () => void {
   const shadowRoot = shadowHost.shadowRoot;
   if (!shadowRoot) return () => {};
@@ -304,7 +388,8 @@ function addEdgeClickTargets(
     hitPath.style.cursor = 'pointer';
 
     // Use the mapped parsed edge index instead of SVG index
-    const parsedIndex = svgToParsedIndex.get(svgIndex) ?? Math.min(svgIndex, Math.max(0, parsedEdges.length - 1));
+    const parsedIndex =
+      svgToParsedIndex.get(svgIndex) ?? Math.min(svgIndex, Math.max(0, parsedEdges.length - 1));
     hitPath.setAttribute('data-edge-index', String(parsedIndex));
 
     overlaySvg.appendChild(hitPath);
@@ -333,7 +418,11 @@ function addEdgeClickTargets(
   };
 }
 
-export function highlightSelectedEdge(shadowHost: HTMLDivElement, edgeIndex: number | null, parsedEdges: ParsedEdge[]) {
+export function highlightSelectedEdge(
+  shadowHost: HTMLDivElement,
+  edgeIndex: number | null,
+  parsedEdges: ParsedEdge[]
+) {
   const shadowRoot = shadowHost.shadowRoot;
   if (!shadowRoot) return;
 
@@ -346,7 +435,7 @@ export function highlightSelectedEdge(shadowHost: HTMLDivElement, edgeIndex: num
   if (edgePaths.length === 0) return;
   if (edgeIndex === null) {
     // Clear all selections
-    edgePaths.forEach((path) => {
+    edgePaths.forEach(path => {
       (path as SVGPathElement).removeAttribute('data-selected-edge');
       (path as SVGPathElement).style.filter = '';
     });
@@ -435,7 +524,22 @@ interface Props {
   onOpenCode?: () => void;
 }
 
-function PreviewPanelInner({ content, diagramKey, theme, themeId, onChange, onExport, onRenderTime, onFullscreen, onNodeSelect, onSourceSelect, onSelectionOpen, externalPanelOpen, onError, onOpenCode }: Props) {
+function PreviewPanelInner({
+  content,
+  diagramKey,
+  theme,
+  themeId,
+  onChange,
+  onExport,
+  onRenderTime,
+  onFullscreen,
+  onNodeSelect,
+  onSourceSelect,
+  onSelectionOpen,
+  externalPanelOpen,
+  onError,
+  onOpenCode,
+}: Props) {
   const { t } = useTranslation();
   // Mobile preview drops the Copy-SVG toolbar action (redundant with the
   // Export sheet's copy actions and the toolbar's overflow casualty).
@@ -467,7 +571,10 @@ function PreviewPanelInner({ content, diagramKey, theme, themeId, onChange, onEx
   const [connectFirst, setConnectFirst] = useState<string | null>(null);
   const [dragShape, setDragShape] = useState<NodeShape | null>(null);
   const [dragSpecialShape, setDragSpecialShape] = useState<SpecialMediaShape | null>(null);
-  const [pendingSpecialShape, setPendingSpecialShape] = useState<{ nodeId: string; mode: SpecialMediaShape } | null>(null);
+  const [pendingSpecialShape, setPendingSpecialShape] = useState<{
+    nodeId: string;
+    mode: SpecialMediaShape;
+  } | null>(null);
   const [dragNodeId, setDragNodeId] = useState<string | null>(null);
   const [dragOverSubgraphId, setDragOverSubgraphId] = useState<string | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -518,12 +625,24 @@ function PreviewPanelInner({ content, diagramKey, theme, themeId, onChange, onEx
   const previewHighlightTimerRef = useRef<number | null>(null);
 
   // Keep refs in sync without accessing them during render
-  useEffect(() => { contentRef.current = content; }, [content]);
-  useEffect(() => { toolModeRef.current = toolMode; }, [toolMode]);
-  useEffect(() => { onSelectionOpenRef.current = onSelectionOpen; }, [onSelectionOpen]);
-  useEffect(() => { selectedEdgeIndexRef.current = selectedEdgeIndex; }, [selectedEdgeIndex]);
-  useEffect(() => { onRenderTimeRef.current = onRenderTime; }, [onRenderTime]);
-  useEffect(() => { visibilityTickRef.current = visibilityTick; }, [visibilityTick]);
+  useEffect(() => {
+    contentRef.current = content;
+  }, [content]);
+  useEffect(() => {
+    toolModeRef.current = toolMode;
+  }, [toolMode]);
+  useEffect(() => {
+    onSelectionOpenRef.current = onSelectionOpen;
+  }, [onSelectionOpen]);
+  useEffect(() => {
+    selectedEdgeIndexRef.current = selectedEdgeIndex;
+  }, [selectedEdgeIndex]);
+  useEffect(() => {
+    onRenderTimeRef.current = onRenderTime;
+  }, [onRenderTime]);
+  useEffect(() => {
+    visibilityTickRef.current = visibilityTick;
+  }, [visibilityTick]);
   useEffect(() => () => clearTimeout(renderTimeTimerRef.current), []);
 
   // Entering connect mode closes every floating panel and clears the current
@@ -595,19 +714,22 @@ function PreviewPanelInner({ content, diagramKey, theme, themeId, onChange, onEx
     restorePreviewHighlight();
   }, [restorePreviewHighlight]);
 
-  const applyPreviewHighlight = useCallback((element: Element) => {
-    clearPreviewHighlight();
-    const styled = element as HTMLElement | SVGElement;
-    const previousFilter = styled.style ? styled.style.filter : '';
-    previewHighlightRef.current = { element, previousFilter };
-    if (styled.style) {
-      styled.style.filter = 'drop-shadow(0 0 4px var(--accent))';
-    }
-    previewHighlightTimerRef.current = window.setTimeout(() => {
-      previewHighlightTimerRef.current = null;
-      restorePreviewHighlight();
-    }, 2000);
-  }, [clearPreviewHighlight, restorePreviewHighlight]);
+  const applyPreviewHighlight = useCallback(
+    (element: Element) => {
+      clearPreviewHighlight();
+      const styled = element as HTMLElement | SVGElement;
+      const previousFilter = styled.style ? styled.style.filter : '';
+      previewHighlightRef.current = { element, previousFilter };
+      if (styled.style) {
+        styled.style.filter = 'drop-shadow(0 0 4px var(--accent))';
+      }
+      previewHighlightTimerRef.current = window.setTimeout(() => {
+        previewHighlightTimerRef.current = null;
+        restorePreviewHighlight();
+      }, 2000);
+    },
+    [clearPreviewHighlight, restorePreviewHighlight]
+  );
 
   useEffect(() => () => clearPreviewHighlight(), [clearPreviewHighlight]);
 
@@ -707,7 +829,15 @@ function PreviewPanelInner({ content, diagramKey, theme, themeId, onChange, onEx
     const subgraphIds = new Map<string, string | null>();
     for (const node of parsedDiagram.nodes) {
       labels.set(node.id, node.label);
-      styles.set(node.id, getNodeStyle(parsedDiagram.styles, parsedDiagram.classDefs, parsedDiagram.nodeClasses, node.id));
+      styles.set(
+        node.id,
+        getNodeStyle(
+          parsedDiagram.styles,
+          parsedDiagram.classDefs,
+          parsedDiagram.nodeClasses,
+          node.id
+        )
+      );
       subgraphIds.set(node.id, node.parentSubgraphId ?? null);
     }
     return {
@@ -791,10 +921,16 @@ function PreviewPanelInner({ content, diagramKey, theme, themeId, onChange, onEx
       });
 
     try {
-      const { svg: s, error: e } = await renderDiagram(renderContent, `preview_${id}_${Date.now()}`, themeId);
+      const { svg: s, error: e } = await renderDiagram(
+        renderContent,
+        `preview_${id}_${Date.now()}`,
+        themeId
+      );
 
       // Check if this render is still the latest one
-      if (id !== renderIdRef.current) {return;}
+      if (id !== renderIdRef.current) {
+        return;
+      }
 
       const elapsed = Math.round(performance.now() - start);
       clearTimeout(renderTimeTimerRef.current);
@@ -825,13 +961,17 @@ function PreviewPanelInner({ content, diagramKey, theme, themeId, onChange, onEx
         // Add data-rendered attribute to SVG for E2E tests
         // Simply replace the first <svg occurrence
         const svgWithAttr = s ? s.replace('<svg', '<svg data-rendered="true"') : '';
-        setRenderedSnapshot(svgWithAttr ? {
-          svg: svgWithAttr,
-          renderId: id,
-          content,
-          parsedDiagram,
-          supportsVisualEditing,
-        } : null);
+        setRenderedSnapshot(
+          svgWithAttr
+            ? {
+                svg: svgWithAttr,
+                renderId: id,
+                content,
+                parsedDiagram,
+                supportsVisualEditing,
+              }
+            : null
+        );
         setError(null);
       }
     } finally {
@@ -855,8 +995,8 @@ function PreviewPanelInner({ content, diagramKey, theme, themeId, onChange, onEx
   const remeasureOverlays = useCallback(() => {
     const snap = renderedSnapshotRef.current;
     if (!snap || !snap.supportsVisualEditing) {
-      setNodeOverlays(prev => prev.length === 0 ? prev : []);
-      setSubgraphOverlays(prev => prev.length === 0 ? prev : []);
+      setNodeOverlays(prev => (prev.length === 0 ? prev : []));
+      setSubgraphOverlays(prev => (prev.length === 0 ? prev : []));
       return;
     }
     const relContainer = relativeContainerRef.current;
@@ -873,7 +1013,9 @@ function PreviewPanelInner({ content, diagramKey, theme, themeId, onChange, onEx
 
     setNodeOverlays(extractSvgNodes(svgEl, offsetX, offsetY, hasCollapsedGroups));
     const knownIds = snap.parsedDiagram.subgraphs.map(sg => sg.id);
-    setSubgraphOverlays(extractSubgraphOverlays(svgEl, offsetX, offsetY, knownIds, hasCollapsedGroups));
+    setSubgraphOverlays(
+      extractSubgraphOverlays(svgEl, offsetX, offsetY, knownIds, hasCollapsedGroups)
+    );
   }, []);
 
   // (Re)create the edge hit-target layer, releasing the previous one first so
@@ -882,23 +1024,35 @@ function PreviewPanelInner({ content, diagramKey, theme, themeId, onChange, onEx
     edgeCleanupRef.current?.();
     edgeCleanupRef.current = null;
     const snap = snapshotOverride !== undefined ? snapshotOverride : renderedSnapshotRef.current;
-    if (!snap || !snap.supportsVisualEditing || !shadowHostRef.current || !relativeContainerRef.current) return;
-    edgeCleanupRef.current = addEdgeClickTargets(shadowHostRef.current, relativeContainerRef.current, (index) => {
-      if (toolModeRef.current === 'connect') return;
-      setSelectedNodeIds(new Set());
-      setSelectedSubgraphId(null);
-      // Read the previous selection from a ref instead of the setState updater:
-      // calling onSelectionOpen inside the updater fired a parent setState
-      // during this component's render pass ("Cannot update a component"), and
-      // the resulting parent re-render destroyed the shadow DOM (see
-      // onSelectionOpenRef above). Defer the open to the next frame, like the
-      // node/subgraph handlers.
-      const willSelect = selectedEdgeIndexRef.current !== index;
-      setSelectedEdgeIndex(willSelect ? index : null);
-      if (willSelect) {
-        requestAnimationFrame(() => onSelectionOpenRef.current?.());
-      }
-    }, snap.parsedDiagram.edges, () => toolModeRef.current === 'connect');
+    if (
+      !snap ||
+      !snap.supportsVisualEditing ||
+      !shadowHostRef.current ||
+      !relativeContainerRef.current
+    )
+      return;
+    edgeCleanupRef.current = addEdgeClickTargets(
+      shadowHostRef.current,
+      relativeContainerRef.current,
+      index => {
+        if (toolModeRef.current === 'connect') return;
+        setSelectedNodeIds(new Set());
+        setSelectedSubgraphId(null);
+        // Read the previous selection from a ref instead of the setState updater:
+        // calling onSelectionOpen inside the updater fired a parent setState
+        // during this component's render pass ("Cannot update a component"), and
+        // the resulting parent re-render destroyed the shadow DOM (see
+        // onSelectionOpenRef above). Defer the open to the next frame, like the
+        // node/subgraph handlers.
+        const willSelect = selectedEdgeIndexRef.current !== index;
+        setSelectedEdgeIndex(willSelect ? index : null);
+        if (willSelect) {
+          requestAnimationFrame(() => onSelectionOpenRef.current?.());
+        }
+      },
+      snap.parsedDiagram.edges,
+      () => toolModeRef.current === 'connect'
+    );
   }, []);
 
   // Setup Shadow DOM for SVG isolation
@@ -914,8 +1068,8 @@ function PreviewPanelInner({ content, diagramKey, theme, themeId, onChange, onEx
       }
       edgeCleanupRef.current?.();
       edgeCleanupRef.current = null;
-      setNodeOverlays(prev => prev.length === 0 ? prev : []);
-      setSubgraphOverlays(prev => prev.length === 0 ? prev : []);
+      setNodeOverlays(prev => (prev.length === 0 ? prev : []));
+      setSubgraphOverlays(prev => (prev.length === 0 ? prev : []));
       return;
     }
 
@@ -1000,7 +1154,9 @@ function PreviewPanelInner({ content, diagramKey, theme, themeId, onChange, onEx
 
     if (processedSvgEl) {
       let themeStyle = shadowRoot.querySelector<HTMLStyleElement>('style[data-shadow-theme]');
-      let centeringStyle = shadowRoot.getElementById('mermaid-centering-fix') as HTMLStyleElement | null;
+      let centeringStyle = shadowRoot.getElementById(
+        'mermaid-centering-fix'
+      ) as HTMLStyleElement | null;
       let wrapper = shadowRoot.querySelector<HTMLDivElement>('.mermaid');
 
       if (themeStyle && centeringStyle && wrapper) {
@@ -1059,7 +1215,10 @@ function PreviewPanelInner({ content, diagramKey, theme, themeId, onChange, onEx
       if (nextWidth === 0 || nextHeight === 0) {
         const viewBox = svgElement.getAttribute('viewBox');
         if (viewBox) {
-          const [, , w, h] = viewBox.trim().split(/[\s,]+/).map(Number);
+          const [, , w, h] = viewBox
+            .trim()
+            .split(/[\s,]+/)
+            .map(Number);
           nextWidth = Number.isFinite(w) ? w : 0;
           nextHeight = Number.isFinite(h) ? h : 0;
         }
@@ -1107,8 +1266,12 @@ function PreviewPanelInner({ content, diagramKey, theme, themeId, onChange, onEx
       // Null-guarded when recovering from the error/empty ternary branch.
       const sizingWrapper = sizingWrapperRef.current;
       if (sizingWrapper) {
-        sizingWrapper.style.width = nextSize.width ? `${nextSize.width * zoomRef.current}px` : '100%';
-        sizingWrapper.style.height = nextSize.height ? `${nextSize.height * zoomRef.current}px` : '100%';
+        sizingWrapper.style.width = nextSize.width
+          ? `${nextSize.width * zoomRef.current}px`
+          : '100%';
+        sizingWrapper.style.height = nextSize.height
+          ? `${nextSize.height * zoomRef.current}px`
+          : '100%';
       }
       const shadowHost = shadowHostRef.current;
       if (shadowHost) {
@@ -1127,7 +1290,6 @@ function PreviewPanelInner({ content, diagramKey, theme, themeId, onChange, onEx
       width: svgNaturalSizeRef.current.width,
       height: svgNaturalSizeRef.current.height,
     };
-
   }, [renderedSnapshot, syncEdgeTargets, remeasureOverlays]);
 
   // Cleanup edge hit targets on unmount
@@ -1148,7 +1310,13 @@ function PreviewPanelInner({ content, diagramKey, theme, themeId, onChange, onEx
 
   // Extract node overlays and align edge overlay geometry after SVG renders
   useEffect(() => {
-    if (!renderedSnapshot || !svgContainerRef.current || !containerRef.current || !shadowHostRef.current) return;
+    if (
+      !renderedSnapshot ||
+      !svgContainerRef.current ||
+      !containerRef.current ||
+      !shadowHostRef.current
+    )
+      return;
 
     const last = lastMeasuredRef.current;
     if (
@@ -1168,7 +1336,9 @@ function PreviewPanelInner({ content, diagramKey, theme, themeId, onChange, onEx
       const relativeContainer = relativeContainerRef.current;
       if (shadowRoot && relativeContainer) {
         const svgEl = shadowRoot.querySelector('svg');
-        const edgeOverlay = relativeContainer.querySelector<SVGSVGElement>('[data-edge-overlay="true"]');
+        const edgeOverlay = relativeContainer.querySelector<SVGSVGElement>(
+          '[data-edge-overlay="true"]'
+        );
         if (svgEl && edgeOverlay) {
           const svgRect = svgEl.getBoundingClientRect();
           const containerRect = relativeContainer.getBoundingClientRect();
@@ -1198,9 +1368,13 @@ function PreviewPanelInner({ content, diagramKey, theme, themeId, onChange, onEx
     if (!hasSvg || !el || typeof IntersectionObserver === 'undefined') return;
 
     const bump = () => setVisibilityTick(t => t + 1);
-    const io = new IntersectionObserver((entries) => {
+    const io = new IntersectionObserver(entries => {
       for (const entry of entries) {
-        if (entry.isIntersecting && entry.boundingClientRect.width > 0 && entry.boundingClientRect.height > 0) {
+        if (
+          entry.isIntersecting &&
+          entry.boundingClientRect.width > 0 &&
+          entry.boundingClientRect.height > 0
+        ) {
           bump();
         }
       }
@@ -1209,7 +1383,7 @@ function PreviewPanelInner({ content, diagramKey, theme, themeId, onChange, onEx
 
     let ro: ResizeObserver | null = null;
     if (typeof ResizeObserver !== 'undefined') {
-      ro = new ResizeObserver((entries) => {
+      ro = new ResizeObserver(entries => {
         for (const entry of entries) {
           if (entry.contentRect.width > 0 && entry.contentRect.height > 0) {
             bump();
@@ -1284,7 +1458,11 @@ function PreviewPanelInner({ content, diagramKey, theme, themeId, onChange, onEx
   // Highlight selected edge when selection changes
   useEffect(() => {
     if (!shadowHostRef.current || !renderedSnapshot) return;
-    highlightSelectedEdge(shadowHostRef.current, selectedEdgeIndex, renderedSnapshot.parsedDiagram.edges);
+    highlightSelectedEdge(
+      shadowHostRef.current,
+      selectedEdgeIndex,
+      renderedSnapshot.parsedDiagram.edges
+    );
   }, [selectedEdgeIndex, renderedSnapshot]);
 
   // Node click handler with multi-node selection (shift+click)
@@ -1298,53 +1476,67 @@ function PreviewPanelInner({ content, diagramKey, theme, themeId, onChange, onEx
   // never engaged (measured: a shift+click replaced the selection instead
   // of extending it; the visual canvas reads e.shiftKey — its working
   // sibling idiom). Both event families carry shiftKey.
-  const handleNodeClick = useCallback((e: React.MouseEvent | React.KeyboardEvent, nodeId: string) => {
-    e.stopPropagation();
-    if (!supportsVisualEditing) return;
-    setSelectedEdgeIndex(null);
-    setSelectedSubgraphId(null);
-    if (toolMode === 'connect') {
-      if (!connectFirst) {
-        setConnectFirst(nodeId);
+  const handleNodeClick = useCallback(
+    (e: React.MouseEvent | React.KeyboardEvent, nodeId: string) => {
+      e.stopPropagation();
+      if (!supportsVisualEditing) return;
+      setSelectedEdgeIndex(null);
+      setSelectedSubgraphId(null);
+      if (toolMode === 'connect') {
+        if (!connectFirst) {
+          setConnectFirst(nodeId);
+          return;
+        }
+        // D6 fence: body-metadata content never reaches a codeUtils mutator.
+        // Same inline onChange guard as the subgraph edge path below — the
+        // prop is optional in this component's Props.
+        if (!bodyHasMetadata && supportsVisualEditing && connectFirst !== nodeId && onChange) {
+          onChange(addEdge(content, connectFirst, nodeId));
+        }
+        setConnectFirst(null);
+        setToolMode('select');
         return;
       }
-      // D6 fence: body-metadata content never reaches a codeUtils mutator.
-      // Same inline onChange guard as the subgraph edge path below — the
-      // prop is optional in this component's Props.
-      if (!bodyHasMetadata && supportsVisualEditing && connectFirst !== nodeId && onChange) {
-        onChange(addEdge(content, connectFirst, nodeId));
-      }
-      setConnectFirst(null);
-      setToolMode('select');
-      return;
-    }
-    if (e.shiftKey) {
-      setSelectedNodeIds(prev => {
-        const next = new Set(prev);
-        if (next.has(nodeId)) next.delete(nodeId);
-        else next.add(nodeId);
-        return next;
-      });
-      // Delay onSelectionOpen to avoid setState during render
-      requestAnimationFrame(() => onSelectionOpen?.());
-    } else {
-      const willSelect = !(selectedNodeIds.size === 1 && selectedNodeIds.has(nodeId));
-      setSelectedNodeIds(prev =>
-        prev.size === 1 && prev.has(nodeId) ? new Set() : new Set([nodeId])
-      );
-      if (willSelect) {
+      if (e.shiftKey) {
+        setSelectedNodeIds(prev => {
+          const next = new Set(prev);
+          if (next.has(nodeId)) next.delete(nodeId);
+          else next.add(nodeId);
+          return next;
+        });
         // Delay onSelectionOpen to avoid setState during render
         requestAnimationFrame(() => onSelectionOpen?.());
-      }
-      const astMap = getCurrentAstMap();
-      const range = astMap?.get(`n:${nodeId}`) ?? astMap?.get(nodeId);
-      if (range && onSourceSelect) {
-        onSourceSelect(range);
       } else {
-        onNodeSelect?.(nodeId);
+        const willSelect = !(selectedNodeIds.size === 1 && selectedNodeIds.has(nodeId));
+        setSelectedNodeIds(prev =>
+          prev.size === 1 && prev.has(nodeId) ? new Set() : new Set([nodeId])
+        );
+        if (willSelect) {
+          // Delay onSelectionOpen to avoid setState during render
+          requestAnimationFrame(() => onSelectionOpen?.());
+        }
+        const astMap = getCurrentAstMap();
+        const range = astMap?.get(`n:${nodeId}`) ?? astMap?.get(nodeId);
+        if (range && onSourceSelect) {
+          onSourceSelect(range);
+        } else {
+          onNodeSelect?.(nodeId);
+        }
       }
-    }
-  }, [supportsVisualEditing, onNodeSelect, onSourceSelect, onSelectionOpen, toolMode, connectFirst, onChange, content, selectedNodeIds, getCurrentAstMap]);
+    },
+    [
+      supportsVisualEditing,
+      onNodeSelect,
+      onSourceSelect,
+      onSelectionOpen,
+      toolMode,
+      connectFirst,
+      onChange,
+      content,
+      selectedNodeIds,
+      getCurrentAstMap,
+    ]
+  );
 
   const handleAddSubgraph = useCallback(() => {
     if (!onChange) return;
@@ -1353,288 +1545,376 @@ function PreviewPanelInner({ content, diagramKey, theme, themeId, onChange, onEx
     onChange(addSubgraph(content, undefined, t('preview.subgraph')));
   }, [onChange, content, t, bodyHasMetadata, supportsVisualEditing]);
 
-  const handleSubgraphClick = useCallback((e: React.MouseEvent, subgraphId: string) => {
-    e.stopPropagation();
-    if (!supportsVisualEditing) return;
+  const handleSubgraphClick = useCallback(
+    (e: React.MouseEvent, subgraphId: string) => {
+      e.stopPropagation();
+      if (!supportsVisualEditing) return;
 
-    // Handle connect mode for subgraphs (connect subgraph-to-node or subgraph-to-subgraph)
-    if (toolMode === 'connect') {
-      setSelectedEdgeIndex(null);
-      if (!connectFirst) {
-        setConnectFirst(subgraphId);
+      // Handle connect mode for subgraphs (connect subgraph-to-node or subgraph-to-subgraph)
+      if (toolMode === 'connect') {
+        setSelectedEdgeIndex(null);
+        if (!connectFirst) {
+          setConnectFirst(subgraphId);
+          setSelectedSubgraphId(null);
+          return;
+        }
+        // D6 fence: body-metadata content never reaches a codeUtils mutator.
+        if (connectFirst !== subgraphId && onChange && !bodyHasMetadata && supportsVisualEditing) {
+          onChange(addEdge(content, connectFirst, subgraphId));
+        }
+        setConnectFirst(null);
+        setToolMode('select');
         setSelectedSubgraphId(null);
         return;
       }
-      // D6 fence: body-metadata content never reaches a codeUtils mutator.
-      if (connectFirst !== subgraphId && onChange && !bodyHasMetadata && supportsVisualEditing) {
-        onChange(addEdge(content, connectFirst, subgraphId));
-      }
-      setConnectFirst(null);
-      setToolMode('select');
+
+      // Normal selection mode
+      setSelectedNodeIds(new Set());
+      setSelectedEdgeIndex(null);
+      setSelectedSubgraphId(prev => {
+        const willSelect = prev !== subgraphId;
+        if (willSelect) {
+          // Delay onSelectionOpen to avoid setState during render
+          requestAnimationFrame(() => onSelectionOpen?.());
+        }
+        return willSelect ? subgraphId : null;
+      });
+    },
+    [
+      supportsVisualEditing,
+      onSelectionOpen,
+      toolMode,
+      connectFirst,
+      onChange,
+      content,
+      bodyHasMetadata,
+      supportsVisualEditing,
+    ]
+  );
+
+  const handleSubgraphStyleChange = useCallback(
+    (subgraphId: string, styleUpdate: Partial<NodeStyle>) => {
+      if (!onChange) return;
+      if (bodyHasMetadata || !supportsVisualEditing) return; // D6 fence
+      const existingStyle = parsedStyles.get(subgraphId) ?? {};
+      const mergedStyle = { ...existingStyle, ...styleUpdate };
+      const result = updateNodeStyle(content, subgraphId, mergedStyle);
+      onChange(result);
+    },
+    [onChange, content, parsedStyles, bodyHasMetadata, supportsVisualEditing]
+  );
+
+  const handleSubgraphLabelChange = useCallback(
+    (subgraphId: string, newLabel: string) => {
+      if (!onChange) return;
+      if (bodyHasMetadata || !supportsVisualEditing) return; // D6 fence
+      const result = updateSubgraphLabel(content, subgraphId, newLabel);
+      onChange(result);
+    },
+    [onChange, content, bodyHasMetadata, supportsVisualEditing]
+  );
+
+  const handleSubgraphReset = useCallback(
+    (subgraphId: string) => {
+      if (!onChange) return;
+      if (bodyHasMetadata || !supportsVisualEditing) return; // D6 fence
+      const result = removeNodeStyles(content, [subgraphId]);
+      onChange(result);
       setSelectedSubgraphId(null);
-      return;
-    }
-
-    // Normal selection mode
-    setSelectedNodeIds(new Set());
-    setSelectedEdgeIndex(null);
-    setSelectedSubgraphId(prev => {
-      const willSelect = prev !== subgraphId;
-      if (willSelect) {
-        // Delay onSelectionOpen to avoid setState during render
-        requestAnimationFrame(() => onSelectionOpen?.());
-      }
-      return willSelect ? subgraphId : null;
-    });
-  }, [supportsVisualEditing, onSelectionOpen, toolMode, connectFirst, onChange, content, bodyHasMetadata, supportsVisualEditing]);
-
-  const handleSubgraphStyleChange = useCallback((subgraphId: string, styleUpdate: Partial<NodeStyle>) => {
-    if (!onChange) return;
-    if (bodyHasMetadata || !supportsVisualEditing) return; // D6 fence
-    const existingStyle = parsedStyles.get(subgraphId) ?? {};
-    const mergedStyle = { ...existingStyle, ...styleUpdate };
-    const result = updateNodeStyle(content, subgraphId, mergedStyle);
-    onChange(result);
-  }, [onChange, content, parsedStyles, bodyHasMetadata, supportsVisualEditing]);
-
-  const handleSubgraphLabelChange = useCallback((subgraphId: string, newLabel: string) => {
-    if (!onChange) return;
-    if (bodyHasMetadata || !supportsVisualEditing) return; // D6 fence
-    const result = updateSubgraphLabel(content, subgraphId, newLabel);
-    onChange(result);
-  }, [onChange, content, bodyHasMetadata, supportsVisualEditing]);
-
-  const handleSubgraphReset = useCallback((subgraphId: string) => {
-    if (!onChange) return;
-    if (bodyHasMetadata || !supportsVisualEditing) return; // D6 fence
-    const result = removeNodeStyles(content, [subgraphId]);
-    onChange(result);
-    setSelectedSubgraphId(null);
-  }, [onChange, content, bodyHasMetadata, supportsVisualEditing]);
+    },
+    [onChange, content, bodyHasMetadata, supportsVisualEditing]
+  );
 
   // 40-04 (EDGE-05): the selected subgraph's parsed view — read-only
   // derivation from the parseDiagram result (components never re-parse code
   // strings); absent directive = undefined (Expand active in the panel).
-  const selectedSubgraphView = selectedSubgraphId !== null
-    ? parsedDiagram.subgraphs.find(s => s.id === selectedSubgraphId)?.view
-    : undefined;
+  const selectedSubgraphView =
+    selectedSubgraphId !== null
+      ? parsedDiagram.subgraphs.find(s => s.id === selectedSubgraphId)?.view
+      : undefined;
 
   // 40-04 (EDGE-05): view writes route ONLY through the updateSubgraphView
   // mutator, D6-gated like every other subgraph handler (the view directive
   // line is fully consumed by the parser, so the fence stays lifted on
   // well-formed view documents).
-  const handleSubgraphViewChange = useCallback((view: 'collapsed' | 'expanded') => {
-    if (selectedSubgraphId === null || !onChange) return;
-    if (bodyHasMetadata || !supportsVisualEditing) return; // D6 fence
-    onChange(updateSubgraphView(content, selectedSubgraphId, view));
-  }, [onChange, content, selectedSubgraphId, bodyHasMetadata, supportsVisualEditing]);
+  const handleSubgraphViewChange = useCallback(
+    (view: 'collapsed' | 'expanded') => {
+      if (selectedSubgraphId === null || !onChange) return;
+      if (bodyHasMetadata || !supportsVisualEditing) return; // D6 fence
+      onChange(updateSubgraphView(content, selectedSubgraphId, view));
+    },
+    [onChange, content, selectedSubgraphId, bodyHasMetadata, supportsVisualEditing]
+  );
 
-  const handleCanvasClick = useCallback((e: React.MouseEvent) => {
-    if (didPanRef.current) {
-      didPanRef.current = false;
-      return;
-    }
-    if (supportsVisualEditing && toolMode === 'connect') {
-      setConnectFirst(null);
-      return;
-    }
-    const path = getComposedEventPath(e);
-    const astTarget = resolveAstTargetFromPath(path);
-    if (astTarget) {
-      const astMap = getCurrentAstMap();
-      if (astTarget.astId) {
-        const range = astMap?.get(astTarget.astId);
-        if (range) {
-          onSourceSelect?.(range);
-          applyPreviewHighlight(astTarget.element);
-          return;
-        }
-        if (astMap) {
-          // T-53-15: the AST map is loaded but has no entry for this
-          // data-ast id (e.g. an inner embedded SVG element that carries
-          // data-id too) — stay silent instead of falling back to
-          // line-based data-id matching.
-          return;
-        }
-      }
-      if (astTarget.dataId) {
-        onNodeSelect?.(astTarget.dataId);
+  const handleCanvasClick = useCallback(
+    (e: React.MouseEvent) => {
+      if (didPanRef.current) {
+        didPanRef.current = false;
         return;
       }
-      if (astTarget.astId) {
-        // A data-ast element with no AST map and no data-id is a silent
-        // no-op: leave the existing selection untouched.
+      if (supportsVisualEditing && toolMode === 'connect') {
+        setConnectFirst(null);
         return;
       }
-    }
-    if (selectedNodeIds.size > 0) {
-      setSelectedNodeIds(new Set());
-    }
-    if (selectedEdgeIndex !== null) {
-      setSelectedEdgeIndex(null);
-    }
-    if (selectedSubgraphId !== null) {
-      setSelectedSubgraphId(null);
-    }
-  }, [applyPreviewHighlight, getCurrentAstMap, onNodeSelect, onSourceSelect, selectedNodeIds, selectedEdgeIndex, selectedSubgraphId, toolMode, supportsVisualEditing]);
+      const path = getComposedEventPath(e);
+      const astTarget = resolveAstTargetFromPath(path);
+      if (astTarget) {
+        const astMap = getCurrentAstMap();
+        if (astTarget.astId) {
+          const range = astMap?.get(astTarget.astId);
+          if (range) {
+            onSourceSelect?.(range);
+            applyPreviewHighlight(astTarget.element);
+            return;
+          }
+          if (astMap) {
+            // T-53-15: the AST map is loaded but has no entry for this
+            // data-ast id (e.g. an inner embedded SVG element that carries
+            // data-id too) — stay silent instead of falling back to
+            // line-based data-id matching.
+            return;
+          }
+        }
+        if (astTarget.dataId) {
+          onNodeSelect?.(astTarget.dataId);
+          return;
+        }
+        if (astTarget.astId) {
+          // A data-ast element with no AST map and no data-id is a silent
+          // no-op: leave the existing selection untouched.
+          return;
+        }
+      }
+      if (selectedNodeIds.size > 0) {
+        setSelectedNodeIds(new Set());
+      }
+      if (selectedEdgeIndex !== null) {
+        setSelectedEdgeIndex(null);
+      }
+      if (selectedSubgraphId !== null) {
+        setSelectedSubgraphId(null);
+      }
+    },
+    [
+      applyPreviewHighlight,
+      getCurrentAstMap,
+      onNodeSelect,
+      onSourceSelect,
+      selectedNodeIds,
+      selectedEdgeIndex,
+      selectedSubgraphId,
+      toolMode,
+      supportsVisualEditing,
+    ]
+  );
 
   // Style change handler: writes classDef/class lines to code via onChange
-  const handleStyleChange = useCallback((nodeIds: string[], styleUpdate: Partial<NodeStyle>) => {
-    if (!onChange) return;
-    if (bodyHasMetadata || !supportsVisualEditing) return; // D6 fence — also skips the panelStyles update below
+  const handleStyleChange = useCallback(
+    (nodeIds: string[], styleUpdate: Partial<NodeStyle>) => {
+      if (!onChange) return;
+      if (bodyHasMetadata || !supportsVisualEditing) return; // D6 fence — also skips the panelStyles update below
 
-    // Update optimistic panelStyles immediately so UI reflects the change
-    setPanelStyleOverride(prev => {
-      const source = prev && prev.diagram === parsedDiagram ? prev.styles : basePanelStyles;
-      const next = new Map(source);
-      for (const nodeId of nodeIds) {
-        next.set(nodeId, { ...(next.get(nodeId) ?? {}), ...styleUpdate });
+      // Update optimistic panelStyles immediately so UI reflects the change
+      setPanelStyleOverride(prev => {
+        const source = prev && prev.diagram === parsedDiagram ? prev.styles : basePanelStyles;
+        const next = new Map(source);
+        for (const nodeId of nodeIds) {
+          next.set(nodeId, { ...(next.get(nodeId) ?? {}), ...styleUpdate });
+        }
+        return { diagram: parsedDiagram, styles: next };
+      });
+
+      // Remove old classDef and class lines for these nodes
+      let result = removeNodeStyles(content, nodeIds);
+
+      // Build new classDefs, class assignments, and direct style lines
+      const newLines: string[] = [];
+      const classNameBase = `nodeStyle_${Date.now()}`;
+      nodeIds.forEach((nodeId, index) => {
+        // Merge existing style with update
+        const existingStyle = panelStyles.get(nodeId) ?? {};
+        const mergedStyle = { ...existingStyle, ...styleUpdate };
+
+        const classDefStyles: string[] = [];
+
+        // Properties applied via classDef
+        if (mergedStyle.fill) classDefStyles.push(`fill:${mergedStyle.fill}`);
+        if (mergedStyle.stroke) classDefStyles.push(`stroke:${mergedStyle.stroke}`);
+        if (mergedStyle.strokeWidth) classDefStyles.push(`stroke-width:${mergedStyle.strokeWidth}`);
+        if (mergedStyle.strokeDasharray)
+          classDefStyles.push(`stroke-dasharray:${mergedStyle.strokeDasharray}`);
+        if (mergedStyle.color) classDefStyles.push(`color:${mergedStyle.color}`);
+        if (mergedStyle.fontWeight) classDefStyles.push(`font-weight:${mergedStyle.fontWeight}`);
+        if (mergedStyle.rx) classDefStyles.push(`rx:${mergedStyle.rx}`);
+        if (mergedStyle.ry) classDefStyles.push(`ry:${mergedStyle.ry}`);
+        if (mergedStyle.opacity) classDefStyles.push(`opacity:${mergedStyle.opacity}`);
+        if (mergedStyle.fontSize) classDefStyles.push(`font-size:${mergedStyle.fontSize}`);
+
+        // Add classDef line if we have classDef-compatible styles
+        if (classDefStyles.length > 0) {
+          const className = `${classNameBase}_${index}`;
+          newLines.push(`    classDef ${className} ${classDefStyles.join(',')}`);
+          newLines.push(`    class ${nodeId} ${className}`);
+        }
+
+        // Direct style line for properties Mermaid classDef may not handle
+        const directStyles: string[] = [];
+        if (mergedStyle.fontSize) directStyles.push(`font-size:${mergedStyle.fontSize}`);
+        if (directStyles.length > 0) {
+          newLines.push(`    style ${nodeId} ${directStyles.join(',')}`);
+        }
+      });
+
+      if (newLines.length > 0) {
+        result = result.trimEnd() + '\n' + newLines.join('\n') + '\n';
       }
-      return { diagram: parsedDiagram, styles: next };
-    });
 
-    // Remove old classDef and class lines for these nodes
-    let result = removeNodeStyles(content, nodeIds);
-
-    // Build new classDefs, class assignments, and direct style lines
-    const newLines: string[] = [];
-    const classNameBase = `nodeStyle_${Date.now()}`;
-    nodeIds.forEach((nodeId, index) => {
-      // Merge existing style with update
-      const existingStyle = panelStyles.get(nodeId) ?? {};
-      const mergedStyle = { ...existingStyle, ...styleUpdate };
-
-      const classDefStyles: string[] = [];
-
-      // Properties applied via classDef
-      if (mergedStyle.fill) classDefStyles.push(`fill:${mergedStyle.fill}`);
-      if (mergedStyle.stroke) classDefStyles.push(`stroke:${mergedStyle.stroke}`);
-      if (mergedStyle.strokeWidth) classDefStyles.push(`stroke-width:${mergedStyle.strokeWidth}`);
-      if (mergedStyle.strokeDasharray) classDefStyles.push(`stroke-dasharray:${mergedStyle.strokeDasharray}`);
-      if (mergedStyle.color) classDefStyles.push(`color:${mergedStyle.color}`);
-      if (mergedStyle.fontWeight) classDefStyles.push(`font-weight:${mergedStyle.fontWeight}`);
-      if (mergedStyle.rx) classDefStyles.push(`rx:${mergedStyle.rx}`);
-      if (mergedStyle.ry) classDefStyles.push(`ry:${mergedStyle.ry}`);
-      if (mergedStyle.opacity) classDefStyles.push(`opacity:${mergedStyle.opacity}`);
-      if (mergedStyle.fontSize) classDefStyles.push(`font-size:${mergedStyle.fontSize}`);
-
-      // Add classDef line if we have classDef-compatible styles
-      if (classDefStyles.length > 0) {
-        const className = `${classNameBase}_${index}`;
-        newLines.push(`    classDef ${className} ${classDefStyles.join(',')}`);
-        newLines.push(`    class ${nodeId} ${className}`);
-      }
-
-      // Direct style line for properties Mermaid classDef may not handle
-      const directStyles: string[] = [];
-      if (mergedStyle.fontSize) directStyles.push(`font-size:${mergedStyle.fontSize}`);
-      if (directStyles.length > 0) {
-        newLines.push(`    style ${nodeId} ${directStyles.join(',')}`);
-      }
-
-    });
-
-    if (newLines.length > 0) {
-      result = result.trimEnd() + '\n' + newLines.join('\n') + '\n';
-    }
-
-    onChange(result);
-  }, [onChange, content, panelStyles, parsedDiagram, basePanelStyles, bodyHasMetadata, supportsVisualEditing]);
+      onChange(result);
+    },
+    [
+      onChange,
+      content,
+      panelStyles,
+      parsedDiagram,
+      basePanelStyles,
+      bodyHasMetadata,
+      supportsVisualEditing,
+    ]
+  );
 
   // Reset handler: removes all classDef/class lines for selected nodes
-  const handleResetStyles = useCallback((nodeIds: string[]) => {
-    if (!onChange) return;
-    if (bodyHasMetadata || !supportsVisualEditing) return; // D6 fence
-    setPanelStyleOverride(null);
-    const result = removeNodeStyles(content, nodeIds);
-    onChange(result);
-    setSelectedNodeIds(new Set());
-  }, [onChange, content, bodyHasMetadata, supportsVisualEditing]);
+  const handleResetStyles = useCallback(
+    (nodeIds: string[]) => {
+      if (!onChange) return;
+      if (bodyHasMetadata || !supportsVisualEditing) return; // D6 fence
+      setPanelStyleOverride(null);
+      const result = removeNodeStyles(content, nodeIds);
+      onChange(result);
+      setSelectedNodeIds(new Set());
+    },
+    [onChange, content, bodyHasMetadata, supportsVisualEditing]
+  );
 
   // Subgraph change handler: moves a node to a different subgraph
-  const handleSubgraphChange = useCallback((nodeId: string, subgraphId: string | null) => {
-    if (!onChange) return;
-    if (bodyHasMetadata || !supportsVisualEditing) return; // D6 fence
-    const result = moveNodeToSubgraph(content, nodeId, subgraphId);
-    onChange(result);
-  }, [onChange, content, bodyHasMetadata, supportsVisualEditing]);
+  const handleSubgraphChange = useCallback(
+    (nodeId: string, subgraphId: string | null) => {
+      if (!onChange) return;
+      if (bodyHasMetadata || !supportsVisualEditing) return; // D6 fence
+      const result = moveNodeToSubgraph(content, nodeId, subgraphId);
+      onChange(result);
+    },
+    [onChange, content, bodyHasMetadata, supportsVisualEditing]
+  );
 
   // Preset handler: applies a preset using classDef
-  const handlePresetApply = useCallback((nodeIds: string[], presetType: PresetType) => {
-    if (!onChange) return;
-    if (bodyHasMetadata || !supportsVisualEditing) return; // D6 fence — also skips the panelStyles update below
-    setPanelStyleOverride(null);
+  const handlePresetApply = useCallback(
+    (nodeIds: string[], presetType: PresetType) => {
+      if (!onChange) return;
+      if (bodyHasMetadata || !supportsVisualEditing) return; // D6 fence — also skips the panelStyles update below
+      setPanelStyleOverride(null);
 
-    // Remove old styles for these nodes first
-    let result = removeNodeStyles(content, nodeIds);
+      // Remove old styles for these nodes first
+      let result = removeNodeStyles(content, nodeIds);
 
-    // Apply the preset
-    result = applyNodePreset(result, nodeIds, presetType, currentThemeColors);
+      // Apply the preset
+      result = applyNodePreset(result, nodeIds, presetType, currentThemeColors);
 
-    onChange(result);
-  }, [onChange, content, currentThemeColors, bodyHasMetadata, supportsVisualEditing]);
+      onChange(result);
+    },
+    [onChange, content, currentThemeColors, bodyHasMetadata, supportsVisualEditing]
+  );
 
   // Edge style change handler
-  const handleEdgeStyleChange = useCallback((edgeIndex: number, styleUpdate: Partial<EdgeStyle>) => {
-    if (!onChange) return;
-    if (bodyHasMetadata || !supportsVisualEditing) return; // D6 fence
-    const existingStyle = parsedLinkStyles.get(edgeIndex) ?? {};
-    const mergedStyle = { ...existingStyle, ...styleUpdate };
-    const result = updateLinkStyle(content, edgeIndex, mergedStyle);
-    onChange(result);
-  }, [onChange, content, parsedLinkStyles, bodyHasMetadata, supportsVisualEditing]);
+  const handleEdgeStyleChange = useCallback(
+    (edgeIndex: number, styleUpdate: Partial<EdgeStyle>) => {
+      if (!onChange) return;
+      if (bodyHasMetadata || !supportsVisualEditing) return; // D6 fence
+      const existingStyle = parsedLinkStyles.get(edgeIndex) ?? {};
+      const mergedStyle = { ...existingStyle, ...styleUpdate };
+      const result = updateLinkStyle(content, edgeIndex, mergedStyle);
+      onChange(result);
+    },
+    [onChange, content, parsedLinkStyles, bodyHasMetadata, supportsVisualEditing]
+  );
 
   // Edge arrow type change handler
-  const handleEdgeArrowChange = useCallback((source: string, target: string, arrowType: string) => {
-    if (!onChange) return;
-    if (bodyHasMetadata || !supportsVisualEditing) return; // D6 fence
-    const edge = parsedEdges[selectedEdgeIndex ?? -1];
-    const length = edge && edge.source === source && edge.target === target
-      ? (edge.length ?? 1)
-      : 1;
-    const result = updateEdgeArrowType(content, source, target, arrowType, length, selectedEdgeIndex ?? undefined);
-    onChange(result);
-  }, [onChange, content, parsedEdges, selectedEdgeIndex, bodyHasMetadata, supportsVisualEditing]);
+  const handleEdgeArrowChange = useCallback(
+    (source: string, target: string, arrowType: string) => {
+      if (!onChange) return;
+      if (bodyHasMetadata || !supportsVisualEditing) return; // D6 fence
+      const edge = parsedEdges[selectedEdgeIndex ?? -1];
+      const length =
+        edge && edge.source === source && edge.target === target ? (edge.length ?? 1) : 1;
+      const result = updateEdgeArrowType(
+        content,
+        source,
+        target,
+        arrowType,
+        length,
+        selectedEdgeIndex ?? undefined
+      );
+      onChange(result);
+    },
+    [onChange, content, parsedEdges, selectedEdgeIndex, bodyHasMetadata, supportsVisualEditing]
+  );
 
   // Animate toggle delegate — automatically mints an edge id when the selected edge has none.
-  const handleEdgeAnimateChange = useCallback((animate: boolean) => {
-    if (!onChange) return;
-    if (bodyHasMetadata || !supportsVisualEditing) return; // D6 fence
-    const idx = selectedEdgeIndex ?? -1;
-    const edge = parsedEdges[idx];
-    if (!edge) return;
-    const { unknownParams: _fenced, ...typed } = edge.metadata ?? {};
-    const result = upsertEdgeMetadataAtIndex(content, idx, { ...typed, animate }, edge.source, edge.target);
-    onChange(result);
-  }, [onChange, content, parsedEdges, selectedEdgeIndex, bodyHasMetadata, supportsVisualEditing]);
+  const handleEdgeAnimateChange = useCallback(
+    (animate: boolean) => {
+      if (!onChange) return;
+      if (bodyHasMetadata || !supportsVisualEditing) return; // D6 fence
+      const idx = selectedEdgeIndex ?? -1;
+      const edge = parsedEdges[idx];
+      if (!edge) return;
+      const { unknownParams: _fenced, ...typed } = edge.metadata ?? {};
+      const result = upsertEdgeMetadataAtIndex(
+        content,
+        idx,
+        { ...typed, animate },
+        edge.source,
+        edge.target
+      );
+      onChange(result);
+    },
+    [onChange, content, parsedEdges, selectedEdgeIndex, bodyHasMetadata, supportsVisualEditing]
+  );
 
   // Inspector-row delegates — auto-assigns an edge id on id-less edges when setting metadata or id.
-  const handleEdgeMetaChange = useCallback((meta: EdgeMetadata) => {
-    if (!onChange) return;
-    if (bodyHasMetadata || !supportsVisualEditing) return; // D6 fence
-    const idx = selectedEdgeIndex ?? -1;
-    const edge = parsedEdges[idx];
-    if (!edge) return;
-    onChange(upsertEdgeMetadataAtIndex(content, idx, meta, edge.source, edge.target));
-  }, [onChange, content, parsedEdges, selectedEdgeIndex, bodyHasMetadata, supportsVisualEditing]);
+  const handleEdgeMetaChange = useCallback(
+    (meta: EdgeMetadata) => {
+      if (!onChange) return;
+      if (bodyHasMetadata || !supportsVisualEditing) return; // D6 fence
+      const idx = selectedEdgeIndex ?? -1;
+      const edge = parsedEdges[idx];
+      if (!edge) return;
+      onChange(upsertEdgeMetadataAtIndex(content, idx, meta, edge.source, edge.target));
+    },
+    [onChange, content, parsedEdges, selectedEdgeIndex, bodyHasMetadata, supportsVisualEditing]
+  );
 
-  const handleEdgeIdChange = useCallback((newId: string) => {
-    if (!onChange) return;
-    if (bodyHasMetadata || !supportsVisualEditing) return; // D6 fence
-    const idx = selectedEdgeIndex ?? -1;
-    const edge = parsedEdges[idx];
-    if (!edge) return;
-    onChange(assignOrUpdateEdgeId(content, idx, newId, edge.source, edge.target));
-  }, [onChange, content, parsedEdges, selectedEdgeIndex, bodyHasMetadata, supportsVisualEditing]);
+  const handleEdgeIdChange = useCallback(
+    (newId: string) => {
+      if (!onChange) return;
+      if (bodyHasMetadata || !supportsVisualEditing) return; // D6 fence
+      const idx = selectedEdgeIndex ?? -1;
+      const edge = parsedEdges[idx];
+      if (!edge) return;
+      onChange(assignOrUpdateEdgeId(content, idx, newId, edge.source, edge.target));
+    },
+    [onChange, content, parsedEdges, selectedEdgeIndex, bodyHasMetadata, supportsVisualEditing]
+  );
 
-  const handleEdgeLengthChange = useCallback((token: string, length: number) => {
-    if (!onChange) return;
-    if (bodyHasMetadata || !supportsVisualEditing) return; // D6 fence
-    const idx = selectedEdgeIndex ?? -1;
-    const edge = parsedEdges[idx];
-    if (!edge) return;
-    onChange(updateEdgeArrowType(content, edge.source, edge.target, token, length, idx));
-  }, [onChange, content, parsedEdges, selectedEdgeIndex, bodyHasMetadata, supportsVisualEditing]);
+  const handleEdgeLengthChange = useCallback(
+    (token: string, length: number) => {
+      if (!onChange) return;
+      if (bodyHasMetadata || !supportsVisualEditing) return; // D6 fence
+      const idx = selectedEdgeIndex ?? -1;
+      const edge = parsedEdges[idx];
+      if (!edge) return;
+      onChange(updateEdgeArrowType(content, edge.source, edge.target, token, length, idx));
+    },
+    [onChange, content, parsedEdges, selectedEdgeIndex, bodyHasMetadata, supportsVisualEditing]
+  );
 
   const handleAnimatePreset = useCallback(() => {
     if (!onChange) return;
@@ -1646,12 +1926,15 @@ function PreviewPanelInner({ content, diagramKey, theme, themeId, onChange, onEx
   }, [onChange, content, parsedEdges, selectedEdgeIndex, bodyHasMetadata, supportsVisualEditing]);
 
   // Node label change handler
-  const handleNodeLabelChange = useCallback((nodeId: string, newLabel: string) => {
-    if (!onChange) return;
-    if (bodyHasMetadata || !supportsVisualEditing) return; // D6 fence
-    const result = updateNodeLabel(content, nodeId, newLabel);
-    onChange(result);
-  }, [onChange, content, bodyHasMetadata, supportsVisualEditing]);
+  const handleNodeLabelChange = useCallback(
+    (nodeId: string, newLabel: string) => {
+      if (!onChange) return;
+      if (bodyHasMetadata || !supportsVisualEditing) return; // D6 fence
+      const result = updateNodeLabel(content, nodeId, newLabel);
+      onChange(result);
+    },
+    [onChange, content, bodyHasMetadata, supportsVisualEditing]
+  );
 
   // 39-04 (ICON-03, T-39-09): media-mutation delegates — the ONLY write
   // path is the 39-01 updateNodeIcon/updateNodeImg mutators (components
@@ -1672,40 +1955,49 @@ function PreviewPanelInner({ content, diagramKey, theme, themeId, onChange, onEx
   // row's delegate, gated like its sibling mutators and threaded through
   // mediaContentRef so clearing active icon/img media and setting the new
   // geometric shape compose synchronously without lost updates.
-  const handleNodeShapeChange = useCallback((nodeIds: string[], shape: NodeShape) => {
-    if (!onChange) return;
-    if (bodyHasMetadata || !supportsVisualEditing) return; // D6 fence
-    let result = mediaContentRef.current;
-    for (const id of nodeIds) {
-      result = updateNodeShape(result, id, shape);
-    }
-    mediaContentRef.current = result;
-    setPendingSpecialShape(null);
-    onChange(result);
-  }, [onChange, bodyHasMetadata, supportsVisualEditing]);
+  const handleNodeShapeChange = useCallback(
+    (nodeIds: string[], shape: NodeShape) => {
+      if (!onChange) return;
+      if (bodyHasMetadata || !supportsVisualEditing) return; // D6 fence
+      let result = mediaContentRef.current;
+      for (const id of nodeIds) {
+        result = updateNodeShape(result, id, shape);
+      }
+      mediaContentRef.current = result;
+      setPendingSpecialShape(null);
+      onChange(result);
+    },
+    [onChange, bodyHasMetadata, supportsVisualEditing]
+  );
 
-  const handleNodeIconChange = useCallback((nodeIds: string[], icon: IconConfig | null) => {
-    if (!onChange) return;
-    if (bodyHasMetadata || !supportsVisualEditing) return; // D6 fence
-    let result = mediaContentRef.current;
-    for (const id of nodeIds) {
-      result = updateNodeIcon(result, id, icon);
-    }
-    mediaContentRef.current = result;
-    setPendingSpecialShape(null);
-    onChange(result);
-  }, [onChange, bodyHasMetadata, supportsVisualEditing]);
-  const handleNodeImageChange = useCallback((nodeIds: string[], img: ImgConfig | null) => {
-    if (!onChange) return;
-    if (bodyHasMetadata || !supportsVisualEditing) return; // D6 fence
-    let result = mediaContentRef.current;
-    for (const id of nodeIds) {
-      result = updateNodeImg(result, id, img);
-    }
-    mediaContentRef.current = result;
-    setPendingSpecialShape(null);
-    onChange(result);
-  }, [onChange, bodyHasMetadata, supportsVisualEditing]);
+  const handleNodeIconChange = useCallback(
+    (nodeIds: string[], icon: IconConfig | null) => {
+      if (!onChange) return;
+      if (bodyHasMetadata || !supportsVisualEditing) return; // D6 fence
+      let result = mediaContentRef.current;
+      for (const id of nodeIds) {
+        result = updateNodeIcon(result, id, icon);
+      }
+      mediaContentRef.current = result;
+      setPendingSpecialShape(null);
+      onChange(result);
+    },
+    [onChange, bodyHasMetadata, supportsVisualEditing]
+  );
+  const handleNodeImageChange = useCallback(
+    (nodeIds: string[], img: ImgConfig | null) => {
+      if (!onChange) return;
+      if (bodyHasMetadata || !supportsVisualEditing) return; // D6 fence
+      let result = mediaContentRef.current;
+      for (const id of nodeIds) {
+        result = updateNodeImg(result, id, img);
+      }
+      mediaContentRef.current = result;
+      setPendingSpecialShape(null);
+      onChange(result);
+    },
+    [onChange, bodyHasMetadata, supportsVisualEditing]
+  );
 
   // 39-04: the selection's shared media data for the NodeStylePanel tabs —
   // a config when every selected node carries that kind, null when none
@@ -1716,73 +2008,101 @@ function PreviewPanelInner({ content, diagramKey, theme, themeId, onChange, onEx
     .map(id => parsedDiagram.nodes.find(n => n.id === id))
     .filter((n): n is NonNullable<ReturnType<typeof parsedDiagram.nodes.find>> => Boolean(n));
   const allIcon = selectedParsedNodes.length > 0 && selectedParsedNodes.every(n => !!n.icon);
-  const allPlain = selectedParsedNodes.length > 0 && selectedParsedNodes.every(n => !n.icon && !n.img);
-  const allImg = !allIcon && selectedParsedNodes.length > 0 && selectedParsedNodes.every(n => !!n.img);
-  const sharedNodeIcon: IconConfig | null | undefined =
-    allIcon ? selectedParsedNodes[0].icon : (allPlain || allImg) ? null : undefined;
-  const sharedNodeImage: ImgConfig | null | undefined =
-    allImg ? selectedParsedNodes[0].img : (allPlain || allIcon) ? null : undefined;
+  const allPlain =
+    selectedParsedNodes.length > 0 && selectedParsedNodes.every(n => !n.icon && !n.img);
+  const allImg =
+    !allIcon && selectedParsedNodes.length > 0 && selectedParsedNodes.every(n => !!n.img);
+  const sharedNodeIcon: IconConfig | null | undefined = allIcon
+    ? selectedParsedNodes[0].icon
+    : allPlain || allImg
+      ? null
+      : undefined;
+  const sharedNodeImage: ImgConfig | null | undefined = allImg
+    ? selectedParsedNodes[0].img
+    : allPlain || allIcon
+      ? null
+      : undefined;
   const hideNodeBorderRadius =
     selectedParsedNodes.length > 0 &&
     selectedParsedNodes.every(n => !shapeSupportsBorderRadius(n.shape, Boolean(n.icon || n.img)));
 
   // Edge label change handler
-  const handleEdgeLabelChange = useCallback((source: string, target: string, label: string) => {
-    if (!onChange) return;
-    if (bodyHasMetadata || !supportsVisualEditing) return; // D6 fence
-    const result = updateEdgeLabel(content, source, target, label, selectedEdgeIndex ?? undefined);
-    onChange(result);
-  }, [onChange, content, selectedEdgeIndex, bodyHasMetadata, supportsVisualEditing]);
+  const handleEdgeLabelChange = useCallback(
+    (source: string, target: string, label: string) => {
+      if (!onChange) return;
+      if (bodyHasMetadata || !supportsVisualEditing) return; // D6 fence
+      const result = updateEdgeLabel(
+        content,
+        source,
+        target,
+        label,
+        selectedEdgeIndex ?? undefined
+      );
+      onChange(result);
+    },
+    [onChange, content, selectedEdgeIndex, bodyHasMetadata, supportsVisualEditing]
+  );
 
   // Edge reset handler
-  const handleEdgeReset = useCallback((edgeIndex: number) => {
-    if (!onChange) return;
-    if (bodyHasMetadata || !supportsVisualEditing) return; // D6 fence
-    const result = removeLinkStyles(content, [edgeIndex]);
-    onChange(result);
-    setSelectedEdgeIndex(null);
-  }, [onChange, content, bodyHasMetadata, supportsVisualEditing]);
+  const handleEdgeReset = useCallback(
+    (edgeIndex: number) => {
+      if (!onChange) return;
+      if (bodyHasMetadata || !supportsVisualEditing) return; // D6 fence
+      const result = removeLinkStyles(content, [edgeIndex]);
+      onChange(result);
+      setSelectedEdgeIndex(null);
+    },
+    [onChange, content, bodyHasMetadata, supportsVisualEditing]
+  );
 
   // Shape insertion handler: adds a new node to the diagram
-  const handleAddShape = useCallback((shape: NodeShape) => {
-    if (!onChange) return;
-    if (bodyHasMetadata || !supportsVisualEditing) return; // D6 fence
-    const existingIds = parsedDiagram.nodes.map(n => n.id);
-    const id = generateNodeId(existingIds);
-    const result = addNode(content, id, 'New Node', shape);
-    mediaContentRef.current = result;
-    setPendingSpecialShape(null);
-    onChange(result);
-    setSelectedNodeIds(new Set([id]));
-    setSelectedEdgeIndex(null);
-  }, [onChange, content, parsedDiagram, bodyHasMetadata, supportsVisualEditing]);
+  const handleAddShape = useCallback(
+    (shape: NodeShape) => {
+      if (!onChange) return;
+      if (bodyHasMetadata || !supportsVisualEditing) return; // D6 fence
+      const existingIds = parsedDiagram.nodes.map(n => n.id);
+      const id = generateNodeId(existingIds);
+      const result = addNode(content, id, 'New Node', shape);
+      mediaContentRef.current = result;
+      setPendingSpecialShape(null);
+      onChange(result);
+      setSelectedNodeIds(new Set([id]));
+      setSelectedEdgeIndex(null);
+    },
+    [onChange, content, parsedDiagram, bodyHasMetadata, supportsVisualEditing]
+  );
 
   // Media shape insertion handler: Icon inserts a ready-to-render fa:star node;
   // Image inserts a node and arms the inspector directly on Image upload.
-  const handleAddSpecialShape = useCallback((kind: SpecialMediaShape) => {
-    if (!onChange) return;
-    if (bodyHasMetadata || !supportsVisualEditing) return; // D6 fence
-    const existingIds = parsedDiagram.nodes.map(n => n.id);
-    const id = generateNodeId(existingIds);
-    let result = addNode(content, id, 'New Node', 'rect');
-    if (kind === 'icon') {
-      result = updateNodeIcon(result, id, { icon: 'fa:star' });
-      setPendingSpecialShape(null);
-    } else {
-      setPendingSpecialShape({ nodeId: id, mode: 'img' });
-    }
-    mediaContentRef.current = result;
-    onChange(result);
-    setSelectedNodeIds(new Set([id]));
-    setSelectedEdgeIndex(null);
-  }, [onChange, content, parsedDiagram, bodyHasMetadata, supportsVisualEditing]);
+  const handleAddSpecialShape = useCallback(
+    (kind: SpecialMediaShape) => {
+      if (!onChange) return;
+      if (bodyHasMetadata || !supportsVisualEditing) return; // D6 fence
+      const existingIds = parsedDiagram.nodes.map(n => n.id);
+      const id = generateNodeId(existingIds);
+      let result = addNode(content, id, 'New Node', 'rect');
+      if (kind === 'icon') {
+        result = updateNodeIcon(result, id, { icon: 'fa:star' });
+        setPendingSpecialShape(null);
+      } else {
+        setPendingSpecialShape({ nodeId: id, mode: 'img' });
+      }
+      mediaContentRef.current = result;
+      onChange(result);
+      setSelectedNodeIds(new Set([id]));
+      setSelectedEdgeIndex(null);
+    },
+    [onChange, content, parsedDiagram, bodyHasMetadata, supportsVisualEditing]
+  );
 
   // Delete selected nodes handler
   const handleDeleteSelected = useCallback(() => {
     if (!onChange) return;
     if (bodyHasMetadata || !supportsVisualEditing) return; // D6 fence
     let updated = content;
-    selectedNodeIds.forEach(id => { updated = removeNode(updated, id); });
+    selectedNodeIds.forEach(id => {
+      updated = removeNode(updated, id);
+    });
     setSelectedNodeIds(new Set());
     setSelectedEdgeIndex(null);
     onChange(updated);
@@ -1816,13 +2136,24 @@ function PreviewPanelInner({ content, diagramKey, theme, themeId, onChange, onEx
     let updated = content;
     if (sg) {
       parsedDiagram.nodes
-        .filter(n => n.parentSubgraphId === selectedSubgraphId && n.label.trim() === sg.label.trim())
-        .forEach(n => { updated = removeNode(updated, n.id); });
+        .filter(
+          n => n.parentSubgraphId === selectedSubgraphId && n.label.trim() === sg.label.trim()
+        )
+        .forEach(n => {
+          updated = removeNode(updated, n.id);
+        });
     }
     updated = removeSubgraph(updated, selectedSubgraphId);
     setSelectedSubgraphId(null);
     onChange(updated);
-  }, [onChange, content, parsedDiagram, selectedSubgraphId, bodyHasMetadata, supportsVisualEditing]);
+  }, [
+    onChange,
+    content,
+    parsedDiagram,
+    selectedSubgraphId,
+    bodyHasMetadata,
+    supportsVisualEditing,
+  ]);
 
   // Keyboard: Delete/Backspace removes the current selection (nodes first,
   // then edge, then subgraph). Skipped while typing in any editable element —
@@ -1832,45 +2163,82 @@ function PreviewPanelInner({ content, diagramKey, theme, themeId, onChange, onEx
     const onPreviewKeyDown = (e: KeyboardEvent) => {
       // WR-05: non-visual diagrams (json/yaml, embedded hosts) never delete
       // through preview keyboard handling.
-      if (!supportsVisualEditing) {return;}
-      if (e.key !== 'Delete' && e.key !== 'Backspace') {return;}
+      if (!supportsVisualEditing) {
+        return;
+      }
+      if (e.key !== 'Delete' && e.key !== 'Backspace') {
+        return;
+      }
       const hasSelection =
-        selectedNodeIds.size > 0 ||
-        selectedEdgeIndex !== null ||
-        selectedSubgraphId !== null;
-      if (!hasSelection) {return;}
+        selectedNodeIds.size > 0 || selectedEdgeIndex !== null || selectedSubgraphId !== null;
+      if (!hasSelection) {
+        return;
+      }
       const active = document.activeElement as HTMLElement | null;
-      if (active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA' || active.tagName === 'SELECT' || active.isContentEditable)) {return;}
+      if (
+        active &&
+        (active.tagName === 'INPUT' ||
+          active.tagName === 'TEXTAREA' ||
+          active.tagName === 'SELECT' ||
+          active.isContentEditable)
+      ) {
+        return;
+      }
       e.preventDefault();
-      if (selectedNodeIds.size > 0) {handleDeleteSelected();}
-      else if (selectedEdgeIndex !== null) {handleDeleteSelectedEdge();}
-      else if (selectedSubgraphId !== null) {handleDeleteSelectedSubgraph();}
+      if (selectedNodeIds.size > 0) {
+        handleDeleteSelected();
+      } else if (selectedEdgeIndex !== null) {
+        handleDeleteSelectedEdge();
+      } else if (selectedSubgraphId !== null) {
+        handleDeleteSelectedSubgraph();
+      }
     };
     document.addEventListener('keydown', onPreviewKeyDown);
     return () => document.removeEventListener('keydown', onPreviewKeyDown);
-  }, [selectedNodeIds, selectedEdgeIndex, selectedSubgraphId, supportsVisualEditing, handleDeleteSelected, handleDeleteSelectedEdge, handleDeleteSelectedSubgraph]);
+  }, [
+    selectedNodeIds,
+    selectedEdgeIndex,
+    selectedSubgraphId,
+    supportsVisualEditing,
+    handleDeleteSelected,
+    handleDeleteSelectedEdge,
+    handleDeleteSelectedSubgraph,
+  ]);
 
   // Drop handler: adds a shape when dragged onto the canvas, or moves node to root
-  const handleDropOnCanvas = useCallback((e: React.DragEvent) => {
-    e.preventDefault();
-    // D6 fence: body-metadata content is never rewritten.
-    if (bodyHasMetadata || !supportsVisualEditing) return;
-    // If dragging a node over the canvas (not a shape from toolbar), move to root
-    if (dragNodeId && onChange) {
-      onChange(moveNodeToSubgraph(content, dragNodeId, null));
-      setDragNodeId(null);
-      setDragOverSubgraphId(null);
-      return;
-    }
-    if (dragSpecialShape) {
-      handleAddSpecialShape(dragSpecialShape);
-      setDragSpecialShape(null);
-      return;
-    }
-    if (!dragShape) return;
-    handleAddShape(dragShape);
-    setDragShape(null);
-  }, [dragShape, dragSpecialShape, dragNodeId, handleAddShape, handleAddSpecialShape, onChange, content, bodyHasMetadata, supportsVisualEditing]);
+  const handleDropOnCanvas = useCallback(
+    (e: React.DragEvent) => {
+      e.preventDefault();
+      // D6 fence: body-metadata content is never rewritten.
+      if (bodyHasMetadata || !supportsVisualEditing) return;
+      // If dragging a node over the canvas (not a shape from toolbar), move to root
+      if (dragNodeId && onChange) {
+        onChange(moveNodeToSubgraph(content, dragNodeId, null));
+        setDragNodeId(null);
+        setDragOverSubgraphId(null);
+        return;
+      }
+      if (dragSpecialShape) {
+        handleAddSpecialShape(dragSpecialShape);
+        setDragSpecialShape(null);
+        return;
+      }
+      if (!dragShape) return;
+      handleAddShape(dragShape);
+      setDragShape(null);
+    },
+    [
+      dragShape,
+      dragSpecialShape,
+      dragNodeId,
+      handleAddShape,
+      handleAddSpecialShape,
+      onChange,
+      content,
+      bodyHasMetadata,
+      supportsVisualEditing,
+    ]
+  );
 
   // Pan handlers for unlimited drag navigation in all directions (up, down, left, right)
   const handlePanMouseDown = useCallback((e: React.MouseEvent) => {
@@ -1962,8 +2330,12 @@ function PreviewPanelInner({ content, diagramKey, theme, themeId, onChange, onEx
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.defaultPrevented) {return;}
-      if (!(e.ctrlKey || e.metaKey)) {return;}
+      if (e.defaultPrevented) {
+        return;
+      }
+      if (!(e.ctrlKey || e.metaKey)) {
+        return;
+      }
       if (e.key === '+' || e.key === '=') {
         e.preventDefault();
         zoomBy(0.25);
@@ -1982,7 +2354,9 @@ function PreviewPanelInner({ content, diagramKey, theme, themeId, onChange, onEx
 
   useEffect(() => {
     const el = containerRef.current;
-    if (!el) {return;}
+    if (!el) {
+      return;
+    }
 
     const handleWheel = (e: WheelEvent) => {
       e.preventDefault();
@@ -1992,7 +2366,10 @@ function PreviewPanelInner({ content, diagramKey, theme, themeId, onChange, onEx
         const clampedDeltaY = Math.max(-50, Math.min(50, e.deltaY));
         zoomBy(-clampedDeltaY * 0.0025);
       } else {
-        setPan(prev => ({ x: prev.x - screenToLocal(e.deltaX), y: prev.y - screenToLocal(e.deltaY) }));
+        setPan(prev => ({
+          x: prev.x - screenToLocal(e.deltaX),
+          y: prev.y - screenToLocal(e.deltaY),
+        }));
       }
     };
 
@@ -2001,7 +2378,9 @@ function PreviewPanelInner({ content, diagramKey, theme, themeId, onChange, onEx
   }, [zoomBy]);
 
   async function copySvg() {
-    if (!renderedSnapshot) {return;}
+    if (!renderedSnapshot) {
+      return;
+    }
     // Same pipeline as the preview and exports so the clipboard SVG matches
     // what the user sees (incl. the edge-fill cleanup).
     await navigator.clipboard.writeText(
@@ -2012,17 +2391,25 @@ function PreviewPanelInner({ content, diagramKey, theme, themeId, onChange, onEx
   }
 
   const handleFitToScreen = useCallback(() => {
-    if (!shadowHostRef.current?.shadowRoot) {return;}
+    if (!shadowHostRef.current?.shadowRoot) {
+      return;
+    }
 
     const svgElement = shadowHostRef.current.shadowRoot.querySelector('svg');
-    if (!svgElement) {return;}
+    if (!svgElement) {
+      return;
+    }
 
     const { width: naturalWidth, height: naturalHeight } = svgNaturalSizeRef.current;
 
-    if (naturalWidth === 0 || naturalHeight === 0) {return;}
+    if (naturalWidth === 0 || naturalHeight === 0) {
+      return;
+    }
 
     const viewport = containerRef.current;
-    if (!viewport) {return;}
+    if (!viewport) {
+      return;
+    }
 
     const containerRect = viewport.getBoundingClientRect();
     const padding = 32;
@@ -2043,7 +2430,11 @@ function PreviewPanelInner({ content, diagramKey, theme, themeId, onChange, onEx
   }, []);
 
   return (
-    <div data-testid="preview-panel" className="flex flex-col h-full relative" style={{ background: 'var(--surface-raised)' }}>
+    <div
+      data-testid="preview-panel"
+      className="flex flex-col h-full relative"
+      style={{ background: 'var(--surface-raised)' }}
+    >
       {/* Toolbar — mobile mirrors the Android native app's preview bar
           (user walk 2026-10-07): no type badge, no zoom % (the Android app
           ships both max-md:hidden), and the icon row is FIXED and evenly
@@ -2052,15 +2443,28 @@ function PreviewPanelInner({ content, diagramKey, theme, themeId, onChange, onEx
           surface and fed the drag-the-workspace complaint. Glyph deltas
           kept deliberately: the web's 1:1 reset beat Android's RefreshCw
           (iter-31: read as "reload page") and Scan fit is equivalent. */}
-      <div className="flex items-center justify-between gap-2 px-3 min-h-12 shrink-0 border-b max-md:pl-2 max-md:pr-2 max-md:overflow-hidden"
-        style={{ borderColor: 'var(--border-subtle)' }}>
+      <div
+        className="flex items-center justify-between gap-2 px-3 min-h-12 shrink-0 border-b max-md:pl-2 max-md:pr-2 max-md:overflow-hidden"
+        style={{ borderColor: 'var(--border-subtle)' }}
+      >
         <div className="flex items-center gap-2 shrink-0">
           {/* "Preview" label hidden on mobile (iter-25 P1: it duplicated the
               Visual segment name and crowded the zoom row past the viewport
               — the Flowchart type badge alone carries the context). */}
-          <span className="hidden lg:inline text-xs font-medium" style={{ color: 'var(--text-secondary)' }}>{t('preview.title')}</span>
-          <span className="px-1.5 py-0.5 rounded-sm text-xs font-semibold border shrink-0 max-md:hidden"
-            style={{ background: 'var(--accent-dim)', color: 'var(--accent)', borderColor: 'rgba(var(--accent-rgb),0.2)' }}>
+          <span
+            className="hidden lg:inline text-xs font-medium"
+            style={{ color: 'var(--text-secondary)' }}
+          >
+            {t('preview.title')}
+          </span>
+          <span
+            className="px-1.5 py-0.5 rounded-sm text-xs font-semibold border shrink-0 max-md:hidden"
+            style={{
+              background: 'var(--accent-dim)',
+              color: 'var(--accent)',
+              borderColor: 'rgba(var(--accent-rgb),0.2)',
+            }}
+          >
             {DIAGRAM_LABELS[type]}
           </span>
           {type === 'flowchart' && hasEmbedded && (
@@ -2077,22 +2481,60 @@ function PreviewPanelInner({ content, diagramKey, theme, themeId, onChange, onEx
               {t('preview.readOnlyBadge')}
             </span>
           )}
-          {loading && <RefreshCw size={11} style={{ color: 'var(--text-tertiary)' }} className="animate-spin" />}
+          {loading && (
+            <RefreshCw
+              size={11}
+              style={{ color: 'var(--text-tertiary)' }}
+              className="animate-spin"
+            />
+          )}
         </div>
         <div className="flex items-center gap-1 min-w-0 max-md:flex-1 max-md:justify-between overflow-x-auto max-md:overflow-hidden">
-          <button onClick={() => setZoom(z => Math.max(0.05, z <= 0.25 ? Math.round((z - 0.05) * 100) / 100 : z - 0.25))} title={t('preview.zoomOut')} aria-label={t('preview.zoomOut')}
-            className={`w-11 h-11 inline-flex items-center justify-center rounded-md shrink-0 transition-colors hover:bg-[var(--state-hover)] active:bg-[var(--state-pressed)] ${FOCUS_RING_CLASSES}`} style={{ color: 'var(--text-tertiary)' }}>
+          <button
+            onClick={() =>
+              setZoom(z =>
+                Math.max(0.05, z <= 0.25 ? Math.round((z - 0.05) * 100) / 100 : z - 0.25)
+              )
+            }
+            title={t('preview.zoomOut')}
+            aria-label={t('preview.zoomOut')}
+            className={`w-11 h-11 inline-flex items-center justify-center rounded-md shrink-0 transition-colors hover:bg-[var(--state-hover)] active:bg-[var(--state-pressed)] ${FOCUS_RING_CLASSES}`}
+            style={{ color: 'var(--text-tertiary)' }}
+          >
             <ZoomOut size={16} />
           </button>
-          <span className="text-xs w-8 text-center shrink-0 max-md:hidden" style={{ color: 'var(--text-secondary)' }}>
+          <span
+            className="text-xs w-8 text-center shrink-0 max-md:hidden"
+            style={{ color: 'var(--text-secondary)' }}
+          >
             {Math.round(zoom * 100)}%
           </span>
-          <button onClick={() => setZoom(z => Math.min(10, z < 0.25 ? Math.min(0.25, Math.round((z + 0.05) * 100) / 100) : z + 0.25))} title={t('preview.zoomIn')} aria-label={t('preview.zoomIn')}
-            className={`w-11 h-11 inline-flex items-center justify-center rounded-md shrink-0 transition-colors hover:bg-[var(--state-hover)] active:bg-[var(--state-pressed)] ${FOCUS_RING_CLASSES}`} style={{ color: 'var(--text-tertiary)' }}>
+          <button
+            onClick={() =>
+              setZoom(z =>
+                Math.min(
+                  10,
+                  z < 0.25 ? Math.min(0.25, Math.round((z + 0.05) * 100) / 100) : z + 0.25
+                )
+              )
+            }
+            title={t('preview.zoomIn')}
+            aria-label={t('preview.zoomIn')}
+            className={`w-11 h-11 inline-flex items-center justify-center rounded-md shrink-0 transition-colors hover:bg-[var(--state-hover)] active:bg-[var(--state-pressed)] ${FOCUS_RING_CLASSES}`}
+            style={{ color: 'var(--text-tertiary)' }}
+          >
             <ZoomIn size={16} />
           </button>
-          <button onClick={() => { setZoom(1); setPan({ x: 0, y: 0 }); }} title={t('preview.resetZoom')} aria-label={t('preview.resetZoom')}
-            className={`w-11 h-11 inline-flex items-center justify-center rounded-md shrink-0 transition-colors hover:bg-[var(--state-hover)] active:bg-[var(--state-pressed)] ${FOCUS_RING_CLASSES}`} style={{ color: 'var(--text-tertiary)' }}>
+          <button
+            onClick={() => {
+              setZoom(1);
+              setPan({ x: 0, y: 0 });
+            }}
+            title={t('preview.resetZoom')}
+            aria-label={t('preview.resetZoom')}
+            className={`w-11 h-11 inline-flex items-center justify-center rounded-md shrink-0 transition-colors hover:bg-[var(--state-hover)] active:bg-[var(--state-pressed)] ${FOCUS_RING_CLASSES}`}
+            style={{ color: 'var(--text-tertiary)' }}
+          >
             {/* "1:1" text glyph — the standard reset-zoom affordance in
                 diagram editors (RefreshCw read as "reload page", iter-31). */}
             <span className="text-[11px] font-semibold leading-none">1:1</span>
@@ -2100,16 +2542,22 @@ function PreviewPanelInner({ content, diagramKey, theme, themeId, onChange, onEx
           <button
             data-testid="fit-button"
             onClick={handleFitToScreen}
-            title={t('preview.fitToScreen')} aria-label={t('preview.fitToScreen')}
-            className={`w-11 h-11 inline-flex items-center justify-center rounded-md shrink-0 transition-colors hover:bg-[var(--state-hover)] active:bg-[var(--state-pressed)] ${FOCUS_RING_CLASSES}`} style={{ color: 'var(--text-tertiary)' }}>
+            title={t('preview.fitToScreen')}
+            aria-label={t('preview.fitToScreen')}
+            className={`w-11 h-11 inline-flex items-center justify-center rounded-md shrink-0 transition-colors hover:bg-[var(--state-hover)] active:bg-[var(--state-pressed)] ${FOCUS_RING_CLASSES}`}
+            style={{ color: 'var(--text-tertiary)' }}
+          >
             <Scan size={16} />
           </button>
           {onFullscreen && (
             <button
               data-testid="fullscreen-button"
               onClick={onFullscreen}
-              title={t('preview.fullscreenPreview')} aria-label={t('preview.fullscreenPreview')}
-              className={`w-11 h-11 inline-flex items-center justify-center rounded-md shrink-0 transition-colors hover:bg-[var(--state-hover)] active:bg-[var(--state-pressed)] ${FOCUS_RING_CLASSES}`} style={{ color: 'var(--text-tertiary)' }}>
+              title={t('preview.fullscreenPreview')}
+              aria-label={t('preview.fullscreenPreview')}
+              className={`w-11 h-11 inline-flex items-center justify-center rounded-md shrink-0 transition-colors hover:bg-[var(--state-hover)] active:bg-[var(--state-pressed)] ${FOCUS_RING_CLASSES}`}
+              style={{ color: 'var(--text-tertiary)' }}
+            >
               <Maximize2 size={16} />
             </button>
           )}
@@ -2117,27 +2565,42 @@ function PreviewPanelInner({ content, diagramKey, theme, themeId, onChange, onEx
             <button
               data-testid="add-subgraph-button"
               onClick={handleAddSubgraph}
-              title={t('preview.addSubgraph')} aria-label={t('preview.addSubgraph')}
+              title={t('preview.addSubgraph')}
+              aria-label={t('preview.addSubgraph')}
               className="flex items-center gap-1.5 px-3 min-h-[44px] rounded-md text-xs font-medium transition-colors hover:bg-[var(--state-hover)] active:bg-[var(--state-pressed)] shrink-0 max-md:px-0 max-md:w-11 max-md:justify-center"
-              style={{ color: 'var(--text-secondary)', border: '1px solid var(--border-subtle)' }}>
+              style={{ color: 'var(--text-secondary)', border: '1px solid var(--border-subtle)' }}
+            >
               <Group size={14} />
               <span className="max-md:hidden">{t('preview.subgraph')}</span>
             </button>
           )}
-          <div className="w-px h-4 mx-1 shrink-0 max-md:hidden" style={{ background: 'var(--border-subtle)' }} />
+          <div
+            className="w-px h-4 mx-1 shrink-0 max-md:hidden"
+            style={{ background: 'var(--border-subtle)' }}
+          />
           {/* Copy SVG is desktop-only: on mobile the Export sheet already
              offers Copy-as-Markdown + share link, and this button was the
              toolbar's overflow casualty (fully off-screen at 390px,
              iter-12/13). */}
           {!isMobilePreview && (
-            <button onClick={copySvg} title={t('preview.copySvg')} aria-label={t('preview.copySvg')}
-              className={`w-11 h-11 inline-flex items-center justify-center rounded-md shrink-0 transition-colors hover:bg-[var(--state-hover)] active:bg-[var(--state-pressed)] ${FOCUS_RING_CLASSES}`} style={{ color: 'var(--text-tertiary)' }}>
+            <button
+              onClick={copySvg}
+              title={t('preview.copySvg')}
+              aria-label={t('preview.copySvg')}
+              className={`w-11 h-11 inline-flex items-center justify-center rounded-md shrink-0 transition-colors hover:bg-[var(--state-hover)] active:bg-[var(--state-pressed)] ${FOCUS_RING_CLASSES}`}
+              style={{ color: 'var(--text-tertiary)' }}
+            >
               {copied ? <Check size={16} className="text-green-400" /> : <Copy size={16} />}
             </button>
           )}
           {onExport && (
-            <button onClick={onExport} title={t('preview.export')} aria-label={t('preview.export')}
-              className={`w-11 h-11 inline-flex items-center justify-center rounded-md shrink-0 transition-colors hover:bg-[var(--state-hover)] active:bg-[var(--state-pressed)] ${FOCUS_RING_CLASSES}`} style={{ color: 'var(--text-tertiary)' }}>
+            <button
+              onClick={onExport}
+              title={t('preview.export')}
+              aria-label={t('preview.export')}
+              className={`w-11 h-11 inline-flex items-center justify-center rounded-md shrink-0 transition-colors hover:bg-[var(--state-hover)] active:bg-[var(--state-pressed)] ${FOCUS_RING_CLASSES}`}
+              style={{ color: 'var(--text-tertiary)' }}
+            >
               <Download size={16} />
             </button>
           )}
@@ -2168,10 +2631,16 @@ function PreviewPanelInner({ content, diagramKey, theme, themeId, onChange, onEx
         }}
       >
         {error ? (
-          <div className="flex flex-col items-center justify-center h-full p-8 text-center" data-testid="error-message" role="alert"
-            style={{ background: 'var(--surface-base)' }}>
-            <div className="w-10 h-10 rounded-full flex items-center justify-center mb-3"
-              style={{ background: 'var(--danger-dim)' }}>
+          <div
+            className="flex flex-col items-center justify-center h-full p-8 text-center"
+            data-testid="error-message"
+            role="alert"
+            style={{ background: 'var(--surface-base)' }}
+          >
+            <div
+              className="w-10 h-10 rounded-full flex items-center justify-center mb-3"
+              style={{ background: 'var(--danger-dim)' }}
+            >
               <AlertTriangle size={18} style={{ color: 'var(--danger)' }} />
             </div>
             {/* Error card (critique iter-9 P0: this state was a gray parser
@@ -2184,8 +2653,13 @@ function PreviewPanelInner({ content, diagramKey, theme, themeId, onChange, onEx
                 doesn't), composing an unreadable soup at the exact moment
                 of failure. Opaque surface + role=alert (Riley: the error
                 existed in the DOM but was never announced). */}
-            <p className="text-sm font-medium mb-1" style={{ color: 'var(--danger)' }}>{t('preview.parseError')}</p>
-            <p className="text-xs font-mono max-w-sm leading-relaxed whitespace-pre-wrap mb-4" style={{ color: 'var(--text-secondary)' }}>
+            <p className="text-sm font-medium mb-1" style={{ color: 'var(--danger)' }}>
+              {t('preview.parseError')}
+            </p>
+            <p
+              className="text-xs font-mono max-w-sm leading-relaxed whitespace-pre-wrap mb-4"
+              style={{ color: 'var(--text-secondary)' }}
+            >
               {error.replace(/^Parse error\s*/i, '')}
             </p>
             {onOpenCode && (
@@ -2193,23 +2667,35 @@ function PreviewPanelInner({ content, diagramKey, theme, themeId, onChange, onEx
                 type="button"
                 onClick={onOpenCode}
                 className="px-4 py-2.5 min-h-[44px] rounded-lg text-sm font-medium transition-colors"
-                style={{ background: 'var(--accent)', color: '#ffffff' }}>
+                style={{ background: 'var(--accent)', color: '#ffffff' }}
+              >
                 {t('preview.openInCode')}
               </button>
             )}
           </div>
         ) : !svg && !loading ? (
           <div className="flex flex-col items-center justify-center h-full">
-            <div className="w-12 h-12 rounded-2xl flex items-center justify-center mb-3 opacity-30"
-              style={{ background: 'var(--surface-floating)' }}>
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+            <div
+              className="w-12 h-12 rounded-2xl flex items-center justify-center mb-3 opacity-30"
+              style={{ background: 'var(--surface-floating)' }}
+            >
+              <svg
+                width="22"
+                height="22"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+              >
                 <rect x="3" y="3" width="7" height="7" rx="1" />
                 <rect x="14" y="3" width="7" height="7" rx="1" />
                 <rect x="14" y="14" width="7" height="7" rx="1" />
                 <path d="M7 10v4M7 14h10M17 14v-4" />
               </svg>
             </div>
-            <p className="text-xs" style={{ color: 'var(--text-tertiary)' }}>{t('preview.startTyping')}</p>
+            <p className="text-xs" style={{ color: 'var(--text-tertiary)' }}>
+              {t('preview.startTyping')}
+            </p>
           </div>
         ) : (
           <div
@@ -2268,7 +2754,11 @@ function PreviewPanelInner({ content, diagramKey, theme, themeId, onChange, onEx
                     // Keyboard parity for node selection (iter-12 P1: a
                     // 26-stop Tab walk found ZERO canvas stops — selecting,
                     // styling, deleting a node was pointer-only).
-                    if ((e.key === 'Enter' || e.key === ' ') && toolMode === 'select' && supportsVisualEditing) {
+                    if (
+                      (e.key === 'Enter' || e.key === ' ') &&
+                      toolMode === 'select' &&
+                      supportsVisualEditing
+                    ) {
                       e.preventDefault();
                       e.stopPropagation();
                       handleNodeClick(e, overlay.id);
@@ -2302,16 +2792,29 @@ function PreviewPanelInner({ content, diagramKey, theme, themeId, onChange, onEx
                     top: overlay.y,
                     width: overlay.width,
                     height: overlay.height,
-                    cursor: toolMode === 'connect' ? 'crosshair' : (supportsVisualEditing ? 'pointer' : 'default'),
+                    cursor:
+                      toolMode === 'connect'
+                        ? 'crosshair'
+                        : supportsVisualEditing
+                          ? 'pointer'
+                          : 'default',
                     zIndex: isDragging ? 10 : 5,
-                    border: isSelected ? '2px solid var(--accent)' : isConnectSource ? '2px dashed var(--accent)' : '2px solid transparent',
+                    border: isSelected
+                      ? '2px solid var(--accent)'
+                      : isConnectSource
+                        ? '2px dashed var(--accent)'
+                        : '2px solid transparent',
                     borderRadius: '4px',
                     transition: 'border-color 0.15s',
                     background: isConnectSource ? 'rgba(var(--accent-rgb), 0.1)' : undefined,
                     opacity: isDragging ? 0.5 : undefined,
                     pointerEvents: shouldBlockClicks ? 'none' : 'auto',
                   }}
-                  title={supportsVisualEditing ? t('preview.clickToEdit', { id: overlay.id }) : overlay.id}
+                  title={
+                    supportsVisualEditing
+                      ? t('preview.clickToEdit', { id: overlay.id })
+                      : overlay.id
+                  }
                 />
               );
             })}
@@ -2319,11 +2822,16 @@ function PreviewPanelInner({ content, diagramKey, theme, themeId, onChange, onEx
             {subgraphOverlays.map(sg => {
               const isSelected = selectedSubgraphId === sg.id;
               const isCollapsedSubgraph = Boolean(
-                sg.isCollapsed || parsedDiagram.subgraphs.find(s => s.id === sg.id)?.view === 'collapsed',
+                sg.isCollapsed ||
+                parsedDiagram.subgraphs.find(s => s.id === sg.id)?.view === 'collapsed'
               );
               const isDropTarget = !isCollapsedSubgraph && dragOverSubgraphId === sg.id;
               const isConnectSource = connectFirst === sg.id;
-              const title = supportsVisualEditing ? (toolMode === 'connect' ? `Click to connect from/to ${sg.id}` : t('preview.clickToEditSubgraph')) : sg.label;
+              const title = supportsVisualEditing
+                ? toolMode === 'connect'
+                  ? `Click to connect from/to ${sg.id}`
+                  : t('preview.clickToEditSubgraph')
+                : sg.label;
               return (
                 <React.Fragment key={`sg-${sg.id}`}>
                   {/* Full-cluster outline: visual state only. pointerEvents is
@@ -2334,7 +2842,9 @@ function PreviewPanelInner({ content, diagramKey, theme, themeId, onChange, onEx
                   <div
                     className="subgraph-overlay"
                     onDragOver={e => {
-                      if (isCollapsedSubgraph) {return;}
+                      if (isCollapsedSubgraph) {
+                        return;
+                      }
                       e.preventDefault();
                       if (e.dataTransfer) {
                         e.dataTransfer.dropEffect = 'move';
@@ -2352,7 +2862,14 @@ function PreviewPanelInner({ content, diagramKey, theme, themeId, onChange, onEx
                       }
                       // Fallback to dataTransfer if dragNodeId state is lost
                       const droppedId = dragNodeId || e.dataTransfer.getData('text/plain');
-                      console.log('SUBGRAPH DROP - state dragNodeId:', dragNodeId, 'dt droppedId:', droppedId, 'target sgId:', sg.id);
+                      console.log(
+                        'SUBGRAPH DROP - state dragNodeId:',
+                        dragNodeId,
+                        'dt droppedId:',
+                        droppedId,
+                        'target sgId:',
+                        sg.id
+                      );
 
                       if (droppedId && onChange && !bodyHasMetadata && supportsVisualEditing) {
                         // (D6 fence: body-metadata content is never rewritten)
@@ -2370,9 +2887,17 @@ function PreviewPanelInner({ content, diagramKey, theme, themeId, onChange, onEx
                       // Subgraphs must be above nodes for drag-drop, but below dragging nodes
                       zIndex: dragNodeId ? 8 : 6,
                       pointerEvents: dragNodeId && !isCollapsedSubgraph ? 'auto' : 'none',
-                      border: isSelected ? '2px solid var(--accent)' : (isConnectSource || isDropTarget) ? '2px dashed var(--accent)' : '2px solid transparent',
+                      border: isSelected
+                        ? '2px solid var(--accent)'
+                        : isConnectSource || isDropTarget
+                          ? '2px dashed var(--accent)'
+                          : '2px solid transparent',
                       borderRadius: '4px',
-                      background: isConnectSource ? 'rgba(var(--accent-rgb), 0.1)' : (isDropTarget ? 'rgba(var(--accent-rgb), 0.08)' : undefined),
+                      background: isConnectSource
+                        ? 'rgba(var(--accent-rgb), 0.1)'
+                        : isDropTarget
+                          ? 'rgba(var(--accent-rgb), 0.08)'
+                          : undefined,
                       transition: 'border-color 0.15s, background 0.15s',
                     }}
                   />
@@ -2394,7 +2919,12 @@ function PreviewPanelInner({ content, diagramKey, theme, themeId, onChange, onEx
                       top: sg.y,
                       width: sg.width,
                       height: sg.height,
-                      cursor: toolMode === 'connect' ? 'crosshair' : (supportsVisualEditing ? 'pointer' : 'default'),
+                      cursor:
+                        toolMode === 'connect'
+                          ? 'crosshair'
+                          : supportsVisualEditing
+                            ? 'pointer'
+                            : 'default',
                       zIndex: toolMode === 'connect' ? 16 : 7,
                       borderRadius: '4px 4px 0 0',
                     }}
@@ -2449,7 +2979,9 @@ function PreviewPanelInner({ content, diagramKey, theme, themeId, onChange, onEx
         <NodeStylePanel
           selectedNodeIds={Array.from(selectedNodeIds)}
           nodeStyles={Array.from(selectedNodeIds).map(id => panelStyles.get(id) ?? {})}
-          nodeShapes={Array.from(selectedNodeIds).map(id => parsedDiagram.nodes.find(n => n.id === id)?.shape ?? 'rect')}
+          nodeShapes={Array.from(selectedNodeIds).map(
+            id => parsedDiagram.nodes.find(n => n.id === id)?.shape ?? 'rect'
+          )}
           nodeLabels={panelLabels}
           onClose={() => setSelectedNodeIds(new Set())}
           onStyleChange={handleStyleChange}

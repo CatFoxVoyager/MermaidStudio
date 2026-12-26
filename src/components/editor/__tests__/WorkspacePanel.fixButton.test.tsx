@@ -19,14 +19,16 @@ vi.mock('@/components/editor/CodeMirrorEditor', () => ({
 }));
 
 describe('WorkspacePanel - Fix Diagram Button', () => {
-  const mockTabs: Tab[] = [{
-    id: '1',
-    diagram_id: 'diagram-1',
-    title: 'Test',
-    content: 'flowchart TD\n  A --> B',
-    is_dirty: false,
-    saved_content: 'flowchart TD\n  A --> B',
-  }];
+  const mockTabs: Tab[] = [
+    {
+      id: '1',
+      diagram_id: 'diagram-1',
+      title: 'Test',
+      content: 'flowchart TD\n  A --> B',
+      is_dirty: false,
+      saved_content: 'flowchart TD\n  A --> B',
+    },
+  ];
 
   const mockProps = {
     tabs: mockTabs,
@@ -64,7 +66,9 @@ describe('WorkspacePanel - Fix Diagram Button', () => {
 
   it('should call onOpenAIPanel with fix mode when clicked', () => {
     const mockOpenAIPanel = vi.fn();
-    render(<WorkspacePanel {...mockProps} onOpenAIPanel={mockOpenAIPanel} previewError="Syntax error" />);
+    render(
+      <WorkspacePanel {...mockProps} onOpenAIPanel={mockOpenAIPanel} previewError="Syntax error" />
+    );
     const fixButton = screen.getByTestId('fix-diagram-button');
     fixButton.click();
     expect(mockOpenAIPanel).toHaveBeenCalledWith({ mode: 'fix' });

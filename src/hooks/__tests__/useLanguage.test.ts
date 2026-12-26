@@ -7,15 +7,17 @@ import { renderHook, waitFor, act } from '@testing-library/react';
 import { useLanguage } from '../useLanguage';
 
 // Mock database functions
-vi.mock('@/services/storage/database', async (importOriginal) => {
+vi.mock('@/services/storage/database', async importOriginal => {
   const actual = await importOriginal<typeof import('@/services/storage/database')>();
   return {
     ...actual,
-    getSettings: vi.fn(() => Promise.resolve({
-      theme: 'light',
-      language: 'en',
-      lastOpenDiagramId: null,
-    })),
+    getSettings: vi.fn(() =>
+      Promise.resolve({
+        theme: 'light',
+        language: 'en',
+        lastOpenDiagramId: null,
+      })
+    ),
     updateSettings: vi.fn(() => Promise.resolve()),
   };
 });

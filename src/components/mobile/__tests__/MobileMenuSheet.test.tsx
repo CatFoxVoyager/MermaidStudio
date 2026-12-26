@@ -28,11 +28,7 @@ vi.mock('react-i18next', () => {
   ): string => {
     let current: unknown = catalog;
     for (const part of key.split('.')) {
-      if (
-        current &&
-        typeof current === 'object' &&
-        part in (current as Record<string, unknown>)
-      ) {
+      if (current && typeof current === 'object' && part in (current as Record<string, unknown>)) {
         current = (current as Record<string, unknown>)[part];
       } else {
         return defaultValue ?? key; // i18next-style missing-key fallback
@@ -43,11 +39,7 @@ vi.mock('react-i18next', () => {
   return {
     useTranslation: () => ({
       t: (key: string, defaultValue?: string) =>
-        resolve(
-          i18nMock.language.startsWith('fr') ? fr : en,
-          key,
-          defaultValue
-        ),
+        resolve(i18nMock.language.startsWith('fr') ? fr : en, key, defaultValue),
       i18n: {
         language: i18nMock.language,
         changeLanguage: vi.fn(() => Promise.resolve()),
@@ -204,9 +196,7 @@ describe('MobileMenuSheet', () => {
     await user.click(screen.getByTestId('mobile-menu-item-templates'));
     expect(defaultProps.onClose).toHaveBeenCalled();
     expect(onOpenTemplates).toHaveBeenCalled();
-    expect(screen.getByTestId('mobile-menu-item-templates').textContent).toBe(
-      en.header.templates
-    );
+    expect(screen.getByTestId('mobile-menu-item-templates').textContent).toBe(en.header.templates);
   });
 
   it('calls onOpenReleaseNotes when Release Notes is clicked', async () => {

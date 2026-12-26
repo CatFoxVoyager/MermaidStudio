@@ -10,14 +10,58 @@
 // (ALIAS_TO_CANONICAL) and authoredShape string values. The
 // codeUtils.test.ts correspondence pin asserts union === registry 53.
 export type NodeShape =
-  | 'rect' | 'rounded' | 'stadium' | 'fr-rect' | 'cyl' | 'datastore' | 'folder'
-  | 'bucket' | 'console' | 'browser' | 'person' | 'circle' | 'bang' | 'cloud'
-  | 'diam' | 'hex' | 'lean-r' | 'lean-l' | 'trap-b' | 'trap-t' | 'dbl-circ'
-  | 'text' | 'notch-rect' | 'lin-rect' | 'sm-circ' | 'fr-circ' | 'fork'
-  | 'hourglass' | 'brace' | 'brace-r' | 'braces' | 'bolt' | 'doc' | 'delay'
-  | 'h-cyl' | 'lin-cyl' | 'curv-trap' | 'div-rect' | 'tri' | 'win-pane'
-  | 'f-circ' | 'notch-pent' | 'flip-tri' | 'sl-rect' | 'docs' | 'st-rect'
-  | 'bow-rect' | 'cross-circ' | 'tag-doc' | 'tag-rect' | 'flag' | 'odd'
+  | 'rect'
+  | 'rounded'
+  | 'stadium'
+  | 'fr-rect'
+  | 'cyl'
+  | 'datastore'
+  | 'folder'
+  | 'bucket'
+  | 'console'
+  | 'browser'
+  | 'person'
+  | 'circle'
+  | 'bang'
+  | 'cloud'
+  | 'diam'
+  | 'hex'
+  | 'lean-r'
+  | 'lean-l'
+  | 'trap-b'
+  | 'trap-t'
+  | 'dbl-circ'
+  | 'text'
+  | 'notch-rect'
+  | 'lin-rect'
+  | 'sm-circ'
+  | 'fr-circ'
+  | 'fork'
+  | 'hourglass'
+  | 'brace'
+  | 'brace-r'
+  | 'braces'
+  | 'bolt'
+  | 'doc'
+  | 'delay'
+  | 'h-cyl'
+  | 'lin-cyl'
+  | 'curv-trap'
+  | 'div-rect'
+  | 'tri'
+  | 'win-pane'
+  | 'f-circ'
+  | 'notch-pent'
+  | 'flip-tri'
+  | 'sl-rect'
+  | 'docs'
+  | 'st-rect'
+  | 'bow-rect'
+  | 'cross-circ'
+  | 'tag-doc'
+  | 'tag-rect'
+  | 'flag'
+  | 'odd'
   | 'lin-doc';
 
 // 38-01/38-02: codeUtils' first import. shapes.ts is core-free (PERF-01,
@@ -147,25 +191,25 @@ export interface NodeStyle {
   stroke?: string;
   strokeWidth?: string;
   color?: string;
-  strokeDasharray?: string;  // e.g., "5 5" for dashed
-  fontWeight?: string;       // e.g., "bold", "normal"
-  fontSize?: string;         // e.g., "16px", "14px"
-  fontFamily?: string;       // e.g., "Arial", "Courier"
-  rx?: string;              // e.g., "10"
-  ry?: string;              // e.g., "10"
-  opacity?: string;         // e.g., "0.5"
+  strokeDasharray?: string; // e.g., "5 5" for dashed
+  fontWeight?: string; // e.g., "bold", "normal"
+  fontSize?: string; // e.g., "16px", "14px"
+  fontFamily?: string; // e.g., "Arial", "Courier"
+  rx?: string; // e.g., "10"
+  ry?: string; // e.g., "10"
+  opacity?: string; // e.g., "0.5"
 }
 
 export interface EdgeStyle {
   stroke?: string;
   strokeWidth?: string;
-  strokeDasharray?: string;  // e.g., "5 5" for dashed
-  opacity?: string;          // e.g., "0.5"
-  fontSize?: string;         // e.g., "14px"
-  fontWeight?: string;       // e.g., "bold"
-  fill?: string;             // Label background color
-  fillOpacity?: string;      // Label background opacity
-  color?: string;            // Label text color
+  strokeDasharray?: string; // e.g., "5 5" for dashed
+  opacity?: string; // e.g., "0.5"
+  fontSize?: string; // e.g., "14px"
+  fontWeight?: string; // e.g., "bold"
+  fill?: string; // Label background color
+  fillOpacity?: string; // Label background opacity
+  color?: string; // Label text color
 }
 
 export interface ParsedDiagram {
@@ -198,49 +242,49 @@ const SHAPE_PATTERNS: Array<{ shape: NodeShape; open: string; close: string; reg
   // flow.jison (probe-verified, 38-02); the compact quoted slant forms
   // (lean/trap families, new in 38-02) probe PARSE OK. Delimiters and plain
   // regexes are byte-unchanged from the pre-38-02 table.
-  { shape: 'stadium',        open: '(["', close: '"])', regex: /^\(\["(.+?)"\]\)$/ },
-  { shape: 'stadium',        open: '([', close: '])',   regex: /^\(\[(.+?)\]\)$/ },
+  { shape: 'stadium', open: '(["', close: '"])', regex: /^\(\["(.+?)"\]\)$/ },
+  { shape: 'stadium', open: '([', close: '])', regex: /^\(\[(.+?)\]\)$/ },
   // P7 (38-02): the quoted fr-rect entry with a regex DISTINCT from the
   // quoted rect entry it used to byte-duplicate (rect won first and this
   // entry was unreachable — rect's quoted entry now sits behind every other
   // family, fr-rect's quoted form claims [[ "x" ]] first).
-  { shape: 'fr-rect',        open: '[["', close: '"]]', regex: /^\[\["(.+?)"\]\]$/ },
-  { shape: 'fr-rect',        open: '[[', close: ']]',  regex: /^\[\[(.+?)\]\]$/ },
-  { shape: 'cyl',            open: '[("', close: '")]', regex: /^\[\("(.+?)"\)\]$/ },
-  { shape: 'cyl',            open: '[(', close: ')]',  regex: /^\[\((.+?)\)\]$/ },
+  { shape: 'fr-rect', open: '[["', close: '"]]', regex: /^\[\["(.+?)"\]\]$/ },
+  { shape: 'fr-rect', open: '[[', close: ']]', regex: /^\[\[(.+?)\]\]$/ },
+  { shape: 'cyl', open: '[("', close: '")]', regex: /^\[\("(.+?)"\)\]$/ },
+  { shape: 'cyl', open: '[(', close: ')]', regex: /^\[\((.+?)\)\]$/ },
   // Phase 26: double-circle legacy triple-paren wrap. Quoted variant FIRST
   // (so quote chars never leak into the label), and BOTH entries above the
   // circle entry below — circle's greedy two-paren regex otherwise steals
   // every triple-paren input and the outer parens end up inside the label.
   { shape: 'dbl-circ', open: '((("', close: '")))', regex: /^\(\(\("(.+?)"\)\)\)$/ },
-  { shape: 'dbl-circ', open: '(((',  close: ')))',  regex: /^\(\(\((.+?)\)\)\)$/ },
-  { shape: 'circle',         open: '(("', close: '"))', regex: /^\(\("(.+?)"\)\)$/ },
-  { shape: 'circle',         open: '((', close: '))',  regex: /^\(\((.+?)\)\)$/ },
+  { shape: 'dbl-circ', open: '(((', close: ')))', regex: /^\(\(\((.+?)\)\)\)$/ },
+  { shape: 'circle', open: '(("', close: '"))', regex: /^\(\("(.+?)"\)\)$/ },
+  { shape: 'circle', open: '((', close: '))', regex: /^\(\((.+?)\)\)$/ },
   // 38-02 re-key: shape values are canonical shortNames — the parse side
   // speaks the registry vocabulary (rhombus→diam, round→rounded,
   // asymmetric→odd, parallelogram→lean-r, parallelogram-alt→lean-l,
   // trapezoid→trap-b, trapezoid-alt→trap-t, hexagon→hex).
-  { shape: 'hex',            open: '{{"', close: '"}}', regex: /^\{\{"(.+?)"\}\}$/ },
-  { shape: 'hex',            open: '{{', close: '}}',  regex: /^\{\{(.+?)\}\}$/ },
-  { shape: 'diam',           open: '{"', close: '"}',  regex: /^\{"(.+?)"\}$/ },
-  { shape: 'diam',           open: '{',  close: '}',   regex: /^\{(.+?)\}$/ },
-  { shape: 'rounded',        open: '("', close: '")',  regex: /^\("(.+?)"\)$/ },
-  { shape: 'rounded',        open: '(',  close: ')',   regex: /^\((.+?)\)$/ },
-  { shape: 'odd',            open: '>"', close: '"]',  regex: /^>"(.+?)"\]$/ },
-  { shape: 'odd',            open: '>',  close: ']',   regex: /^>(.+?)\]$/ },
-  { shape: 'lean-r',         open: '[/"', close: '/"]', regex: /^\[\/"(.+?)"\/\]$/ },
-  { shape: 'lean-r',         open: '[/', close: '/]',  regex: /^\[\/(.+?)\/\]$/ },
-  { shape: 'lean-l',         open: '[\\"', close: '\\"]', regex: /^\[\\"(.+?)"\\\]$/ },
-  { shape: 'lean-l',         open: '[\\', close: '\\]', regex: /^\[\\(.+?)\\\]$/ },
-  { shape: 'trap-b',         open: '[/"', close: '\\"]', regex: /^\[\/"(.+?)"\\\]$/ },
-  { shape: 'trap-b',         open: '[/', close: '\\]', regex: /^\[\/(.+?)\\\]$/ },
-  { shape: 'trap-t',         open: '[\\"', close: '/"]', regex: /^\[\\"(.+?)"\/\]$/ },
-  { shape: 'trap-t',         open: '[\\', close: '/]', regex: /^\[\\(.+?)\/\]$/ },
+  { shape: 'hex', open: '{{"', close: '"}}', regex: /^\{\{"(.+?)"\}\}$/ },
+  { shape: 'hex', open: '{{', close: '}}', regex: /^\{\{(.+?)\}\}$/ },
+  { shape: 'diam', open: '{"', close: '"}', regex: /^\{"(.+?)"\}$/ },
+  { shape: 'diam', open: '{', close: '}', regex: /^\{(.+?)\}$/ },
+  { shape: 'rounded', open: '("', close: '")', regex: /^\("(.+?)"\)$/ },
+  { shape: 'rounded', open: '(', close: ')', regex: /^\((.+?)\)$/ },
+  { shape: 'odd', open: '>"', close: '"]', regex: /^>"(.+?)"\]$/ },
+  { shape: 'odd', open: '>', close: ']', regex: /^>(.+?)\]$/ },
+  { shape: 'lean-r', open: '[/"', close: '/"]', regex: /^\[\/"(.+?)"\/\]$/ },
+  { shape: 'lean-r', open: '[/', close: '/]', regex: /^\[\/(.+?)\/\]$/ },
+  { shape: 'lean-l', open: '[\\"', close: '\\"]', regex: /^\[\\"(.+?)"\\\]$/ },
+  { shape: 'lean-l', open: '[\\', close: '\\]', regex: /^\[\\(.+?)\\\]$/ },
+  { shape: 'trap-b', open: '[/"', close: '\\"]', regex: /^\[\/"(.+?)"\\\]$/ },
+  { shape: 'trap-b', open: '[/', close: '\\]', regex: /^\[\/(.+?)\\\]$/ },
+  { shape: 'trap-t', open: '[\\"', close: '/"]', regex: /^\[\\"(.+?)"\/\]$/ },
+  { shape: 'trap-t', open: '[\\', close: '/]', regex: /^\[\\(.+?)\/\]$/ },
   // rect's quoted variant stays LAST (its ["x"] shape is the loosest quoted
   // form — every other family must claim its input first, the same ordering
   // discipline the plain table always had).
-  { shape: 'rect',           open: '["', close: '"]',  regex: /^\["(.+?)"\]$/ },
-  { shape: 'rect',           open: '[',  close: ']',   regex: /^\[(.+?)\]$/ },
+  { shape: 'rect', open: '["', close: '"]', regex: /^\["(.+?)"\]$/ },
+  { shape: 'rect', open: '[', close: ']', regex: /^\[(.+?)\]$/ },
 ];
 
 /** Canonical shapes carrying a SHAPE_PATTERNS bracket form (derived, not hand-listed). */
@@ -255,10 +299,24 @@ const SHAPE_PATTERNS_KEYS: ReadonlySet<string> = new Set(SHAPE_PATTERNS.map(p =>
 // Every member is pinned as a registry subset by the codeUtils.test.ts
 // correspondence battery (union === registry 53 ⊇ this set).
 const V11_SHAPES: ReadonlySet<NodeShape> = new Set<NodeShape>([
-  'doc', 'docs', 'dbl-circ', 'cross-circ', 'bow-rect',
-  'flip-tri', 'curv-trap',
-  'person', 'delay', 'sl-rect', 'div-rect', 'folder', 'datastore',
-  'cloud', 'browser', 'bolt', 'tri', 'hourglass',
+  'doc',
+  'docs',
+  'dbl-circ',
+  'cross-circ',
+  'bow-rect',
+  'flip-tri',
+  'curv-trap',
+  'person',
+  'delay',
+  'sl-rect',
+  'div-rect',
+  'folder',
+  'datastore',
+  'cloud',
+  'browser',
+  'bolt',
+  'tri',
+  'hourglass',
 ]);
 
 // ===== Phase 27: at-brace directive parser =====
@@ -303,7 +361,9 @@ function authoredShapeFor(token: string): string | undefined {
  */
 function emitKeyForLabelEdit(token: string): string {
   const resolved = toDirectiveShapeName(token);
-  if (resolved === null || resolved === token) {return token;}
+  if (resolved === null || resolved === token) {
+    return token;
+  }
   return CANONICAL_SHAPES.some(s => s.aliases.includes(token)) ? token : resolved;
 }
 
@@ -356,8 +416,12 @@ function splitDirectiveParams(body: string): string[] {
     if (ch === '"' && !inSingle) {
       // A backslash-escaped quote does not toggle double-quote state.
       let backslashes = 0;
-      for (let j = i - 1; j >= 0 && body[j] === '\\'; j--) { backslashes++; }
-      if (backslashes % 2 === 0) { inDouble = !inDouble; }
+      for (let j = i - 1; j >= 0 && body[j] === '\\'; j--) {
+        backslashes++;
+      }
+      if (backslashes % 2 === 0) {
+        inDouble = !inDouble;
+      }
       current += ch;
     } else if (ch === "'" && !inDouble) {
       inSingle = !inSingle;
@@ -376,7 +440,9 @@ function splitDirectiveParams(body: string): string[] {
 /** Resolve one directive value token: quoted forms unwrap, escapes unescape. */
 function parseDirectiveValue(raw: string): string | null {
   if (raw.startsWith('"')) {
-    if (raw.length < 2 || !raw.endsWith('"')) {return null;}
+    if (raw.length < 2 || !raw.endsWith('"')) {
+      return null;
+    }
     // CR-01: unescape symmetrically with directiveWrap — `\\` -> `\` and
     // `\"` -> `"`. Sequences the writer never emits (a lone `\` before any
     // other char) are preserved verbatim so hand-written Windows-style
@@ -384,7 +450,9 @@ function parseDirectiveValue(raw: string): string | null {
     return raw.slice(1, -1).replace(/\\(["\\])/g, '$1');
   }
   if (raw.startsWith("'")) {
-    if (raw.length < 2 || !raw.endsWith("'")) {return null;}
+    if (raw.length < 2 || !raw.endsWith("'")) {
+      return null;
+    }
     return raw.slice(1, -1);
   }
   return raw;
@@ -402,8 +470,12 @@ function hasUnquotedCloseBrace(body: string): boolean {
     const ch = body[i];
     if (ch === '"' && !inSingle) {
       let backslashes = 0;
-      for (let j = i - 1; j >= 0 && body[j] === '\\'; j--) { backslashes++; }
-      if (backslashes % 2 === 0) { inDouble = !inDouble; }
+      for (let j = i - 1; j >= 0 && body[j] === '\\'; j--) {
+        backslashes++;
+      }
+      if (backslashes % 2 === 0) {
+        inDouble = !inDouble;
+      }
     } else if (ch === "'" && !inDouble) {
       inSingle = !inSingle;
     } else if (ch === '}' && !inDouble && !inSingle) {
@@ -482,10 +554,12 @@ function applyEnumField(
   entries: DirectiveParamEntry[],
   key: string,
   allowed: Set<string>,
-  set: (value: string) => void,
+  set: (value: string) => void
 ): void {
   const unconsumed = entries.filter(e => e.key === key && !e.consumed);
-  if (unconsumed.length === 0) {return;}
+  if (unconsumed.length === 0) {
+    return;
+  }
   if (unconsumed.length === 1 && allowed.has(unconsumed[0].value)) {
     unconsumed[0].consumed = true;
     set(unconsumed[0].value);
@@ -496,10 +570,12 @@ function applyEnumField(
 function applyNumericField(
   entries: DirectiveParamEntry[],
   key: string,
-  set: (value: number) => void,
+  set: (value: number) => void
 ): void {
   const unconsumed = entries.filter(e => e.key === key && !e.consumed);
-  if (unconsumed.length === 0) {return;}
+  if (unconsumed.length === 0) {
+    return;
+  }
   if (unconsumed.length === 1 && DIRECTIVE_NUMERIC_RE.test(unconsumed[0].value)) {
     unconsumed[0].consumed = true;
     set(Number(unconsumed[0].value));
@@ -514,25 +590,45 @@ function applyNumericField(
  */
 function buildTypedIcon(entries: DirectiveParamEntry[]): IconConfig | undefined {
   const iconEntry = entries.find(e => e.key === 'icon' && !e.consumed && e.value !== '');
-  if (!iconEntry) {return undefined;}
+  if (!iconEntry) {
+    return undefined;
+  }
   iconEntry.consumed = true;
   const icon: IconConfig = { icon: iconEntry.value };
-  applyEnumField(entries, 'form', ICON_FORM_VALUES, v => { icon.form = v as IconConfig['form']; });
-  applyEnumField(entries, 'pos', MEDIA_POS_VALUES, v => { icon.pos = v as IconConfig['pos']; });
-  applyNumericField(entries, 'w', v => { icon.w = v; });
-  applyNumericField(entries, 'h', v => { icon.h = v; });
+  applyEnumField(entries, 'form', ICON_FORM_VALUES, v => {
+    icon.form = v as IconConfig['form'];
+  });
+  applyEnumField(entries, 'pos', MEDIA_POS_VALUES, v => {
+    icon.pos = v as IconConfig['pos'];
+  });
+  applyNumericField(entries, 'w', v => {
+    icon.w = v;
+  });
+  applyNumericField(entries, 'h', v => {
+    icon.h = v;
+  });
   return icon;
 }
 
 function buildTypedImg(entries: DirectiveParamEntry[]): ImgConfig | undefined {
   const imgEntry = entries.find(e => e.key === 'img' && !e.consumed && e.value !== '');
-  if (!imgEntry) {return undefined;}
+  if (!imgEntry) {
+    return undefined;
+  }
   imgEntry.consumed = true;
   const img: ImgConfig = { img: imgEntry.value };
-  applyEnumField(entries, 'pos', MEDIA_POS_VALUES, v => { img.pos = v as ImgConfig['pos']; });
-  applyNumericField(entries, 'w', v => { img.w = v; });
-  applyNumericField(entries, 'h', v => { img.h = v; });
-  applyEnumField(entries, 'constraint', IMG_CONSTRAINT_VALUES, v => { img.constraint = v as ImgConfig['constraint']; });
+  applyEnumField(entries, 'pos', MEDIA_POS_VALUES, v => {
+    img.pos = v as ImgConfig['pos'];
+  });
+  applyNumericField(entries, 'w', v => {
+    img.w = v;
+  });
+  applyNumericField(entries, 'h', v => {
+    img.h = v;
+  });
+  applyEnumField(entries, 'constraint', IMG_CONSTRAINT_VALUES, v => {
+    img.constraint = v as ImgConfig['constraint'];
+  });
   return img;
 }
 
@@ -552,11 +648,17 @@ const EDGE_STEP_RE = /^\d+$/;
 function applyEdgeStepField(
   entries: DirectiveParamEntry[],
   key: string,
-  set: (value: number) => void,
+  set: (value: number) => void
 ): void {
   const unconsumed = entries.filter(e => e.key === key && !e.consumed);
-  if (unconsumed.length === 0) {return;}
-  if (unconsumed.length === 1 && EDGE_STEP_RE.test(unconsumed[0].value) && Number(unconsumed[0].value) > 0) {
+  if (unconsumed.length === 0) {
+    return;
+  }
+  if (
+    unconsumed.length === 1 &&
+    EDGE_STEP_RE.test(unconsumed[0].value) &&
+    Number(unconsumed[0].value) > 0
+  ) {
     unconsumed[0].consumed = true;
     set(Number(unconsumed[0].value));
   }
@@ -571,18 +673,30 @@ function applyEdgeStepField(
  */
 function buildTypedEdge(entries: DirectiveParamEntry[]): EdgeMetadata | undefined {
   const hasEdgeKey = entries.some(
-    e => !e.consumed && (e.key === 'animate' || e.key === 'animation' || e.key === 'step' || e.key === 'curve'),
+    e =>
+      !e.consumed &&
+      (e.key === 'animate' || e.key === 'animation' || e.key === 'step' || e.key === 'curve')
   );
-  if (!hasEdgeKey) {return undefined;}
+  if (!hasEdgeKey) {
+    return undefined;
+  }
   const meta: EdgeMetadata = {};
-  const unconsumed = (key: string): DirectiveParamEntry[] => entries.filter(e => e.key === key && !e.consumed);
+  const unconsumed = (key: string): DirectiveParamEntry[] =>
+    entries.filter(e => e.key === key && !e.consumed);
   const animateEntries = unconsumed('animate');
-  if (animateEntries.length === 1 && (animateEntries[0].value === 'true' || animateEntries[0].value === 'false')) {
+  if (
+    animateEntries.length === 1 &&
+    (animateEntries[0].value === 'true' || animateEntries[0].value === 'false')
+  ) {
     animateEntries[0].consumed = true;
     meta.animate = animateEntries[0].value === 'true';
   }
-  applyEnumField(entries, 'animation', EDGE_ANIMATION_VALUES, v => { meta.animation = v as EdgeMetadata['animation']; });
-  applyEdgeStepField(entries, 'step', v => { meta.step = v; });
+  applyEnumField(entries, 'animation', EDGE_ANIMATION_VALUES, v => {
+    meta.animation = v as EdgeMetadata['animation'];
+  });
+  applyEdgeStepField(entries, 'step', v => {
+    meta.step = v;
+  });
   const curveEntries = unconsumed('curve');
   if (curveEntries.length === 1 && curveEntries[0].value !== '') {
     curveEntries[0].consumed = true;
@@ -602,7 +716,9 @@ function buildTypedEdge(entries: DirectiveParamEntry[]): EdgeMetadata | undefine
  */
 const SUBGRAPH_VIEW_VALUES = new Set(['collapsed', 'expanded']);
 
-function buildTypedSubgraphView(entries: DirectiveParamEntry[]): 'collapsed' | 'expanded' | undefined {
+function buildTypedSubgraphView(
+  entries: DirectiveParamEntry[]
+): 'collapsed' | 'expanded' | undefined {
   const viewEntries = entries.filter(e => !e.consumed && e.key === 'view');
   if (viewEntries.length === 1 && SUBGRAPH_VIEW_VALUES.has(viewEntries[0].value)) {
     viewEntries[0].consumed = true;
@@ -616,7 +732,9 @@ function parseDirectiveBody(body: string): DirectiveBodyParse | null {
   // it means the real span closed earlier and the rest is residual line
   // text (e.g. `A@{ shape: person } @{ shape: doc }`). Such a body is never
   // a single directive: refuse it so the fence keeps the doc read-only.
-  if (hasUnquotedCloseBrace(body)) {return null;}
+  if (hasUnquotedCloseBrace(body)) {
+    return null;
+  }
   let shape: string | null = null;
   let label: string | null = null;
   const unknownParams: string[] = [];
@@ -631,22 +749,40 @@ function parseDirectiveBody(body: string): DirectiveBodyParse | null {
   const paramEntries: DirectiveParamEntry[] = [];
   for (const pair of splitDirectiveParams(body)) {
     const trimmedPair = pair.trim();
-    if (!trimmedPair) {return null;}
+    if (!trimmedPair) {
+      return null;
+    }
     const colonIdx = trimmedPair.indexOf(':');
-    if (colonIdx === -1) {return null;}
+    if (colonIdx === -1) {
+      return null;
+    }
     const key = trimmedPair.slice(0, colonIdx).trim();
-    if (!/^[A-Za-z_][\w-]*$/.test(key)) {return null;}
+    if (!/^[A-Za-z_][\w-]*$/.test(key)) {
+      return null;
+    }
     const valueToken = trimmedPair.slice(colonIdx + 1).trim();
     const value = parseDirectiveValue(valueToken);
-    if (value === null) {return null;}
+    if (value === null) {
+      return null;
+    }
     // WR-03: an unquoted shape value must be a bare token — junk like
     // `person } @{ shape: doc` is never a shape key. Quoted values pass
     // through so unknown shape tokens stay preserved verbatim.
-    if (key === 'shape' && !valueToken.startsWith('"') && !valueToken.startsWith("'")
-        && !/^[A-Za-z_][\w-]*$/.test(value)) {return null;}
-    if (key === 'shape') { shape = value; }
-    else if (key === 'label') { label = value; }
-    else { paramEntries.push({ pair: trimmedPair, key, value, consumed: false }); }
+    if (
+      key === 'shape' &&
+      !valueToken.startsWith('"') &&
+      !valueToken.startsWith("'") &&
+      !/^[A-Za-z_][\w-]*$/.test(value)
+    ) {
+      return null;
+    }
+    if (key === 'shape') {
+      shape = value;
+    } else if (key === 'label') {
+      label = value;
+    } else {
+      paramEntries.push({ pair: trimmedPair, key, value, consumed: false });
+    }
   }
   const icon = buildTypedIcon(paramEntries);
   const img = buildTypedImg(paramEntries);
@@ -655,7 +791,7 @@ function parseDirectiveBody(body: string): DirectiveBodyParse | null {
   // NODE span (`A@{ shape: person, animate: true }`) is not an edge param:
   // it stays unconsumed so it lands in unknownParams and fences the span,
   // never silently vanishing through a re-emission that cannot speak it.
-  const edge = (shape === null && !icon && !img) ? buildTypedEdge(paramEntries) : undefined;
+  const edge = shape === null && !icon && !img ? buildTypedEdge(paramEntries) : undefined;
   // 40-04 (EDGE-05): the subgraph view family types on ANY body — `view` is
   // mermaid's own subgraph-metadata key (flowDb gate `metadata?.view ===
   // "collapsed"`), so a span typed by another family keeps its view while
@@ -665,25 +801,42 @@ function parseDirectiveBody(body: string): DirectiveBodyParse | null {
   // everything else (plain unknowns and unparsed media-adjacent pairs
   // alike) keeps its position.
   for (const entry of paramEntries) {
-    if (!entry.consumed) {unknownParams.push(entry.pair);}
+    if (!entry.consumed) {
+      unknownParams.push(entry.pair);
+    }
   }
   // Bare-form label: with NO shape key the label param is a MEDIA param
   // (canonical icon/img order), so it rides the typed config for re-emission
   // (present-but-empty keeps mermaid's empty-label semantics); shaped spans
   // keep the label at span level (directiveWrap's label slot).
   if (shape === null && label !== null) {
-    if (icon) { icon.label = label; }
-    else if (img) { img.label = label; }
+    if (icon) {
+      icon.label = label;
+    } else if (img) {
+      img.label = label;
+    }
   }
-  return { shape, label, unknownParams, ...(icon ? { icon } : {}), ...(img ? { img } : {}), ...(edge ? { edge } : {}), ...(view ? { view } : {}) };
+  return {
+    shape,
+    label,
+    unknownParams,
+    ...(icon ? { icon } : {}),
+    ...(img ? { img } : {}),
+    ...(edge ? { edge } : {}),
+    ...(view ? { view } : {}),
+  };
 }
 
 /** LOOSE parse: shape-less (edge + bare media) directive spans stay parseable. */
 function parseAtDirectiveLoose(raw: string): DirectiveBodyParse | null {
   const spanMatch = raw.match(/^@\{(.*)\}\s*$/);
-  if (!spanMatch) {return null;}
+  if (!spanMatch) {
+    return null;
+  }
   const body = spanMatch[1].trim();
-  if (!body) {return null;}
+  if (!body) {
+    return null;
+  }
   return parseDirectiveBody(body);
 }
 
@@ -695,11 +848,17 @@ function parseAtDirectiveLoose(raw: string): DirectiveBodyParse | null {
  */
 export function parseAtDirective(raw: string): ParsedAtDirective | null {
   const spanMatch = raw.match(/^@\{(.*)\}\s*$/);
-  if (!spanMatch) {return null;}
+  if (!spanMatch) {
+    return null;
+  }
   const body = spanMatch[1].trim();
-  if (!body) {return null;}
+  if (!body) {
+    return null;
+  }
   const parsed = parseDirectiveBody(body);
-  if (!parsed || (!parsed.shape && !parsed.icon && !parsed.img)) {return null;}
+  if (!parsed || (!parsed.shape && !parsed.icon && !parsed.img)) {
+    return null;
+  }
   return {
     shape: parsed.shape ?? 'rect',
     label: parsed.label,
@@ -722,17 +881,27 @@ export function parseAtDirective(raw: string): ParsedAtDirective | null {
  */
 export function parseEdgeDirectiveSpan(span: string): EdgeMetadata | null {
   const spanMatch = span.match(/^@\{(.*)\}\s*$/);
-  if (!spanMatch) {return null;}
+  if (!spanMatch) {
+    return null;
+  }
   const body = spanMatch[1].trim();
-  if (!body) {return null;}
+  if (!body) {
+    return null;
+  }
   const parsed = parseDirectiveBody(body);
-  if (!parsed || parsed.shape !== null || parsed.label !== null) {return null;}
-  if (!parsed.edge) {return null;}
+  if (!parsed || parsed.shape !== null || parsed.label !== null) {
+    return null;
+  }
+  if (!parsed.edge) {
+    return null;
+  }
   // 40-04 (EDGE-05) cross-family guard: a span the SUBGRAPH view family
   // typed is not a pure edge-metadata span — buildEdgeMetadataSpan cannot
   // speak `view`, so re-emission would silently drop it. The span fences
   // (the mutator declines) exactly like an unknownParams span.
-  if (parsed.view !== undefined) {return null;}
+  if (parsed.view !== undefined) {
+    return null;
+  }
   return parsed.unknownParams.length > 0
     ? { ...parsed.edge, unknownParams: [...parsed.unknownParams] }
     : { ...parsed.edge };
@@ -758,16 +927,26 @@ export interface SubgraphViewParse {
 
 export function parseSubgraphViewSpan(span: string): SubgraphViewParse | null {
   const spanMatch = span.match(/^@\{(.*)\}\s*$/);
-  if (!spanMatch) {return null;}
+  if (!spanMatch) {
+    return null;
+  }
   const body = spanMatch[1].trim();
-  if (!body) {return null;}
+  if (!body) {
+    return null;
+  }
   const parsed = parseDirectiveBody(body);
-  if (!parsed) {return null;}
+  if (!parsed) {
+    return null;
+  }
   return {
     ...(parsed.view ? { view: parsed.view } : {}),
     unknownViewParams: [...parsed.unknownParams],
-    foreignFamily: parsed.shape !== null || parsed.label !== null
-      || parsed.icon !== undefined || parsed.img !== undefined || parsed.edge !== undefined,
+    foreignFamily:
+      parsed.shape !== null ||
+      parsed.label !== null ||
+      parsed.icon !== undefined ||
+      parsed.img !== undefined ||
+      parsed.edge !== undefined,
   };
 }
 
@@ -778,15 +957,25 @@ export function parseSubgraphViewSpan(span: string): SubgraphViewParse | null {
  */
 function parseNodeRawDirective(
   raw: string,
-  nodeId: string,
-): { label: string; shape: NodeShape; directiveRaw?: string; unknownParams?: string[]; authoredShape?: string; icon?: IconConfig; img?: ImgConfig } {
+  nodeId: string
+): {
+  label: string;
+  shape: NodeShape;
+  directiveRaw?: string;
+  unknownParams?: string[];
+  authoredShape?: string;
+  icon?: IconConfig;
+  img?: ImgConfig;
+} {
   const trimmed = raw.trim();
   if (trimmed.startsWith('@{')) {
     // WR-04: the directive form attaches directly to its id (`A@{...}`) —
     // the space-separated form (`A @{...}`) is invalid mermaid 12.1.0 and is
     // declined on the edge path exactly like the standalone rule: no
     // directive interpretation, no silent normalization of the spacing.
-    if (!raw.startsWith('@{')) {return parseNodeLabel(trimmed);}
+    if (!raw.startsWith('@{')) {
+      return parseNodeLabel(trimmed);
+    }
     const parsed = parseAtDirective(trimmed);
     if (parsed) {
       return {
@@ -813,7 +1002,8 @@ function parseNodeRawDirective(
  * embedded spans are fenced read-only by the D6 line-completeness rule,
  * so no silent typing can occur there either).
  */
-const ICON_SPAN_RE = /^@\{\s*icon:\s*["']([^"']+)["']\s*(?:,\s*form:\s*["']?(square|circle|rounded)["']?)?\s*(?:,\s*label:\s*["']([^"']*)["'])?\s*(?:,\s*pos:\s*["']?([tb])["']?)?\s*(?:,\s*w:\s*(\d+(?:\.\d+)?))?\s*(?:,\s*h:\s*(\d+(?:\.\d+)?))?\s*\}/;
+const ICON_SPAN_RE =
+  /^@\{\s*icon:\s*["']([^"']+)["']\s*(?:,\s*form:\s*["']?(square|circle|rounded)["']?)?\s*(?:,\s*label:\s*["']([^"']*)["'])?\s*(?:,\s*pos:\s*["']?([tb])["']?)?\s*(?:,\s*w:\s*(\d+(?:\.\d+)?))?\s*(?:,\s*h:\s*(\d+(?:\.\d+)?))?\s*\}/;
 
 function iconConfigFromMatch(m: RegExpMatchArray): IconConfig {
   return {
@@ -857,27 +1047,31 @@ const toCompiledShapePattern = (p: (typeof SHAPE_PATTERNS)[number]): CompiledSha
   regex: p.regex,
 });
 
-const SHAPE_PATTERNS_SQUARE: CompiledShapePattern[] = SHAPE_PATTERNS
-  .filter(p => p.open.charCodeAt(0) === 91)
-  .map(toCompiledShapePattern);
-const SHAPE_PATTERNS_PAREN: CompiledShapePattern[] = SHAPE_PATTERNS
-  .filter(p => p.open.charCodeAt(0) === 40)
-  .map(toCompiledShapePattern);
-const SHAPE_PATTERNS_BRACE: CompiledShapePattern[] = SHAPE_PATTERNS
-  .filter(p => p.open.charCodeAt(0) === 123)
-  .map(toCompiledShapePattern);
-const SHAPE_PATTERNS_ANGLE: CompiledShapePattern[] = SHAPE_PATTERNS
-  .filter(p => p.open.charCodeAt(0) === 62)
-  .map(toCompiledShapePattern);
+const SHAPE_PATTERNS_SQUARE: CompiledShapePattern[] = SHAPE_PATTERNS.filter(
+  p => p.open.charCodeAt(0) === 91
+).map(toCompiledShapePattern);
+const SHAPE_PATTERNS_PAREN: CompiledShapePattern[] = SHAPE_PATTERNS.filter(
+  p => p.open.charCodeAt(0) === 40
+).map(toCompiledShapePattern);
+const SHAPE_PATTERNS_BRACE: CompiledShapePattern[] = SHAPE_PATTERNS.filter(
+  p => p.open.charCodeAt(0) === 123
+).map(toCompiledShapePattern);
+const SHAPE_PATTERNS_ANGLE: CompiledShapePattern[] = SHAPE_PATTERNS.filter(
+  p => p.open.charCodeAt(0) === 62
+).map(toCompiledShapePattern);
 
 function finalizeParsedNodeLabel(
   rawLabel: string,
   shape: NodeShape,
-  quoted: boolean,
+  quoted: boolean
 ): { label: string; shape: NodeShape; quoted: boolean; icon?: IconConfig } {
   let label = rawLabel;
   // Strip markdown backticks from single-line label
-  if (label.length >= 3 && label.charCodeAt(0) === 96 && label.charCodeAt(label.length - 1) === 96) {
+  if (
+    label.length >= 3 &&
+    label.charCodeAt(0) === 96 &&
+    label.charCodeAt(label.length - 1) === 96
+  ) {
     label = label.slice(1, -1);
   }
   // Check if label contains @{ icon: ... } or @{ shape: ... } syntax
@@ -903,7 +1097,12 @@ function finalizeParsedNodeLabel(
   return { label, shape, quoted };
 }
 
-function parseNodeLabel(raw: string): { label: string; shape: NodeShape; quoted: boolean; icon?: IconConfig } {
+function parseNodeLabel(raw: string): {
+  label: string;
+  shape: NodeShape;
+  quoted: boolean;
+  icon?: IconConfig;
+} {
   const trimmed = raw.trim();
   const len = trimmed.length;
   if (len === 0) {
@@ -963,20 +1162,28 @@ function parseNodeLabel(raw: string): { label: string; shape: NodeShape; quoted:
     }
     for (const pat of SHAPE_PATTERNS_SQUARE) {
       const m = trimmed.match(pat.regex);
-      if (m) { return finalizeParsedNodeLabel(m[1], pat.shape, pat.quoted); }
+      if (m) {
+        return finalizeParsedNodeLabel(m[1], pat.shape, pat.quoted);
+      }
     }
     return { label: trimmed, shape: 'rect', quoted: false };
   }
 
   let bucket: CompiledShapePattern[] | null = null;
-  if (c0 === 40) { bucket = SHAPE_PATTERNS_PAREN; }
-  else if (c0 === 123) { bucket = SHAPE_PATTERNS_BRACE; }
-  else if (c0 === 62) { bucket = SHAPE_PATTERNS_ANGLE; }
+  if (c0 === 40) {
+    bucket = SHAPE_PATTERNS_PAREN;
+  } else if (c0 === 123) {
+    bucket = SHAPE_PATTERNS_BRACE;
+  } else if (c0 === 62) {
+    bucket = SHAPE_PATTERNS_ANGLE;
+  }
 
   if (bucket) {
     for (const pat of bucket) {
       const m = trimmed.match(pat.regex);
-      if (m) { return finalizeParsedNodeLabel(m[1], pat.shape, pat.quoted); }
+      if (m) {
+        return finalizeParsedNodeLabel(m[1], pat.shape, pat.quoted);
+      }
     }
   }
   return { label: trimmed, shape: 'rect', quoted: false };
@@ -1007,22 +1214,42 @@ function escapeDirectiveValue(value: string): string {
  */
 function serializeIconParams(icon: IconConfig): string[] {
   const parts: string[] = [`icon: "${escapeDirectiveValue(icon.icon)}"`];
-  if (icon.form !== undefined) {parts.push(`form: "${icon.form}"`);}
-  if (icon.label !== undefined) {parts.push(`label: "${escapeDirectiveValue(icon.label)}"`);}
-  if (icon.pos !== undefined) {parts.push(`pos: "${icon.pos}"`);}
-  if (icon.w !== undefined) {parts.push(`w: ${icon.w}`);}
-  if (icon.h !== undefined) {parts.push(`h: ${icon.h}`);}
+  if (icon.form !== undefined) {
+    parts.push(`form: "${icon.form}"`);
+  }
+  if (icon.label !== undefined) {
+    parts.push(`label: "${escapeDirectiveValue(icon.label)}"`);
+  }
+  if (icon.pos !== undefined) {
+    parts.push(`pos: "${icon.pos}"`);
+  }
+  if (icon.w !== undefined) {
+    parts.push(`w: ${icon.w}`);
+  }
+  if (icon.h !== undefined) {
+    parts.push(`h: ${icon.h}`);
+  }
   return parts;
 }
 
 /** Canonical img param serialization (ICON-01): img, pos, w, h, constraint, label?. */
 function serializeImgParams(img: ImgConfig): string[] {
   const parts: string[] = [`img: "${escapeDirectiveValue(img.img)}"`];
-  if (img.pos !== undefined) {parts.push(`pos: "${img.pos}"`);}
-  if (img.w !== undefined) {parts.push(`w: ${img.w}`);}
-  if (img.h !== undefined) {parts.push(`h: ${img.h}`);}
-  if (img.constraint !== undefined) {parts.push(`constraint: "${img.constraint}"`);}
-  if (img.label !== undefined) {parts.push(`label: "${escapeDirectiveValue(img.label)}"`);}
+  if (img.pos !== undefined) {
+    parts.push(`pos: "${img.pos}"`);
+  }
+  if (img.w !== undefined) {
+    parts.push(`w: ${img.w}`);
+  }
+  if (img.h !== undefined) {
+    parts.push(`h: ${img.h}`);
+  }
+  if (img.constraint !== undefined) {
+    parts.push(`constraint: "${img.constraint}"`);
+  }
+  if (img.label !== undefined) {
+    parts.push(`label: "${escapeDirectiveValue(img.label)}"`);
+  }
   return parts;
 }
 
@@ -1030,7 +1257,7 @@ function directiveWrap(
   shapeKey: string,
   label: string,
   unknownParams?: string[],
-  media?: { icon?: IconConfig; img?: ImgConfig },
+  media?: { icon?: IconConfig; img?: ImgConfig }
 ): string {
   const escaped = escapeDirectiveValue(label);
   const extras = [
@@ -1072,22 +1299,37 @@ function bareMediaWrap(parsed: ParsedAtDirective, nodeId: string, newLabel: stri
  * ahead of the unknown params. The single helper every label-edit rebuild
  * site uses, so no writer path can silently drop the icon/img config (A5).
  */
-function rebuildDirectiveSpan(parsed: ParsedAtDirective, nodeId: string, shapeKey: string, newLabel: string): string {
-  if (parsed.mediaOnly) {return bareMediaWrap(parsed, nodeId, newLabel);}
-  return directiveWrap(shapeKey, newLabel, parsed.unknownParams, { icon: parsed.icon, img: parsed.img });
+function rebuildDirectiveSpan(
+  parsed: ParsedAtDirective,
+  nodeId: string,
+  shapeKey: string,
+  newLabel: string
+): string {
+  if (parsed.mediaOnly) {
+    return bareMediaWrap(parsed, nodeId, newLabel);
+  }
+  return directiveWrap(shapeKey, newLabel, parsed.unknownParams, {
+    icon: parsed.icon,
+    img: parsed.img,
+  });
 }
 
 function shouldForceBracketQuotes(label: string): boolean {
   return /[[\](){}<>/\\"|;]/.test(label);
 }
 
-function shapeWrap(label: string, shape: NodeShape, quoted = false, unknownParams?: string[]): string {
+function shapeWrap(
+  label: string,
+  shape: NodeShape,
+  quoted = false,
+  unknownParams?: string[]
+): string {
   // Add quotes when explicitly requested (quoted=true), when label contains Mermaid
   // shape/delimiter characters that break unquoted bracket parsing, OR when label
   // contains non-identifier characters and quoted was not explicitly false.
   const needsQuotes =
     shouldForceBracketQuotes(label) ||
-    (quoted === false ? false : (quoted || /[^a-zA-Z0-9_-]/.test(label)));
+    (quoted === false ? false : quoted || /[^a-zA-Z0-9_-]/.test(label));
   const q = '"';
   const safeLabel = needsQuotes ? label.replace(/"/g, '#quot;') : label;
   const l = needsQuotes ? `${q}${safeLabel}${q}` : label;
@@ -1103,82 +1345,136 @@ function shapeWrap(label: string, shape: NodeShape, quoted = false, unknownParam
   switch (shape) {
     // Canonical bracket families — the keys parseDiagram resolves since the
     // 38-02 re-key. Delimiter emissions byte-identical to the legacy cases.
-    case 'rect':            return `[${l}]`;
-    case 'rounded':         return `(${l})`;
-    case 'stadium':         return `([${l}])`;
-    case 'fr-rect':         return `[[${l}]]`;
-    case 'cyl':             return `[(${l})]`;
-    case 'circle':          return `((${l}))`;
-    case 'diam':            return `{${l}}`;
-    case 'hex':             return `{{${l}}}`;
+    case 'rect':
+      return `[${l}]`;
+    case 'rounded':
+      return `(${l})`;
+    case 'stadium':
+      return `([${l}])`;
+    case 'fr-rect':
+      return `[[${l}]]`;
+    case 'cyl':
+      return `[(${l})]`;
+    case 'circle':
+      return `((${l}))`;
+    case 'diam':
+      return `{${l}}`;
+    case 'hex':
+      return `{{${l}}}`;
     // `odd` is dual-form: a directive-origin caller carries unknownParams
     // (extras !== undefined) and re-emits the canonical directive span; a
     // bracket-origin caller (the legacy `>` family) keeps the delimiters —
     // the legacy family's byte-identity contract.
-    case 'odd':             return unknownParams !== undefined ? directive('odd') : `>${l}]`;
-    case 'lean-r':          return `[/${l}/]`;
-    case 'lean-l':          return `[\\${l}\\]`;
-    case 'trap-b':          return `[/${l}\\]`;
-    case 'trap-t':          return `[\\${l}/]`;
+    case 'odd':
+      return unknownParams !== undefined ? directive('odd') : `>${l}]`;
+    case 'lean-r':
+      return `[/${l}/]`;
+    case 'lean-l':
+      return `[\\${l}\\]`;
+    case 'trap-b':
+      return `[/${l}\\]`;
+    case 'trap-t':
+      return `[\\${l}/]`;
     // v11 + Phase 27 directive shapes — all route through the choke point
     // (escaped always-quoted emission, unknown params re-emitted verbatim
     // after the label). Phase 27 (27-01): the raw-label interpolation the
     // v11 cases carried before is gone — every directive-emitting case now
     // escapes labels and carries extras through rename/shape-change.
-    case 'doc':             return directive('doc');
-    case 'docs':            return directive('docs');
+    case 'doc':
+      return directive('doc');
+    case 'docs':
+      return directive('docs');
     // Phase 26: legacy triple-paren wrap (quote-aware label var, mirroring
     // the circle case). An at-brace metadata emission here would flip the
     // visual editor read-only via the D6 presence gate on the next autosave.
-    case 'dbl-circ':        return `(((${l})))`;
-    case 'cross-circ':      return directive('cross-circ');
-    case 'bow-rect':        return directive('bow-rect');
-    case 'flip-tri':        return directive('flip-tri');
-    case 'curv-trap':       return directive('curv-trap');
-    case 'div-rect':        return directive('div-rect');
-    case 'person':          return directive('person');
+    case 'dbl-circ':
+      return `(((${l})))`;
+    case 'cross-circ':
+      return directive('cross-circ');
+    case 'bow-rect':
+      return directive('bow-rect');
+    case 'flip-tri':
+      return directive('flip-tri');
+    case 'curv-trap':
+      return directive('curv-trap');
+    case 'div-rect':
+      return directive('div-rect');
+    case 'person':
+      return directive('person');
     // Phase 27 (27-02): the remaining toolbar targets join person — same
     // escaped always-quoted emission, unknown params re-emitted verbatim.
-    case 'delay':           return directive('delay');
-    case 'sl-rect':         return directive('sl-rect');
-    case 'folder':          return directive('folder');
-    case 'datastore':       return directive('datastore');
-    case 'cloud':           return directive('cloud');
-    case 'browser':         return directive('browser');
-    case 'bolt':            return directive('bolt');
-    case 'tri':             return directive('tri');
-    case 'hourglass':       return directive('hourglass');
+    case 'delay':
+      return directive('delay');
+    case 'sl-rect':
+      return directive('sl-rect');
+    case 'folder':
+      return directive('folder');
+    case 'datastore':
+      return directive('datastore');
+    case 'cloud':
+      return directive('cloud');
+    case 'browser':
+      return directive('browser');
+    case 'bolt':
+      return directive('bolt');
+    case 'tri':
+      return directive('tri');
+    case 'hourglass':
+      return directive('hourglass');
     // 38-02: the directive-only canonical shapes grown with the union —
     // every case emits through the choke point.
-    case 'bucket':          return directive('bucket');
-    case 'console':         return directive('console');
-    case 'bang':            return directive('bang');
-    case 'text':            return directive('text');
-    case 'notch-rect':      return directive('notch-rect');
-    case 'lin-rect':        return directive('lin-rect');
-    case 'sm-circ':         return directive('sm-circ');
-    case 'fr-circ':         return directive('fr-circ');
-    case 'fork':            return directive('fork');
-    case 'brace':           return directive('brace');
-    case 'brace-r':         return directive('brace-r');
-    case 'braces':          return directive('braces');
-    case 'h-cyl':           return directive('h-cyl');
-    case 'lin-cyl':         return directive('lin-cyl');
-    case 'win-pane':        return directive('win-pane');
-    case 'f-circ':          return directive('f-circ');
-    case 'notch-pent':      return directive('notch-pent');
-    case 'tag-doc':         return directive('tag-doc');
-    case 'tag-rect':        return directive('tag-rect');
-    case 'st-rect':         return directive('st-rect');
-    case 'flag':            return directive('flag');
-    case 'lin-doc':         return directive('lin-doc');
+    case 'bucket':
+      return directive('bucket');
+    case 'console':
+      return directive('console');
+    case 'bang':
+      return directive('bang');
+    case 'text':
+      return directive('text');
+    case 'notch-rect':
+      return directive('notch-rect');
+    case 'lin-rect':
+      return directive('lin-rect');
+    case 'sm-circ':
+      return directive('sm-circ');
+    case 'fr-circ':
+      return directive('fr-circ');
+    case 'fork':
+      return directive('fork');
+    case 'brace':
+      return directive('brace');
+    case 'brace-r':
+      return directive('brace-r');
+    case 'braces':
+      return directive('braces');
+    case 'h-cyl':
+      return directive('h-cyl');
+    case 'lin-cyl':
+      return directive('lin-cyl');
+    case 'win-pane':
+      return directive('win-pane');
+    case 'f-circ':
+      return directive('f-circ');
+    case 'notch-pent':
+      return directive('notch-pent');
+    case 'tag-doc':
+      return directive('tag-doc');
+    case 'tag-rect':
+      return directive('tag-rect');
+    case 'st-rect':
+      return directive('st-rect');
+    case 'flag':
+      return directive('flag');
+    case 'lin-doc':
+      return directive('lin-doc');
     // 38-02: migration-window alias members emit their canonical targets
     // (flip-tri / sl-rect / st-rect / flag) — never the alias literal.
     // 38-06: the migration-window alias cases (manual-file, manual-input,
     // procs, paper-tape) left with the union — their canonical targets
     // (flip-tri, sl-rect, st-rect, flag) carry the identical directive()
     // emissions above, and the union no longer admits the alias keys.
-    default:                return `[${l}]`;
+    default:
+      return `[${l}]`;
   }
 }
 
@@ -1187,7 +1483,9 @@ const WS_RE = /\s/;
 const TRAILING_BARE_EDGE_ID_RE = /(?:^|\s)([A-Za-z_][A-Za-z0-9_-]*)@$/;
 
 function isWsCode(c: number, s: string, i: number): boolean {
-  if (c === 32 || (c >= 9 && c <= 13)) { return true; }
+  if (c === 32 || (c >= 9 && c <= 13)) {
+    return true;
+  }
   return c > 127 && WS_RE.test(s[i]);
 }
 
@@ -1197,19 +1495,19 @@ function isIdStartCode(c: number): boolean {
 
 function isIdCharCode(c: number): boolean {
   return (
-    (c >= 65 && c <= 90) ||
-    (c >= 97 && c <= 122) ||
-    (c >= 48 && c <= 57) ||
-    c === 95 ||
-    c === 45
+    (c >= 65 && c <= 90) || (c >= 97 && c <= 122) || (c >= 48 && c <= 57) || c === 95 || c === 45
   );
 }
 
 function isStandaloneId(s: string): boolean {
   const len = s.length;
-  if (len === 0 || !isIdStartCode(s.charCodeAt(0))) { return false; }
+  if (len === 0 || !isIdStartCode(s.charCodeAt(0))) {
+    return false;
+  }
   for (let i = 1; i < len; i++) {
-    if (!isIdCharCode(s.charCodeAt(i))) { return false; }
+    if (!isIdCharCode(s.charCodeAt(i))) {
+      return false;
+    }
   }
   return true;
 }
@@ -1259,58 +1557,233 @@ interface ArrowFamily {
 }
 
 const ARROW_FAMILIES: ArrowFamily[] = [
-  { id: 'arrow', re: /-{2,11}>/y, canonical: '-->', minLength: 1, arrowFinal: true,
-    emit: n => `${'-'.repeat(n + 1)}>`, lengthOf: s => s.length - 2 },
-  { id: 'circleEnd', re: /-{2,11}o/y, canonical: '--o', minLength: 1, arrowFinal: false,
-    emit: n => `${'-'.repeat(n + 1)}o`, lengthOf: s => s.length - 2 },
-  { id: 'crossEnd', re: /-{2,11}x/y, canonical: '--x', minLength: 1, arrowFinal: false,
-    emit: n => `${'-'.repeat(n + 1)}x`, lengthOf: s => s.length - 2 },
-  { id: 'dottedArrow', re: /-\.{1,10}->/y, canonical: '-.->', minLength: 1, arrowFinal: true,
-    emit: n => `-${'.'.repeat(n)}->`, lengthOf: s => s.length - 3 },
-  { id: 'dottedOpen', re: /-\.[.-]{0,9}-/y, canonical: '-.-', minLength: 1, arrowFinal: false,
-    emit: n => `-${'.'.repeat(n)}-`, lengthOf: s => s.length - 2 },
-  { id: 'openLine', re: /-{3,12}/y, canonical: '---', minLength: 1, arrowFinal: false,
-    emit: n => '-'.repeat(n + 2), lengthOf: s => s.length - 2 },
-  { id: 'thickArrow', re: /={2,11}>/y, canonical: '==>', minLength: 1, arrowFinal: true,
-    emit: n => `${'='.repeat(n + 1)}>`, lengthOf: s => s.length - 2 },
-  { id: 'thickOpen', re: /={3,12}/y, canonical: '===', minLength: 1, arrowFinal: false,
-    emit: n => '='.repeat(n + 2), lengthOf: s => s.length - 2 },
-  { id: 'bidiArrow', re: /<-{2,11}>/y, canonical: '<-->', minLength: 1, arrowFinal: true,
-    emit: n => `<${'-'.repeat(n + 1)}>`, lengthOf: s => s.length - 3 },
-  { id: 'bidiDotted', re: /<-\.{1,10}->/y, canonical: '<-.->', minLength: 1, arrowFinal: true,
-    emit: n => `<-${'.'.repeat(n)}->`, lengthOf: s => s.length - 4 },
-  { id: 'bidiThick', re: /<={2,11}>/y, canonical: '<==>', minLength: 1, arrowFinal: true,
-    emit: n => `<${'='.repeat(n + 1)}>`, lengthOf: s => s.length - 3 },
-  { id: 'invisible', re: /~{3,12}/y, canonical: '~~~', minLength: 1, arrowFinal: false,
-    emit: n => '~'.repeat(n + 2), lengthOf: s => s.length - 2 },
-  { id: 'circleBoth', re: /o-{2,11}o/y, canonical: 'o--o', minLength: 1, arrowFinal: false,
-    emit: n => `o${'-'.repeat(n + 1)}o`, lengthOf: s => s.length - 3 },
-  { id: 'dottedCircleBoth', re: /o-\.[.-]{0,9}-o/y, canonical: 'o-.-o', minLength: 1, arrowFinal: false,
-    emit: n => `o-${'.'.repeat(n)}-o`, lengthOf: s => s.length - 4 },
-  { id: 'dottedCircleArrow', re: /o-\.{1,10}->/y, canonical: 'o-.->', minLength: 1, arrowFinal: true,
-    emit: n => `o-${'.'.repeat(n)}->`, lengthOf: s => s.length - 4 },
-  { id: 'thickCircleBoth', re: /o={2,11}o/y, canonical: 'o==o', minLength: 1, arrowFinal: false,
-    emit: n => `o${'='.repeat(n + 1)}o`, lengthOf: s => s.length - 3 },
-  { id: 'thickCircleArrow', re: /o={2,11}>/y, canonical: 'o==>', minLength: 1, arrowFinal: true,
-    emit: n => `o${'='.repeat(n + 1)}>`, lengthOf: s => s.length - 3 },
-  { id: 'circleStart', re: /o-{3,12}/y, canonical: 'o--', minLength: 1, arrowFinal: false,
-    emit: n => `o${'-'.repeat(n + 2)}`, lengthOf: s => s.length - 3 },
-  { id: 'crossBoth', re: /x-{2,11}x/y, canonical: 'x--x', minLength: 1, arrowFinal: false,
-    emit: n => `x${'-'.repeat(n + 1)}x`, lengthOf: s => s.length - 3 },
-  { id: 'dottedCrossBoth', re: /x-\.[.-]{0,9}-x/y, canonical: 'x-.-x', minLength: 1, arrowFinal: false,
-    emit: n => `x-${'.'.repeat(n)}-x`, lengthOf: s => s.length - 4 },
-  { id: 'dottedCrossArrow', re: /x-\.{1,10}->/y, canonical: 'x-.->', minLength: 1, arrowFinal: true,
-    emit: n => `x-${'.'.repeat(n)}->`, lengthOf: s => s.length - 4 },
-  { id: 'thickCrossBoth', re: /x={2,11}x/y, canonical: 'x==x', minLength: 1, arrowFinal: false,
-    emit: n => `x${'='.repeat(n + 1)}x`, lengthOf: s => s.length - 3 },
-  { id: 'thickCrossArrow', re: /x={2,11}>/y, canonical: 'x==>', minLength: 1, arrowFinal: true,
-    emit: n => `x${'='.repeat(n + 1)}>`, lengthOf: s => s.length - 3 },
-  { id: 'crossStart', re: /x-{3,12}/y, canonical: 'x--', minLength: 1, arrowFinal: false,
-    emit: n => `x${'-'.repeat(n + 2)}`, lengthOf: s => s.length - 3 },
+  {
+    id: 'arrow',
+    re: /-{2,11}>/y,
+    canonical: '-->',
+    minLength: 1,
+    arrowFinal: true,
+    emit: n => `${'-'.repeat(n + 1)}>`,
+    lengthOf: s => s.length - 2,
+  },
+  {
+    id: 'circleEnd',
+    re: /-{2,11}o/y,
+    canonical: '--o',
+    minLength: 1,
+    arrowFinal: false,
+    emit: n => `${'-'.repeat(n + 1)}o`,
+    lengthOf: s => s.length - 2,
+  },
+  {
+    id: 'crossEnd',
+    re: /-{2,11}x/y,
+    canonical: '--x',
+    minLength: 1,
+    arrowFinal: false,
+    emit: n => `${'-'.repeat(n + 1)}x`,
+    lengthOf: s => s.length - 2,
+  },
+  {
+    id: 'dottedArrow',
+    re: /-\.{1,10}->/y,
+    canonical: '-.->',
+    minLength: 1,
+    arrowFinal: true,
+    emit: n => `-${'.'.repeat(n)}->`,
+    lengthOf: s => s.length - 3,
+  },
+  {
+    id: 'dottedOpen',
+    re: /-\.[.-]{0,9}-/y,
+    canonical: '-.-',
+    minLength: 1,
+    arrowFinal: false,
+    emit: n => `-${'.'.repeat(n)}-`,
+    lengthOf: s => s.length - 2,
+  },
+  {
+    id: 'openLine',
+    re: /-{3,12}/y,
+    canonical: '---',
+    minLength: 1,
+    arrowFinal: false,
+    emit: n => '-'.repeat(n + 2),
+    lengthOf: s => s.length - 2,
+  },
+  {
+    id: 'thickArrow',
+    re: /={2,11}>/y,
+    canonical: '==>',
+    minLength: 1,
+    arrowFinal: true,
+    emit: n => `${'='.repeat(n + 1)}>`,
+    lengthOf: s => s.length - 2,
+  },
+  {
+    id: 'thickOpen',
+    re: /={3,12}/y,
+    canonical: '===',
+    minLength: 1,
+    arrowFinal: false,
+    emit: n => '='.repeat(n + 2),
+    lengthOf: s => s.length - 2,
+  },
+  {
+    id: 'bidiArrow',
+    re: /<-{2,11}>/y,
+    canonical: '<-->',
+    minLength: 1,
+    arrowFinal: true,
+    emit: n => `<${'-'.repeat(n + 1)}>`,
+    lengthOf: s => s.length - 3,
+  },
+  {
+    id: 'bidiDotted',
+    re: /<-\.{1,10}->/y,
+    canonical: '<-.->',
+    minLength: 1,
+    arrowFinal: true,
+    emit: n => `<-${'.'.repeat(n)}->`,
+    lengthOf: s => s.length - 4,
+  },
+  {
+    id: 'bidiThick',
+    re: /<={2,11}>/y,
+    canonical: '<==>',
+    minLength: 1,
+    arrowFinal: true,
+    emit: n => `<${'='.repeat(n + 1)}>`,
+    lengthOf: s => s.length - 3,
+  },
+  {
+    id: 'invisible',
+    re: /~{3,12}/y,
+    canonical: '~~~',
+    minLength: 1,
+    arrowFinal: false,
+    emit: n => '~'.repeat(n + 2),
+    lengthOf: s => s.length - 2,
+  },
+  {
+    id: 'circleBoth',
+    re: /o-{2,11}o/y,
+    canonical: 'o--o',
+    minLength: 1,
+    arrowFinal: false,
+    emit: n => `o${'-'.repeat(n + 1)}o`,
+    lengthOf: s => s.length - 3,
+  },
+  {
+    id: 'dottedCircleBoth',
+    re: /o-\.[.-]{0,9}-o/y,
+    canonical: 'o-.-o',
+    minLength: 1,
+    arrowFinal: false,
+    emit: n => `o-${'.'.repeat(n)}-o`,
+    lengthOf: s => s.length - 4,
+  },
+  {
+    id: 'dottedCircleArrow',
+    re: /o-\.{1,10}->/y,
+    canonical: 'o-.->',
+    minLength: 1,
+    arrowFinal: true,
+    emit: n => `o-${'.'.repeat(n)}->`,
+    lengthOf: s => s.length - 4,
+  },
+  {
+    id: 'thickCircleBoth',
+    re: /o={2,11}o/y,
+    canonical: 'o==o',
+    minLength: 1,
+    arrowFinal: false,
+    emit: n => `o${'='.repeat(n + 1)}o`,
+    lengthOf: s => s.length - 3,
+  },
+  {
+    id: 'thickCircleArrow',
+    re: /o={2,11}>/y,
+    canonical: 'o==>',
+    minLength: 1,
+    arrowFinal: true,
+    emit: n => `o${'='.repeat(n + 1)}>`,
+    lengthOf: s => s.length - 3,
+  },
+  {
+    id: 'circleStart',
+    re: /o-{3,12}/y,
+    canonical: 'o--',
+    minLength: 1,
+    arrowFinal: false,
+    emit: n => `o${'-'.repeat(n + 2)}`,
+    lengthOf: s => s.length - 3,
+  },
+  {
+    id: 'crossBoth',
+    re: /x-{2,11}x/y,
+    canonical: 'x--x',
+    minLength: 1,
+    arrowFinal: false,
+    emit: n => `x${'-'.repeat(n + 1)}x`,
+    lengthOf: s => s.length - 3,
+  },
+  {
+    id: 'dottedCrossBoth',
+    re: /x-\.[.-]{0,9}-x/y,
+    canonical: 'x-.-x',
+    minLength: 1,
+    arrowFinal: false,
+    emit: n => `x-${'.'.repeat(n)}-x`,
+    lengthOf: s => s.length - 4,
+  },
+  {
+    id: 'dottedCrossArrow',
+    re: /x-\.{1,10}->/y,
+    canonical: 'x-.->',
+    minLength: 1,
+    arrowFinal: true,
+    emit: n => `x-${'.'.repeat(n)}->`,
+    lengthOf: s => s.length - 4,
+  },
+  {
+    id: 'thickCrossBoth',
+    re: /x={2,11}x/y,
+    canonical: 'x==x',
+    minLength: 1,
+    arrowFinal: false,
+    emit: n => `x${'='.repeat(n + 1)}x`,
+    lengthOf: s => s.length - 3,
+  },
+  {
+    id: 'thickCrossArrow',
+    re: /x={2,11}>/y,
+    canonical: 'x==>',
+    minLength: 1,
+    arrowFinal: true,
+    emit: n => `x${'='.repeat(n + 1)}>`,
+    lengthOf: s => s.length - 3,
+  },
+  {
+    id: 'crossStart',
+    re: /x-{3,12}/y,
+    canonical: 'x--',
+    minLength: 1,
+    arrowFinal: false,
+    emit: n => `x${'-'.repeat(n + 2)}`,
+    lengthOf: s => s.length - 3,
+  },
   // Legacy leading-dot dotted arrow (probe PARSE OK) — parse-and-round-trip
   // only, never emitted by the picker (the 16-token core set excludes it).
-  { id: 'leadingDotArrow', re: /\.->/y, canonical: '.->', minLength: 1, arrowFinal: true,
-    emit: () => '.->', lengthOf: () => 1 },
+  {
+    id: 'leadingDotArrow',
+    re: /\.->/y,
+    canonical: '.->',
+    minLength: 1,
+    arrowFinal: true,
+    emit: () => '.->',
+    lengthOf: () => 1,
+  },
 ];
 
 /** The grammar gate: any family token at any legal length. */
@@ -1325,20 +1798,34 @@ const ARROW_FAMILIES_RE_SOURCE = ARROW_FAMILIES.map(f => f.re.source).join('|');
  * group layout the old inline regex carried (id, sourceRaw, arrow, label,
  * targetId, tail) with the family-table alternation. */
 const EDGE_LINE_ARROW_RE = new RegExp(
-  `^\\s*([A-Za-z_][A-Za-z0-9_-]*)([^\\n]*?)\\s*(${ARROW_FAMILIES_RE_SOURCE})\\s*(?:\\|([^|]*)\\|)?\\s*([A-Za-z_][A-Za-z0-9_-]*)([^\\n]*)$`,
+  `^\\s*([A-Za-z_][A-Za-z0-9_-]*)([^\\n]*?)\\s*(${ARROW_FAMILIES_RE_SOURCE})\\s*(?:\\|([^|]*)\\|)?\\s*([A-Za-z_][A-Za-z0-9_-]*)([^\\n]*)$`
 );
 
 /** Bounded emission: the mutators never write beyond the probed grammar. */
 const MAX_ARROW_LENGTH = 10;
 
 /** First-character partitioned buckets of ARROW_FAMILIES preserving exact relative order. */
-const ARROW_FAMILIES_DASH: ArrowFamily[] = ARROW_FAMILIES.filter(f => f.canonical.charCodeAt(0) === 45);
-const ARROW_FAMILIES_EQ: ArrowFamily[] = ARROW_FAMILIES.filter(f => f.canonical.charCodeAt(0) === 61);
-const ARROW_FAMILIES_LT: ArrowFamily[] = ARROW_FAMILIES.filter(f => f.canonical.charCodeAt(0) === 60);
-const ARROW_FAMILIES_TILDE: ArrowFamily[] = ARROW_FAMILIES.filter(f => f.canonical.charCodeAt(0) === 126);
-const ARROW_FAMILIES_O: ArrowFamily[] = ARROW_FAMILIES.filter(f => f.canonical.charCodeAt(0) === 111);
-const ARROW_FAMILIES_X: ArrowFamily[] = ARROW_FAMILIES.filter(f => f.canonical.charCodeAt(0) === 120);
-const ARROW_FAMILIES_DOT: ArrowFamily[] = ARROW_FAMILIES.filter(f => f.canonical.charCodeAt(0) === 46);
+const ARROW_FAMILIES_DASH: ArrowFamily[] = ARROW_FAMILIES.filter(
+  f => f.canonical.charCodeAt(0) === 45
+);
+const ARROW_FAMILIES_EQ: ArrowFamily[] = ARROW_FAMILIES.filter(
+  f => f.canonical.charCodeAt(0) === 61
+);
+const ARROW_FAMILIES_LT: ArrowFamily[] = ARROW_FAMILIES.filter(
+  f => f.canonical.charCodeAt(0) === 60
+);
+const ARROW_FAMILIES_TILDE: ArrowFamily[] = ARROW_FAMILIES.filter(
+  f => f.canonical.charCodeAt(0) === 126
+);
+const ARROW_FAMILIES_O: ArrowFamily[] = ARROW_FAMILIES.filter(
+  f => f.canonical.charCodeAt(0) === 111
+);
+const ARROW_FAMILIES_X: ArrowFamily[] = ARROW_FAMILIES.filter(
+  f => f.canonical.charCodeAt(0) === 120
+);
+const ARROW_FAMILIES_DOT: ArrowFamily[] = ARROW_FAMILIES.filter(
+  f => f.canonical.charCodeAt(0) === 46
+);
 
 /** Fast O(1) substring prefilter before ARROW_RE.test: every arrow family contains at least one of these 5 literals. */
 function hasArrowToken(s: string): boolean {
@@ -1357,37 +1844,53 @@ function hasArrowToken(s: string): boolean {
 /** Try the family table at one position; null when no family matches (or the
  * glue rule rejects the match). Bounded patterns keep this linear. */
 function matchArrowToken(s: string, i: number): { family: ArrowFamily; span: string } | null {
-  if (i + 2 >= s.length) { return null; }
+  if (i + 2 >= s.length) {
+    return null;
+  }
   const c0 = s.charCodeAt(i);
   const c1 = s.charCodeAt(i + 1);
   let bucket: ArrowFamily[];
   switch (c0) {
     case 45: // '-'
-      if (c1 !== 45 && c1 !== 46) { return null; }
+      if (c1 !== 45 && c1 !== 46) {
+        return null;
+      }
       bucket = ARROW_FAMILIES_DASH;
       break;
     case 61: // '='
-      if (c1 !== 61) { return null; }
+      if (c1 !== 61) {
+        return null;
+      }
       bucket = ARROW_FAMILIES_EQ;
       break;
     case 60: // '<'
-      if (c1 !== 45 && c1 !== 61) { return null; }
+      if (c1 !== 45 && c1 !== 61) {
+        return null;
+      }
       bucket = ARROW_FAMILIES_LT;
       break;
     case 126: // '~'
-      if (c1 !== 126) { return null; }
+      if (c1 !== 126) {
+        return null;
+      }
       bucket = ARROW_FAMILIES_TILDE;
       break;
     case 111: // 'o'
-      if (c1 !== 45 && c1 !== 61) { return null; }
+      if (c1 !== 45 && c1 !== 61) {
+        return null;
+      }
       bucket = ARROW_FAMILIES_O;
       break;
     case 120: // 'x'
-      if (c1 !== 45 && c1 !== 61) { return null; }
+      if (c1 !== 45 && c1 !== 61) {
+        return null;
+      }
       bucket = ARROW_FAMILIES_X;
       break;
     case 46: // '.'
-      if (c1 !== 45 || s.charCodeAt(i + 2) !== 62) { return null; }
+      if (c1 !== 45 || s.charCodeAt(i + 2) !== 62) {
+        return null;
+      }
       bucket = ARROW_FAMILIES_DOT;
       break;
     default:
@@ -1397,11 +1900,15 @@ function matchArrowToken(s: string, i: number): { family: ArrowFamily; span: str
     const family = bucket[b];
     family.re.lastIndex = i;
     const m = family.re.exec(s);
-    if (!m) { continue; }
+    if (!m) {
+      continue;
+    }
     const span = m[0];
     if (family.arrowFinal) {
       const next = s[i + span.length];
-      if (next === 'o' || next === 'x') { continue; }
+      if (next === 'o' || next === 'x') {
+        continue;
+      }
     }
     return { family, span };
   }
@@ -1414,7 +1921,9 @@ function matchArrowToken(s: string, i: number): { family: ArrowFamily; span: str
  * Null for a token outside the family table (the mutator declines). */
 function emitArrowToken(familyToken: string, length: number): string | null {
   const family = ARROW_FAMILIES.find(f => f.canonical === familyToken);
-  if (!family) {return null; }
+  if (!family) {
+    return null;
+  }
   const n = Math.min(MAX_ARROW_LENGTH, Math.max(family.minLength, Math.trunc(length) || 1));
   return family.emit(n);
 }
@@ -1461,17 +1970,34 @@ function edgeScanAtHopLevel(st: EdgeScanState): boolean {
 /** Consume one character code into the scanner state (order: backtick, quote, depth). */
 function edgeScanUpdate(st: EdgeScanState, c: number): void {
   if (st.inBackticks) {
-    if (c === 96) { st.inBackticks = false; }
+    if (c === 96) {
+      st.inBackticks = false;
+    }
     return;
   }
   if (st.quote !== 0) {
-    if (c === st.quote) { st.quote = 0; }
+    if (c === st.quote) {
+      st.quote = 0;
+    }
     return;
   }
-  if (c === 96) { st.inBackticks = true; return; }
-  if (c === 34 || c === 39) { st.quote = c; return; }
-  if (c === 40 || c === 91 || c === 123) { st.depth++; return; }
-  if (c === 41 || c === 93 || c === 125) { if (st.depth > 0) { st.depth--; } }
+  if (c === 96) {
+    st.inBackticks = true;
+    return;
+  }
+  if (c === 34 || c === 39) {
+    st.quote = c;
+    return;
+  }
+  if (c === 40 || c === 91 || c === 123) {
+    st.depth++;
+    return;
+  }
+  if (c === 41 || c === 93 || c === 125) {
+    if (st.depth > 0) {
+      st.depth--;
+    }
+  }
 }
 
 /**
@@ -1497,7 +2023,9 @@ interface ArrowLineMatch {
 
 function matchArrowLine(trimmed: string): ArrowLineMatch | null {
   const len = trimmed.length;
-  if (len === 0 || !isIdStartCode(trimmed.charCodeAt(0))) { return null; }
+  if (len === 0 || !isIdStartCode(trimmed.charCodeAt(0))) {
+    return null;
+  }
   let leadingIdLen = 1;
   while (leadingIdLen < len && isIdCharCode(trimmed.charCodeAt(leadingIdLen))) {
     leadingIdLen++;
@@ -1548,7 +2076,9 @@ function matchArrowLine(trimmed: string): ArrowLineMatch | null {
 function matchEdgeTail(s: string, from: number): [string | undefined, string, string] | null {
   const len = s.length;
   let i = from;
-  while (i < len && isWsCode(s.charCodeAt(i), s, i)) { i++; }
+  while (i < len && isWsCode(s.charCodeAt(i), s, i)) {
+    i++;
+  }
   let label: string | undefined;
   if (i < len && s.charCodeAt(i) === 124) {
     const close = s.indexOf('|', i + 1);
@@ -1557,10 +2087,16 @@ function matchEdgeTail(s: string, from: number): [string | undefined, string, st
       i = close + 1;
     }
   }
-  while (i < len && isWsCode(s.charCodeAt(i), s, i)) { i++; }
-  if (i >= len || !isIdStartCode(s.charCodeAt(i))) { return null; }
+  while (i < len && isWsCode(s.charCodeAt(i), s, i)) {
+    i++;
+  }
+  if (i >= len || !isIdStartCode(s.charCodeAt(i))) {
+    return null;
+  }
   let j = i + 1;
-  while (j < len && isIdCharCode(s.charCodeAt(j))) { j++; }
+  while (j < len && isIdCharCode(s.charCodeAt(j))) {
+    j++;
+  }
   // `[^\n]*$` on the remainder always matches (callers pass single lines).
   return [label, s.slice(i, j), s.slice(j)];
 }
@@ -1573,10 +2109,14 @@ function matchEdgeTail(s: string, from: number): [string | undefined, string, st
  * when the span carries none).
  */
 function extractTrailingBareEdgeId(raw: string): { span: string; edgeId: string } {
-  if (!raw.includes('@')) { return { span: raw, edgeId: '' }; }
+  if (!raw.includes('@')) {
+    return { span: raw, edgeId: '' };
+  }
   const trim = raw.trim();
   const m = trim.match(TRAILING_BARE_EDGE_ID_RE);
-  if (!m || m.index === undefined) { return { span: raw, edgeId: '' }; }
+  if (!m || m.index === undefined) {
+    return { span: raw, edgeId: '' };
+  }
   return { span: trim.slice(0, m.index).trimEnd(), edgeId: m[1] };
 }
 
@@ -1613,7 +2153,7 @@ function findInlineLabelOpener(
   from: number,
   closerIndex: number,
   closerSpan: string,
-  allowGluedId: boolean,
+  allowGluedId: boolean
 ): InlineLabelOpener | null {
   const st: EdgeScanState = { depth: 0, quote: 0, inBackticks: false };
   let found: { start: number; end: number; head: string; body: string } | null = null;
@@ -1635,15 +2175,21 @@ function findInlineLabelOpener(
     }
     edgeScanUpdate(st, s.charCodeAt(i));
   }
-  if (!found) {return null;}
+  if (!found) {
+    return null;
+  }
   const text = s.slice(found.end, closerIndex).trim();
-  if (!text) {return null;}
+  if (!text) {
+    return null;
+  }
   // `-. x .->` closes with the leading-dot token; spell the whole link the
   // way the family table knows it (`-.->`), head included (`<-- x -->` → `<-->`).
   const closer = found.body === '-.' && closerSpan.startsWith('.') ? `-${closerSpan}` : closerSpan;
   const combined = `${found.head}${closer}`;
   const token = matchArrowToken(`${combined}  `, 0);
-  if (!token || token.span !== combined) {return null;}
+  if (!token || token.span !== combined) {
+    return null;
+  }
   return {
     start: found.start,
     text,
@@ -1661,12 +2207,18 @@ type NextHopArrow = {
   tail: [string | undefined, string, string];
 };
 
-function splitHopTailInternal(
-  rest: string,
-): { targetSpan: string; hopPrefix: string; next: NextHopArrow | null } {
-  if (rest.length === 0) { return { targetSpan: '', hopPrefix: '', next: null }; }
+function splitHopTailInternal(rest: string): {
+  targetSpan: string;
+  hopPrefix: string;
+  next: NextHopArrow | null;
+} {
+  if (rest.length === 0) {
+    return { targetSpan: '', hopPrefix: '', next: null };
+  }
   const next = findNextHopArrow(rest);
-  if (!next) { return { targetSpan: rest, hopPrefix: '', next: null }; }
+  if (!next) {
+    return { targetSpan: rest, hopPrefix: '', next: null };
+  }
   const span = rest.slice(0, next.index);
   const { span: cleanSpan, edgeId } = extractTrailingBareEdgeId(span);
   if (edgeId) {
@@ -1795,17 +2347,26 @@ interface EdgeChain {
  * or any `&`-side member lacks an id. Each member keeps its raw id + shape
  * span slice.
  */
-function splitAmpGroup(headId: string, groupText: string): { id: string; shapeRaw: string }[] | null {
-  if (!groupText.includes('&')) { return null; }
+function splitAmpGroup(
+  headId: string,
+  groupText: string
+): { id: string; shapeRaw: string }[] | null {
+  if (!groupText.includes('&')) {
+    return null;
+  }
   const full = `${headId}${groupText}`;
   const st: EdgeScanState = { depth: 0, quote: 0, inBackticks: false };
   const cuts: number[] = [];
   for (let i = 0; i < full.length; i++) {
     const c = full.charCodeAt(i);
-    if (edgeScanAtHopLevel(st) && c === 38) { cuts.push(i); }
+    if (edgeScanAtHopLevel(st) && c === 38) {
+      cuts.push(i);
+    }
     edgeScanUpdate(st, c);
   }
-  if (cuts.length === 0) {return null; }
+  if (cuts.length === 0) {
+    return null;
+  }
   const parts: string[] = [];
   let prev = 0;
   for (const cut of cuts) {
@@ -1818,7 +2379,9 @@ function splitAmpGroup(headId: string, groupText: string): { id: string; shapeRa
     const id = t.match(EDGE_HEAD_ID_RE)?.[0] ?? '';
     return { id, shapeRaw: t.slice(id.length) };
   });
-  if (members.some(m => !m.id)) {return null; }
+  if (members.some(m => !m.id)) {
+    return null;
+  }
   return members;
 }
 
@@ -1833,7 +2396,8 @@ function unwrapPipeEdgeLabel(raw: string): string {
 function formatPipeEdgeLabel(newLabel: string, previousRaw: string): string {
   if (!newLabel) return '';
   const prevTrimmed = previousRaw.trim();
-  const wasQuoted = prevTrimmed.length >= 2 && prevTrimmed.startsWith('"') && prevTrimmed.endsWith('"');
+  const wasQuoted =
+    prevTrimmed.length >= 2 && prevTrimmed.startsWith('"') && prevTrimmed.endsWith('"');
   const needsQuotes = wasQuoted || /["[\]{}()<>]/.test(newLabel);
   if (needsQuotes) {
     return `|"${newLabel.replace(/"/g, '#quot;')}"|`;
@@ -1845,14 +2409,18 @@ function formatPipeEdgeLabel(newLabel: string, previousRaw: string): string {
  * same matcher parseDiagram and every edge mutator run, pinned directly. */
 export function matchEdgeChain(trimmed: string): EdgeChain | null {
   const first = matchArrowLine(trimmed);
-  if (!first) {return null;}
+  if (!first) {
+    return null;
+  }
   // Inline-text link (`A -- text --> B`): the opener and the text sit before
   // the closer the arrow walk matched — peel them off the source span (and
   // off a glued source id: `A-- text -->B`).
-  const inline0 = first.edgeLabel === undefined
-    ? findInlineLabelOpener(trimmed, 1, first.arrowIndex, first.arrowSpan, true)
-    : null;
-  const sourceId = inline0 && inline0.start < first.id.length ? trimmed.slice(0, inline0.start) : first.id;
+  const inline0 =
+    first.edgeLabel === undefined
+      ? findInlineLabelOpener(trimmed, 1, first.arrowIndex, first.arrowSpan, true)
+      : null;
+  const sourceId =
+    inline0 && inline0.start < first.id.length ? trimmed.slice(0, inline0.start) : first.id;
   const sourceRawAll = inline0 ? trimmed.slice(sourceId.length, inline0.start) : first.sourceRaw;
   const extractedEdgeId = extractTrailingBareEdgeId(sourceRawAll);
   let sourceEdgeId = extractedEdgeId.edgeId;
@@ -1928,7 +2496,9 @@ export function matchEdgeChain(trimmed: string): EdgeChain | null {
       targetShapeRaw: group ? group[0].shapeRaw : targetSpan,
       ...(group && group.length > 1 ? { targetGroup: group } : {}),
     });
-    if (!nextArrow) { break; }
+    if (!nextArrow) {
+      break;
+    }
     const [nextLabel, nextId, nextRaw] = nextArrow.tail;
     // rest is a suffix of the trimmed line; nextArrow.index is relative to
     // rest — the sum is the absolute arrow position.
@@ -1947,9 +2517,18 @@ export function matchEdgeChain(trimmed: string): EdgeChain | null {
     rest = nextRaw;
   }
   // Unify: the id before hop0's arrow is hop0's edge id (`A e1@--> B`).
-  if (hops.length > 0) {hops[0].edgeId = sourceEdgeId;}
+  if (hops.length > 0) {
+    hops[0].edgeId = sourceEdgeId;
+  }
   const isAmp = (sourceGroup?.length ?? 0) > 1 || hops.some(h => (h.targetGroup?.length ?? 0) > 1);
-  return { sourceId, sourceShapeRaw, sourceEdgeId, hops, ...(sourceGroup && sourceGroup.length > 1 ? { sourceGroup } : {}), isAmp };
+  return {
+    sourceId,
+    sourceShapeRaw,
+    sourceEdgeId,
+    hops,
+    ...(sourceGroup && sourceGroup.length > 1 ? { sourceGroup } : {}),
+    isAmp,
+  };
 }
 
 /**
@@ -1958,7 +2537,11 @@ export function matchEdgeChain(trimmed: string): EdgeChain | null {
  * aware — a `&` target group re-emits every member).
  */
 function emitHop(hop: EdgeHop): string {
-  const labelSpan = hop.labelRaw ? `|${hop.labelRaw}|` : (hop.label ? formatPipeEdgeLabel(hop.label, '') : '');
+  const labelSpan = hop.labelRaw
+    ? `|${hop.labelRaw}|`
+    : hop.label
+      ? formatPipeEdgeLabel(hop.label, '')
+      : '';
   const arrowPart = ` ${hop.edgeId ? `${hop.edgeId}@` : ''}${hop.arrowSpan}${labelSpan}`;
   if (hop.targetGroup) {
     return `${arrowPart} ${hop.targetGroup.map(m => `${m.id}${m.shapeRaw.trim()}`).join(' & ')}`;
@@ -1984,12 +2567,16 @@ function emitChainLead(chain: EdgeChain): string {
  */
 function rebuildChainWithoutHop(chain: EdgeChain, skip: number, indent: string): string | null {
   const kept = chain.hops.filter((_, i) => i !== skip);
-  if (kept.length === 0) {return null;}
+  if (kept.length === 0) {
+    return null;
+  }
   if (skip === 0) {
     // The skipped hop's target becomes the surviving chain's lead node —
     // every kept hop (starting with the first one) then re-emits fully.
     const lead = chain.hops[0];
-    if (lead.targetGroup) {return null; }
+    if (lead.targetGroup) {
+      return null;
+    }
     return `${indent}${lead.targetId}${lead.targetShapeRaw.trim()}${kept.map(emitHop).join('')}`;
   }
   return `${indent}${emitChainLead(chain)}${kept.map(emitHop).join('')}`;
@@ -2001,9 +2588,10 @@ function rebuildChainWithoutHop(chain: EdgeChain, skip: number, indent: string):
  */
 function findHopIndex(chain: EdgeChain, srcId: string, tgtId: string): number {
   return chain.hops.findIndex((h, idx) => {
-    const srcMatch = idx === 0
-      ? chain.sourceId === srcId || (chain.sourceGroup?.some(m => m.id === srcId) ?? false)
-      : chain.hops[idx - 1].targetId === srcId;
+    const srcMatch =
+      idx === 0
+        ? chain.sourceId === srcId || (chain.sourceGroup?.some(m => m.id === srcId) ?? false)
+        : chain.hops[idx - 1].targetId === srcId;
     const tgtMatch = h.targetId === tgtId || (h.targetGroup?.some(m => m.id === tgtId) ?? false);
     return srcMatch && tgtMatch;
   });
@@ -2019,7 +2607,9 @@ const TRAILING_SEMI_RE = /;+\s*$/;
 function splitCssDeclarations(val: string): string[] {
   const trimmedVal = val.trim();
   const cleaned = trimmedVal.endsWith(';') ? trimmedVal.replace(TRAILING_SEMI_RE, '') : trimmedVal;
-  if (!cleaned) { return []; }
+  if (!cleaned) {
+    return [];
+  }
 
   const len = cleaned.length;
   let hasTopLevelSemi = false;
@@ -2029,7 +2619,9 @@ function splitCssDeclarations(val: string): string[] {
     for (let i = 0; i < len; i++) {
       const c = cleaned.charCodeAt(i);
       if (quote !== 0) {
-        if (c === quote) { quote = 0; }
+        if (c === quote) {
+          quote = 0;
+        }
         continue;
       }
       if (c === 34 || c === 39) {
@@ -2037,7 +2629,9 @@ function splitCssDeclarations(val: string): string[] {
       } else if (c === 40) {
         parenDepth++;
       } else if (c === 41) {
-        if (parenDepth > 0) { parenDepth--; }
+        if (parenDepth > 0) {
+          parenDepth--;
+        }
       } else if (c === 59 && parenDepth === 0) {
         hasTopLevelSemi = true;
         break;
@@ -2053,7 +2647,9 @@ function splitCssDeclarations(val: string): string[] {
   for (let i = 0; i < len; i++) {
     const c = cleaned.charCodeAt(i);
     if (quote !== 0) {
-      if (c === quote) { quote = 0; }
+      if (c === quote) {
+        quote = 0;
+      }
       continue;
     }
     if (c === 34 || c === 39) {
@@ -2069,15 +2665,21 @@ function splitCssDeclarations(val: string): string[] {
     } else if (c === 40) {
       parenDepth++;
     } else if (c === 41) {
-      if (parenDepth > 0) { parenDepth--; }
+      if (parenDepth > 0) {
+        parenDepth--;
+      }
     } else if (c === delimCode && parenDepth === 0) {
       const slice = cleaned.slice(start, i).trim();
-      if (slice) { parts.push(slice); }
+      if (slice) {
+        parts.push(slice);
+      }
       start = i + 1;
     }
   }
   const tail = cleaned.slice(start).trim();
-  if (tail) { parts.push(tail); }
+  if (tail) {
+    parts.push(tail);
+  }
   return parts;
 }
 
@@ -2099,7 +2701,9 @@ function escapeCssCommas(v: string): string {
   for (const ch of v) {
     if (quote) {
       out += ch;
-      if (ch === quote) {quote = null;}
+      if (ch === quote) {
+        quote = null;
+      }
       continue;
     }
     if (ch === '"' || ch === "'") {
@@ -2107,7 +2711,10 @@ function escapeCssCommas(v: string): string {
       out += ch;
       continue;
     }
-    if (ch === ',') {out += '\\,'; continue;}
+    if (ch === ',') {
+      out += '\\,';
+      continue;
+    }
     out += ch;
   }
   return out;
@@ -2115,10 +2722,14 @@ function escapeCssCommas(v: string): string {
 
 function splitCssKeyValue(declaration: string): [string, string] | null {
   const colonIdx = declaration.indexOf(':');
-  if (colonIdx === -1) {return null;}
+  if (colonIdx === -1) {
+    return null;
+  }
   const k = declaration.slice(0, colonIdx).trim();
   const v = declaration.slice(colonIdx + 1).trim();
-  if (!k || !v) {return null;}
+  if (!k || !v) {
+    return null;
+  }
   return [k, v];
 }
 
@@ -2126,46 +2737,89 @@ export function parseStyleValue(val: string): NodeStyle {
   const style: NodeStyle = {};
   for (const part of splitCssDeclarations(val)) {
     const kv = splitCssKeyValue(part);
-    if (!kv) {continue;}
+    if (!kv) {
+      continue;
+    }
     const [k, vRaw] = kv;
     const v = unescapeCssCommas(vRaw);
-    if (k === 'fill') {style.fill = v;}
-    else if (k === 'stroke') {style.stroke = v;}
-    else if (k === 'stroke-width') {style.strokeWidth = v;}
-    else if (k === 'stroke-dasharray') {style.strokeDasharray = v;}
-    else if (k === 'color') {style.color = v;}
-    else if (k === 'font-weight') {style.fontWeight = v;}
-    else if (k === 'font-size') {style.fontSize = v;}
-    else if (k === 'font-family') {style.fontFamily = v;}
-    else if (k === 'rx') {style.rx = v;}
-    else if (k === 'ry') {style.ry = v;}
-    else if (k === 'opacity') {style.opacity = v;}
+    if (k === 'fill') {
+      style.fill = v;
+    } else if (k === 'stroke') {
+      style.stroke = v;
+    } else if (k === 'stroke-width') {
+      style.strokeWidth = v;
+    } else if (k === 'stroke-dasharray') {
+      style.strokeDasharray = v;
+    } else if (k === 'color') {
+      style.color = v;
+    } else if (k === 'font-weight') {
+      style.fontWeight = v;
+    } else if (k === 'font-size') {
+      style.fontSize = v;
+    } else if (k === 'font-family') {
+      style.fontFamily = v;
+    } else if (k === 'rx') {
+      style.rx = v;
+    } else if (k === 'ry') {
+      style.ry = v;
+    } else if (k === 'opacity') {
+      style.opacity = v;
+    }
   }
   return style;
 }
 
 export function styleToString(style: NodeStyle): string {
   const parts: string[] = [];
-  if (style.fill !== undefined) {parts.push(`fill:${escapeCssCommas(style.fill)}`);}
-  if (style.stroke !== undefined) {parts.push(`stroke:${escapeCssCommas(style.stroke)}`);}
-  if (style.strokeWidth !== undefined) {parts.push(`stroke-width:${escapeCssCommas(style.strokeWidth)}`);}
-  if (style.strokeDasharray !== undefined) {parts.push(`stroke-dasharray:${escapeCssCommas(style.strokeDasharray)}`);}
-  if (style.color !== undefined) {parts.push(`color:${escapeCssCommas(style.color)}`);}
-  if (style.fontWeight !== undefined) {parts.push(`font-weight:${escapeCssCommas(style.fontWeight)}`);}
-  if (style.fontSize !== undefined) {parts.push(`font-size:${escapeCssCommas(style.fontSize)}`);}
-  if (style.fontFamily !== undefined) {parts.push(`font-family:${escapeCssCommas(style.fontFamily)}`);}
-  if (style.rx !== undefined) {parts.push(`rx:${escapeCssCommas(style.rx)}`);}
-  if (style.ry !== undefined) {parts.push(`ry:${escapeCssCommas(style.ry)}`);}
-  if (style.opacity !== undefined) {parts.push(`opacity:${escapeCssCommas(style.opacity)}`);}
+  if (style.fill !== undefined) {
+    parts.push(`fill:${escapeCssCommas(style.fill)}`);
+  }
+  if (style.stroke !== undefined) {
+    parts.push(`stroke:${escapeCssCommas(style.stroke)}`);
+  }
+  if (style.strokeWidth !== undefined) {
+    parts.push(`stroke-width:${escapeCssCommas(style.strokeWidth)}`);
+  }
+  if (style.strokeDasharray !== undefined) {
+    parts.push(`stroke-dasharray:${escapeCssCommas(style.strokeDasharray)}`);
+  }
+  if (style.color !== undefined) {
+    parts.push(`color:${escapeCssCommas(style.color)}`);
+  }
+  if (style.fontWeight !== undefined) {
+    parts.push(`font-weight:${escapeCssCommas(style.fontWeight)}`);
+  }
+  if (style.fontSize !== undefined) {
+    parts.push(`font-size:${escapeCssCommas(style.fontSize)}`);
+  }
+  if (style.fontFamily !== undefined) {
+    parts.push(`font-family:${escapeCssCommas(style.fontFamily)}`);
+  }
+  if (style.rx !== undefined) {
+    parts.push(`rx:${escapeCssCommas(style.rx)}`);
+  }
+  if (style.ry !== undefined) {
+    parts.push(`ry:${escapeCssCommas(style.ry)}`);
+  }
+  if (style.opacity !== undefined) {
+    parts.push(`opacity:${escapeCssCommas(style.opacity)}`);
+  }
   return parts.join(',');
 }
 
 const LINK_STYLE_RE = /^linkStyle\s+(\d+(?:\s*,\s*\d+)*|default)\s+(.+)$/;
 
-function parseLinkStyleLine(trimmed: string, linkStyles: Map<number | 'default', EdgeStyle>): boolean {
-  if (!trimmed.startsWith('linkStyle')) { return false; }
+function parseLinkStyleLine(
+  trimmed: string,
+  linkStyles: Map<number | 'default', EdgeStyle>
+): boolean {
+  if (!trimmed.startsWith('linkStyle')) {
+    return false;
+  }
   const match = trimmed.match(LINK_STYLE_RE);
-  if (!match) { return false; }
+  if (!match) {
+    return false;
+  }
   const indexStr = match[1];
   const styleStr = match[2];
   const parsedStyle = parseEdgeStyleValue(styleStr);
@@ -2184,7 +2838,9 @@ function parseLinkStyleLine(trimmed: string, linkStyles: Map<number | 'default',
 
 export function parseLinkStyles(source: string): Map<number | 'default', EdgeStyle> {
   const linkStyles = new Map<number | 'default', EdgeStyle>();
-  if (!source.includes('linkStyle')) { return linkStyles; }
+  if (!source.includes('linkStyle')) {
+    return linkStyles;
+  }
 
   const len = source.length;
   let lineStart = 0;
@@ -2195,7 +2851,9 @@ export function parseLinkStyles(source: string): Map<number | 'default', EdgeSty
     if (trimmed.length > 9 && trimmed.charCodeAt(0) === 108) {
       parseLinkStyleLine(trimmed, linkStyles);
     }
-    if (nlIdx === -1) { break; }
+    if (nlIdx === -1) {
+      break;
+    }
     lineStart = nlIdx + 1;
   }
 
@@ -2206,40 +2864,74 @@ function parseEdgeStyleValue(val: string): EdgeStyle {
   const style: EdgeStyle = {};
   for (const part of splitCssDeclarations(val)) {
     const kv = splitCssKeyValue(part);
-    if (!kv) {continue;}
+    if (!kv) {
+      continue;
+    }
     const [k, vRaw] = kv;
     const v = unescapeCssCommas(vRaw);
     // Support both camelCase and kebab-case property names
-    if (k === 'stroke') {style.stroke = v;}
-    else if (k === 'stroke-width' || k === 'strokeWidth') {style.strokeWidth = v;}
-    else if (k === 'stroke-dasharray' || k === 'strokeDasharray') {style.strokeDasharray = v;}
-    else if (k === 'opacity') {style.opacity = v;}
-    else if (k === 'font-size' || k === 'fontSize') {style.fontSize = v;}
-    else if (k === 'font-weight' || k === 'fontWeight') {style.fontWeight = v;}
-    else if (k === 'fill') {style.fill = v;}
-    else if (k === 'fill-opacity' || k === 'fillOpacity') {style.fillOpacity = v;}
-    else if (k === 'color') {style.color = v;}
+    if (k === 'stroke') {
+      style.stroke = v;
+    } else if (k === 'stroke-width' || k === 'strokeWidth') {
+      style.strokeWidth = v;
+    } else if (k === 'stroke-dasharray' || k === 'strokeDasharray') {
+      style.strokeDasharray = v;
+    } else if (k === 'opacity') {
+      style.opacity = v;
+    } else if (k === 'font-size' || k === 'fontSize') {
+      style.fontSize = v;
+    } else if (k === 'font-weight' || k === 'fontWeight') {
+      style.fontWeight = v;
+    } else if (k === 'fill') {
+      style.fill = v;
+    } else if (k === 'fill-opacity' || k === 'fillOpacity') {
+      style.fillOpacity = v;
+    } else if (k === 'color') {
+      style.color = v;
+    }
   }
   return style;
 }
 
 export function edgeStyleToString(style: EdgeStyle): string {
   const parts: string[] = [];
-  if (style.stroke !== undefined) {parts.push(`stroke:${escapeCssCommas(style.stroke)}`);}
-  if (style.strokeWidth !== undefined) {parts.push(`stroke-width:${escapeCssCommas(style.strokeWidth)}`);}
-  if (style.strokeDasharray !== undefined) {parts.push(`stroke-dasharray:${escapeCssCommas(style.strokeDasharray)}`);}
-  if (style.opacity !== undefined) {parts.push(`opacity:${escapeCssCommas(style.opacity)}`);}
-  if (style.fontSize !== undefined) {parts.push(`font-size:${escapeCssCommas(style.fontSize)}`);}
-  if (style.fontWeight !== undefined) {parts.push(`font-weight:${escapeCssCommas(style.fontWeight)}`);}
+  if (style.stroke !== undefined) {
+    parts.push(`stroke:${escapeCssCommas(style.stroke)}`);
+  }
+  if (style.strokeWidth !== undefined) {
+    parts.push(`stroke-width:${escapeCssCommas(style.strokeWidth)}`);
+  }
+  if (style.strokeDasharray !== undefined) {
+    parts.push(`stroke-dasharray:${escapeCssCommas(style.strokeDasharray)}`);
+  }
+  if (style.opacity !== undefined) {
+    parts.push(`opacity:${escapeCssCommas(style.opacity)}`);
+  }
+  if (style.fontSize !== undefined) {
+    parts.push(`font-size:${escapeCssCommas(style.fontSize)}`);
+  }
+  if (style.fontWeight !== undefined) {
+    parts.push(`font-weight:${escapeCssCommas(style.fontWeight)}`);
+  }
   // Include fill, fillOpacity, and color in linkStyle syntax so they persist during UI updates.
   // Mermaid incorrectly applies fill to edge paths, so we fix this in SVG post-processing.
-  if (style.fill !== undefined) {parts.push(`fill:${escapeCssCommas(style.fill)}`);}
-  if (style.fillOpacity !== undefined) {parts.push(`fill-opacity:${escapeCssCommas(style.fillOpacity)}`);}
-  if (style.color !== undefined) {parts.push(`color:${escapeCssCommas(style.color)}`);}
+  if (style.fill !== undefined) {
+    parts.push(`fill:${escapeCssCommas(style.fill)}`);
+  }
+  if (style.fillOpacity !== undefined) {
+    parts.push(`fill-opacity:${escapeCssCommas(style.fillOpacity)}`);
+  }
+  if (style.color !== undefined) {
+    parts.push(`color:${escapeCssCommas(style.color)}`);
+  }
   return parts.join(',');
 }
 
-export function updateLinkStyle(source: string, edgeIndex: number | 'default', style: EdgeStyle): string {
+export function updateLinkStyle(
+  source: string,
+  edgeIndex: number | 'default',
+  style: EdgeStyle
+): string {
   const lines = source.split('\n');
   const styleStr = edgeStyleToString(style);
 
@@ -2305,7 +2997,7 @@ export function removeLinkStyles(source: string, indices: number[]): string {
 function stripLinkedDirectiveLines(
   outLines: string[],
   source: string,
-  deadIds: Iterable<string>,
+  deadIds: Iterable<string>
 ): string {
   const linked = parseDiagram(source).linkedDirectives;
   const doomed = new Set<string>();
@@ -2314,7 +3006,9 @@ function stripLinkedDirectiveLines(
       doomed.add(linkedLine);
     }
   }
-  if (doomed.size === 0) {return outLines.join('\n');}
+  if (doomed.size === 0) {
+    return outLines.join('\n');
+  }
   return outLines.filter(line => !doomed.has(line.trim())).join('\n');
 }
 
@@ -2324,7 +3018,9 @@ function stripLinkedDirectiveLines(
  * splice the arrow, the label or a new `id@` exactly as for any other hop.
  */
 function canonicalizeInlineHop(line: string, hop: EdgeHop): string {
-  if (!hop.inlineSpan) {return line;}
+  if (!hop.inlineSpan) {
+    return line;
+  }
   const indent = line.match(/^\s*/)?.[0] ?? '';
   const start = indent.length + hop.inlineSpan.start;
   const end = indent.length + hop.inlineSpan.end;
@@ -2335,7 +3031,9 @@ function canonicalizeInlineHop(line: string, hop: EdgeHop): string {
  * so earlier offsets stay valid). Lines with no inline hop come back as is. */
 function canonicalizeInlineLine(line: string): string {
   const chain = matchEdgeChain(line.trim());
-  if (!chain) {return line;}
+  if (!chain) {
+    return line;
+  }
   let out = line;
   for (let h = chain.hops.length - 1; h >= 0; h--) {
     out = canonicalizeInlineHop(out, chain.hops[h]);
@@ -2354,11 +3052,16 @@ function locateEdgeHopInLines(
   lines: string[],
   srcId?: string,
   tgtId?: string,
-  edgeIndex?: number,
+  edgeIndex?: number
 ): { lineIndex: number; chain: EdgeChain; hopIdx: number } | null {
   const found = findEdgeHopInLines(lines, srcId, tgtId, edgeIndex);
-  if (!found || !found.chain.hops[found.hopIdx].inlineSpan) {return found;}
-  lines[found.lineIndex] = canonicalizeInlineHop(lines[found.lineIndex], found.chain.hops[found.hopIdx]);
+  if (!found || !found.chain.hops[found.hopIdx].inlineSpan) {
+    return found;
+  }
+  lines[found.lineIndex] = canonicalizeInlineHop(
+    lines[found.lineIndex],
+    found.chain.hops[found.hopIdx]
+  );
   const chain = matchEdgeChain(lines[found.lineIndex].trim());
   return chain ? { ...found, chain } : null;
 }
@@ -2367,7 +3070,7 @@ function findEdgeHopInLines(
   lines: string[],
   srcId?: string,
   tgtId?: string,
-  edgeIndex?: number,
+  edgeIndex?: number
 ): { lineIndex: number; chain: EdgeChain; hopIdx: number } | null {
   if (edgeIndex !== undefined && edgeIndex >= 0) {
     let inFrontmatter = false;
@@ -2384,7 +3087,12 @@ function findEdgeHopInLines(
         continue;
       }
       if (!trimmed || trimmed.startsWith('%%')) continue;
-      if (/^(flowchart|graph|style|class|classDef|linkStyle|click|subgraph|direction|end)\b/i.test(trimmed)) continue;
+      if (
+        /^(flowchart|graph|style|class|classDef|linkStyle|click|subgraph|direction|end)\b/i.test(
+          trimmed
+        )
+      )
+        continue;
       if (!hasArrowToken(trimmed)) continue;
       const chain = matchEdgeChain(trimmed);
       if (!chain) continue;
@@ -2399,10 +3107,12 @@ function findEdgeHopInLines(
           if (!srcId || !tgtId) {
             return { lineIndex: i, chain, hopIdx: hIdx };
           }
-          const srcMatch = hIdx === 0
-            ? chain.sourceId === srcId || (chain.sourceGroup?.some(m => m.id === srcId) ?? false)
-            : chain.hops[hIdx - 1].targetId === srcId;
-          const tgtMatch = hop.targetId === tgtId || (hop.targetGroup?.some(m => m.id === tgtId) ?? false);
+          const srcMatch =
+            hIdx === 0
+              ? chain.sourceId === srcId || (chain.sourceGroup?.some(m => m.id === srcId) ?? false)
+              : chain.hops[hIdx - 1].targetId === srcId;
+          const tgtMatch =
+            hop.targetId === tgtId || (hop.targetGroup?.some(m => m.id === tgtId) ?? false);
           if (srcMatch && tgtMatch) {
             return { lineIndex: i, chain, hopIdx: hIdx };
           }
@@ -2426,10 +3136,17 @@ function findEdgeHopInLines(
   return null;
 }
 
-export function removeEdge(source: string, srcId: string, tgtId: string, edgeIndex?: number): string {
+export function removeEdge(
+  source: string,
+  srcId: string,
+  tgtId: string,
+  edgeIndex?: number
+): string {
   const lines = source.split('\n');
   const located = locateEdgeHopInLines(lines, srcId, tgtId, edgeIndex);
-  if (!located) {return source; }
+  if (!located) {
+    return source;
+  }
   const { lineIndex: edgeIdx, chain, hopIdx } = located;
   // 38-03 (SHP-06): the dead hop's 12.3 edge id cascades its linked
   // `id@{...}` metadata lines (generic by id — orphaned `e1@{ animate: true }`
@@ -2441,7 +3158,9 @@ export function removeEdge(source: string, srcId: string, tgtId: string, edgeInd
   // singleton group drops the `&`. Multi-hop amp lines are fenced (decline —
   // the D6 pill guards them read-only upstream).
   if (chain.isAmp) {
-    if (chain.hops.length > 1) {return source; }
+    if (chain.hops.length > 1) {
+      return source;
+    }
     const hop = chain.hops[hopIdx];
     let sources = chain.sourceGroup ?? [{ id: chain.sourceId, shapeRaw: chain.sourceShapeRaw }];
     let targets = hop.targetGroup ?? [{ id: hop.targetId, shapeRaw: hop.targetShapeRaw }];
@@ -2451,8 +3170,11 @@ export function removeEdge(source: string, srcId: string, tgtId: string, edgeInd
     // would take out two edges (the plan's coarse one-member disposition).
     const srcIsMember = chain.sourceGroup?.some(m => m.id === srcId) ?? false;
     const tgtIsMember = hop.targetGroup?.some(m => m.id === tgtId) ?? false;
-    if (srcIsMember) {sources = sources.filter(m => m.id !== srcId); }
-    else if (tgtIsMember) {targets = targets.filter(m => m.id !== tgtId); }
+    if (srcIsMember) {
+      sources = sources.filter(m => m.id !== srcId);
+    } else if (tgtIsMember) {
+      targets = targets.filter(m => m.id !== tgtId);
+    }
     // A member drop that empties either side kills the whole hop → the
     // single-hop line dies entirely (with its cascade).
     if (sources.length === 0 || targets.length === 0) {
@@ -2475,30 +3197,44 @@ export function removeEdge(source: string, srcId: string, tgtId: string, edgeInd
   }
 
   if (chain.hops.length > 1) {
-    lines[edgeIdx] = rebuildChainWithoutHop(chain, hopIdx, lines[edgeIdx].match(/^\s*/)?.[0] ?? '') ?? '';
+    lines[edgeIdx] =
+      rebuildChainWithoutHop(chain, hopIdx, lines[edgeIdx].match(/^\s*/)?.[0] ?? '') ?? '';
     return stripLinkedDirectiveLines(lines, source, deadEdgeId ? [deadEdgeId] : []);
   }
 
   // linkStyle indices count edge lines in code order — same numbering mermaid uses
   const isEdgeLine = (line: string): boolean => {
     const trimmed = line.trim();
-    if (!trimmed || trimmed.startsWith('%%')) {return false;}
-    if (/^(flowchart|graph|style|class|classDef|linkStyle|click|subgraph|direction|end)\b/i.test(trimmed)) {return false;}
+    if (!trimmed || trimmed.startsWith('%%')) {
+      return false;
+    }
+    if (
+      /^(flowchart|graph|style|class|classDef|linkStyle|click|subgraph|direction|end)\b/i.test(
+        trimmed
+      )
+    ) {
+      return false;
+    }
     return matchEdgeChain(trimmed) !== null;
   };
   const ordinal = lines.slice(0, edgeIdx).filter(isEdgeLine).length;
 
-  const filtered = lines
-    .flatMap((line, i) => {
-      if (i === edgeIdx) {return [];}
-      const m = line.trim().match(/^linkStyle\s+(\d+)/);
-      if (m) {
-        const n = parseInt(m[1], 10);
-        if (n === ordinal) {return [];}
-        if (n > ordinal) {return [line.replace(/^(linkStyle\s+)(\d+)/, `$1${n - 1}`)];}
+  const filtered = lines.flatMap((line, i) => {
+    if (i === edgeIdx) {
+      return [];
+    }
+    const m = line.trim().match(/^linkStyle\s+(\d+)/);
+    if (m) {
+      const n = parseInt(m[1], 10);
+      if (n === ordinal) {
+        return [];
       }
-      return [line];
-    });
+      if (n > ordinal) {
+        return [line.replace(/^(linkStyle\s+)(\d+)/, `$1${n - 1}`)];
+      }
+    }
+    return [line];
+  });
   // 38-03: linked metadata lines of the dead edge id cascade with it. They
   // are not edge lines (no arrow), so the linkStyle ordinal math above never
   // counted them and removing them keeps every remaining index valid.
@@ -2515,7 +3251,9 @@ export function removeSubgraph(source: string, subgraphId: string): string {
   const lines = source.split('\n');
   const openRe = new RegExp(`^subgraph\\s+${escapeRegex(subgraphId)}\\b`);
   const startIdx = lines.findIndex(line => openRe.test(line.trim()));
-  if (startIdx === -1) {return source;}
+  if (startIdx === -1) {
+    return source;
+  }
 
   // Find the matching end, counting nested subgraph opens
   let depth = 1;
@@ -2542,8 +3280,15 @@ export function removeSubgraph(source: string, subgraphId: string): string {
         .replace(/\s*\bend\s*$/, '');
       const kept = lines.filter(line => {
         const trimmed = line.trim();
-        if (trimmed.startsWith(`style ${subgraphId} `) || trimmed.startsWith(`style ${subgraphId}\t`)) {return false;}
-        if (trimmed.startsWith(`class ${subgraphId} `)) {return false;}
+        if (
+          trimmed.startsWith(`style ${subgraphId} `) ||
+          trimmed.startsWith(`style ${subgraphId}\t`)
+        ) {
+          return false;
+        }
+        if (trimmed.startsWith(`class ${subgraphId} `)) {
+          return false;
+        }
         return true;
       });
       // 38-03: the subgraph's linked directive lines (`SG@{ view: collapsed }`)
@@ -2555,15 +3300,26 @@ export function removeSubgraph(source: string, subgraphId: string): string {
 
   const kept = lines
     .filter((line, i) => {
-      if (i === startIdx || i === endIdx) {return false;}
+      if (i === startIdx || i === endIdx) {
+        return false;
+      }
       // drop the block's own direction lines; children between the braces stay
-      if (i > startIdx && i < endIdx && line.trim().startsWith('direction ')) {return false;}
+      if (i > startIdx && i < endIdx && line.trim().startsWith('direction ')) {
+        return false;
+      }
       return true;
     })
     .filter(line => {
       const trimmed = line.trim();
-      if (trimmed.startsWith(`style ${subgraphId} `) || trimmed.startsWith(`style ${subgraphId}\t`)) {return false;}
-      if (trimmed.startsWith(`class ${subgraphId} `)) {return false;}
+      if (
+        trimmed.startsWith(`style ${subgraphId} `) ||
+        trimmed.startsWith(`style ${subgraphId}\t`)
+      ) {
+        return false;
+      }
+      if (trimmed.startsWith(`class ${subgraphId} `)) {
+        return false;
+      }
       return true;
     });
   // 38-03: the subgraph's linked directive lines cascade with it.
@@ -2586,15 +3342,21 @@ export function updateEdgeArrowType(
   tgtId: string,
   newType: string,
   length = 1,
-  edgeIndex?: number,
+  edgeIndex?: number
 ): string {
   const emitted = emitArrowToken(newType, length);
-  if (emitted === null) {return source; }
+  if (emitted === null) {
+    return source;
+  }
   const lines = source.split('\n');
   const located = locateEdgeHopInLines(lines, srcId, tgtId, edgeIndex);
-  if (!located) {return source; }
+  if (!located) {
+    return source;
+  }
   const { lineIndex: i, chain, hopIdx } = located;
-  if (chain.isAmp && chain.hops.length > 1) {return source; }
+  if (chain.isAmp && chain.hops.length > 1) {
+    return source;
+  }
   const hop = chain.hops[hopIdx];
   const indent = lines[i].match(/^\s*/)?.[0] ?? '';
   const at = indent.length + hop.arrowIndex;
@@ -2613,13 +3375,17 @@ export function updateEdgeLabel(
   srcId: string,
   tgtId: string,
   newLabel: string,
-  edgeIndex?: number,
+  edgeIndex?: number
 ): string {
   const lines = source.split('\n');
   const located = locateEdgeHopInLines(lines, srcId, tgtId, edgeIndex);
-  if (!located) {return source; }
+  if (!located) {
+    return source;
+  }
   const { lineIndex: i, chain, hopIdx } = located;
-  if (chain.isAmp && chain.hops.length > 1) {return source; }
+  if (chain.isAmp && chain.hops.length > 1) {
+    return source;
+  }
   const hop = chain.hops[hopIdx];
   const indent = lines[i].match(/^\s*/)?.[0] ?? '';
   const arrowEnd = indent.length + hop.arrowIndex + hop.arrowSpan.length;
@@ -2650,30 +3416,44 @@ export function updateEdgeLabel(
  * invalid id, an unknown oldId, or the fenced amp + multi-hop shape.
  */
 export function updateEdgeId(source: string, oldId: string, newId: string): string {
-  if (!/^[A-Za-z_][A-Za-z0-9_-]*$/.test(newId)) {return source; }
-  if (oldId === newId) {return source; }
+  if (!/^[A-Za-z_][A-Za-z0-9_-]*$/.test(newId)) {
+    return source;
+  }
+  if (oldId === newId) {
+    return source;
+  }
   const lines = source.split('\n');
   let renamed = false;
   for (let i = 0; i < lines.length; i++) {
     const trimmed = lines[i].trim();
-    if (!trimmed.startsWith(oldId) && !ARROW_RE.test(trimmed)) {continue; }
+    if (!trimmed.startsWith(oldId) && !ARROW_RE.test(trimmed)) {
+      continue;
+    }
     const chain = matchEdgeChain(trimmed);
-    if (!chain || !chainCarriesEdgeId(chain, oldId)) {continue; }
-    if (chain.isAmp && chain.hops.length > 1) {return source; }
+    if (!chain || !chainCarriesEdgeId(chain, oldId)) {
+      continue;
+    }
+    if (chain.isAmp && chain.hops.length > 1) {
+      return source;
+    }
     // locate the hop carrying the id and its token position
-    const hopIdx = chain.sourceEdgeId === oldId
-      ? 0
-      : chain.hops.findIndex(h => h.edgeId === oldId);
-    if (hopIdx === -1) {continue; }
+    const hopIdx = chain.sourceEdgeId === oldId ? 0 : chain.hops.findIndex(h => h.edgeId === oldId);
+    if (hopIdx === -1) {
+      continue;
+    }
     const hop = chain.hops[hopIdx];
     const indent = lines[i].match(/^\s*/)?.[0] ?? '';
     // An inline-text hop carries its id before the opener (`A e1@-- x --> B`).
-    const tokenStart = indent.length + (hop.inlineSpan?.start ?? hop.arrowIndex) - (oldId.length + 1);
-    lines[i] = lines[i].slice(0, tokenStart) + `${newId}@` + lines[i].slice(tokenStart + oldId.length + 1);
+    const tokenStart =
+      indent.length + (hop.inlineSpan?.start ?? hop.arrowIndex) - (oldId.length + 1);
+    lines[i] =
+      lines[i].slice(0, tokenStart) + `${newId}@` + lines[i].slice(tokenStart + oldId.length + 1);
     renamed = true;
     break;
   }
-  if (!renamed) {return source; }
+  if (!renamed) {
+    return source;
+  }
   // whole-token references in class id lists + the classDef name position —
   // AND the standalone `oldId@{...}` metadata lines cascade with the rename
   // (a rename that orphaned them would silently detach the edge's motion
@@ -2712,10 +3492,14 @@ export function updateEdgeId(source: string, oldId: string, newId: string): stri
 export function generateEdgeId(source: string): string {
   const taken = new Set<string>();
   for (const edge of parseDiagram(source).edges) {
-    if (edge.edgeId) {taken.add(edge.edgeId); }
+    if (edge.edgeId) {
+      taken.add(edge.edgeId);
+    }
   }
   let i = 1;
-  while (taken.has(`e${i}`)) {i++; }
+  while (taken.has(`e${i}`)) {
+    i++;
+  }
   return `e${i}`;
 }
 
@@ -2733,15 +3517,20 @@ export function applyEdgeAnimatePreset(
   source: string,
   srcId: string,
   tgtId: string,
-  edgeIndex?: number,
+  edgeIndex?: number
 ): string {
   const edges = parseDiagram(source).edges;
-  const index = edgeIndex !== undefined && edgeIndex >= 0
-    ? edgeIndex
-    : edges.findIndex(e => e.source === srcId && e.target === tgtId);
+  const index =
+    edgeIndex !== undefined && edgeIndex >= 0
+      ? edgeIndex
+      : edges.findIndex(e => e.source === srcId && e.target === tgtId);
   const edge = edges[index];
-  if (!edge || edge.source !== srcId || edge.target !== tgtId) {return source; }
-  if (edge.metadata?.animate === true) {return source; }
+  if (!edge || edge.source !== srcId || edge.target !== tgtId) {
+    return source;
+  }
+  if (edge.metadata?.animate === true) {
+    return source;
+  }
   const { unknownParams: _unknown, ...typed } = edge.metadata ?? {};
   return upsertEdgeMetadataAtIndex(source, index, { ...typed, animate: true }, srcId, tgtId);
 }
@@ -2755,9 +3544,11 @@ export function assignOrUpdateEdgeId(
   edgeIndex: number,
   newId: string,
   srcId?: string,
-  tgtId?: string,
+  tgtId?: string
 ): string {
-  if (!/^[A-Za-z_][A-Za-z0-9_-]*$/.test(newId)) {return source; }
+  if (!/^[A-Za-z_][A-Za-z0-9_-]*$/.test(newId)) {
+    return source;
+  }
   const parsed = parseDiagram(source);
   const existingEdge = parsed.edges[edgeIndex];
   if (existingEdge?.edgeId) {
@@ -2776,11 +3567,15 @@ export function assignOrUpdateEdgeId(
     lines,
     srcId ?? existingEdge?.source,
     tgtId ?? existingEdge?.target,
-    edgeIndex,
+    edgeIndex
   );
-  if (!located) {return source; }
+  if (!located) {
+    return source;
+  }
   const { lineIndex: i, chain, hopIdx } = located;
-  if (chain.isAmp && chain.hops.length > 1) {return source; }
+  if (chain.isAmp && chain.hops.length > 1) {
+    return source;
+  }
   const hop = chain.hops[hopIdx];
   const indent = lines[i].match(/^\s*/)?.[0] ?? '';
   const at = indent.length + hop.arrowIndex;
@@ -2798,7 +3593,7 @@ export function upsertEdgeMetadataAtIndex(
   edgeIndex: number,
   metadata: EdgeMetadata | null,
   srcId?: string,
-  tgtId?: string,
+  tgtId?: string
 ): string {
   const parsed = parseDiagram(source);
   const existingEdge = parsed.edges[edgeIndex];
@@ -2814,9 +3609,11 @@ export function upsertEdgeMetadataAtIndex(
     edgeIndex,
     mintedId,
     srcId ?? existingEdge?.source,
-    tgtId ?? existingEdge?.target,
+    tgtId ?? existingEdge?.target
   );
-  if (withId === source) {return source; }
+  if (withId === source) {
+    return source;
+  }
   return updateEdgeMetadata(withId, mintedId, metadata);
 }
 
@@ -2833,23 +3630,33 @@ export function upsertEdgeMetadataAtIndex(
  */
 function buildEdgeMetadataSpan(edgeId: string, metadata: EdgeMetadata): string | null {
   const params: string[] = [];
-  if (metadata.animate === true) {params.push('animate: true');}
-  if (metadata.animation) {params.push(`animation: ${metadata.animation}`);}
+  if (metadata.animate === true) {
+    params.push('animate: true');
+  }
+  if (metadata.animation) {
+    params.push(`animation: ${metadata.animation}`);
+  }
   if (metadata.step !== undefined && Number.isInteger(metadata.step) && metadata.step > 0) {
     params.push(`step: ${metadata.step}`);
   }
   if (metadata.curve !== undefined && metadata.curve !== '') {
-    params.push(/^[A-Za-z_][\w-]*$/.test(metadata.curve)
-      ? `curve: ${metadata.curve}`
-      : `curve: "${metadata.curve.replace(/(["\\])/g, '\\$1')}"`);
+    params.push(
+      /^[A-Za-z_][\w-]*$/.test(metadata.curve)
+        ? `curve: ${metadata.curve}`
+        : `curve: "${metadata.curve.replace(/(["\\])/g, '\\$1')}"`
+    );
   }
-  if (params.length === 0) {return null;}
+  if (params.length === 0) {
+    return null;
+  }
   return `${edgeId}@{ ${params.join(', ')} }`;
 }
 
 /** Does a parsed chain carry the given bare edge id on any of its hops? */
 function chainCarriesEdgeId(chain: EdgeChain, edgeId: string): boolean {
-  if (chain.sourceEdgeId === edgeId) {return true;}
+  if (chain.sourceEdgeId === edgeId) {
+    return true;
+  }
   return chain.hops.some(h => h.edgeId === edgeId);
 }
 
@@ -2868,14 +3675,22 @@ function chainCarriesEdgeId(chain: EdgeChain, edgeId: string): boolean {
  *   request (no valid mermaid id, or no edge line carries the id and
  *   nothing exists to remove).
  */
-export function updateEdgeMetadata(source: string, edgeId: string, metadata: EdgeMetadata | null): string {
+export function updateEdgeMetadata(
+  source: string,
+  edgeId: string,
+  metadata: EdgeMetadata | null
+): string {
   // The id re-enters source text — only a valid mermaid id may (T-40-01).
-  if (!/^[A-Za-z_][A-Za-z0-9_-]*$/.test(edgeId)) {return source;}
+  if (!/^[A-Za-z_][A-Za-z0-9_-]*$/.test(edgeId)) {
+    return source;
+  }
   const lines = source.split('\n');
   const lineRe = new RegExp(`^${escapeRegex(edgeId)}(@\\{.*\\})$`);
   const existing: number[] = [];
   for (let i = 0; i < lines.length; i++) {
-    if (lineRe.test(lines[i].trim())) {existing.push(i);}
+    if (lineRe.test(lines[i].trim())) {
+      existing.push(i);
+    }
   }
   // D6 decline: a line whose span is unparseable or carries unknownParams
   // is never rewritten (removal included) — its migration is a manual edit,
@@ -2883,7 +3698,9 @@ export function updateEdgeMetadata(source: string, edgeId: string, metadata: Edg
   for (const idx of existing) {
     const m = lines[idx].trim().match(lineRe);
     const parsed = m ? parseEdgeDirectiveSpan(m[1]) : null;
-    if (!parsed || (parsed.unknownParams?.length ?? 0) > 0) {return source;}
+    if (!parsed || (parsed.unknownParams?.length ?? 0) > 0) {
+      return source;
+    }
   }
   const emitted = metadata ? buildEdgeMetadataSpan(edgeId, metadata) : null;
   if (existing.length > 0) {
@@ -2897,17 +3714,25 @@ export function updateEdgeMetadata(source: string, edgeId: string, metadata: Edg
     lines[existing[0]] = `${indent}${emitted}`;
     return lines.filter((_, i) => i === existing[0] || !doomed.has(i)).join('\n');
   }
-  if (!emitted) {return source;}
+  if (!emitted) {
+    return source;
+  }
   // Insert after the LAST edge declaration line that carries this edge id
   // (matchEdgeChain is the same matcher parseDiagram used to link the id).
   let anchor = -1;
   for (let i = 0; i < lines.length; i++) {
     const trimmed = lines[i].trim();
-    if (!trimmed) {continue;}
+    if (!trimmed) {
+      continue;
+    }
     const chain = matchEdgeChain(trimmed);
-    if (chain && chainCarriesEdgeId(chain, edgeId)) {anchor = i;}
+    if (chain && chainCarriesEdgeId(chain, edgeId)) {
+      anchor = i;
+    }
   }
-  if (anchor === -1) {return source;}
+  if (anchor === -1) {
+    return source;
+  }
   const indent = lines[anchor].match(/^\s*/)?.[0] ?? '';
   lines.splice(anchor + 1, 0, `${indent}${emitted}`);
   return lines.join('\n');
@@ -2937,21 +3762,34 @@ function escapeRegex(str: string): string {
  *   (no isolated `end` to emit after), an unterminated block, an unknown
  *   id, or an id-less request (no valid mermaid id / no such block).
  */
-export function updateSubgraphView(source: string, subgraphId: string, view: 'collapsed' | 'expanded' | null): string {
+export function updateSubgraphView(
+  source: string,
+  subgraphId: string,
+  view: 'collapsed' | 'expanded' | null
+): string {
   // The id re-enters source text — only a valid mermaid id may (T-40-01).
-  if (!/^[A-Za-z_][A-Za-z0-9_-]*$/.test(subgraphId)) {return source;}
+  if (!/^[A-Za-z_][A-Za-z0-9_-]*$/.test(subgraphId)) {
+    return source;
+  }
   const lines = source.split('\n');
   const lineRe = new RegExp(`^${escapeRegex(subgraphId)}(@\\{.*\\})$`);
   const existing: number[] = [];
   for (let i = 0; i < lines.length; i++) {
-    if (lineRe.test(lines[i].trim())) {existing.push(i);}
+    if (lineRe.test(lines[i].trim())) {
+      existing.push(i);
+    }
   }
   // D6 decline: a line is rewritten ONLY when the subgraph family fully
   // consumes it — a typed view and nothing else (removal included).
   for (const idx of existing) {
     const m = lines[idx].trim().match(lineRe);
     const parsed = m ? parseSubgraphViewSpan(m[1]) : null;
-    if (!parsed || parsed.view === undefined || parsed.foreignFamily || parsed.unknownViewParams.length > 0) {
+    if (
+      !parsed ||
+      parsed.view === undefined ||
+      parsed.foreignFamily ||
+      parsed.unknownViewParams.length > 0
+    ) {
       return source;
     }
   }
@@ -2968,15 +3806,21 @@ export function updateSubgraphView(source: string, subgraphId: string, view: 'co
     const doomed = new Set(existing);
     return lines.filter((_, i) => !doomed.has(i)).join('\n');
   }
-  if (view !== 'collapsed') {return source;}
+  if (view !== 'collapsed') {
+    return source;
+  }
   // Locate the subgraph block: the removeSubgraph open/end scan idiom,
   // depth-matched so a nested target emits after ITS OWN end.
   const openRe = new RegExp(`^subgraph\\s+${escapeRegex(subgraphId)}(?=$|[\\s\\[])`);
   const startIdx = lines.findIndex(line => openRe.test(line.trim()));
-  if (startIdx === -1) {return source;}
+  if (startIdx === -1) {
+    return source;
+  }
   // Inline ONE-LINE form (`subgraph id[label] N1[x] end`): there is no
   // isolated end to emit after — decline mutation entirely.
-  if (/\bend\s*$/.test(lines[startIdx].trim())) {return source;}
+  if (/\bend\s*$/.test(lines[startIdx].trim())) {
+    return source;
+  }
   let depth = 1;
   let endIdx = -1;
   for (let i = startIdx + 1; i < lines.length; i++) {
@@ -2993,7 +3837,9 @@ export function updateSubgraphView(source: string, subgraphId: string, view: 'co
       }
     }
   }
-  if (endIdx === -1) {return source;}
+  if (endIdx === -1) {
+    return source;
+  }
   const indent = lines[startIdx].match(/^\s*/)?.[0] ?? '';
   lines.splice(endIdx + 1, 0, `${indent}${subgraphId}@{ view: collapsed }`);
   return lines.join('\n');
@@ -3003,7 +3849,8 @@ const FLOWCHART_HEADER_RE = /^(flowchart|graph)\s/i;
 const SUBGRAPH_ID_RE = /^subgraph\s+([A-Za-z_][A-Za-z0-9_-]*)/;
 const SUBGRAPH_BRACKET_RE = /\[(?:"([^"]*)"|'([^']*)'|([^\]]*))\]/;
 const STANDALONE_DIRECTIVE_RE = /^([A-Za-z_][A-Za-z0-9_-]*)(@\{.*\})$/;
-const STANDALONE_SHAPED_NODE_RE = /^([A-Za-z_][A-Za-z0-9_-]*)\s*((?:\(\[|\[\[|\[\(|\(\(|\{\{|\{|\(|\[\/|\[\\|>|\[).+)$/;
+const STANDALONE_SHAPED_NODE_RE =
+  /^([A-Za-z_][A-Za-z0-9_-]*)\s*((?:\(\[|\[\[|\[\(|\(\(|\{\{|\{|\(|\[\/|\[\\|>|\[).+)$/;
 const STANDALONE_KEYWORDS = new Set(['TD', 'TB', 'BT', 'RL', 'LR', 'end', 'direction', 'subgraph']);
 
 export function parseDiagram(source: string): ParsedDiagram {
@@ -3024,7 +3871,8 @@ export function parseDiagram(source: string): ParsedDiagram {
   const hasAnyAtBrace = source.includes('@{');
   const atBraceLines: string[] = [];
 
-  const currentParent = (): string | null => subgraphStack.length > 0 ? subgraphStack[subgraphStack.length - 1] : null;
+  const currentParent = (): string | null =>
+    subgraphStack.length > 0 ? subgraphStack[subgraphStack.length - 1] : null;
 
   const len = source.length;
   let lineStart = 0;
@@ -3038,13 +3886,17 @@ export function parseDiagram(source: string): ParsedDiagram {
       lineStart = nlIdx + 1;
     }
 
-    if (!trimmed || (trimmed.charCodeAt(0) === 37 && trimmed.charCodeAt(1) === 37)) { continue; }
+    if (!trimmed || (trimmed.charCodeAt(0) === 37 && trimmed.charCodeAt(1) === 37)) {
+      continue;
+    }
 
     if (hasAnyAtBrace && trimmed.includes('@{')) {
       atBraceLines.push(trimmed);
     }
 
-    if (FLOWCHART_HEADER_RE.test(trimmed)) { continue; }
+    if (FLOWCHART_HEADER_RE.test(trimmed)) {
+      continue;
+    }
 
     if (trimmed.startsWith('style ')) {
       const rest = trimmed.slice(6).trim();
@@ -3072,13 +3924,18 @@ export function parseDiagram(source: string): ParsedDiagram {
       const rest = trimmed.slice(6).replace(TRAILING_SEMI_RE, '').trim();
       const parts = rest.split(/\s+/);
       if (parts.length >= 2) {
-        const ids = parts[0].split(',').map(s => s.trim()).filter(Boolean);
+        const ids = parts[0]
+          .split(',')
+          .map(s => s.trim())
+          .filter(Boolean);
         const cls = parts[1];
         for (let k = 0; k < ids.length; k++) {
           const id = ids[k];
           const existing = nodeClasses.get(id);
           if (existing) {
-            if (!existing.includes(cls)) { existing.push(cls); }
+            if (!existing.includes(cls)) {
+              existing.push(cls);
+            }
           } else {
             nodeClasses.set(id, [cls]);
           }
@@ -3095,7 +3952,7 @@ export function parseDiagram(source: string): ParsedDiagram {
         // Extract label from bracket format: id["label"] or id[label]
         const bracketLabel = trimmed.match(SUBGRAPH_BRACKET_RE);
         const sgLabel = bracketLabel
-          ? (bracketLabel[1] ?? bracketLabel[2] ?? bracketLabel[3]?.trim()) ?? sgId
+          ? (bracketLabel[1] ?? bracketLabel[2] ?? bracketLabel[3]?.trim() ?? sgId)
           : sgId;
         subgraphs.push({ id: sgId, label: sgLabel, parentSubgraphId: currentParent() });
         subgraphIdSet.add(sgId);
@@ -3112,13 +3969,19 @@ export function parseDiagram(source: string): ParsedDiagram {
     }
 
     // Parse linkStyle lines inline (single pass — eliminates second full-source scan)
-    if (trimmed.charCodeAt(0) === 108 && parseLinkStyleLine(trimmed, linkStyles)) { continue; }
+    if (trimmed.charCodeAt(0) === 108 && parseLinkStyleLine(trimmed, linkStyles)) {
+      continue;
+    }
 
     // Skip click events
-    if (trimmed.startsWith('click ')) { continue; }
+    if (trimmed.startsWith('click ')) {
+      continue;
+    }
 
     // Skip subgraph direction
-    if (trimmed.startsWith('direction ')) { continue; }
+    if (trimmed.startsWith('direction ')) {
+      continue;
+    }
 
     const parentId = currentParent();
     const hasArrow = hasArrowToken(trimmed);
@@ -3131,7 +3994,9 @@ export function parseDiagram(source: string): ParsedDiagram {
         // Ensure source nodes exist (unless they're subgraphs). 40-02: every
         // `&` group member creates its node — the flat path is the singleton
         // group, byte-identical to the pre-amp behavior.
-        const sourceMembers = chain.sourceGroup ?? [{ id: sourceId, shapeRaw: chain.sourceShapeRaw }];
+        const sourceMembers = chain.sourceGroup ?? [
+          { id: sourceId, shapeRaw: chain.sourceShapeRaw },
+        ];
         for (const member of sourceMembers) {
           const memberRaw = member.shapeRaw.trim();
           if (!nodeById.has(member.id) && !subgraphIdSet.has(member.id)) {
@@ -3147,13 +4012,23 @@ export function parseDiagram(source: string): ParsedDiagram {
                 raw: memberRaw,
                 parentSubgraphId: parentId,
                 ...(parsed.directiveRaw
-                  ? { directiveRaw: parsed.directiveRaw, unknownParams: parsed.unknownParams, authoredShape: parsed.authoredShape }
+                  ? {
+                      directiveRaw: parsed.directiveRaw,
+                      unknownParams: parsed.unknownParams,
+                      authoredShape: parsed.authoredShape,
+                    }
                   : {}),
                 ...(parsed.icon ? { icon: parsed.icon } : {}),
                 ...(parsed.img ? { img: parsed.img } : {}),
               };
             } else {
-              node = { id: member.id, label: member.id, shape: 'rect', raw: member.id, parentSubgraphId: parentId };
+              node = {
+                id: member.id,
+                label: member.id,
+                shape: 'rect',
+                raw: member.id,
+                parentSubgraphId: parentId,
+              };
             }
             nodeById.set(node.id, node);
             nodes.push(node);
@@ -3171,7 +4046,9 @@ export function parseDiagram(source: string): ParsedDiagram {
           // 40-02: the amp source group expands hop 0 ONLY — a later hop's
           // source is the previous hop's target (the chain's own wiring).
           const hopSources = hIdx === 0 ? sourceMembers : [{ id: prevId, shapeRaw: '' }];
-          const targetMembers = hop.targetGroup ?? [{ id: hop.targetId, shapeRaw: hop.targetShapeRaw }];
+          const targetMembers = hop.targetGroup ?? [
+            { id: hop.targetId, shapeRaw: hop.targetShapeRaw },
+          ];
           for (const member of targetMembers) {
             const targetId = member.id;
             const targetShapeRaw = member.shapeRaw.trim();
@@ -3188,13 +4065,23 @@ export function parseDiagram(source: string): ParsedDiagram {
                   raw: targetShapeRaw,
                   parentSubgraphId: parentId,
                   ...(parsed.directiveRaw
-                    ? { directiveRaw: parsed.directiveRaw, unknownParams: parsed.unknownParams, authoredShape: parsed.authoredShape }
+                    ? {
+                        directiveRaw: parsed.directiveRaw,
+                        unknownParams: parsed.unknownParams,
+                        authoredShape: parsed.authoredShape,
+                      }
                     : {}),
                   ...(parsed.icon ? { icon: parsed.icon } : {}),
                   ...(parsed.img ? { img: parsed.img } : {}),
                 };
               } else {
-                node = { id: targetId, label: targetId, shape: 'rect', raw: targetId, parentSubgraphId: parentId };
+                node = {
+                  id: targetId,
+                  label: targetId,
+                  shape: 'rect',
+                  raw: targetId,
+                  parentSubgraphId: parentId,
+                };
               }
               nodeById.set(targetId, node);
               nodes.push(node);
@@ -3209,8 +4096,12 @@ export function parseDiagram(source: string): ParsedDiagram {
                   existing.unknownParams = parsed.unknownParams;
                   existing.authoredShape = parsed.authoredShape;
                 }
-                if (parsed.icon) { existing.icon = parsed.icon; }
-                if (parsed.img) { existing.img = parsed.img; }
+                if (parsed.icon) {
+                  existing.icon = parsed.icon;
+                }
+                if (parsed.img) {
+                  existing.img = parsed.img;
+                }
               }
             }
           }
@@ -3273,7 +4164,14 @@ export function parseDiagram(source: string): ParsedDiagram {
       const rest = nodeMatch[2];
       const { label, shape, icon } = parseNodeLabel(rest);
       if (!nodeById.has(id)) {
-        const node: ParsedNode = { id, label, shape, raw: rest, parentSubgraphId: parentId, ...(icon ? { icon } : {}) };
+        const node: ParsedNode = {
+          id,
+          label,
+          shape,
+          raw: rest,
+          parentSubgraphId: parentId,
+          ...(icon ? { icon } : {}),
+        };
         nodeById.set(id, node);
         nodes.push(node);
       }
@@ -3283,9 +4181,17 @@ export function parseDiagram(source: string): ParsedDiagram {
     if (isStandaloneId(trimmed)) {
       const id = trimmed;
       // Allow IDs that START with subgraph (like subgraph1) but NOT the bare keyword
-      if (STANDALONE_KEYWORDS.has(id)) { continue; }
+      if (STANDALONE_KEYWORDS.has(id)) {
+        continue;
+      }
       if (!nodeById.has(id) && !subgraphIdSet.has(id)) {
-        const node: ParsedNode = { id, label: id, shape: 'rect', raw: id, parentSubgraphId: parentId };
+        const node: ParsedNode = {
+          id,
+          label: id,
+          shape: 'rect',
+          raw: id,
+          parentSubgraphId: parentId,
+        };
         nodeById.set(id, node);
         nodes.push(node);
       } else if (parentId) {
@@ -3310,9 +4216,13 @@ export function parseDiagram(source: string): ParsedDiagram {
   const linkedDirectives = new Map<string, string[]>();
   if (atBraceLines.length > 0) {
     for (const trimmed of atBraceLines) {
-      if (hasArrowToken(trimmed) || directiveNodeLines.has(trimmed)) { continue; }
+      if (hasArrowToken(trimmed) || directiveNodeLines.has(trimmed)) {
+        continue;
+      }
       const directiveLine = trimmed.match(STANDALONE_DIRECTIVE_RE);
-      if (!directiveLine) { continue; }
+      if (!directiveLine) {
+        continue;
+      }
       const linked = linkedDirectives.get(directiveLine[1]);
       if (linked) {
         linked.push(trimmed);
@@ -3331,14 +4241,22 @@ export function parseDiagram(source: string): ParsedDiagram {
     // registry remains the cascade source of truth; writes route through
     // updateEdgeMetadata.
     for (const edge of edges) {
-      if (!edge.edgeId) { continue; }
+      if (!edge.edgeId) {
+        continue;
+      }
       const linkedLines = linkedDirectives.get(edge.edgeId);
-      if (!linkedLines) { continue; }
+      if (!linkedLines) {
+        continue;
+      }
       for (const linkedLine of linkedLines) {
         const m = linkedLine.match(STANDALONE_DIRECTIVE_RE);
-        if (!m) { continue; }
+        if (!m) {
+          continue;
+        }
         const parsed = parseEdgeDirectiveSpan(m[2]);
-        if (!parsed) { continue; }
+        if (!parsed) {
+          continue;
+        }
         const existing = edge.metadata;
         if (!existing) {
           edge.metadata = parsed;
@@ -3363,12 +4281,18 @@ export function parseDiagram(source: string): ParsedDiagram {
     // interpretation; writes route through updateSubgraphView.
     for (const sg of subgraphs) {
       const linkedLines = linkedDirectives.get(sg.id);
-      if (!linkedLines) { continue; }
+      if (!linkedLines) {
+        continue;
+      }
       for (const linkedLine of linkedLines) {
         const m = linkedLine.match(STANDALONE_DIRECTIVE_RE);
-        if (!m) { continue; }
+        if (!m) {
+          continue;
+        }
         const parsed = parseSubgraphViewSpan(m[2]);
-        if (!parsed) { continue; }
+        if (!parsed) {
+          continue;
+        }
         if (parsed.view !== undefined) {
           sg.view = parsed.view;
         }
@@ -3385,7 +4309,9 @@ export function updateNodeStyle(source: string, nodeId: string, newStyle: NodeSt
   const lines = source.split('\n');
 
   // Find existing direct style line for this node
-  const existingIdx = lines.findIndex(l => l.trim().startsWith(`style ${nodeId} `) || l.trim().startsWith(`style ${nodeId}\t`));
+  const existingIdx = lines.findIndex(
+    l => l.trim().startsWith(`style ${nodeId} `) || l.trim().startsWith(`style ${nodeId}\t`)
+  );
 
   // Get existing style to merge with new style
   let mergedStyle: NodeStyle = {};
@@ -3448,11 +4374,14 @@ export function updateNodeLabel(source: string, nodeId: string, newLabel: string
           // 39-01 (ICON-01): typed media params re-emit through the choke
           // point — a rename can no longer silently lose the icon/img
           // config (the pre-narrowing A5 concern the fence used to mask).
-          lines[i] = `${directiveMatch[1]}${nodeId}${rebuildDirectiveSpan(parsed, nodeId, emitKeyForLabelEdit(parsed.shape), newLabel)}`;
+          lines[i] =
+            `${directiveMatch[1]}${nodeId}${rebuildDirectiveSpan(parsed, nodeId, emitKeyForLabelEdit(parsed.shape), newLabel)}`;
           return lines.join('\n');
         }
       }
-      const nodeMatch = line.match(/^(\s*)([A-Za-z_][A-Za-z0-9_-]*)(\s*)((?:\(\[|\[\[|\[\(|\(\(|\{\{|\{|\(|\[\/|\[\\|>|\[|\(\[")["']?[^\n]+)/);
+      const nodeMatch = line.match(
+        /^(\s*)([A-Za-z_][A-Za-z0-9_-]*)(\s*)((?:\(\[|\[\[|\[\(|\(\(|\{\{|\{|\(|\[\/|\[\\|>|\[|\(\[")["']?[^\n]+)/
+      );
       if (nodeMatch && nodeMatch[2] === nodeId) {
         const { shape, quoted } = parseNodeLabel(nodeMatch[4].trim());
         lines[i] = `${nodeMatch[1]}${nodeId}${nodeMatch[3]}${shapeWrap(newLabel, shape, quoted)}`;
@@ -3488,15 +4417,18 @@ export function updateNodeLabel(source: string, nodeId: string, newLabel: string
             if (srcDirective) {
               // 39-01 (ICON-01): media params survive the rename (bare media
               // spans keep the bare form — no shape key inserted).
-              lines[i] = `${nodeId}${rebuildDirectiveSpan(srcDirective, nodeId, emitKeyForLabelEdit(srcDirective.shape), newLabel)}${srcEdgePrefix}${arrowMatch[3]}${arrowMatch[4] !== undefined ? `|${arrowMatch[4]}|` : ''}${arrowMatch[6] ? ' ' : ''}${arrowMatch[5]}${tailParts.hopPrefix}${tailParts.tail}`;
+              lines[i] =
+                `${nodeId}${rebuildDirectiveSpan(srcDirective, nodeId, emitKeyForLabelEdit(srcDirective.shape), newLabel)}${srcEdgePrefix}${arrowMatch[3]}${arrowMatch[4] !== undefined ? `|${arrowMatch[4]}|` : ''}${arrowMatch[6] ? ' ' : ''}${arrowMatch[5]}${tailParts.hopPrefix}${tailParts.tail}`;
               return lines.join('\n');
             }
             // Node has explicit shape
             const { shape, quoted } = parseNodeLabel(srcRaw);
-            lines[i] = `${nodeId}${shapeWrap(newLabel, shape, quoted)}${srcEdgePrefix}${arrowMatch[3]}${arrowMatch[4] !== undefined ? `|${arrowMatch[4]}|` : ''}${arrowMatch[6] ? ' ' : ''}${arrowMatch[5]}${tailParts.hopPrefix}${tailParts.tail}`;
+            lines[i] =
+              `${nodeId}${shapeWrap(newLabel, shape, quoted)}${srcEdgePrefix}${arrowMatch[3]}${arrowMatch[4] !== undefined ? `|${arrowMatch[4]}|` : ''}${arrowMatch[6] ? ' ' : ''}${arrowMatch[5]}${tailParts.hopPrefix}${tailParts.tail}`;
           } else {
             // Node has no explicit shape, add one with the new label
-            lines[i] = `${nodeId}${shapeWrap(newLabel, 'rect', false)}${srcEdgePrefix}${arrowMatch[3]}${arrowMatch[4] !== undefined ? `|${arrowMatch[4]}|` : ''}${arrowMatch[6] ? ' ' : ''}${arrowMatch[5]}${tailParts.hopPrefix}${tailParts.tail}`;
+            lines[i] =
+              `${nodeId}${shapeWrap(newLabel, 'rect', false)}${srcEdgePrefix}${arrowMatch[3]}${arrowMatch[4] !== undefined ? `|${arrowMatch[4]}|` : ''}${arrowMatch[6] ? ' ' : ''}${arrowMatch[5]}${tailParts.hopPrefix}${tailParts.tail}`;
           }
           return lines.join('\n');
         }
@@ -3525,15 +4457,18 @@ export function updateNodeLabel(source: string, nodeId: string, newLabel: string
             const tgtDirective = tgtRaw.startsWith('@{') ? parseAtDirective(tgtRaw) : null;
             if (tgtDirective) {
               // 39-01 (ICON-01): media params survive the target rename.
-              lines[i] = `${beforeTarget}${nodeId}${rebuildDirectiveSpan(tgtDirective, nodeId, emitKeyForLabelEdit(tgtDirective.shape), newLabel)}${tailParts.hopPrefix}${tailParts.tail}`;
+              lines[i] =
+                `${beforeTarget}${nodeId}${rebuildDirectiveSpan(tgtDirective, nodeId, emitKeyForLabelEdit(tgtDirective.shape), newLabel)}${tailParts.hopPrefix}${tailParts.tail}`;
               return lines.join('\n');
             }
             // Node has explicit shape
             const { shape, quoted } = parseNodeLabel(tgtRaw);
-            lines[i] = `${beforeTarget}${nodeId}${shapeWrap(newLabel, shape, quoted)}${tailParts.hopPrefix}${tailParts.tail}`;
+            lines[i] =
+              `${beforeTarget}${nodeId}${shapeWrap(newLabel, shape, quoted)}${tailParts.hopPrefix}${tailParts.tail}`;
           } else {
             // Node has no explicit shape, add one with the new label
-            lines[i] = `${beforeTarget}${nodeId}${shapeWrap(newLabel, 'rect', false)}${tailParts.hopPrefix}${tailParts.tail}`;
+            lines[i] =
+              `${beforeTarget}${nodeId}${shapeWrap(newLabel, 'rect', false)}${tailParts.hopPrefix}${tailParts.tail}`;
           }
           return lines.join('\n');
         }
@@ -3559,21 +4494,34 @@ export function updateNodeLabel(source: string, nodeId: string, newLabel: string
  */
 function splitNodeSpan(rest: string): { span: string; tail: string } | null {
   const openerMatch = rest.match(/^(?:\(\[|\[\[|\[\(|\(\(|\{\{|\{|\(|\[\/|\[\\|>|\[)/);
-  if (!openerMatch) {return null;}
+  if (!openerMatch) {
+    return null;
+  }
   const depth = new Map<string, number>();
-  const pairOf = (ch: string): string | null => (ch === '(' ? ')' : ch === '[' ? ']' : ch === '{' ? '}' : null);
+  const pairOf = (ch: string): string | null =>
+    ch === '(' ? ')' : ch === '[' ? ']' : ch === '{' ? '}' : null;
   for (const ch of openerMatch[0]) {
-    if (pairOf(ch)) {depth.set(ch, (depth.get(ch) || 0) + 1);}
+    if (pairOf(ch)) {
+      depth.set(ch, (depth.get(ch) || 0) + 1);
+    }
   }
   let quote: string | null = null;
   for (let i = openerMatch[0].length; i < rest.length; i++) {
     const ch = rest[i];
     if (quote) {
-      if (ch === quote) {quote = null;}
+      if (ch === quote) {
+        quote = null;
+      }
       continue;
     }
-    if (ch === '"' || ch === "'") {quote = ch; continue;}
-    if (pairOf(ch)) {depth.set(ch, (depth.get(ch) || 0) + 1); continue;}
+    if (ch === '"' || ch === "'") {
+      quote = ch;
+      continue;
+    }
+    if (pairOf(ch)) {
+      depth.set(ch, (depth.get(ch) || 0) + 1);
+      continue;
+    }
     if (ch === ')' || ch === ']' || ch === '}') {
       const open = ch === ')' ? '(' : ch === ']' ? '[' : '{';
       depth.set(open, (depth.get(open) || 0) - 1);
@@ -3594,15 +4542,21 @@ export function updateNodeShape(source: string, nodeId: string, newShape: NodeSh
     // remainder is EXACTLY a standalone span (an edge line whose match would
     // swallow the arrow returns source unchanged — decision D3, the missing
     // edge-line branch stays documented pre-existing debt).
-    const nodeMatch = line.match(/^(\s*)([A-Za-z_][A-Za-z0-9_-]*)(\s*)((?:\(\[|\[\[|\[\(|\(\(|\{\{|\{|\(|\[\/|\[\\|>|\[|\(\["|@\{)["']?[^\n]+)/);
+    const nodeMatch = line.match(
+      /^(\s*)([A-Za-z_][A-Za-z0-9_-]*)(\s*)((?:\(\[|\[\[|\[\(|\(\(|\{\{|\{|\(|\[\/|\[\\|>|\[|\(\["|@\{)["']?[^\n]+)/
+    );
     if (nodeMatch && nodeMatch[2] === nodeId) {
       const rest = nodeMatch[4].trim();
       if (rest.startsWith('@{')) {
         // The spaced form (id, whitespace, span) is invalid mermaid 12.1.0 —
         // decline it exactly like the parser does, never silently normalize.
-        if (nodeMatch[3] !== '' || !/^@\{.*\}\s*$/.test(rest)) {return source;}
+        if (nodeMatch[3] !== '' || !/^@\{.*\}\s*$/.test(rest)) {
+          return source;
+        }
         const parsed = parseAtDirective(rest);
-        if (!parsed) {return source;}
+        if (!parsed) {
+          return source;
+        }
         const label = parsed.label ?? nodeId;
         // 39-01 (ICON-01): typed media params cannot ride a bracket-form
         // emission — a media-bearing span always re-emits the directive form
@@ -3611,11 +4565,15 @@ export function updateNodeShape(source: string, nodeId: string, newShape: NodeSh
         // inherent to a shape change, and the silent alternative would be
         // dropping the media config (prohibited).
         if (parsed.icon || parsed.img) {
-          lines[i] = `${nodeMatch[1]}${nodeId}${nodeMatch[3]}${directiveWrap(toDirectiveShapeName(newShape) ?? newShape, label, parsed.unknownParams, { icon: parsed.icon, img: parsed.img })}`;
+          lines[i] =
+            `${nodeMatch[1]}${nodeId}${nodeMatch[3]}${directiveWrap(toDirectiveShapeName(newShape) ?? newShape, label, parsed.unknownParams, { icon: parsed.icon, img: parsed.img })}`;
           return lines.join('\n');
         }
-        const extras = DIRECTIVE_EMISSION_SHAPES.includes(newShape) ? parsed.unknownParams : undefined;
-        lines[i] = `${nodeMatch[1]}${nodeId}${nodeMatch[3]}${shapeWrap(label, newShape, true, extras)}`;
+        const extras = DIRECTIVE_EMISSION_SHAPES.includes(newShape)
+          ? parsed.unknownParams
+          : undefined;
+        lines[i] =
+          `${nodeMatch[1]}${nodeId}${nodeMatch[3]}${shapeWrap(label, newShape, true, extras)}`;
         return lines.join('\n');
       }
       // 38 UAT walk: the rest may carry an edge tail (` --> B{x}`). Rewrite
@@ -3625,7 +4583,8 @@ export function updateNodeShape(source: string, nodeId: string, newShape: NodeSh
       const split = splitNodeSpan(restTrimmed);
       const parsed = parseNodeLabel(split ? split.span : restTrimmed);
       const tail = split ? split.tail : '';
-      lines[i] = `${nodeMatch[1]}${nodeId}${nodeMatch[3]}${shapeWrap(parsed.label, newShape, parsed.quoted)}${tail}`;
+      lines[i] =
+        `${nodeMatch[1]}${nodeId}${nodeMatch[3]}${shapeWrap(parsed.label, newShape, parsed.quoted)}${tail}`;
       return lines.join('\n');
     }
   }
@@ -3676,29 +4635,39 @@ function updateNodeMedia(
   source: string,
   nodeId: string,
   which: 'icon' | 'img',
-  config: IconConfig | ImgConfig | null,
+  config: IconConfig | ImgConfig | null
 ): string {
   const lines = source.split('\n');
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
-    const nodeMatch = line.match(/^(\s*)([A-Za-z_][A-Za-z0-9_-]*)(\s*)((?:\(\[|\[\[|\[\(|\(\(|\{\{|\{|\(|\[\/|\[\\|>|\[|\(\["|@\{)["']?[^\n]+)/);
-    if (!nodeMatch || nodeMatch[2] !== nodeId) {continue;}
+    const nodeMatch = line.match(
+      /^(\s*)([A-Za-z_][A-Za-z0-9_-]*)(\s*)((?:\(\[|\[\[|\[\(|\(\(|\{\{|\{|\(|\[\/|\[\\|>|\[|\(\["|@\{)["']?[^\n]+)/
+    );
+    if (!nodeMatch || nodeMatch[2] !== nodeId) {
+      continue;
+    }
     const rest = nodeMatch[4].trim();
     if (rest.startsWith('@{')) {
       // Standalone span only; the spaced form and a directive span on an
       // edge line decline exactly like updateNodeShape (D3) — never rewrite
       // a line the writer cannot reconstruct faithfully.
-      if (nodeMatch[3] !== '' || !/^@\{.*\}\s*$/.test(rest)) {return source;}
+      if (nodeMatch[3] !== '' || !/^@\{.*\}\s*$/.test(rest)) {
+        return source;
+      }
       const parsed = parseAtDirective(rest);
-      if (!parsed) {return source;}
+      if (!parsed) {
+        return source;
+      }
       // The mutator owns the media param family: stale/failed media pairs
       // (form: "squircle") are replaced by the typed serialization, while
       // unrelated unknowns re-emit verbatim after the typed params.
       const unknownOut = stripMediaFamilyParams(parsed.unknownParams);
       // Cross-strip + keep semantics: SET replaces this media and strips
       // the other; null removes only this media and keeps the other.
-      const newIcon = which === 'icon' ? (config as IconConfig | null) : (config === null ? parsed.icon : null);
-      const newImg = which === 'img' ? (config as ImgConfig | null) : (config === null ? parsed.img : null);
+      const newIcon =
+        which === 'icon' ? (config as IconConfig | null) : config === null ? parsed.icon : null;
+      const newImg =
+        which === 'img' ? (config as ImgConfig | null) : config === null ? parsed.img : null;
       const hadLabelParam = parsed.label !== null;
       const effectiveLabel = parsed.label ?? nodeId;
       const configLabel = (config as IconConfig | ImgConfig | null)?.label;
@@ -3706,18 +4675,26 @@ function updateNodeMedia(
       if (!newIcon && !newImg) {
         // No media left: the shaped rect form is the only valid directive
         // form for a bare span; a shaped span keeps its own shape key.
-        const shapeKey = parsed.mediaOnly ? 'rect' : (toDirectiveShapeName(parsed.shape) ?? parsed.shape);
-        lines[i] = `${nodeMatch[1]}${nodeId}${nodeMatch[3]}${directiveWrap(shapeKey, newLabel, unknownOut)}`;
+        const shapeKey = parsed.mediaOnly
+          ? 'rect'
+          : (toDirectiveShapeName(parsed.shape) ?? parsed.shape);
+        lines[i] =
+          `${nodeMatch[1]}${nodeId}${nodeMatch[3]}${directiveWrap(shapeKey, newLabel, unknownOut)}`;
         return lines.join('\n');
       }
       if (parsed.mediaOnly) {
         // Bare form: the label rides the first media config's canonical slot.
-        const iconOut: IconConfig | undefined = newIcon ? { ...newIcon, label: undefined } : undefined;
+        const iconOut: IconConfig | undefined = newIcon
+          ? { ...newIcon, label: undefined }
+          : undefined;
         const imgOut: ImgConfig | undefined = newImg ? { ...newImg, label: undefined } : undefined;
         const labelTarget = iconOut ?? imgOut;
         if (labelTarget && (hadLabelParam || configLabel !== undefined)) {
-          if (iconOut) {iconOut.label = newLabel;}
-          else if (imgOut) {imgOut.label = newLabel;}
+          if (iconOut) {
+            iconOut.label = newLabel;
+          } else if (imgOut) {
+            imgOut.label = newLabel;
+          }
         }
         const parts = [
           ...(iconOut ? serializeIconParams(iconOut) : []),
@@ -3729,23 +4706,30 @@ function updateNodeMedia(
       }
       // Shaped span: label at span level — strip config labels from the
       // media serialization so the label param cannot emit twice.
-      const iconOut: IconConfig | undefined = newIcon ? { ...newIcon, label: undefined } : undefined;
+      const iconOut: IconConfig | undefined = newIcon
+        ? { ...newIcon, label: undefined }
+        : undefined;
       const imgOut: ImgConfig | undefined = newImg ? { ...newImg, label: undefined } : undefined;
-      lines[i] = `${nodeMatch[1]}${nodeId}${nodeMatch[3]}${directiveWrap(toDirectiveShapeName(parsed.shape) ?? parsed.shape, newLabel, unknownOut, { icon: iconOut, img: imgOut })}`;
+      lines[i] =
+        `${nodeMatch[1]}${nodeId}${nodeMatch[3]}${directiveWrap(toDirectiveShapeName(parsed.shape) ?? parsed.shape, newLabel, unknownOut, { icon: iconOut, img: imgOut })}`;
       return lines.join('\n');
     }
     // Bracket/other span — conversion path: only a SET carries media onto a
     // node that has no directive params yet; CLEAR is a no-op here.
-    if (config === null) {return source;}
+    if (config === null) {
+      return source;
+    }
     const split = splitNodeSpan(nodeMatch[4].trim());
     const spanRaw = split ? split.span : nodeMatch[4].trim();
     const tail = split ? split.tail : '';
     const { label, shape } = parseNodeLabel(spanRaw);
     const shapeKey = toDirectiveShapeName(shape) ?? shape;
-    const mediaOut = which === 'icon'
-      ? { icon: { ...(config as IconConfig), label: undefined }, img: undefined }
-      : { icon: undefined, img: { ...(config as ImgConfig), label: undefined } };
-    lines[i] = `${nodeMatch[1]}${nodeId}${nodeMatch[3]}${directiveWrap(shapeKey, label, undefined, mediaOut)}${tail}`;
+    const mediaOut =
+      which === 'icon'
+        ? { icon: { ...(config as IconConfig), label: undefined }, img: undefined }
+        : { icon: undefined, img: { ...(config as ImgConfig), label: undefined } };
+    lines[i] =
+      `${nodeMatch[1]}${nodeId}${nodeMatch[3]}${directiveWrap(shapeKey, label, undefined, mediaOut)}${tail}`;
     return lines.join('\n');
   }
   return source;
@@ -3774,17 +4758,26 @@ export function removeNode(source: string, nodeId: string): string {
   const lines: string[] = [];
   for (const line of source.split('\n')) {
     const trimmed = line.trim();
-    if (trimmed.startsWith(`style ${nodeId} `)) {continue;}
-    if (trimmed.startsWith(`style ${nodeId}\t`)) {continue;}
+    if (trimmed.startsWith(`style ${nodeId} `)) {
+      continue;
+    }
+    if (trimmed.startsWith(`style ${nodeId}\t`)) {
+      continue;
+    }
     if (trimmed.startsWith('class ')) {
       const classMatch = trimmed.match(/^class\s+([A-Za-z0-9_,\s-]+?)\s+([^\s;]+)\s*(;?\s*)$/);
       if (classMatch) {
-        const idsInLine = classMatch[1].split(',').map(id => id.trim()).filter(Boolean);
+        const idsInLine = classMatch[1]
+          .split(',')
+          .map(id => id.trim())
+          .filter(Boolean);
         if (idsInLine.includes(nodeId)) {
           const surviving = idsInLine.filter(id => id !== nodeId);
           if (surviving.length > 0) {
             const indent = line.match(/^\s*/)?.[0] ?? '';
-            lines.push(`${indent}class ${surviving.join(',')} ${classMatch[2]}${classMatch[3].trim()}`);
+            lines.push(
+              `${indent}class ${surviving.join(',')} ${classMatch[2]}${classMatch[3].trim()}`
+            );
           }
           continue;
         }
@@ -3798,8 +4791,12 @@ export function removeNode(source: string, nodeId: string): string {
     // (the reproduced vanished-B ghost-node defect). Edge lines fall through
     // to the hop-aware chain rebuild below, which is the only path that may
     // rewrite them.
-    const nodeMatch = line.match(/^(\s*)([A-Za-z_][A-Za-z0-9_-]*)(\s*)((?:\(\[|\[\[|\[\(|\(\(|\{\{|\{|\(|\[\/|\[\\|>|\[|@\{)[^\n]+)/);
-    if (nodeMatch && nodeMatch[2] === nodeId && !ARROW_RE.test(trimmed)) {continue;}
+    const nodeMatch = line.match(
+      /^(\s*)([A-Za-z_][A-Za-z0-9_-]*)(\s*)((?:\(\[|\[\[|\[\(|\(\(|\{\{|\{|\(|\[\/|\[\\|>|\[|@\{)[^\n]+)/
+    );
+    if (nodeMatch && nodeMatch[2] === nodeId && !ARROW_RE.test(trimmed)) {
+      continue;
+    }
 
     // Backlog C: chained lines are rebuilt hop-aware — removing a node drops
     // only the hops touching it. The entering hop (target === nodeId) and the
@@ -3814,7 +4811,10 @@ export function removeNode(source: string, nodeId: string): string {
       const exitIdx = isChainSource
         ? 0
         : chain.hops.findIndex((h, i) => i > 0 && chain.hops[i - 1].targetId === nodeId);
-      if (entryIdx === -1 && exitIdx === -1) {lines.push(line); continue;}
+      if (entryIdx === -1 && exitIdx === -1) {
+        lines.push(line);
+        continue;
+      }
 
       // 38-03: hops in [dropStart, dropEnd) die as EDGES with the node —
       // their bare 12.3 edge ids cascade the ids' linked metadata lines.
@@ -3822,14 +4822,18 @@ export function removeNode(source: string, nodeId: string): string {
       const dropEnd = exitIdx === -1 ? chain.hops.length : exitIdx + 1;
       for (let h = dropStart; h < dropEnd; h++) {
         const deadEdgeId = chain.hops[h].edgeId;
-        if (deadEdgeId) {deadIds.add(deadEdgeId);}
+        if (deadEdgeId) {
+          deadIds.add(deadEdgeId);
+        }
       }
 
       const indent = line.match(/^\s*/)?.[0] ?? '';
       const out: string[] = [];
       // Pre-segment: hops leading INTO the node, original source as lead.
       if (entryIdx > 0) {
-        out.push(`${indent}${chain.sourceId}${chain.sourceShapeRaw.trim()}${chain.hops.slice(0, entryIdx).map(emitHop).join('')}`);
+        out.push(
+          `${indent}${chain.sourceId}${chain.sourceShapeRaw.trim()}${chain.hops.slice(0, entryIdx).map(emitHop).join('')}`
+        );
       } else if (entryIdx === 0 && !isChainSource) {
         // The untouched source keeps a standalone declaration (its only one).
         out.push(`${indent}${chain.sourceId}${chain.sourceShapeRaw.trim()}`);
@@ -3837,7 +4841,12 @@ export function removeNode(source: string, nodeId: string): string {
       // Post-segment: the exiting hop's target leads the remaining hops.
       if (exitIdx !== -1 && exitIdx + 1 <= chain.hops.length) {
         const lead = chain.hops[exitIdx];
-        out.push(`${indent}${lead.targetId}${lead.targetShapeRaw.trim()}${chain.hops.slice(exitIdx + 1).map(emitHop).join('')}`);
+        out.push(
+          `${indent}${lead.targetId}${lead.targetShapeRaw.trim()}${chain.hops
+            .slice(exitIdx + 1)
+            .map(emitHop)
+            .join('')}`
+        );
       }
       lines.push(...out);
       continue;
@@ -3865,7 +4874,10 @@ export function removeNodeStyles(source: string, nodeIds: string[]): string {
     if (trimmed.startsWith('class ')) {
       const classMatch = trimmed.match(/^class\s+([A-Za-z0-9_,\s-]+?)\s+([^\s;]+)\s*(;?\s*)$/);
       if (classMatch) {
-        const idsInLine = classMatch[1].split(',').map(id => id.trim()).filter(Boolean);
+        const idsInLine = classMatch[1]
+          .split(',')
+          .map(id => id.trim())
+          .filter(Boolean);
         const cls = classMatch[2];
         const hasTarget = idsInLine.some(id => ids.has(id));
         const hasSurvivor = idsInLine.some(id => !ids.has(id));
@@ -3906,12 +4918,17 @@ export function removeNodeStyles(source: string, nodeIds: string[]): string {
     if (trimmed.startsWith('class ')) {
       const classMatch = trimmed.match(/^class\s+([A-Za-z0-9_,\s-]+?)\s+([^\s;]+)\s*(;?\s*)$/);
       if (classMatch) {
-        const idsInLine = classMatch[1].split(',').map(id => id.trim()).filter(Boolean);
+        const idsInLine = classMatch[1]
+          .split(',')
+          .map(id => id.trim())
+          .filter(Boolean);
         if (idsInLine.some(id => ids.has(id))) {
           const surviving = idsInLine.filter(id => !ids.has(id));
           if (surviving.length > 0) {
             const indent = line.match(/^\s*/)?.[0] ?? '';
-            rebuilt.push(`${indent}class ${surviving.join(',')} ${classMatch[2]}${classMatch[3].trim()}`);
+            rebuilt.push(
+              `${indent}class ${surviving.join(',')} ${classMatch[2]}${classMatch[3].trim()}`
+            );
           }
           continue;
         }
@@ -3941,7 +4958,13 @@ export function removeNodeStyles(source: string, nodeIds: string[]): string {
   return result.trimEnd();
 }
 
-export function addEdge(source: string, sourceId: string, targetId: string, arrowType = '-->', label = ''): string {
+export function addEdge(
+  source: string,
+  sourceId: string,
+  targetId: string,
+  arrowType = '-->',
+  label = ''
+): string {
   const lines = source.split('\n');
   const edgeLine = label
     ? `  ${sourceId} ${arrowType}|${label}| ${targetId}`
@@ -3950,13 +4973,20 @@ export function addEdge(source: string, sourceId: string, targetId: string, arro
   return lines.join('\n');
 }
 
-export function getNodeStyle(styles: Map<string, NodeStyle>, classDefs: Map<string, NodeStyle>, nodeClasses: Map<string, string[]>, nodeId: string): NodeStyle {
+export function getNodeStyle(
+  styles: Map<string, NodeStyle>,
+  classDefs: Map<string, NodeStyle>,
+  nodeClasses: Map<string, string[]>,
+  nodeId: string
+): NodeStyle {
   const directStyle = styles.get(nodeId) ?? {};
   const classes = nodeClasses.get(nodeId) ?? [];
   const classStyle: NodeStyle = {};
   for (const cls of classes) {
     const def = classDefs.get(cls);
-    if (def) {Object.assign(classStyle, def);}
+    if (def) {
+      Object.assign(classStyle, def);
+    }
   }
   return { ...classStyle, ...directStyle };
 }
@@ -3964,7 +4994,9 @@ export function getNodeStyle(styles: Map<string, NodeStyle>, classDefs: Map<stri
 export function generateNodeId(existingIds: string[]): string {
   const set = new Set(existingIds);
   let i = 1;
-  while (set.has(`node${i}`)) {i++;}
+  while (set.has(`node${i}`)) {
+    i++;
+  }
   return `node${i}`;
 }
 
@@ -3976,7 +5008,9 @@ function generateSubgraphId(source: string): string {
     existingIds.add(m[1]);
   }
   let i = 1;
-  while (existingIds.has(`subgraph${i}`)) { i++; }
+  while (existingIds.has(`subgraph${i}`)) {
+    i++;
+  }
   return `subgraph${i}`;
 }
 
@@ -3998,9 +5032,15 @@ export function addSubgraph(source: string, id?: string, label?: string): string
   let indent = '    '; // default 4 spaces
   for (const line of lines) {
     const trimmed = line.trim();
-    if (trimmed && !trimmed.startsWith('---') && !trimmed.startsWith('config:') &&
-        !trimmed.startsWith('flowchart') && !trimmed.startsWith('graph') &&
-        !trimmed.startsWith('subgraph') && !isMetaLine(trimmed)) {
+    if (
+      trimmed &&
+      !trimmed.startsWith('---') &&
+      !trimmed.startsWith('config:') &&
+      !trimmed.startsWith('flowchart') &&
+      !trimmed.startsWith('graph') &&
+      !trimmed.startsWith('subgraph') &&
+      !isMetaLine(trimmed)
+    ) {
       const match = line.match(/^(\s+)/);
       if (match) {
         indent = match[1];
@@ -4067,7 +5107,12 @@ export function updateSubgraphLabel(source: string, subgraphId: string, newLabel
       // Label is on the next non-empty, non-end line
       for (let j = i + 1; j < lines.length; j++) {
         const nextTrimmed = lines[j].trim();
-        if (nextTrimmed === '' || nextTrimmed === 'end' || nextTrimmed.startsWith('subgraph') || nextTrimmed.startsWith('direction')) {
+        if (
+          nextTrimmed === '' ||
+          nextTrimmed === 'end' ||
+          nextTrimmed.startsWith('subgraph') ||
+          nextTrimmed.startsWith('direction')
+        ) {
           continue;
         }
         // Remove the old label line and convert to bracket format
@@ -4090,7 +5135,10 @@ export interface FrontmatterConfig {
   config?: Record<string, unknown>;
 }
 
-export function parseFrontmatter(content: string): { frontmatter: FrontmatterConfig; body: string } {
+export function parseFrontmatter(content: string): {
+  frontmatter: FrontmatterConfig;
+  body: string;
+} {
   const lines = content.split('\n');
   let currentLine = 0;
 
@@ -4116,7 +5164,7 @@ export function parseFrontmatter(content: string): { frontmatter: FrontmatterCon
       const parsed = parseYamlFrontmatter(frontmatterLines.join('\n'));
       // The YAML format has a top-level 'config' key that contains the actual config
       const config = (parsed.config as Record<string, unknown>) || parsed;
-      return { frontmatter: { title: (config.title as string | undefined), config }, body };
+      return { frontmatter: { title: config.title as string | undefined, config }, body };
     }
   }
 
@@ -4225,13 +5273,17 @@ export function bodyHasUnparsedAtDirective(content: string): boolean {
         const trimmed = line.trim();
         if (hasArrowToken(trimmed)) {
           const chain = matchEdgeChain(trimmed);
-          if (chain?.isAmp && chain.hops.length > 1) { return true; }
+          if (chain?.isAmp && chain.hops.length > 1) {
+            return true;
+          }
         }
       }
     } else if (!directiveLineFullyConsumed(line.trim())) {
       return true;
     }
-    if (nlIdx === -1) { break; }
+    if (nlIdx === -1) {
+      break;
+    }
     lineStart = nlIdx + 1;
   }
   return false;
@@ -4259,8 +5311,13 @@ export function bodyHasEmbeddedDiagram(content: string): boolean {
     while (i < line.length) {
       const ch = line[i];
       if (inQuote) {
-        if (ch === '\\') { i += 2; continue; }
-        if (ch === '"') { inQuote = false; }
+        if (ch === '\\') {
+          i += 2;
+          continue;
+        }
+        if (ch === '"') {
+          inQuote = false;
+        }
         i++;
         continue;
       }
@@ -4270,15 +5327,22 @@ export function bodyHasEmbeddedDiagram(content: string): boolean {
         i++;
         continue;
       }
-      if (ch === '%' && line[i + 1] === '%') { break; } // comment to end of line
+      if (ch === '%' && line[i + 1] === '%') {
+        break;
+      } // comment to end of line
       if (ch === ';') {
         atStatementStart = true;
         i++;
         continue;
       }
-      if (/\s/.test(ch)) { i++; continue; }
+      if (/\s/.test(ch)) {
+        i++;
+        continue;
+      }
       if (atStatementStart) {
-        if (EMBEDDED_STATEMENT_RE.test(line.slice(i))) { return true; }
+        if (EMBEDDED_STATEMENT_RE.test(line.slice(i))) {
+          return true;
+        }
         atStatementStart = false;
       }
       i++;
@@ -4303,7 +5367,9 @@ function directiveSpanEditable(span: string): boolean {
   // LOOSE parse: 12.3 edge directives (`e1@{ step: 1 }`) carry no shape but
   // parse cleanly — they count as consumed (editable) like node spans.
   const parsed = parseAtDirectiveLoose(span);
-  if (!parsed) {return false;}
+  if (!parsed) {
+    return false;
+  }
   if (parsed.icon || parsed.img) {
     return parsed.unknownParams.length === 0;
   }
@@ -4312,9 +5378,11 @@ function directiveSpanEditable(span: string): boolean {
   // FAILED subgraph view param fences the same way — a `view:` value the
   // subgraph family cannot consume sits in unknownParams and the D6 pill
   // guards the line (a well-formed view span stays consumed/editable).
-  return !parsed.unknownParams.some(p => /^icon\s*:/.test(p))
-    && !parsed.unknownParams.some(p => /^img\s*:/.test(p))
-    && !parsed.unknownParams.some(p => /^view\s*:/.test(p));
+  return (
+    !parsed.unknownParams.some(p => /^icon\s*:/.test(p)) &&
+    !parsed.unknownParams.some(p => /^img\s*:/.test(p)) &&
+    !parsed.unknownParams.some(p => /^view\s*:/.test(p))
+  );
 }
 
 /**
@@ -4325,13 +5393,19 @@ function directiveSpanEditable(span: string): boolean {
  * here.
  */
 function directiveLineFullyConsumed(trimmed: string): boolean {
-  if (!trimmed || trimmed.startsWith('%%')) { return true; }
+  if (!trimmed || trimmed.startsWith('%%')) {
+    return true;
+  }
   // A subgraph header carrying a directive stays fenced: its rename path
   // (updateSubgraphLabel) rewrites the line and would drop the metadata.
-  if (trimmed.startsWith('subgraph')) { return false; }
+  if (trimmed.startsWith('subgraph')) {
+    return false;
+  }
   if (!hasArrowToken(trimmed)) {
     const standalone = trimmed.match(STANDALONE_DIRECTIVE_RE);
-    if (standalone) { return directiveSpanEditable(standalone[2]); }
+    if (standalone) {
+      return directiveSpanEditable(standalone[2]);
+    }
     return false;
   }
   const edge = matchArrowLine(trimmed);
@@ -4341,7 +5415,9 @@ function directiveLineFullyConsumed(trimmed: string): boolean {
     // pill guards the multi-hop combinations read-only.
     if (trimmed.includes('&')) {
       const chain = matchEdgeChain(trimmed);
-      if (chain?.isAmp && chain.hops.length > 1) { return false; }
+      if (chain?.isAmp && chain.hops.length > 1) {
+        return false;
+      }
     }
     const sourceCapture = edge.sourceRaw;
     const targetCapture = edge.targetRaw;
@@ -4350,8 +5426,18 @@ function directiveLineFullyConsumed(trimmed: string): boolean {
     // WR-04: a directive span must attach directly to its id — the
     // space-separated form stays fenced on edge lines too (mirrors the
     // standalone rule and parseNodeRawDirective's decline).
-    if (sourceRaw.startsWith('@{') && (!sourceCapture.startsWith('@{') || !directiveSpanEditable(sourceRaw))) { return false; }
-    if (targetRaw.startsWith('@{') && (!targetCapture.startsWith('@{') || !directiveSpanEditable(targetRaw))) { return false; }
+    if (
+      sourceRaw.startsWith('@{') &&
+      (!sourceCapture.startsWith('@{') || !directiveSpanEditable(sourceRaw))
+    ) {
+      return false;
+    }
+    if (
+      targetRaw.startsWith('@{') &&
+      (!targetCapture.startsWith('@{') || !directiveSpanEditable(targetRaw))
+    ) {
+      return false;
+    }
     return true;
   }
   return false;
@@ -4399,8 +5485,10 @@ function parseYamlFrontmatter(yaml: string): Record<string, unknown> {
 
 function parseYamlValue(value: string): unknown {
   // Remove quotes if present
-  if ((value.startsWith("'") && value.endsWith("'")) ||
-      (value.startsWith('"') && value.endsWith('"'))) {
+  if (
+    (value.startsWith("'") && value.endsWith("'")) ||
+    (value.startsWith('"') && value.endsWith('"'))
+  ) {
     return value.slice(1, -1);
   }
 
@@ -4465,7 +5553,12 @@ function findSubgraphRegions(lines: string[]): SubgraphRegion[] {
       }
     } else if (trimmed === 'end' && stack.length > 0) {
       const entry = stack.pop()!;
-      regions.push({ id: entry.id, startLineIdx: entry.startLineIdx, endLineIdx: i, indent: entry.indent });
+      regions.push({
+        id: entry.id,
+        startLineIdx: entry.startLineIdx,
+        endLineIdx: i,
+        indent: entry.indent,
+      });
     }
   }
 
@@ -4479,7 +5572,12 @@ function findNodeLine(lines: string[], nodeId: string): { index: number; isStand
   // First: look for standalone declaration (nodeId[Label], nodeId(Label), etc.)
   for (let i = 0; i < lines.length; i++) {
     const trimmed = lines[i].trim();
-    if (trimmed.startsWith(nodeId) && !ARROW_RE.test(trimmed) && !trimmed.startsWith('style ') && !trimmed.startsWith('class ')) {
+    if (
+      trimmed.startsWith(nodeId) &&
+      !ARROW_RE.test(trimmed) &&
+      !trimmed.startsWith('style ') &&
+      !trimmed.startsWith('class ')
+    ) {
       // Matches standalone node pattern (at-brace included — Phase 27
       // directive definitions resolve for moveNodeToSubgraph)
       if (trimmed.match(new RegExp(`^${escapeRegex(nodeId)}(\\[|\\(|\\{|>|\\/|@|$)`))) {
@@ -4503,7 +5601,11 @@ function findNodeLine(lines: string[], nodeId: string): { index: number; isStand
  * Move a node to a subgraph (or to root if targetSubgraphId is null).
  * Returns the modified source string, or the original if no changes needed.
  */
-export function moveNodeToSubgraph(source: string, nodeId: string, targetSubgraphId: string | null): string {
+export function moveNodeToSubgraph(
+  source: string,
+  nodeId: string,
+  targetSubgraphId: string | null
+): string {
   const lines = source.split('\n');
   const regions = findSubgraphRegions(lines);
 
@@ -4527,18 +5629,18 @@ export function moveNodeToSubgraph(source: string, nodeId: string, targetSubgrap
   if (currentSubgraphId === targetSubgraphId) return source;
 
   const lineToMove = lines[nodeLineIdx].trim();
-  
+
   if (targetSubgraphId === null) {
     // MOVING OUT to root
     // If it's a standalone line, move the whole line.
-    // If it's an edge line, we move the whole edge line because usually 
+    // If it's an edge line, we move the whole edge line because usually
     // we want the relationship to be at the root level if one of its nodes is out.
     lines.splice(nodeLineIdx, 1);
     const updatedRegions = findSubgraphRegions(lines);
 
     let insertIdx = lines.length;
     const firstSubgraph = updatedRegions.sort((a, b) => a.startLineIdx - b.startLineIdx)[0];
-    
+
     if (firstSubgraph) {
       insertIdx = firstSubgraph.startLineIdx;
       while (insertIdx > 0 && lines[insertIdx - 1].trim() === '') {
@@ -4547,7 +5649,13 @@ export function moveNodeToSubgraph(source: string, nodeId: string, targetSubgrap
     } else {
       for (let i = lines.length - 1; i >= 0; i--) {
         const t = lines[i].trim();
-        if (t && !t.startsWith('style ') && !t.startsWith('classDef ') && !t.startsWith('class ') && !t.startsWith('linkStyle ')) {
+        if (
+          t &&
+          !t.startsWith('style ') &&
+          !t.startsWith('classDef ') &&
+          !t.startsWith('class ') &&
+          !t.startsWith('linkStyle ')
+        ) {
           insertIdx = i + 1;
           break;
         }
@@ -4568,7 +5676,7 @@ export function moveNodeToSubgraph(source: string, nodeId: string, targetSubgrap
         lines.splice(updatedTarget.endLineIdx, 0, `${updatedTarget.indent}  ${lineToMove}`);
       }
     } else {
-      // Node only exists in an edge. 
+      // Node only exists in an edge.
       // DON'T move the edge (it would drag the other node too).
       // Instead, add a standalone definition for the node in the target subgraph.
       // This forces Mermaid to place the node in that subgraph.
@@ -4595,7 +5703,12 @@ export interface PresetColors {
  * Apply a preset to nodes using classDef
  * Creates/updates a classDef for the preset and assigns nodes to it
  */
-export function applyNodePreset(source: string, nodeIds: string[], presetType: PresetType, colors: PresetColors): string {
+export function applyNodePreset(
+  source: string,
+  nodeIds: string[],
+  presetType: PresetType,
+  colors: PresetColors
+): string {
   if (nodeIds.length === 0) return source;
 
   const lines = source.split('\n');
@@ -4621,7 +5734,9 @@ export function applyNodePreset(source: string, nodeIds: string[], presetType: P
   } else {
     // Find a good place to insert the classDef (after existing classDefs or near the end)
     let insertIdx = lines.length;
-    const lastClassDefIdx = lines.map(l => l.trim()).map((t, i) => ({ t, i }))
+    const lastClassDefIdx = lines
+      .map(l => l.trim())
+      .map((t, i) => ({ t, i }))
       .filter(x => x.t.startsWith('classDef '))
       .pop();
 
@@ -4672,7 +5787,10 @@ export function applyNodePreset(source: string, nodeIds: string[], presetType: P
         // alternatives matched ANY line containing a space — including the
         // classDef line this function may have just appended — so the class
         // line never landed next to the node it belongs to.
-        while (insertAfter + 1 < lines.length && /^[\x5B\x5D{},]/.test(lines[insertAfter + 1].trim())) {
+        while (
+          insertAfter + 1 < lines.length &&
+          /^[\x5B\x5D{},]/.test(lines[insertAfter + 1].trim())
+        ) {
           insertAfter++;
         }
         lines.splice(insertAfter + 1, 0, `  ${classLine}`);

@@ -42,7 +42,7 @@ describe('TopBar - About & Release Notes entries', () => {
         language="fr"
         onChangeLanguage={vi.fn()}
         {...overrides}
-      />,
+      />
     );
   }
 

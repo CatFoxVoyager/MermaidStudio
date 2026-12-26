@@ -131,46 +131,40 @@ export function applyScaledSvgDimensions(svg: string, targetW: number, targetH: 
   const safeW = Math.max(1, Math.round(Number.isFinite(targetW) ? targetW : DEFAULT_SVG_WIDTH));
   const safeH = Math.max(1, Math.round(Number.isFinite(targetH) ? targetH : DEFAULT_SVG_HEIGHT));
 
-  return svg.replace(
-    /<svg\b([^>]*?)(\s*\/?)>/i,
-    (_full, attrs: string, closing: string) => {
-      let nextAttrs = attrs;
+  return svg.replace(/<svg\b([^>]*?)(\s*\/?)>/i, (_full, attrs: string, closing: string) => {
+    let nextAttrs = attrs;
 
-      if (/(^|\s)width\s*=\s*(?:"[^"]*"|'[^']*')/i.test(nextAttrs)) {
-        nextAttrs = nextAttrs.replace(
-          /(^|\s)width\s*=\s*(?:"[^"]*"|'[^']*')/i,
-          `$1width="${safeW}"`
-        );
-      } else {
-        nextAttrs = `${nextAttrs} width="${safeW}"`;
-      }
-
-      if (/(^|\s)height\s*=\s*(?:"[^"]*"|'[^']*')/i.test(nextAttrs)) {
-        nextAttrs = nextAttrs.replace(
-          /(^|\s)height\s*=\s*(?:"[^"]*"|'[^']*')/i,
-          `$1height="${safeH}"`
-        );
-      } else {
-        nextAttrs = `${nextAttrs} height="${safeH}"`;
-      }
-
-      nextAttrs = nextAttrs.replace(
-        /(^|\s)style\s*=\s*(?:"([^"]*)"|'([^']*)')/i,
-        (_styleMatch, leading: string, dqBody: string | undefined, sqBody: string | undefined) => {
-          const quote = dqBody !== undefined ? '"' : "'";
-          const body = dqBody ?? sqBody ?? '';
-          const cleaned = body
-            .replace(/(?:^|;)\s*max-width\s*:\s*[^;]+/gi, '')
-            .replace(/^\s*;+\s*/, '')
-            .trim();
-          if (cleaned.length === 0) {
-            return '';
-          }
-          return `${leading}style=${quote}${cleaned}${quote}`;
-        }
-      );
-
-      return `<svg${nextAttrs}${closing}>`;
+    if (/(^|\s)width\s*=\s*(?:"[^"]*"|'[^']*')/i.test(nextAttrs)) {
+      nextAttrs = nextAttrs.replace(/(^|\s)width\s*=\s*(?:"[^"]*"|'[^']*')/i, `$1width="${safeW}"`);
+    } else {
+      nextAttrs = `${nextAttrs} width="${safeW}"`;
     }
-  );
+
+    if (/(^|\s)height\s*=\s*(?:"[^"]*"|'[^']*')/i.test(nextAttrs)) {
+      nextAttrs = nextAttrs.replace(
+        /(^|\s)height\s*=\s*(?:"[^"]*"|'[^']*')/i,
+        `$1height="${safeH}"`
+      );
+    } else {
+      nextAttrs = `${nextAttrs} height="${safeH}"`;
+    }
+
+    nextAttrs = nextAttrs.replace(
+      /(^|\s)style\s*=\s*(?:"([^"]*)"|'([^']*)')/i,
+      (_styleMatch, leading: string, dqBody: string | undefined, sqBody: string | undefined) => {
+        const quote = dqBody !== undefined ? '"' : "'";
+        const body = dqBody ?? sqBody ?? '';
+        const cleaned = body
+          .replace(/(?:^|;)\s*max-width\s*:\s*[^;]+/gi, '')
+          .replace(/^\s*;+\s*/, '')
+          .trim();
+        if (cleaned.length === 0) {
+          return '';
+        }
+        return `${leading}style=${quote}${cleaned}${quote}`;
+      }
+    );
+
+    return `<svg${nextAttrs}${closing}>`;
+  });
 }

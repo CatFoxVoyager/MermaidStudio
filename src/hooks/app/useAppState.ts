@@ -32,9 +32,11 @@ export interface UseAppStateOptions {
   onSaveError?: UseTabsOptions['onSaveError'];
 }
 
-export function useAppState(
-  { onSaveError }: UseAppStateOptions = {}
-): AppState & AppActions & ReturnType<typeof useTheme> & ReturnType<typeof useTabs> & ReturnType<typeof useLanguage> {
+export function useAppState({ onSaveError }: UseAppStateOptions = {}): AppState &
+  AppActions &
+  ReturnType<typeof useTheme> &
+  ReturnType<typeof useTabs> &
+  ReturnType<typeof useLanguage> {
   const themeState = useTheme();
   const tabsState = useTabs({ onSaveError });
   const languageState = useLanguage();
@@ -57,9 +59,10 @@ export function useAppState(
     // swap only covers pre-mount failures, and renderDiagram re-runs doInit
     // per call, so the next render attempt re-initializes once the chunk
     // eventually loads.
-    import('@/lib/mermaid/core').then(({ initMermaid }) => {
-      if (!cancelled) initMermaid(themeState.theme);
-    })
+    import('@/lib/mermaid/core')
+      .then(({ initMermaid }) => {
+        if (!cancelled) initMermaid(themeState.theme);
+      })
       .catch((err: unknown) => {
         if (!cancelled) log.error('mermaid core chunk failed to load', err);
       });

@@ -71,13 +71,18 @@ export function KeyboardShortcuts({ onClose }: Props) {
       <div className="p-6 grid grid-cols-2 gap-6 max-h-[calc(60vh/var(--ui-scale))] overflow-y-auto">
         {GROUPS.map(g => (
           <div key={g.title}>
-            <h3 className="text-[11px] font-semibold uppercase tracking-wider mb-2.5" style={{ color: 'var(--text-tertiary)' }}>
+            <h3
+              className="text-[11px] font-semibold uppercase tracking-wider mb-2.5"
+              style={{ color: 'var(--text-tertiary)' }}
+            >
               {g.title}
             </h3>
             <div className="space-y-1.5">
               {g.shortcuts.map(s => (
                 <div key={s.keys} className="flex items-center justify-between py-1">
-                  <span className="text-xs" style={{ color: 'var(--text-secondary)' }}>{s.desc}</span>
+                  <span className="text-xs" style={{ color: 'var(--text-secondary)' }}>
+                    {s.desc}
+                  </span>
                   <kbd className="ml-2 shrink-0">{s.keys}</kbd>
                 </div>
               ))}

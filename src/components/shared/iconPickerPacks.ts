@@ -42,30 +42,34 @@ export const ICON_PICKER_PACKS: readonly IconPickerPackSection[] = [
     key: 'solid',
     headerKey: 'visual.iconPacks.solid',
     prefix: 'fa',
-    load: () => import('@iconify-json/fa6-solid/icons.json').then((m) => m.default as unknown as IconPack),
+    load: () =>
+      import('@iconify-json/fa6-solid/icons.json').then(m => m.default as unknown as IconPack),
   },
   {
     key: 'regular',
     headerKey: 'visual.iconPacks.regular',
     prefix: 'far',
-    load: () => import('@iconify-json/fa6-regular/icons.json').then((m) => m.default as unknown as IconPack),
+    load: () =>
+      import('@iconify-json/fa6-regular/icons.json').then(m => m.default as unknown as IconPack),
   },
   {
     key: 'brands',
     headerKey: 'visual.iconPacks.brands',
     prefix: 'fab',
-    load: () => import('@iconify-json/fa6-brands/icons.json').then((m) => m.default as unknown as IconPack),
+    load: () =>
+      import('@iconify-json/fa6-brands/icons.json').then(m => m.default as unknown as IconPack),
   },
   {
     key: 'logos',
     headerKey: 'visual.iconPacks.logos',
     prefix: 'logos',
-    load: () => import('@iconify-json/logos/icons.json').then((m) => m.default as unknown as IconPack),
+    load: () =>
+      import('@iconify-json/logos/icons.json').then(m => m.default as unknown as IconPack),
   },
   {
     key: 'mdi',
     headerKey: 'visual.iconPacks.mdi',
     prefix: 'mdi',
-    load: () => import('@iconify-json/mdi/icons.json').then((m) => m.default as unknown as IconPack),
+    load: () => import('@iconify-json/mdi/icons.json').then(m => m.default as unknown as IconPack),
   },
 ];

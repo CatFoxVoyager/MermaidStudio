@@ -31,11 +31,22 @@ export function ContextMenu({ items, x, y, onClose, touch = false }: Props) {
   const rowHeight = touch ? 44 : 36;
 
   useEffect(() => {
-    const down = (e: MouseEvent) => { if (ref.current && !ref.current.contains(e.target as Node)) {onClose();} };
-    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') {onClose();} };
+    const down = (e: MouseEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) {
+        onClose();
+      }
+    };
+    const key = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        onClose();
+      }
+    };
     document.addEventListener('mousedown', down);
     document.addEventListener('keydown', key);
-    return () => { document.removeEventListener('mousedown', down); document.removeEventListener('keydown', key); };
+    return () => {
+      document.removeEventListener('mousedown', down);
+      document.removeEventListener('keydown', key);
+    };
   }, [onClose]);
 
   const vp = localViewport();
@@ -50,7 +61,9 @@ export function ContextMenu({ items, x, y, onClose, touch = false }: Props) {
   const panelRef = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const el = panelRef.current;
-    if (!el) {return;}
+    if (!el) {
+      return;
+    }
     const h = el.offsetHeight;
     const overflow = ay + h - (localViewport().height - 16);
     if (overflow > 0) {
@@ -59,16 +72,31 @@ export function ContextMenu({ items, x, y, onClose, touch = false }: Props) {
   }, [ay, items.length]);
 
   return (
-    <div ref={el => { ref.current = el; panelRef.current = el; }} role="menu" aria-label={items.find(i => !i.header)?.label}
+    <div
+      ref={el => {
+        ref.current = el;
+        panelRef.current = el;
+      }}
+      role="menu"
+      aria-label={items.find(i => !i.header)?.label}
       className="fixed z-50 animate-fade-in min-w-[180px] rounded-xl overflow-hidden py-1.5 shadow-xl ring-1 ring-black/10 border"
-      style={{ left: ax, top: ay, background: 'var(--surface-floating)', borderColor: 'var(--border-subtle)' }}>
+      style={{
+        left: ax,
+        top: ay,
+        background: 'var(--surface-floating)',
+        borderColor: 'var(--border-subtle)',
+      }}
+    >
       {items.map((item, i) => (
         <div key={i} role={item.header ? 'presentation' : 'none'}>
-          {item.divider && <div className="my-1.5 mx-2 h-px" style={{ background: 'var(--border-subtle)' }} />}
+          {item.divider && (
+            <div className="my-1.5 mx-2 h-px" style={{ background: 'var(--border-subtle)' }} />
+          )}
           {item.header ? (
             <span
               className={`w-full flex items-center gap-2.5 px-3 text-[11px] font-semibold uppercase tracking-wider select-none ${touch ? 'min-h-[36px]' : 'py-1'}`}
-              style={{ color: 'var(--text-tertiary)' }}>
+              style={{ color: 'var(--text-tertiary)' }}
+            >
               {item.icon && <span className="w-4 shrink-0 opacity-60">{item.icon}</span>}
               {item.label}
             </span>
@@ -76,10 +104,14 @@ export function ContextMenu({ items, x, y, onClose, touch = false }: Props) {
             <button
               role={item.ariaState !== undefined ? 'menuitemcheckbox' : 'menuitem'}
               aria-checked={item.ariaState}
-              onClick={() => { item.onClick(); onClose(); }}
+              onClick={() => {
+                item.onClick();
+                onClose();
+              }}
               className={`menu-item w-full flex items-center gap-2.5 px-3 text-sm transition-colors duration-100 active:bg-[var(--state-pressed)] ${touch ? 'min-h-[44px]' : 'py-1.5'}
                 ${item.danger ? 'text-red-700 dark:text-red-400 hover:bg-red-500/10' : 'hover:bg-[var(--hover)] dark:hover:bg-[var(--hover)]'}`}
-              style={item.danger ? {} : { color: 'var(--text-primary)' }}>
+              style={item.danger ? {} : { color: 'var(--text-primary)' }}
+            >
               {item.icon && <span className="w-4 shrink-0 opacity-60">{item.icon}</span>}
               {item.label}
             </button>

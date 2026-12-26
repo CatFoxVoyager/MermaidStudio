@@ -4,12 +4,20 @@ import { MobileWorkspace } from '../MobileWorkspace';
 
 // Mock CodeEditor and PreviewPanel to avoid CodeMirror/Mermaid initialization
 vi.mock('@/editor/CodeEditor', () => ({
-  CodeEditor: ({ value, onChange, theme }: { value: string; onChange: (v: string) => void; theme: 'dark' | 'light' }) => (
+  CodeEditor: ({
+    value,
+    onChange,
+    theme,
+  }: {
+    value: string;
+    onChange: (v: string) => void;
+    theme: 'dark' | 'light';
+  }) => (
     <div data-testid="code-editor" data-theme={theme} data-value={value}>
       <input
         type="text"
         value={value}
-        onChange={(e) => onChange(e.target.value)}
+        onChange={e => onChange(e.target.value)}
         aria-label="Code editor input"
       />
     </div>
@@ -17,7 +25,15 @@ vi.mock('@/editor/CodeEditor', () => ({
 }));
 
 vi.mock('@/preview/PreviewPanel', () => ({
-  PreviewPanel: ({ content, theme, onError }: { content: string; theme: 'dark' | 'light'; onError?: (e: string | null) => void }) => (
+  PreviewPanel: ({
+    content,
+    theme,
+    onError,
+  }: {
+    content: string;
+    theme: 'dark' | 'light';
+    onError?: (e: string | null) => void;
+  }) => (
     <div data-testid="preview-panel" data-theme={theme} data-content={content}>
       <div>Preview: {content}</div>
     </div>
@@ -25,7 +41,13 @@ vi.mock('@/preview/PreviewPanel', () => ({
 }));
 
 vi.mock('@/components/sidebar/Sidebar', () => ({
-  Sidebar: ({ onOpenDiagram, mobileScreen }: { onOpenDiagram: (id: string) => void; mobileScreen: boolean }) => (
+  Sidebar: ({
+    onOpenDiagram,
+    mobileScreen,
+  }: {
+    onOpenDiagram: (id: string) => void;
+    mobileScreen: boolean;
+  }) => (
     <div data-testid="mobile-files-list" data-mobile-screen={mobileScreen}>
       <button onClick={() => onOpenDiagram('diagram-1')}>Open diagram</button>
     </div>
@@ -103,14 +125,23 @@ describe('MobileWorkspace', () => {
       render(<MobileWorkspace {...defaultProps} />);
 
       fireEvent.click(screen.getByTestId('mobile-workspace-tab-code'));
-      expect(screen.getByTestId('mobile-workspace-tab-code')).toHaveAttribute('aria-selected', 'true');
+      expect(screen.getByTestId('mobile-workspace-tab-code')).toHaveAttribute(
+        'aria-selected',
+        'true'
+      );
       expect(screen.getByTestId('mobile-files-screen')).toHaveClass('hidden');
 
       fireEvent.click(screen.getByTestId('mobile-workspace-tab-visual'));
-      expect(screen.getByTestId('mobile-workspace-tab-visual')).toHaveAttribute('aria-selected', 'true');
+      expect(screen.getByTestId('mobile-workspace-tab-visual')).toHaveAttribute(
+        'aria-selected',
+        'true'
+      );
 
       fireEvent.click(screen.getByTestId('mobile-workspace-tab-files'));
-      expect(screen.getByTestId('mobile-workspace-tab-files')).toHaveAttribute('aria-selected', 'true');
+      expect(screen.getByTestId('mobile-workspace-tab-files')).toHaveAttribute(
+        'aria-selected',
+        'true'
+      );
       expect(screen.getByTestId('mobile-files-screen')).not.toHaveClass('hidden');
     });
 
@@ -121,7 +152,10 @@ describe('MobileWorkspace', () => {
       fireEvent.click(screen.getByText('Open diagram'));
 
       expect(onOpenDiagram).toHaveBeenCalledWith('diagram-1');
-      expect(screen.getByTestId('mobile-workspace-tab-code')).toHaveAttribute('aria-selected', 'true');
+      expect(screen.getByTestId('mobile-workspace-tab-code')).toHaveAttribute(
+        'aria-selected',
+        'true'
+      );
       expect(screen.getByTestId('mobile-files-screen')).toHaveClass('hidden');
     });
 
@@ -144,7 +178,10 @@ describe('MobileWorkspace', () => {
       fireEvent.click(previewTab);
 
       expect(previewTab).toHaveAttribute('aria-selected', 'true');
-      expect(screen.getByTestId('mobile-workspace-tab-code')).toHaveAttribute('aria-selected', 'false');
+      expect(screen.getByTestId('mobile-workspace-tab-code')).toHaveAttribute(
+        'aria-selected',
+        'false'
+      );
     });
 
     it('switches back to code pane when code tab is clicked', () => {

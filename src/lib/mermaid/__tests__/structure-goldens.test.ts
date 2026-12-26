@@ -158,10 +158,7 @@ describe('v13 structural goldens — sequence (ENG-08)', { timeout: 30000 }, () 
     // Count-first guard: the fixture declares two messages.
     const messages = Array.from(doc.querySelectorAll('g.message[data-id]'));
     expect(messages).toHaveLength(2);
-    expect(messages.map(message => message.getAttribute('data-id'))).toEqual([
-      'm:A>B',
-      'm:B>A',
-    ]);
+    expect(messages.map(message => message.getAttribute('data-id'))).toEqual(['m:A>B', 'm:B>A']);
 
     expect(doc.querySelectorAll('.messageLine0').length).toBe(1);
     expect(doc.querySelectorAll('.messageLine1').length).toBe(1);

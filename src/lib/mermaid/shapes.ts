@@ -30,14 +30,58 @@
 
 /** The 53 canonical Mermaid flowchart shape shortNames (dist declaration order). */
 export type NodeShapeCanonical =
-  | 'rect' | 'rounded' | 'stadium' | 'fr-rect' | 'cyl' | 'datastore' | 'folder'
-  | 'bucket' | 'console' | 'browser' | 'person' | 'circle' | 'bang' | 'cloud'
-  | 'diam' | 'hex' | 'lean-r' | 'lean-l' | 'trap-b' | 'trap-t' | 'dbl-circ'
-  | 'text' | 'notch-rect' | 'lin-rect' | 'sm-circ' | 'fr-circ' | 'fork'
-  | 'hourglass' | 'brace' | 'brace-r' | 'braces' | 'bolt' | 'doc' | 'delay'
-  | 'h-cyl' | 'lin-cyl' | 'curv-trap' | 'div-rect' | 'tri' | 'win-pane'
-  | 'f-circ' | 'notch-pent' | 'flip-tri' | 'sl-rect' | 'docs' | 'st-rect'
-  | 'bow-rect' | 'cross-circ' | 'tag-doc' | 'tag-rect' | 'flag' | 'odd'
+  | 'rect'
+  | 'rounded'
+  | 'stadium'
+  | 'fr-rect'
+  | 'cyl'
+  | 'datastore'
+  | 'folder'
+  | 'bucket'
+  | 'console'
+  | 'browser'
+  | 'person'
+  | 'circle'
+  | 'bang'
+  | 'cloud'
+  | 'diam'
+  | 'hex'
+  | 'lean-r'
+  | 'lean-l'
+  | 'trap-b'
+  | 'trap-t'
+  | 'dbl-circ'
+  | 'text'
+  | 'notch-rect'
+  | 'lin-rect'
+  | 'sm-circ'
+  | 'fr-circ'
+  | 'fork'
+  | 'hourglass'
+  | 'brace'
+  | 'brace-r'
+  | 'braces'
+  | 'bolt'
+  | 'doc'
+  | 'delay'
+  | 'h-cyl'
+  | 'lin-cyl'
+  | 'curv-trap'
+  | 'div-rect'
+  | 'tri'
+  | 'win-pane'
+  | 'f-circ'
+  | 'notch-pent'
+  | 'flip-tri'
+  | 'sl-rect'
+  | 'docs'
+  | 'st-rect'
+  | 'bow-rect'
+  | 'cross-circ'
+  | 'tag-doc'
+  | 'tag-rect'
+  | 'flag'
+  | 'odd'
   | 'lin-doc';
 
 /** Picker category keys — the 5 UI-SPEC-declared slugs, in picker display order. */
@@ -53,7 +97,11 @@ export interface CanonicalShape {
 
 /** Category keys in picker display order (UI-SPEC Grey Area #5). */
 export const SHAPE_CATEGORIES: readonly CategoryKey[] = Object.freeze([
-  'basics', 'flow', 'data', 'devices', 'symbols',
+  'basics',
+  'flow',
+  'data',
+  'devices',
+  'symbols',
 ]);
 
 // The registry table: exactly the 53 defs in v13 dist order (the 44 grouped
@@ -62,10 +110,18 @@ export const SHAPE_CATEGORIES: readonly CategoryKey[] = Object.freeze([
 // dist alias array (empty for the extras). Category is per-entry metadata,
 // NOT the array's grouping — do not sort this table by category.
 const SHAPE_TABLE: CanonicalShape[] = [
-  { shortName: 'rect', category: 'basics', aliases: ['proc', 'process', 'rectangle', 'squareRect', 'note'] },
+  {
+    shortName: 'rect',
+    category: 'basics',
+    aliases: ['proc', 'process', 'rectangle', 'squareRect', 'note'],
+  },
   { shortName: 'rounded', category: 'basics', aliases: ['event', 'roundedRect', 'state'] },
   { shortName: 'stadium', category: 'basics', aliases: ['terminal', 'pill'] },
-  { shortName: 'fr-rect', category: 'basics', aliases: ['subprocess', 'subproc', 'framed-rectangle', 'subroutine'] },
+  {
+    shortName: 'fr-rect',
+    category: 'basics',
+    aliases: ['subprocess', 'subproc', 'framed-rectangle', 'subroutine'],
+  },
   { shortName: 'cyl', category: 'data', aliases: ['db', 'database', 'cylinder'] },
   { shortName: 'circle', category: 'basics', aliases: ['circ'] },
   { shortName: 'diam', category: 'flow', aliases: ['decision', 'diamond', 'question'] },
@@ -73,10 +129,18 @@ const SHAPE_TABLE: CanonicalShape[] = [
   { shortName: 'lean-r', category: 'flow', aliases: ['lean-right', 'in-out', 'lean_right'] },
   { shortName: 'lean-l', category: 'flow', aliases: ['lean-left', 'out-in', 'lean_left'] },
   { shortName: 'trap-b', category: 'flow', aliases: ['priority', 'trapezoid-bottom', 'trapezoid'] },
-  { shortName: 'trap-t', category: 'flow', aliases: ['manual', 'trapezoid-top', 'inv-trapezoid', 'inv_trapezoid'] },
+  {
+    shortName: 'trap-t',
+    category: 'flow',
+    aliases: ['manual', 'trapezoid-top', 'inv-trapezoid', 'inv_trapezoid'],
+  },
   { shortName: 'dbl-circ', category: 'basics', aliases: ['double-circle', 'doublecircle'] },
   { shortName: 'notch-rect', category: 'basics', aliases: ['card', 'notched-rectangle'] },
-  { shortName: 'lin-rect', category: 'basics', aliases: ['lined-rectangle', 'lined-process', 'lin-proc', 'shaded-process'] },
+  {
+    shortName: 'lin-rect',
+    category: 'basics',
+    aliases: ['lined-rectangle', 'lined-process', 'lin-proc', 'shaded-process'],
+  },
   { shortName: 'sm-circ', category: 'basics', aliases: ['start', 'small-circle', 'stateStart'] },
   { shortName: 'fr-circ', category: 'symbols', aliases: ['stop', 'framed-circle', 'stateEnd'] },
   { shortName: 'fork', category: 'flow', aliases: ['join', 'forkJoin'] },
@@ -88,7 +152,11 @@ const SHAPE_TABLE: CanonicalShape[] = [
   { shortName: 'h-cyl', category: 'data', aliases: ['das', 'horizontal-cylinder'] },
   { shortName: 'lin-cyl', category: 'data', aliases: ['disk', 'lined-cylinder'] },
   { shortName: 'curv-trap', category: 'flow', aliases: ['curved-trapezoid', 'display'] },
-  { shortName: 'div-rect', category: 'basics', aliases: ['div-proc', 'divided-rectangle', 'divided-process'] },
+  {
+    shortName: 'div-rect',
+    category: 'basics',
+    aliases: ['div-proc', 'divided-rectangle', 'divided-process'],
+  },
   { shortName: 'tri', category: 'flow', aliases: ['extract', 'triangle'] },
   { shortName: 'win-pane', category: 'devices', aliases: ['internal-storage', 'window-pane'] },
   { shortName: 'f-circ', category: 'symbols', aliases: ['junction', 'filled-circle'] },
@@ -96,11 +164,19 @@ const SHAPE_TABLE: CanonicalShape[] = [
   { shortName: 'flip-tri', category: 'flow', aliases: ['manual-file', 'flipped-triangle'] },
   { shortName: 'sl-rect', category: 'flow', aliases: ['manual-input', 'sloped-rectangle'] },
   { shortName: 'docs', category: 'data', aliases: ['documents', 'st-doc', 'stacked-document'] },
-  { shortName: 'st-rect', category: 'basics', aliases: ['procs', 'processes', 'stacked-rectangle'] },
+  {
+    shortName: 'st-rect',
+    category: 'basics',
+    aliases: ['procs', 'processes', 'stacked-rectangle'],
+  },
   { shortName: 'bow-rect', category: 'basics', aliases: ['stored-data', 'bow-tie-rectangle'] },
   { shortName: 'cross-circ', category: 'symbols', aliases: ['summary', 'crossed-circle'] },
   { shortName: 'tag-doc', category: 'data', aliases: ['tagged-document'] },
-  { shortName: 'tag-rect', category: 'data', aliases: ['tagged-rectangle', 'tag-proc', 'tagged-process'] },
+  {
+    shortName: 'tag-rect',
+    category: 'data',
+    aliases: ['tagged-rectangle', 'tag-proc', 'tagged-process'],
+  },
   { shortName: 'flag', category: 'symbols', aliases: ['paper-tape'] },
   { shortName: 'odd', category: 'symbols', aliases: ['rect_left_inv_arrow'] },
   { shortName: 'lin-doc', category: 'data', aliases: ['lined-document'] },
@@ -129,7 +205,7 @@ export const CANONICAL_SHAPES: readonly CanonicalShape[] = Object.freeze(SHAPE_T
 
 /** The canonical shortName set, derived from CANONICAL_SHAPES. */
 export const CANONICAL_SHORT_NAMES: ReadonlySet<string> = Object.freeze(
-  new Set(CANONICAL_SHAPES.map((s) => s.shortName)),
+  new Set(CANONICAL_SHAPES.map(s => s.shortName))
 );
 
 // Legacy REQUIREMENTS (SHP-01) mappings — the 6 crashing-in-directive legacy
@@ -206,7 +282,7 @@ export const BORDER_RADIUS_SHAPES: ReadonlySet<NodeShapeCanonical> = Object.free
     'browser',
     'person',
     'text',
-  ]),
+  ])
 );
 
 /**
@@ -214,12 +290,8 @@ export const BORDER_RADIUS_SHAPES: ReadonlySet<NodeShapeCanonical> = Object.free
  * Icon and image nodes render via Rough.js paths and do
  * not honor `rx`/`ry` even when their base shape is `rect`.
  */
-export function shapeSupportsBorderRadius(
-  shape: string | undefined,
-  hasMedia = false,
-): boolean {
+export function shapeSupportsBorderRadius(shape: string | undefined, hasMedia = false): boolean {
   if (hasMedia || !shape) return false;
   const canonical = toDirectiveShapeName(shape);
   return canonical !== null && BORDER_RADIUS_SHAPES.has(canonical);
 }
-

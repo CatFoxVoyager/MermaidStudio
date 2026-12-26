@@ -47,9 +47,14 @@ describe('Edge label default background', () => {
       </g>
     </svg>`;
 
-    const result = applyEdgeFontStyles(svgString, new Map([[0, { fill: '#223344', fillOpacity: '0.5' }]]));
+    const result = applyEdgeFontStyles(
+      svgString,
+      new Map([[0, { fill: '#223344', fillOpacity: '0.5' }]])
+    );
     const doc = new DOMParser().parseFromString(result, 'image/svg+xml');
-    const htmlLabel = doc.querySelector('foreignObject .html-label.edgeLabel') as HTMLElement | null;
+    const htmlLabel = doc.querySelector(
+      'foreignObject .html-label.edgeLabel'
+    ) as HTMLElement | null;
     expect(htmlLabel).not.toBeNull();
     expect(htmlLabel!.style.backgroundColor).toBe('rgb(34, 51, 68)');
     expect(htmlLabel!.style.opacity).toBe('0.5');

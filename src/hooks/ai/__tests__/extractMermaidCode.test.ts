@@ -42,8 +42,7 @@ describe('extractMermaidCode', () => {
   });
 
   it('should strip preamble text before mermaid code', () => {
-    const input =
-      'Here is the diagram you requested:\n\nflowchart TD\n    A --> B\n    B --> C';
+    const input = 'Here is the diagram you requested:\n\nflowchart TD\n    A --> B\n    B --> C';
     const result = extractMermaidCode(input);
     expect(result).toBe('flowchart TD\n    A --> B\n    B --> C');
   });

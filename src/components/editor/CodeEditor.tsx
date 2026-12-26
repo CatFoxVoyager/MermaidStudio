@@ -55,7 +55,9 @@ const clearHighlightEffect = StateEffect.define<void>();
 
 // StateField that manages the highlight decoration
 const highlightField = StateField.define<DecorationSet>({
-  create() { return Decoration.none; },
+  create() {
+    return Decoration.none;
+  },
   update(decorations, tr) {
     for (const effect of tr.effects) {
       if (effect.is(highlightLineEffect)) {
@@ -83,7 +85,9 @@ const rangeHighlightEffect = StateEffect.define<{ from: number; to: number }>();
 const clearRangeHighlightEffect = StateEffect.define<void>();
 
 const rangeHighlightField = StateField.define<DecorationSet>({
-  create() { return Decoration.none; },
+  create() {
+    return Decoration.none;
+  },
   update(decorations, tr) {
     decorations = decorations.map(tr.changes);
     for (const effect of tr.effects) {
@@ -91,11 +95,12 @@ const rangeHighlightField = StateField.define<DecorationSet>({
         const max = tr.state.doc.length;
         const from = Math.max(0, Math.min(effect.value.from, max));
         const to = Math.max(0, Math.min(effect.value.to, max));
-        decorations = from < to
-          ? Decoration.set([
-              Decoration.mark({ class: 'cm-source-range-highlight' }).range(from, to),
-            ])
-          : Decoration.none;
+        decorations =
+          from < to
+            ? Decoration.set([
+                Decoration.mark({ class: 'cm-source-range-highlight' }).range(from, to),
+              ])
+            : Decoration.none;
       }
       if (effect.is(clearRangeHighlightEffect)) {
         decorations = Decoration.none;
@@ -113,9 +118,8 @@ const agentflowLinter = linter(
     if (detectDiagramType(text) !== 'agentflow') {
       return [];
     }
-    const { collectAgentflowDiagnostics, mapAgentflowDiagnosticsToCodeMirror } = await import(
-      '@/lib/mermaid/agentflowDiagnostics'
-    );
+    const { collectAgentflowDiagnostics, mapAgentflowDiagnosticsToCodeMirror } =
+      await import('@/lib/mermaid/agentflowDiagnostics');
     const diags = await collectAgentflowDiagnostics(text);
     // Avoid applying stale diagnostics if the document changed while awaiting Mermaid
     if (view.state.doc.toString() !== text) {
@@ -126,7 +130,10 @@ const agentflowLinter = linter(
   { delay: 450 }
 );
 
-export const CodeEditor = forwardRef<CodeEditorRef, Props>(function CodeEditor({ value, onChange, onSave, theme }, ref) {
+export const CodeEditor = forwardRef<CodeEditorRef, Props>(function CodeEditor(
+  { value, onChange, onSave, theme },
+  ref
+) {
   const containerRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<EditorView | null>(null);
   const rangeHighlightTimerRef = useRef<number | null>(null);
@@ -288,85 +295,100 @@ export const CodeEditor = forwardRef<CodeEditorRef, Props>(function CodeEditor({
 
   const handleFindNext = useCallback(() => {
     const view = viewRef.current;
-    if (!view) {return;}
+    if (!view) {
+      return;
+    }
     goToNextMatch(view);
     updateMatchStats(computeMatchStats(view.state, searchOptionsRef.current));
   }, [updateMatchStats]);
 
   const handleFindPrevious = useCallback(() => {
     const view = viewRef.current;
-    if (!view) {return;}
+    if (!view) {
+      return;
+    }
     goToPreviousMatch(view);
     updateMatchStats(computeMatchStats(view.state, searchOptionsRef.current));
   }, [updateMatchStats]);
 
   const handleReplace = useCallback(() => {
     const view = viewRef.current;
-    if (!view) {return;}
+    if (!view) {
+      return;
+    }
     replaceCurrentMatch(view, searchOptionsRef.current);
     updateMatchStats(computeMatchStats(view.state, searchOptionsRef.current));
   }, [updateMatchStats]);
 
   const handleReplaceAll = useCallback(() => {
     const view = viewRef.current;
-    if (!view) {return;}
+    if (!view) {
+      return;
+    }
     replaceAllMatches(view, searchOptionsRef.current);
     updateMatchStats(computeMatchStats(view.state, searchOptionsRef.current));
   }, [updateMatchStats]);
 
-  useImperativeHandle(ref, () => ({
-    getView: () => viewRef.current,
-    openSearch: (options?: SearchOpenOptions) => openSearchRef.current(options),
-    highlightLine(line: number) {
-      const view = viewRef.current;
-      if (!view) return;
-      const clampedLine = Math.min(Math.max(1, line), view.state.doc.lines);
-      view.dispatch({
-        effects: [
-          highlightLineEffect.of(clampedLine),
-          EditorView.scrollIntoView(view.state.doc.line(clampedLine).from),
-        ],
-      });
-      // Auto-clear after 2 seconds
-      setTimeout(() => {
-        if (viewRef.current) {
-          viewRef.current.dispatch({ effects: clearHighlightEffect.of(undefined) });
+  useImperativeHandle(
+    ref,
+    () => ({
+      getView: () => viewRef.current,
+      openSearch: (options?: SearchOpenOptions) => openSearchRef.current(options),
+      highlightLine(line: number) {
+        const view = viewRef.current;
+        if (!view) return;
+        const clampedLine = Math.min(Math.max(1, line), view.state.doc.lines);
+        view.dispatch({
+          effects: [
+            highlightLineEffect.of(clampedLine),
+            EditorView.scrollIntoView(view.state.doc.line(clampedLine).from),
+          ],
+        });
+        // Auto-clear after 2 seconds
+        setTimeout(() => {
+          if (viewRef.current) {
+            viewRef.current.dispatch({ effects: clearHighlightEffect.of(undefined) });
+          }
+        }, 2000);
+      },
+      scrollToLine(line: number) {
+        const view = viewRef.current;
+        if (!view) return;
+        const clampedLine = Math.min(Math.max(1, line), view.state.doc.lines);
+        const lineInfo = view.state.doc.line(clampedLine);
+        view.dispatch({
+          effects: EditorView.scrollIntoView(lineInfo.from),
+        });
+      },
+      selectSourceRange(from: number, to: number) {
+        const view = viewRef.current;
+        if (!view) return;
+        const len = view.state.doc.length;
+        let a = Math.max(0, Math.min(from, len));
+        let b = Math.max(0, Math.min(to, len));
+        if (b < a) {
+          [a, b] = [b, a];
         }
-      }, 2000);
-    },
-    scrollToLine(line: number) {
-      const view = viewRef.current;
-      if (!view) return;
-      const clampedLine = Math.min(Math.max(1, line), view.state.doc.lines);
-      const lineInfo = view.state.doc.line(clampedLine);
-      view.dispatch({
-        effects: EditorView.scrollIntoView(lineInfo.from),
-      });
-    },
-    selectSourceRange(from: number, to: number) {
-      const view = viewRef.current;
-      if (!view) return;
-      const len = view.state.doc.length;
-      let a = Math.max(0, Math.min(from, len));
-      let b = Math.max(0, Math.min(to, len));
-      if (b < a) {[a, b] = [b, a];}
-      view.dispatch({
-        selection: EditorSelection.range(a, b),
-        effects: a < b
-          ? [rangeHighlightEffect.of({ from: a, to: b }), EditorView.scrollIntoView(a)]
-          : [clearRangeHighlightEffect.of(undefined), EditorView.scrollIntoView(a)],
-      });
-      if (rangeHighlightTimerRef.current !== null) {
-        window.clearTimeout(rangeHighlightTimerRef.current);
-      }
-      rangeHighlightTimerRef.current = window.setTimeout(() => {
-        rangeHighlightTimerRef.current = null;
-        if (viewRef.current) {
-          viewRef.current.dispatch({ effects: clearRangeHighlightEffect.of(undefined) });
+        view.dispatch({
+          selection: EditorSelection.range(a, b),
+          effects:
+            a < b
+              ? [rangeHighlightEffect.of({ from: a, to: b }), EditorView.scrollIntoView(a)]
+              : [clearRangeHighlightEffect.of(undefined), EditorView.scrollIntoView(a)],
+        });
+        if (rangeHighlightTimerRef.current !== null) {
+          window.clearTimeout(rangeHighlightTimerRef.current);
         }
-      }, 2000);
-    },
-  }), []);
+        rangeHighlightTimerRef.current = window.setTimeout(() => {
+          rangeHighlightTimerRef.current = null;
+          if (viewRef.current) {
+            viewRef.current.dispatch({ effects: clearRangeHighlightEffect.of(undefined) });
+          }
+        }, 2000);
+      },
+    }),
+    []
+  );
 
   useEffect(() => {
     if (!containerRef.current) {
@@ -417,12 +439,24 @@ export const CodeEditor = forwardRef<CodeEditorRef, Props>(function CodeEditor({
           ])
         ),
         keymap.of([
-          { key: 'Mod-s', run: () => { onSaveRef.current?.(); return true; } },
+          {
+            key: 'Mod-s',
+            run: () => {
+              onSaveRef.current?.();
+              return true;
+            },
+          },
           // Escape releases the editor back to the page (iter-24 P1: CM6
           // consumed 6 consecutive Tabs — keyboard/switch users could never
           // reach the Symbols & arrows row below the editor). Escape blurs
           // the view, returning focus to the page where Tab continues.
-          { key: 'Escape', run: view => { view.contentDOM.blur(); return false; } },
+          {
+            key: 'Escape',
+            run: view => {
+              view.contentDOM.blur();
+              return false;
+            },
+          },
           // CM6's historyKeymap only binds redo to Mod-y on Windows/Linux
           // (Mod-Shift-z exists there solely as the mac variant of Mod-y).
           // Without this entry Ctrl+Shift+Z falls through to the browser's
@@ -435,7 +469,9 @@ export const CodeEditor = forwardRef<CodeEditorRef, Props>(function CodeEditor({
           ...defaultKeymap,
         ]),
         EditorView.updateListener.of(u => {
-          if (u.docChanged) {onChangeRef.current(u.state.doc.toString());}
+          if (u.docChanged) {
+            onChangeRef.current(u.state.doc.toString());
+          }
           if (searchOpenRef.current && (u.docChanged || u.selectionSet)) {
             updateMatchStats(computeMatchStats(u.state, searchOptionsRef.current));
           }
@@ -489,7 +525,9 @@ export const CodeEditor = forwardRef<CodeEditorRef, Props>(function CodeEditor({
 
   useEffect(() => {
     const view = viewRef.current;
-    if (!view) {return;}
+    if (!view) {
+      return;
+    }
     const cur = view.state.doc.toString();
     if (cur !== value) {
       view.dispatch({ changes: { from: 0, to: cur.length, insert: value } });

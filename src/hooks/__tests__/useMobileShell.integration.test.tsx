@@ -147,7 +147,7 @@ describe('useMobileShell - Integration (Phase 17)', () => {
       // Test all drawer types work across consumers
       const drawerIds = ['files', 'ai', 'colors', 'advanced', 'node', 'edge', 'subgraph'] as const;
 
-      drawerIds.forEach((drawerId) => {
+      drawerIds.forEach(drawerId => {
         act(() => {
           result.current.consumer1.setActiveDrawer(drawerId);
         });

@@ -2,10 +2,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { render, fireEvent } from '@testing-library/react';
 import { EditorState } from '@codemirror/state';
 import { CompletionContext } from '@codemirror/autocomplete';
-import {
-  applyStyleToContent,
-  extractStyleOptionsFromContent,
-} from '@/constants/themeDerivation';
+import { applyStyleToContent, extractStyleOptionsFromContent } from '@/constants/themeDerivation';
 import { mermaidCompletions } from '@/lib/mermaid/autocomplete';
 import { AdvancedStylePanel } from '@/components/modals/settings/AdvancedStylePanel';
 import enLocale from '../../i18n/locales/en.json';
@@ -380,9 +377,9 @@ describe('grid and tree layouts (50-04)', () => {
 
   it('mindmap accepts tree, tidy-tree and grid; undefined removes the key', () => {
     for (const layout of ['tree', 'tidy-tree', 'grid'] as const) {
-      expect(applyStyleToContent('mindmap\n  root((R))\n    A', { layoutEngine: layout })).toContain(
-        `layout: '${layout}'`
-      );
+      expect(
+        applyStyleToContent('mindmap\n  root((R))\n    A', { layoutEngine: layout })
+      ).toContain(`layout: '${layout}'`);
     }
     const set = applyStyleToContent('mindmap\n  root((R))\n    A', { layoutEngine: 'tidy-tree' });
     const cleared = applyStyleToContent(set, { layoutEngine: undefined });
@@ -404,13 +401,19 @@ describe('grid and tree layouts (50-04)', () => {
 
 describe('Phase 53 FEAT-01/03/04/05: approved copy pins for new locale keys', () => {
   const byPath = (obj: Record<string, unknown>, path: string): unknown =>
-    path.split('.').reduce<unknown>((acc, part) => (acc as Record<string, unknown> | undefined)?.[part], obj);
+    path
+      .split('.')
+      .reduce<unknown>((acc, part) => (acc as Record<string, unknown> | undefined)?.[part], obj);
 
   const NEW_COPY: Array<[string, string, string]> = [
     ['export.exportAscii', 'Export ASCII', 'Exporter en ASCII'],
     ['export.exportAsciiDesc', 'Plain-text diagram (.txt)', 'Diagramme en texte brut (.txt)'],
     ['export.copyAscii', 'Copy ASCII', 'Copier en ASCII'],
-    ['export.copyAsciiDesc', 'Plain-text diagram for terminals or docs', 'Diagramme texte pour terminaux ou docs'],
+    [
+      'export.copyAsciiDesc',
+      'Plain-text diagram for terminals or docs',
+      'Diagramme texte pour terminaux ou docs',
+    ],
     [
       'export.asciiFailed',
       'Could not generate ASCII output — try the SVG export instead.',
@@ -419,7 +422,7 @@ describe('Phase 53 FEAT-01/03/04/05: approved copy pins for new locale keys', ()
     [
       'export.copyFailed',
       'Copy failed — try again, or use Export ASCII to save the file.',
-      "Échec de la copie — réessayez ou utilisez Exporter en ASCII pour enregistrer le fichier.",
+      'Échec de la copie — réessayez ou utilisez Exporter en ASCII pour enregistrer le fichier.',
     ],
     [
       'export.asciiNotice',

@@ -40,8 +40,22 @@ vi.mock('../useAppHandlers', () => ({
 
 describe('useModalProviderProps', () => {
   const mockTabs: Tab[] = [
-    { id: '1', diagram_id: 'diag1', title: 'Tab 1', content: 'content1', saved_content: 'content1', is_dirty: false },
-    { id: '2', diagram_id: 'diag2', title: 'Tab 2', content: 'content2', saved_content: 'content2', is_dirty: false },
+    {
+      id: '1',
+      diagram_id: 'diag1',
+      title: 'Tab 1',
+      content: 'content1',
+      saved_content: 'content1',
+      is_dirty: false,
+    },
+    {
+      id: '2',
+      diagram_id: 'diag2',
+      title: 'Tab 2',
+      content: 'content2',
+      saved_content: 'content2',
+      is_dirty: false,
+    },
   ];
 
   const mockParams = {
@@ -56,9 +70,7 @@ describe('useModalProviderProps', () => {
   };
 
   it('should return all required modal provider props', () => {
-    const { result } = renderHook(() =>
-      useModalProviderProps(mockParams)
-    );
+    const { result } = renderHook(() => useModalProviderProps(mockParams));
 
     expect(result.current.modals).toBeDefined();
     expect(result.current.openModal).toBeInstanceOf(Function);
@@ -75,9 +87,7 @@ describe('useModalProviderProps', () => {
   });
 
   it('should calculate activeTab correctly', () => {
-    const { result } = renderHook(() =>
-      useModalProviderProps(mockParams)
-    );
+    const { result } = renderHook(() => useModalProviderProps(mockParams));
 
     expect(result.current.activeTab).toEqual(mockTabs[0]);
   });
@@ -105,9 +115,7 @@ describe('useModalProviderProps', () => {
   });
 
   it('should pass theme through to props', () => {
-    const { result } = renderHook(() =>
-      useModalProviderProps(mockParams)
-    );
+    const { result } = renderHook(() => useModalProviderProps(mockParams));
 
     expect(result.current.theme).toBe('dark');
   });
@@ -126,10 +134,9 @@ describe('useModalProviderProps', () => {
   });
 
   it('should memoize activeTab calculation', () => {
-    const { result, rerender } = renderHook(
-      (props) => useModalProviderProps(props),
-      { initialProps: mockParams }
-    );
+    const { result, rerender } = renderHook(props => useModalProviderProps(props), {
+      initialProps: mockParams,
+    });
 
     const firstActiveTab = result.current.activeTab;
 

@@ -4,7 +4,14 @@
 // backslash-comma style values, and the 13-curve round-trip backstop +
 // empty-span / no-reordering pins.
 import { describe, it, expect } from 'vitest';
-import { parseDiagram, updateEdgeMetadata, updateEdgeArrowType, parseStyleValue, styleToString, updateNodeStyle } from '@/lib/mermaid/codeUtils';
+import {
+  parseDiagram,
+  updateEdgeMetadata,
+  updateEdgeArrowType,
+  parseStyleValue,
+  styleToString,
+  updateNodeStyle,
+} from '@/lib/mermaid/codeUtils';
 
 const BASE = 'flowchart LR\n  A e1@--> B\n  e1@{ animate: true }';
 const META_BEFORE = 'flowchart LR\n  e1@{ animate: true }\n  A e1@--> B';
@@ -47,7 +54,8 @@ describe('edge metadata parse (EDGE-02 promoted span grammar)', () => {
   });
 
   it('a multi-param span types every field', () => {
-    const src = 'flowchart LR\n  A e1@--> B\n  e1@{ animate: true, animation: fast, step: 2, curve: basis }';
+    const src =
+      'flowchart LR\n  A e1@--> B\n  e1@{ animate: true, animation: fast, step: 2, curve: basis }';
     const meta = parseDiagram(src).edges[0].metadata;
     expect(meta?.animate).toBe(true);
     expect(meta?.animation).toBe('fast');
@@ -150,8 +158,14 @@ describe('updateEdgeMetadata — emit / replace / remove', () => {
 
 describe('full EDGE-02 param set (Task 2 expansion)', () => {
   it('animation fast and slow type to the enum', () => {
-    expect(parseDiagram('flowchart LR\n  A e1@--> B\n  e1@{ animation: fast }').edges[0].metadata?.animation).toBe('fast');
-    expect(parseDiagram('flowchart LR\n  A e1@--> B\n  e1@{ animation: slow }').edges[0].metadata?.animation).toBe('slow');
+    expect(
+      parseDiagram('flowchart LR\n  A e1@--> B\n  e1@{ animation: fast }').edges[0].metadata
+        ?.animation
+    ).toBe('fast');
+    expect(
+      parseDiagram('flowchart LR\n  A e1@--> B\n  e1@{ animation: slow }').edges[0].metadata
+        ?.animation
+    ).toBe('slow');
   });
 
   it('animation turbo stays in unknownParams and fences mutation (never silently typed)', () => {
@@ -165,7 +179,9 @@ describe('full EDGE-02 param set (Task 2 expansion)', () => {
   });
 
   it('step 5 types as number 5; non-integer and zero values fence via unknownParams', () => {
-    expect(parseDiagram('flowchart LR\n  A e1@--> B\n  e1@{ step: 5 }').edges[0].metadata?.step).toBe(5);
+    expect(
+      parseDiagram('flowchart LR\n  A e1@--> B\n  e1@{ step: 5 }').edges[0].metadata?.step
+    ).toBe(5);
     const fracSrc = 'flowchart LR\n  A e1@--> B\n  e1@{ step: 2.5 }';
     const frac = parseDiagram(fracSrc).edges[0].metadata;
     expect(frac?.step).toBeUndefined();
@@ -177,7 +193,9 @@ describe('full EDGE-02 param set (Task 2 expansion)', () => {
   });
 
   it('quoted value forms parse with quotes stripped on typed params', () => {
-    const meta = parseDiagram('flowchart LR\n  A e1@--> B\n  e1@{ animation: "fast", animate: "true" }').edges[0].metadata;
+    const meta = parseDiagram(
+      'flowchart LR\n  A e1@--> B\n  e1@{ animation: "fast", animate: "true" }'
+    ).edges[0].metadata;
     expect(meta?.animation).toBe('fast');
     expect(meta?.animate).toBe(true);
     expect(meta?.unknownParams ?? []).toHaveLength(0);
@@ -217,8 +235,18 @@ describe('backslash-comma style values (EDGE-02 classDef/class clause)', () => {
 
 describe('13-curve round-trip backstop (mermaid config union order)', () => {
   const CURVES = [
-    'basis', 'bumpX', 'bumpY', 'cardinal', 'catmullRom', 'linear',
-    'monotoneX', 'monotoneY', 'natural', 'step', 'stepAfter', 'stepBefore',
+    'basis',
+    'bumpX',
+    'bumpY',
+    'cardinal',
+    'catmullRom',
+    'linear',
+    'monotoneX',
+    'monotoneY',
+    'natural',
+    'step',
+    'stepAfter',
+    'stepBefore',
     'rounded',
   ] as const;
 

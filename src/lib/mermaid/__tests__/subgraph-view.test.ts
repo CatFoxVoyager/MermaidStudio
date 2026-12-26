@@ -26,7 +26,9 @@ describe('subgraph view parse (EDGE-05 promoted span grammar)', () => {
   });
 
   it('types an expanded directive; an absent directive means expanded (undefined)', () => {
-    const expanded = parseDiagram('flowchart LR\n  subgraph sg1 [Box]\n    A[x]\n  end\n  sg1@{ view: expanded }');
+    const expanded = parseDiagram(
+      'flowchart LR\n  subgraph sg1 [Box]\n    A[x]\n  end\n  sg1@{ view: expanded }'
+    );
     expect(expanded.subgraphs[0].view).toBe('expanded');
     const absent = parseDiagram('flowchart LR\n  subgraph sg1 [Box]\n    A[x]\n  end');
     expect(absent.subgraphs[0].view).toBeUndefined();
@@ -34,25 +36,33 @@ describe('subgraph view parse (EDGE-05 promoted span grammar)', () => {
   });
 
   it('types the quoted value the same as the bare one', () => {
-    const g = parseDiagram('flowchart LR\n  subgraph sg1 [Box]\n    A[x]\n  end\n  sg1@{ view: "collapsed" }');
+    const g = parseDiagram(
+      'flowchart LR\n  subgraph sg1 [Box]\n    A[x]\n  end\n  sg1@{ view: "collapsed" }'
+    );
     expect(g.subgraphs[0].view).toBe('collapsed');
   });
 
   it('links the directive placed BEFORE its block (registry is order-independent)', () => {
-    const g = parseDiagram('flowchart LR\n  sg1@{ view: collapsed }\n  subgraph sg1 [Box]\n    A[x]\n  end');
+    const g = parseDiagram(
+      'flowchart LR\n  sg1@{ view: collapsed }\n  subgraph sg1 [Box]\n    A[x]\n  end'
+    );
     expect(g.subgraphs[0].view).toBe('collapsed');
     // The line must not mint a phantom node.
     expect(g.nodes.every(n => n.id !== 'sg1')).toBe(true);
   });
 
   it('an unknown view value leaves view undefined and lands verbatim in unknownViewParams', () => {
-    const g = parseDiagram('flowchart LR\n  subgraph sg1 [Box]\n    A[x]\n  end\n  sg1@{ view: sideways }');
+    const g = parseDiagram(
+      'flowchart LR\n  subgraph sg1 [Box]\n    A[x]\n  end\n  sg1@{ view: sideways }'
+    );
     expect(g.subgraphs[0].view).toBeUndefined();
     expect(g.subgraphs[0].unknownViewParams).toEqual(['view: sideways']);
   });
 
   it('an unknown sibling param stays verbatim and the view still types', () => {
-    const g = parseDiagram('flowchart LR\n  subgraph sg1 [Box]\n    A[x]\n  end\n  sg1@{ view: collapsed, foo: bar }');
+    const g = parseDiagram(
+      'flowchart LR\n  subgraph sg1 [Box]\n    A[x]\n  end\n  sg1@{ view: collapsed, foo: bar }'
+    );
     expect(g.subgraphs[0].view).toBe('collapsed');
     expect(g.subgraphs[0].unknownViewParams).toEqual(['foo: bar']);
   });
@@ -60,7 +70,11 @@ describe('subgraph view parse (EDGE-05 promoted span grammar)', () => {
 
 describe('updateSubgraphView — strictly-after emission / replace / remove', () => {
   it('emits the directive line immediately AFTER the block matching end', () => {
-    const out = updateSubgraphView('flowchart LR\n  subgraph sg1 [Box]\n    A[x]\n  end\n  B[y]', 'sg1', 'collapsed');
+    const out = updateSubgraphView(
+      'flowchart LR\n  subgraph sg1 [Box]\n    A[x]\n  end\n  B[y]',
+      'sg1',
+      'collapsed'
+    );
     const lines = out.split('\n');
     const endIdx = lines.findIndex(l => l.trim() === 'end');
     expect(lines[endIdx + 1]).toBe('  sg1@{ view: collapsed }');
@@ -76,14 +90,19 @@ describe('updateSubgraphView — strictly-after emission / replace / remove', ()
     expect(once.split('\n')).toHaveLength(COLLAPSED.split('\n').length);
     expect(once).toBe(COLLAPSED);
     // Toggling expanded→collapsed on an existing expanded line rewrites it.
-    const expanded = 'flowchart LR\n  subgraph sg1 [Box]\n    A[x]\n  end\n  sg1@{ view: expanded }';
+    const expanded =
+      'flowchart LR\n  subgraph sg1 [Box]\n    A[x]\n  end\n  sg1@{ view: expanded }';
     const toggled = updateSubgraphView(expanded, 'sg1', 'collapsed');
     expect(toggled.split('\n')).toHaveLength(expanded.split('\n').length);
     expect(toggled.split('\n')[4]).toBe('  sg1@{ view: collapsed }');
   });
 
   it('collapse → expand → collapse leaves exactly one directive line', () => {
-    const step1 = updateSubgraphView('flowchart LR\n  subgraph sg1 [Box]\n    A[x]\n  end', 'sg1', 'collapsed');
+    const step1 = updateSubgraphView(
+      'flowchart LR\n  subgraph sg1 [Box]\n    A[x]\n  end',
+      'sg1',
+      'collapsed'
+    );
     const step2 = updateSubgraphView(step1, 'sg1', 'expanded');
     expect(step2.split('\n').filter(l => l.includes('sg1@{'))).toHaveLength(0);
     const step3 = updateSubgraphView(step2, 'sg1', 'collapsed');
@@ -102,7 +121,8 @@ describe('updateSubgraphView — strictly-after emission / replace / remove', ()
   });
 
   it('emits after the INNER block own end when targeting the nested id (depth-matched)', () => {
-    const src = 'flowchart LR\n  subgraph sg0 [Outer]\n    subgraph sg1 [Inner]\n      A[x]\n    end\n    B[y]\n  end';
+    const src =
+      'flowchart LR\n  subgraph sg0 [Outer]\n    subgraph sg1 [Inner]\n      A[x]\n    end\n    B[y]\n  end';
     const out = updateSubgraphView(src, 'sg1', 'collapsed');
     const lines = out.split('\n');
     const innerEndIdx = lines.findIndex(l => l.trim() === 'end');
@@ -119,7 +139,8 @@ describe('updateSubgraphView — strictly-after emission / replace / remove', ()
   });
 
   it('declines mutation on an unknown view value (fence) and on foreign-family spans', () => {
-    const sideways = 'flowchart LR\n  subgraph sg1 [Box]\n    A[x]\n  end\n  sg1@{ view: sideways }';
+    const sideways =
+      'flowchart LR\n  subgraph sg1 [Box]\n    A[x]\n  end\n  sg1@{ view: sideways }';
     expect(updateSubgraphView(sideways, 'sg1', 'collapsed')).toBe(sideways);
     expect(updateSubgraphView(sideways, 'sg1', null)).toBe(sideways);
     const foreign = 'flowchart LR\n  subgraph sg1 [Box]\n    A[x]\n  end\n  sg1@{ animate: true }';
@@ -142,13 +163,24 @@ describe('view directive cascade + fence interplay', () => {
   });
 
   it('a failed view param fences the document; a well-formed view span stays editable', () => {
-    expect(bodyHasUnparsedAtDirective('flowchart LR\n  subgraph sg1 [Box]\n    A[x]\n  end\n  sg1@{ view: sideways }')).toBe(true);
+    expect(
+      bodyHasUnparsedAtDirective(
+        'flowchart LR\n  subgraph sg1 [Box]\n    A[x]\n  end\n  sg1@{ view: sideways }'
+      )
+    ).toBe(true);
     expect(bodyHasUnparsedAtDirective(COLLAPSED)).toBe(false);
   });
 
   it('parseSubgraphViewSpan reports the typed view, unknowns, and foreign families', () => {
-    expect(parseSubgraphViewSpan('@{ view: collapsed }')).toEqual({ view: 'collapsed', unknownViewParams: [], foreignFamily: false });
-    expect(parseSubgraphViewSpan('@{ view: sideways }')).toEqual({ unknownViewParams: ['view: sideways'], foreignFamily: false });
+    expect(parseSubgraphViewSpan('@{ view: collapsed }')).toEqual({
+      view: 'collapsed',
+      unknownViewParams: [],
+      foreignFamily: false,
+    });
+    expect(parseSubgraphViewSpan('@{ view: sideways }')).toEqual({
+      unknownViewParams: ['view: sideways'],
+      foreignFamily: false,
+    });
     expect(parseSubgraphViewSpan('@{ animate: true }')?.foreignFamily).toBe(true);
     expect(parseSubgraphViewSpan('@{ view: collapsed, foo: bar }')).toEqual({
       view: 'collapsed',
@@ -167,8 +199,11 @@ describe('view directive cascade + fence interplay', () => {
   });
 
   it('updateSubgraphView skips hyphenated prefix siblings like sg1-box when targeting sg1', () => {
-    const src = 'flowchart LR\n  subgraph sg1-box [Other]\n    A[a]\n  end\n  subgraph sg1 [Target]\n    B[b]\n  end';
+    const src =
+      'flowchart LR\n  subgraph sg1-box [Other]\n    A[a]\n  end\n  subgraph sg1 [Target]\n    B[b]\n  end';
     const out = updateSubgraphView(src, 'sg1', 'collapsed');
-    expect(out).toBe('flowchart LR\n  subgraph sg1-box [Other]\n    A[a]\n  end\n  subgraph sg1 [Target]\n    B[b]\n  end\n  sg1@{ view: collapsed }');
+    expect(out).toBe(
+      'flowchart LR\n  subgraph sg1-box [Other]\n    A[a]\n  end\n  subgraph sg1 [Target]\n    B[b]\n  end\n  sg1@{ view: collapsed }'
+    );
   });
 });

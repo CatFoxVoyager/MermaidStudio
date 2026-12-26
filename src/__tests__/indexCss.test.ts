@@ -11,13 +11,16 @@ import css from '../index.css?raw';
  * stray closers, and a real postcss parse.
  */
 describe('index.css syntax sanity', () => {
-
   it('keeps braces balanced', () => {
     let depth = 0;
     let line = 1;
     for (const ch of css) {
-      if (ch === '\n') {line++;}
-      if (ch === '{') {depth++;}
+      if (ch === '\n') {
+        line++;
+      }
+      if (ch === '{') {
+        depth++;
+      }
       if (ch === '}') {
         depth--;
         expect(depth, `unbalanced } at line ${line}`).toBeGreaterThanOrEqual(0);
@@ -50,6 +53,8 @@ describe('index.css syntax sanity', () => {
 
   it('counter-zooms the Mermaid render sandbox so SVG/PNG geometry ignores --ui-scale', () => {
     const rawCss = readFileSync(resolve(__dirname, '../index.css'), 'utf8');
-    expect(rawCss).toMatch(/\.mermaid-render-sandbox\s*\{[^}]*zoom:\s*calc\(1\s*\/\s*var\(--ui-scale\)\)/);
+    expect(rawCss).toMatch(
+      /\.mermaid-render-sandbox\s*\{[^}]*zoom:\s*calc\(1\s*\/\s*var\(--ui-scale\)\)/
+    );
   });
 });

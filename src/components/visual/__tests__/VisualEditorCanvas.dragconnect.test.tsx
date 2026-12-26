@@ -37,8 +37,14 @@ vi.mock('@/utils/svgPostProcessing', () => ({
 
 function makeRect(x: number, y: number, width: number, height: number) {
   const rect = {
-    left: x, top: y, width, height,
-    right: x + width, bottom: y + height, x, y,
+    left: x,
+    top: y,
+    width,
+    height,
+    right: x + width,
+    bottom: y + height,
+    x,
+    y,
     toJSON: () => ({ left: x, top: y, width, height, right: x + width, bottom: y + height, x, y }),
   };
   return rect;
@@ -66,7 +72,7 @@ describe('VisualEditorCanvas - drag-to-connect', () => {
     const rectA = makeRect(100, 100, 100, 50);
     const rectB = makeRect(300, 100, 100, 50);
 
-    Element.prototype.getBoundingClientRect = vi.fn(function(this: Element) {
+    Element.prototype.getBoundingClientRect = vi.fn(function (this: Element) {
       if (this.classList.contains('mermaid-container')) {
         return containerRect;
       }
@@ -95,19 +101,32 @@ describe('VisualEditorCanvas - drag-to-connect', () => {
   function drag(from: HTMLElement, points: Array<{ x: number; y: number }>, pointerId = 1) {
     const [start, ...rest] = points;
     fireEvent.pointerDown(from, {
-      pointerId, pointerType: 'mouse', button: 0, buttons: 1,
-      clientX: start.x, clientY: start.y, shiftKey: false,
+      pointerId,
+      pointerType: 'mouse',
+      button: 0,
+      buttons: 1,
+      clientX: start.x,
+      clientY: start.y,
+      shiftKey: false,
     });
     for (const p of rest) {
       fireEvent.pointerMove(from, {
-        pointerId, pointerType: 'mouse', buttons: 1,
-        clientX: p.x, clientY: p.y,
+        pointerId,
+        pointerType: 'mouse',
+        buttons: 1,
+        clientX: p.x,
+        clientY: p.y,
       });
     }
     const end = rest[rest.length - 1] ?? start;
     fireEvent.pointerUp(from, {
-      pointerId, pointerType: 'mouse', button: 0, buttons: 0,
-      clientX: end.x, clientY: end.y, shiftKey: false,
+      pointerId,
+      pointerType: 'mouse',
+      button: 0,
+      buttons: 0,
+      clientX: end.x,
+      clientY: end.y,
+      shiftKey: false,
     });
   }
 
@@ -120,14 +139,20 @@ describe('VisualEditorCanvas - drag-to-connect', () => {
     });
 
     const a = getOverlay(container, 'A');
-    drag(a, [{ x: 150, y: 125 }, { x: 250, y: 125 }, { x: 350, y: 125 }]);
+    drag(a, [
+      { x: 150, y: 125 },
+      { x: 250, y: 125 },
+      { x: 350, y: 125 },
+    ]);
 
     await waitFor(() => {
       expect(onChange).toHaveBeenCalledTimes(1);
     });
     expect(onChange).toHaveBeenCalledWith(expect.stringContaining('A --> B'));
     // The ghost line is gone once the gesture ends.
-    expect(container.querySelector('[data-testid="drag-connect-indicator"]')).not.toBeInTheDocument();
+    expect(
+      container.querySelector('[data-testid="drag-connect-indicator"]')
+    ).not.toBeInTheDocument();
   });
 
   it('cancels silently when the drag ends over empty canvas', async () => {
@@ -139,10 +164,15 @@ describe('VisualEditorCanvas - drag-to-connect', () => {
     });
 
     const a = getOverlay(container, 'A');
-    drag(a, [{ x: 150, y: 125 }, { x: 200, y: 400 }]);
+    drag(a, [
+      { x: 150, y: 125 },
+      { x: 200, y: 400 },
+    ]);
 
     expect(onChange).not.toHaveBeenCalled();
-    expect(container.querySelector('[data-testid="drag-connect-indicator"]')).not.toBeInTheDocument();
+    expect(
+      container.querySelector('[data-testid="drag-connect-indicator"]')
+    ).not.toBeInTheDocument();
   });
 
   it('does not arm below the movement threshold — a click still selects', async () => {
@@ -154,7 +184,11 @@ describe('VisualEditorCanvas - drag-to-connect', () => {
     });
 
     const a = getOverlay(container, 'A');
-    drag(a, [{ x: 150, y: 125 }, { x: 153, y: 127 }, { x: 150, y: 125 }]);
+    drag(a, [
+      { x: 150, y: 125 },
+      { x: 153, y: 127 },
+      { x: 150, y: 125 },
+    ]);
 
     expect(onChange).not.toHaveBeenCalled();
     // Selection flow untouched: the node is selected like a plain click.
@@ -173,11 +207,20 @@ describe('VisualEditorCanvas - drag-to-connect', () => {
 
     const a = getOverlay(container, 'A');
     fireEvent.pointerDown(a, {
-      pointerId: 1, pointerType: 'mouse', button: 0, buttons: 1,
-      clientX: 150, clientY: 125, shiftKey: false,
+      pointerId: 1,
+      pointerType: 'mouse',
+      button: 0,
+      buttons: 1,
+      clientX: 150,
+      clientY: 125,
+      shiftKey: false,
     });
     fireEvent.pointerMove(a, {
-      pointerId: 1, pointerType: 'mouse', buttons: 1, clientX: 250, clientY: 125,
+      pointerId: 1,
+      pointerType: 'mouse',
+      buttons: 1,
+      clientX: 250,
+      clientY: 125,
     });
     await waitFor(() => {
       expect(container.querySelector('[data-testid="drag-connect-indicator"]')).toBeInTheDocument();
@@ -185,7 +228,9 @@ describe('VisualEditorCanvas - drag-to-connect', () => {
 
     fireEvent.pointerCancel(a, { pointerId: 1, pointerType: 'mouse', clientX: 250, clientY: 125 });
 
-    expect(container.querySelector('[data-testid="drag-connect-indicator"]')).not.toBeInTheDocument();
+    expect(
+      container.querySelector('[data-testid="drag-connect-indicator"]')
+    ).not.toBeInTheDocument();
     expect(onChange).not.toHaveBeenCalled();
   });
 });

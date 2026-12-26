@@ -106,7 +106,10 @@ describe('templates', () => {
       const ids = TEMPLATES.map(t => t.id);
       expect(new Set(ids).size).toBe(ids.length);
       for (const id of PHASE_41_CURATED_IDS) {
-        expect(TEMPLATES.find(t => t.id === id), `missing template ${id}`).toBeDefined();
+        expect(
+          TEMPLATES.find(t => t.id === id),
+          `missing template ${id}`
+        ).toBeDefined();
       }
     });
 
@@ -187,26 +190,32 @@ describe('templates', () => {
       // keyword `usecase-beta` — never the internal module-name spelling
       // (research Pitfall 1).
       expect(template.id).toBe('usecase-system');
-      expect(template.content).toMatch(/^---\nconfig:\n {2}theme: 'redux-color'\n---\nusecase-beta\n/);
+      expect(template.content).toMatch(
+        /^---\nconfig:\n {2}theme: 'redux-color'\n---\nusecase-beta\n/
+      );
     });
 
-    it('renders the usecase template content through renderDiagram', { timeout: 30000 }, async () => {
-      initMermaid('light');
-      const template = TEMPLATES.find(t => t.id === 'usecase-system');
-      expect(template).toBeDefined();
-      const id = 'usecase_template_render';
-      const { svg, error } = await renderDiagram(template!.content, id);
-      try {
-        if (error && !GETBBOX_JSDOM_LIMITATION.test(error)) {
-          throw new Error(`Unexpected render error: ${error}`);
+    it(
+      'renders the usecase template content through renderDiagram',
+      { timeout: 30000 },
+      async () => {
+        initMermaid('light');
+        const template = TEMPLATES.find(t => t.id === 'usecase-system');
+        expect(template).toBeDefined();
+        const id = 'usecase_template_render';
+        const { svg, error } = await renderDiagram(template!.content, id);
+        try {
+          if (error && !GETBBOX_JSDOM_LIMITATION.test(error)) {
+            throw new Error(`Unexpected render error: ${error}`);
+          }
+          // Non-empty sanitized SVG with at least one shape/text element (D1 floor).
+          expect(svg).not.toBe('');
+          expect(svg).toMatch(/<(rect|circle|ellipse|polygon|path|text)[\s>]/);
+        } finally {
+          document.getElementById(id)?.remove();
+          document.getElementById(`d${id}`)?.remove();
         }
-        // Non-empty sanitized SVG with at least one shape/text element (D1 floor).
-        expect(svg).not.toBe('');
-        expect(svg).toMatch(/<(rect|circle|ellipse|polygon|path|text)[\s>]/);
-      } finally {
-        document.getElementById(id)?.remove();
-        document.getElementById(`d${id}`)?.remove();
       }
-    });
+    );
   });
 });

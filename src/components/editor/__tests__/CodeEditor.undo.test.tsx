@@ -30,7 +30,11 @@ function typeIntoView(view: EditorView, text: string): void {
   });
 }
 
-function pressKey(container: HTMLElement, key: string, mods: { ctrl?: boolean; shift?: boolean } = {}): void {
+function pressKey(
+  container: HTMLElement,
+  key: string,
+  mods: { ctrl?: boolean; shift?: boolean } = {}
+): void {
   const content = container.querySelector('.cm-content') as HTMLElement | null;
   const target = content ?? (container.querySelector('.cm-editor') as HTMLElement);
   target.dispatchEvent(
@@ -40,7 +44,7 @@ function pressKey(container: HTMLElement, key: string, mods: { ctrl?: boolean; s
       shiftKey: !!mods.shift,
       bubbles: true,
       cancelable: true,
-    }),
+    })
   );
 }
 
@@ -53,7 +57,9 @@ describe('CodeEditor undo/redo keybindings', () => {
 
   function setup(value = 'graph TD') {
     const ref = createRef<CodeEditorRef>();
-    const { container } = render(<CodeEditor ref={ref} value={value} onChange={mockOnChange} theme="light" />);
+    const { container } = render(
+      <CodeEditor ref={ref} value={value} onChange={mockOnChange} theme="light" />
+    );
     const view = ref.current!.getView();
     if (!view) throw new Error('EditorView not mounted');
     view.focus();

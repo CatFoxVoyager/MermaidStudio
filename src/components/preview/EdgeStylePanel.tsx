@@ -6,7 +6,12 @@ import { FOCUS_RING_CLASSES } from '@/components/shared/touchTargets';
 // 40-02 (EDGE-01, UI-SPEC Surface 1): the ONE shared 16-token picker list —
 // this panel and PropertiesPanel's EdgePanel consume the same const (Grey
 // Area 9; no per-panel duplicate).
-import { EDGE_ARROW_OPTIONS, EDGE_CURVE_OPTIONS, extraArrowOption, extraCurveOption } from '@/components/shared/edgeArrowOptions';
+import {
+  EDGE_ARROW_OPTIONS,
+  EDGE_CURVE_OPTIONS,
+  extraArrowOption,
+  extraCurveOption,
+} from '@/components/shared/edgeArrowOptions';
 import type { EdgeStyle, EdgeMetadata, ParsedEdge } from '@/lib/mermaid/codeUtils';
 
 interface EdgeStylePanelProps {
@@ -70,19 +75,22 @@ export function EdgeStylePanel({
   // after open, focus stayed on the page and Escape was dead 2/2 tries).
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {onClose();}
+      if (e.key === 'Escape') {
+        onClose();
+      }
     };
     document.addEventListener('keydown', onKey);
-    return () => {document.removeEventListener('keydown', onKey);};
+    return () => {
+      document.removeEventListener('keydown', onKey);
+    };
   }, [onClose]);
-
 
   const handleLabelChange = useCallback(
     (newLabel: string) => {
       setLabel(newLabel);
       onLabelChange(edge.source, edge.target, newLabel);
     },
-    [edge.source, edge.target, onLabelChange],
+    [edge.source, edge.target, onLabelChange]
   );
 
   const BORDER_STYLE_OPTIONS = [
@@ -95,32 +103,38 @@ export function EdgeStylePanel({
     (newType: string) => {
       onArrowChange(edge.source, edge.target, newType);
     },
-    [edge.source, edge.target, onArrowChange],
+    [edge.source, edge.target, onArrowChange]
   );
 
   const handleStyleChange = useCallback(
     (field: keyof EdgeStyle, value: string | undefined) => {
       onStyleChange(edgeIndex, { [field]: value });
     },
-    [edgeIndex, onStyleChange],
+    [edgeIndex, onStyleChange]
   );
 
   // 40-02 (EDGE-03): the motion-row commit delegates — metadata writes
   // compose from the PARSED metadata (never a re-parse of code strings).
   const typedMeta = edgeMeta ?? null;
   const commitStep = (raw: string) => {
-    if (!onEdgeMetaChange) {return; }
+    if (!onEdgeMetaChange) {
+      return;
+    }
     if (raw === '') {
       const { step: _drop, ...rest } = typedMeta ?? {};
       onEdgeMetaChange(rest);
       return;
     }
     const n = Number(raw);
-    if (!Number.isInteger(n) || n < 1) {return; }
+    if (!Number.isInteger(n) || n < 1) {
+      return;
+    }
     onEdgeMetaChange({ ...(typedMeta ?? {}), step: n });
   };
   const commitCurve = (raw: string) => {
-    if (!onEdgeMetaChange) {return; }
+    if (!onEdgeMetaChange) {
+      return;
+    }
     if (raw === '') {
       const { curve: _drop, ...rest } = typedMeta ?? {};
       onEdgeMetaChange(rest);
@@ -129,7 +143,9 @@ export function EdgeStylePanel({
     onEdgeMetaChange({ ...(typedMeta ?? {}), curve: raw });
   };
   const commitSpeed = (speed: 'fast' | 'slow') => {
-    if (!onEdgeMetaChange) {return; }
+    if (!onEdgeMetaChange) {
+      return;
+    }
     if (typedMeta?.animation === speed) {
       const { animation: _drop, ...rest } = typedMeta;
       onEdgeMetaChange(rest);
@@ -153,7 +169,9 @@ export function EdgeStylePanel({
       onMouseDown={e => e.stopPropagation()}
       onKeyDown={e => {
         // Escape parity with the shared Modal (iter-27 P1).
-        if (e.key === 'Escape') {onClose();}
+        if (e.key === 'Escape') {
+          onClose();
+        }
       }}
     >
       {/* Header */}
@@ -206,7 +224,8 @@ export function EdgeStylePanel({
           >
             {/* 40-02 (UI-SPEC Surface 7 item 2): an authored edge id prefixes
                 the connection row in mono — `e1 · A → B` — in both panels. */}
-            {edge.edgeId ? `${edge.edgeId} · ` : ''}{edge.source} &rarr; {edge.target}
+            {edge.edgeId ? `${edge.edgeId} · ` : ''}
+            {edge.source} &rarr; {edge.target}
           </div>
         </div>
 
@@ -330,7 +349,9 @@ export function EdgeStylePanel({
               value={edge.length ?? 1}
               onChange={e => {
                 const n = Number(e.target.value);
-                if (Number.isNaN(n)) {return; }
+                if (Number.isNaN(n)) {
+                  return;
+                }
                 onEdgeLengthChange(edge.arrowType, Math.min(4, Math.max(minLen, n)));
               }}
               data-edge-length-input
@@ -365,7 +386,9 @@ export function EdgeStylePanel({
                 aria-hidden="true"
                 className={`relative w-9 h-5 rounded-full transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-[var(--accent)] peer-focus-visible:ring-offset-2 ${edgeMeta?.animate ? 'bg-[var(--accent)]' : 'bg-[var(--text-tertiary)]'}`}
               >
-                <div className={`absolute top-0.5 w-4 h-4 bg-white rounded-full shadow transition-all ${edgeMeta?.animate ? 'left-[18px]' : 'left-0.5'}`} />
+                <div
+                  className={`absolute top-0.5 w-4 h-4 bg-white rounded-full shadow transition-all ${edgeMeta?.animate ? 'left-[18px]' : 'left-0.5'}`}
+                />
               </div>
             </label>
           </div>
@@ -457,10 +480,14 @@ export function EdgeStylePanel({
                 >
                   <option value="">{t('edgeStyle.curveDefault')}</option>
                   {EDGE_CURVE_OPTIONS.map(cv => (
-                    <option key={cv.value} value={cv.value}>{t(cv.labelKey)}</option>
+                    <option key={cv.value} value={cv.value}>
+                      {t(cv.labelKey)}
+                    </option>
                   ))}
                   {extraCurveOption(typedMeta?.curve) && (
-                    <option value={typedMeta?.curve} disabled>{typedMeta?.curve}</option>
+                    <option value={typedMeta?.curve} disabled>
+                      {typedMeta?.curve}
+                    </option>
                   )}
                 </select>
                 <ChevronDown
@@ -470,7 +497,6 @@ export function EdgeStylePanel({
                 />
               </div>
             </div>
-
           </>
         )}
 
@@ -515,7 +541,9 @@ export function EdgeStylePanel({
               max={8}
               step={0.5}
               value={parsePx(edgeStyle.strokeWidth) || 1.5}
-              onChange={e => handleStyleChange('strokeWidth', `${parseFloat(e.target.value).toFixed(1)}px`)}
+              onChange={e =>
+                handleStyleChange('strokeWidth', `${parseFloat(e.target.value).toFixed(1)}px`)
+              }
               className="flex-1 accent-teal-500"
             />
             <span
@@ -545,9 +573,7 @@ export function EdgeStylePanel({
                   key={opt.value}
                   type="button"
                   aria-pressed={isActive}
-                  onClick={() =>
-                    handleStyleChange('strokeDasharray', opt.value || undefined)
-                  }
+                  onClick={() => handleStyleChange('strokeDasharray', opt.value || undefined)}
                   className={`flex-1 py-1.5 rounded-md border text-[11px] font-medium transition-all ${FOCUS_RING_CLASSES}`}
                   style={{
                     borderColor: isActive ? 'var(--accent)' : 'var(--border-subtle)',
@@ -609,10 +635,7 @@ export function EdgeStylePanel({
                 outline: 'none',
               }}
             />
-            <span
-              className="text-xs font-mono shrink-0"
-              style={{ color: 'var(--text-tertiary)' }}
-            >
+            <span className="text-xs font-mono shrink-0" style={{ color: 'var(--text-tertiary)' }}>
               px
             </span>
           </div>
@@ -622,7 +645,10 @@ export function EdgeStylePanel({
             divider (iter-24 P1: single-tap delete adjacent to Reset, both
             red-family, at a scroll extreme — same two-step arming as the
             node panel). */}
-        <div className="mt-auto pt-2 border-t space-y-2" style={{ borderColor: 'var(--border-subtle)' }}>
+        <div
+          className="mt-auto pt-2 border-t space-y-2"
+          style={{ borderColor: 'var(--border-subtle)' }}
+        >
           <button
             type="button"
             onClick={() => onReset(edgeIndex)}
@@ -654,7 +680,9 @@ export function EdgeStylePanel({
                     delete btn.dataset.armed;
                     btn.style.background = '#dc2626';
                     const span = btn.querySelector('span');
-                    if (span) {span.textContent = t('edgeStyle.delete');}
+                    if (span) {
+                      span.textContent = t('edgeStyle.delete');
+                    }
                   }
                 }, 3000);
               }}

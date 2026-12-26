@@ -35,21 +35,16 @@ export function useModalProviderProps({
     [tabs, activeTabId]
   );
 
-  const {
-    handleSave,
-    toggleFocusMode,
-    handleRestore,
-    handleAIApply,
-    handleCopyLink,
-  } = useAppHandlers({
-    activeTab,
-    updateTabContent,
-    saveTab,
-    showToast,
-    closeModal,
-    setFocusMode,
-    setSidebarOpen,
-  });
+  const { handleSave, toggleFocusMode, handleRestore, handleAIApply, handleCopyLink } =
+    useAppHandlers({
+      activeTab,
+      updateTabContent,
+      saveTab,
+      showToast,
+      closeModal,
+      setFocusMode,
+      setSidebarOpen,
+    });
 
   return {
     // Modal states

@@ -28,7 +28,9 @@ const LazyExportModal = lazy(() =>
 // chain. Each boundary's ErrorBoundary renders the explicit ChunkErrorFallback
 // (never the boundary's default h2, never a blank pane — T-29-05).
 const LazySaveTemplateModal = lazy(() =>
-  import('@/components/modals/diagram/SaveTemplateModal').then(m => ({ default: m.SaveTemplateModal }))
+  import('@/components/modals/diagram/SaveTemplateModal').then(m => ({
+    default: m.SaveTemplateModal,
+  }))
 );
 const LazyFullscreenPreview = lazy(() =>
   import('@/preview/FullscreenPreview').then(m => ({ default: m.FullscreenPreview }))
@@ -150,7 +152,11 @@ export function ModalProvider({
               a rejected TemplateLibrary chunk must not unmount the app to
               the root boundary. */}
           <ErrorBoundary fallback={<ChunkErrorFallback />}>
-            <LazyTemplateLibrary isOpen onSelect={handleTemplateSelect} onClose={onCloseTemplates} />
+            <LazyTemplateLibrary
+              isOpen
+              onSelect={handleTemplateSelect}
+              onClose={onCloseTemplates}
+            />
           </ErrorBoundary>
         </Suspense>
       )}
@@ -174,7 +180,10 @@ export function ModalProvider({
           // The template library is mobile-aware (restricted types hidden,
           // upsell banner) — the mobile palette keeps the command instead of
           // leaving the library reachable only through Ctrl+T.
-          onOpenTemplates={() => { onClosePalette(); onOpenTemplates(); }}
+          onOpenTemplates={() => {
+            onClosePalette();
+            onOpenTemplates();
+          }}
           onToggleHistory={() => {
             onClosePalette();
             onCloseHistory();
@@ -208,9 +217,7 @@ export function ModalProvider({
           </ErrorBoundary>
         </Suspense>
       )}
-      {showAISettings && (
-        <AISettingsModal onClose={onCloseAISettings} />
-      )}
+      {showAISettings && <AISettingsModal onClose={onCloseAISettings} />}
       {showHelp && <KeyboardShortcuts onClose={onCloseHelp} />}
       {showWelcome && <WelcomeModal onClose={onCloseWelcome} />}
       {showAbout && (

@@ -34,7 +34,9 @@ describe('cdnEmbed single source of truth', () => {
     // The fixture's script tag must carry URL and hash together (catches a
     // partial bump that edits one attribute but not the other).
     expect(
-      html.includes(`<script src="${MERMAID_CDN_URL}" integrity="${MERMAID_CDN_SRI}" crossorigin="anonymous">`)
+      html.includes(
+        `<script src="${MERMAID_CDN_URL}" integrity="${MERMAID_CDN_SRI}" crossorigin="anonymous">`
+      )
     ).toBe(true);
   });
 
@@ -60,7 +62,7 @@ describe('cdnEmbed single source of truth', () => {
 });
 
 describe('cdnEmbed user guide docs contract', () => {
-  it.each(USER_GUIDE_DOCS)('%s carries the pinned URL, SRI and core-only plugins note', (docPath) => {
+  it.each(USER_GUIDE_DOCS)('%s carries the pinned URL, SRI and core-only plugins note', docPath => {
     const doc = readFileSync(docPath, 'utf8');
     expect(doc).toContain(MERMAID_CDN_URL);
     expect(doc).toContain(MERMAID_CDN_SRI);

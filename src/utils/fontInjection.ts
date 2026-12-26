@@ -50,9 +50,7 @@ export function ensureGoogleFont(font: GoogleFont): void {
  * through the supported-fonts table and injects it when actually needed.
  * No-ops for nullish/unresolvable values and for the two families the
  * index.html head link already delivers. */
-export function ensureGoogleFontsForFamily(
-  familyValue: string | null | undefined,
-): void {
+export function ensureGoogleFontsForFamily(familyValue: string | null | undefined): void {
   if (!familyValue) {
     return;
   }

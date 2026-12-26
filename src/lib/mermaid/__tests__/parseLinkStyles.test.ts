@@ -60,7 +60,9 @@ describe('parseLinkStyles', () => {
   });
 
   it('should parse comma-separated classDef/style values with trailing semicolons', () => {
-    expect(parseStyleValue('fill:#191919,stroke:#cccccc,color:#eeeeee,stroke-width:1.5px;')).toEqual({
+    expect(
+      parseStyleValue('fill:#191919,stroke:#cccccc,color:#eeeeee,stroke-width:1.5px;')
+    ).toEqual({
       fill: '#191919',
       stroke: '#cccccc',
       color: '#eeeeee',

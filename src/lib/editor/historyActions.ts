@@ -18,7 +18,9 @@ export function undoInView(): boolean {
   activateCodePane();
   const view = getCodeView();
   const cmds = getHistoryCommands();
-  if (!view || !cmds) {return false;}
+  if (!view || !cmds) {
+    return false;
+  }
   const ok = cmds.undo(view);
   view.focus();
   return ok;
@@ -28,7 +30,9 @@ export function redoInView(): boolean {
   activateCodePane();
   const view = getCodeView();
   const cmds = getHistoryCommands();
-  if (!view || !cmds) {return false;}
+  if (!view || !cmds) {
+    return false;
+  }
   const ok = cmds.redo(view);
   view.focus();
   return ok;

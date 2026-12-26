@@ -57,9 +57,7 @@ describe('applyEdgeFontStyles', () => {
       </g>
     </svg>`;
 
-    const parsedEdges = [
-      { source: 'A', target: 'B', label: 'A->B' }
-    ];
+    const parsedEdges = [{ source: 'A', target: 'B', label: 'A->B' }];
 
     const linkStyles = new Map([[0, { fontSize: '24px' }]]);
     const result = applyEdgeFontStyles(svg, linkStyles, parsedEdges);

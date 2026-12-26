@@ -40,7 +40,7 @@ describe('CommandPalette - About & Release Notes commands', () => {
         onOpenDiagram={vi.fn()}
         onOpenAbout={onOpenAbout}
         onOpenReleaseNotes={onOpenReleaseNotes}
-      />,
+      />
     );
   }
 

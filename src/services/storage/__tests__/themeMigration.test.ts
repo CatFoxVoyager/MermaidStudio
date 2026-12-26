@@ -79,10 +79,7 @@ const migratedDarkContent = legacyDarkContent
   .replace('%% @theme mermaid-dark', '%% @theme mermaid-classic-dark')
   .replace('theme: "dark"', 'theme: "classic-dark"');
 
-const migratedBareDefaultContent = bareDefaultContent.replace(
-  'theme: default',
-  'theme: classic'
-);
+const migratedBareDefaultContent = bareDefaultContent.replace('theme: default', 'theme: classic');
 
 function makeBaseData(overrides: Record<string, unknown> = {}) {
   return {

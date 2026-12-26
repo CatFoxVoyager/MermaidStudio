@@ -89,20 +89,14 @@ const activeTab = {
 // ChunkErrorFallback.test.tsx).
 async function expectChunkErrorFallback() {
   expect(await screen.findByText('common.chunkLoadError')).toBeInTheDocument();
-  expect(
-    screen.getByRole('button', { name: 'update.reload' })
-  ).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'update.reload' })).toBeInTheDocument();
 }
 
 describe('ModalProvider lazy-modal chunk failures (WR-02)', () => {
   it('scopes a rejected TemplateLibrary chunk to ChunkErrorFallback', async () => {
     render(
       <MobileShellProvider>
-        <ModalProvider
-          {...baseProps}
-          showTemplates
-          handleTemplateSelect={vi.fn()}
-        />
+        <ModalProvider {...baseProps} showTemplates handleTemplateSelect={vi.fn()} />
       </MobileShellProvider>
     );
     await expectChunkErrorFallback();
@@ -111,12 +105,7 @@ describe('ModalProvider lazy-modal chunk failures (WR-02)', () => {
   it('scopes a rejected VersionHistory chunk to ChunkErrorFallback', async () => {
     render(
       <MobileShellProvider>
-        <ModalProvider
-          {...baseProps}
-          showHistory
-          activeTab={activeTab}
-          handleRestore={vi.fn()}
-        />
+        <ModalProvider {...baseProps} showHistory activeTab={activeTab} handleRestore={vi.fn()} />
       </MobileShellProvider>
     );
     await expectChunkErrorFallback();
@@ -125,12 +114,7 @@ describe('ModalProvider lazy-modal chunk failures (WR-02)', () => {
   it('scopes a rejected ExportModal chunk to ChunkErrorFallback', async () => {
     render(
       <MobileShellProvider>
-        <ModalProvider
-          {...baseProps}
-          showExport
-          activeTab={activeTab}
-          handleCopyLink={vi.fn()}
-        />
+        <ModalProvider {...baseProps} showExport activeTab={activeTab} handleCopyLink={vi.fn()} />
       </MobileShellProvider>
     );
     await expectChunkErrorFallback();

@@ -36,8 +36,11 @@ export function BackupPanel({ isOpen = true, onClose, onImported }: Props) {
   // Cancel button so Escape works from the first keystroke.
   const cancelRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
-    if (pendingReplace) {cancelRef.current?.focus();}
-    else {importBtnRef.current?.focus();}
+    if (pendingReplace) {
+      cancelRef.current?.focus();
+    } else {
+      importBtnRef.current?.focus();
+    }
   }, [pendingReplace]);
 
   async function handleExport() {
@@ -53,11 +56,15 @@ export function BackupPanel({ isOpen = true, onClose, onImported }: Props) {
 
   async function handleImport(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
-    if (!file) {return;}
+    if (!file) {
+      return;
+    }
     // Pre-check file size before reading
     if (file.size > 10 * 1024 * 1024) {
       onImported(t('backup.invalidFile'));
-      if (fileRef.current) {fileRef.current.value = '';}
+      if (fileRef.current) {
+        fileRef.current.value = '';
+      }
       return;
     }
     const reader = new FileReader();
@@ -68,28 +75,44 @@ export function BackupPanel({ isOpen = true, onClose, onImported }: Props) {
         try {
           validated = validateBackupData(raw);
         } catch (validationErr) {
-          onImported(validationErr instanceof Error ? validationErr.message : t('backup.invalidFile'));
+          onImported(
+            validationErr instanceof Error ? validationErr.message : t('backup.invalidFile')
+          );
           return;
         }
         // Park for confirmation — never replace silently. Capture the real
         // cost (current counts) so the dialog can name what is lost.
         const [currentDiagrams, currentFolders] = await Promise.all([getDiagrams(), getFolders()]);
-        setPendingReplace({ validated, currentDiagrams: currentDiagrams.length, currentFolders: currentFolders.length });
+        setPendingReplace({
+          validated,
+          currentDiagrams: currentDiagrams.length,
+          currentFolders: currentFolders.length,
+        });
       } catch {
         onImported(t('backup.parseFailed'));
       }
     };
     reader.readAsText(file);
-    if (fileRef.current) {fileRef.current.value = '';}
+    if (fileRef.current) {
+      fileRef.current.value = '';
+    }
   }
 
   async function confirmReplace() {
-    if (!pendingReplace) {return;}
+    if (!pendingReplace) {
+      return;
+    }
     const result = await importBackup(pendingReplace.validated);
     const parts = [];
-    if (result.diagrams > 0) {parts.push(t('backup.partDiagrams', { count: result.diagrams }));}
-    if (result.folders > 0) {parts.push(t('backup.partFolders', { count: result.folders }));}
-    if (pendingReplace.validated.settings) {parts.push(t('backup.partSettings'));}
+    if (result.diagrams > 0) {
+      parts.push(t('backup.partDiagrams', { count: result.diagrams }));
+    }
+    if (result.folders > 0) {
+      parts.push(t('backup.partFolders', { count: result.folders }));
+    }
+    if (pendingReplace.validated.settings) {
+      parts.push(t('backup.partSettings'));
+    }
     onImported(t('backup.imported', { details: parts.join(', ') }));
     setPendingReplace(null);
     onClose();
@@ -107,9 +130,15 @@ export function BackupPanel({ isOpen = true, onClose, onImported }: Props) {
     >
       {pendingReplace ? (
         <div className="p-5 space-y-4" data-testid="backup-replace-confirm">
-          <div className="flex items-start gap-3 rounded-xl border p-3"
-            style={{ borderColor: 'var(--danger)', background: 'var(--danger-dim)' }}>
-            <TriangleAlert size={18} className="shrink-0 mt-0.5" style={{ color: 'var(--danger)' }} />
+          <div
+            className="flex items-start gap-3 rounded-xl border p-3"
+            style={{ borderColor: 'var(--danger)', background: 'var(--danger-dim)' }}
+          >
+            <TriangleAlert
+              size={18}
+              className="shrink-0 mt-0.5"
+              style={{ color: 'var(--danger)' }}
+            />
             <p className="text-xs leading-relaxed" style={{ color: 'var(--text-primary)' }}>
               {pendingReplace.currentDiagrams === 0 && pendingReplace.currentFolders === 0
                 ? t('backup.replaceConfirmEmpty')
@@ -125,47 +154,71 @@ export function BackupPanel({ isOpen = true, onClose, onImported }: Props) {
             {t('backup.replaceConfirmHint')}
           </p>
           <div className="flex gap-2">
-            <button ref={cancelRef} onClick={() => setPendingReplace(null)}
+            <button
+              ref={cancelRef}
+              onClick={() => setPendingReplace(null)}
               className="flex-1 px-3 py-2 rounded-lg text-xs font-medium transition-colors"
-              style={{ color: 'var(--text-secondary)', border: '1px solid var(--border-subtle)' }}>
+              style={{ color: 'var(--text-secondary)', border: '1px solid var(--border-subtle)' }}
+            >
               {t('common.cancel')}
             </button>
-            <button onClick={confirmReplace}
+            <button
+              onClick={confirmReplace}
               className="flex-1 px-3 py-2 rounded-lg text-xs font-medium text-white transition-colors"
-              style={{ background: 'var(--danger)' }}>
+              style={{ background: 'var(--danger)' }}
+            >
               {t('backup.replaceEverything')}
             </button>
           </div>
         </div>
       ) : (
         <div className="p-4 space-y-3">
-          <button onClick={handleExport}
+          <button
+            onClick={handleExport}
             className="w-full flex items-center gap-3 px-4 py-3.5 rounded-xl text-left border border-[var(--border-subtle)] hover:border-[var(--accent)] transition-all duration-150"
-            style={{ background: 'var(--surface-floating)', color: 'var(--text-primary)' }}>
-            <span className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0"
-              style={{ background: 'var(--accent-dim)', color: 'var(--accent)' }}>
+            style={{ background: 'var(--surface-floating)', color: 'var(--text-primary)' }}
+          >
+            <span
+              className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0"
+              style={{ background: 'var(--accent-dim)', color: 'var(--accent)' }}
+            >
               <Download size={18} />
             </span>
             <div>
               <p className="text-sm font-medium">{t('backup.exportAll')}</p>
-              <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>{t('backup.exportAllDesc')}</p>
+              <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>
+                {t('backup.exportAllDesc')}
+              </p>
             </div>
           </button>
 
-          <button ref={importBtnRef} onClick={() => fileRef.current?.click()}
+          <button
+            ref={importBtnRef}
+            onClick={() => fileRef.current?.click()}
             className="w-full flex items-center gap-3 px-4 py-3.5 rounded-xl text-left border border-[var(--border-subtle)] hover:border-[var(--accent)] transition-all duration-150"
-            style={{ background: 'var(--surface-floating)', color: 'var(--text-primary)' }}>
-            <span className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0"
-              style={{ background: 'var(--accent-dim)', color: 'var(--accent)' }}>
+            style={{ background: 'var(--surface-floating)', color: 'var(--text-primary)' }}
+          >
+            <span
+              className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0"
+              style={{ background: 'var(--accent-dim)', color: 'var(--accent)' }}
+            >
               <Upload size={18} />
             </span>
             <div>
               <p className="text-sm font-medium">{t('backup.importBackup')}</p>
-              <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>{t('backup.importBackupDesc')}</p>
+              <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>
+                {t('backup.importBackupDesc')}
+              </p>
             </div>
           </button>
 
-          <input ref={fileRef} type="file" accept=".json" onChange={handleImport} className="hidden" />
+          <input
+            ref={fileRef}
+            type="file"
+            accept=".json"
+            onChange={handleImport}
+            className="hidden"
+          />
         </div>
       )}
     </Modal>

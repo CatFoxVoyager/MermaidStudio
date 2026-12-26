@@ -35,7 +35,11 @@ const LOCKED_EDGE_STYLE: Array<[string, string, string]> = [
   ['curve', 'Curve', 'Courbe'],
   ['curveDefault', 'Default', 'Par défaut'],
   ['animatePreset', 'Animate (preset)', 'Animer (préréglage)'],
-  ['animatePresetHint', "Turns on Mermaid's native dash animation for this edge (animate: true)", "Active l'animation native des pointillés de Mermaid sur ce lien (animate: true)"],
+  [
+    'animatePresetHint',
+    "Turns on Mermaid's native dash animation for this edge (animate: true)",
+    "Active l'animation native des pointillés de Mermaid sur ce lien (animate: true)",
+  ],
   ['arrowDottedOpen', 'Dotted line (-.-)', 'Pointillé simple (-.-)'],
   ['arrowThickOpen', 'Thick line (===)', 'Ligne épaisse (===)'],
   ['arrowInvisible', 'Invisible (~~~)', 'Invisible (~~~)'],
@@ -56,13 +60,21 @@ const LOCKED_ADVANCED_STYLE: Array<[string, string, string]> = [
 
 const LOCKED_EXPORT: Array<[string, string, string]> = [
   ['stepNumbers', 'Step numbers', "Numéros d'étapes"],
-  ['stepNumbersDesc', 'Freeze step-number badges into the exported PNG', "Graver les badges de numéros d'étapes dans le PNG exporté"],
+  [
+    'stepNumbersDesc',
+    'Freeze step-number badges into the exported PNG',
+    "Graver les badges de numéros d'étapes dans le PNG exporté",
+  ],
 ];
 
 const LOCKED_SUBGRAPH_STYLE: Array<[string, string, string]> = [
   ['collapse', 'Collapse', 'Replier'],
   ['expand', 'Expand', 'Déplier'],
-  ['viewHint', "Toggles the subgraph's view: collapsed directive", 'Bascule la directive view: collapsed du sous-graphe'],
+  [
+    'viewHint',
+    "Toggles the subgraph's view: collapsed directive",
+    'Bascule la directive view: collapsed du sous-graphe',
+  ],
 ];
 
 // The 9 new arrow option keys — the parenthesized token is grammar data and
@@ -80,11 +92,17 @@ const ARROW_TOKEN_KEYS: Array<[string, string]> = [
 ];
 
 describe('edge i18n parity battery (40-01)', () => {
-  const total = LOCKED_EDGE_STYLE.length + LOCKED_ADVANCED_STYLE.length + LOCKED_EXPORT.length + LOCKED_SUBGRAPH_STYLE.length;
+  const total =
+    LOCKED_EDGE_STYLE.length +
+    LOCKED_ADVANCED_STYLE.length +
+    LOCKED_EXPORT.length +
+    LOCKED_SUBGRAPH_STYLE.length;
 
   it('carries exactly the 30 declared keys in both locales (no more, no fewer per table)', () => {
     expect(total).toBe(30);
-    const tables: Array<[Record<string, string>, Record<string, string>, Array<[string, string, string]>]> = [
+    const tables: Array<
+      [Record<string, string>, Record<string, string>, Array<[string, string, string]>]
+    > = [
       [enEdge, frEdge, LOCKED_EDGE_STYLE],
       [enAdvanced, frAdvanced, LOCKED_ADVANCED_STYLE],
       [enExport, frExport, LOCKED_EXPORT],
@@ -99,7 +117,9 @@ describe('edge i18n parity battery (40-01)', () => {
   });
 
   it('keeps EN and FR non-empty for every declared key and locks the copy verbatim', () => {
-    const tables: Array<[Record<string, string>, Record<string, string>, Array<[string, string, string]>]> = [
+    const tables: Array<
+      [Record<string, string>, Record<string, string>, Array<[string, string, string]>]
+    > = [
       [enEdge, frEdge, LOCKED_EDGE_STYLE],
       [enAdvanced, frAdvanced, LOCKED_ADVANCED_STYLE],
       [enExport, frExport, LOCKED_EXPORT],

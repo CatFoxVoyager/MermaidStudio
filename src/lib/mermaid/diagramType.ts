@@ -72,11 +72,7 @@ export function detectDiagramType(content: string): DiagramType {
   }
 
   // Skip leading Mermaid comment lines (matches /^(%%[^\n]*\n?)+/i followed by .trim())
-  while (
-    pos + 1 < len &&
-    content.charCodeAt(pos) === 37 &&
-    content.charCodeAt(pos + 1) === 37
-  ) {
+  while (pos + 1 < len && content.charCodeAt(pos) === 37 && content.charCodeAt(pos + 1) === 37) {
     const nl = content.indexOf('\n', pos + 2);
     if (nl === -1) {
       pos = len;

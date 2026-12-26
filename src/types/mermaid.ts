@@ -71,8 +71,10 @@ export const ELK_LAYOUT_ALGORITHMS: readonly ElkLayoutAlgorithm[] = [
 // Old mindmap files may carry layout: cose-bilkent; normalizeLayoutEngine reads it as
 // 'tree' (Mermaid 13 alias). It is no longer a value the app can select or write.
 export type LayoutEngine = 'dagre' | ElkLayoutAlgorithm | 'tidy-tree' | 'grid' | 'tree';
-export type ElkNodePlacementStrategy = 'SIMPLE' | 'NETWORK_SIMPLEX' | 'LINEAR_SEGMENTS' | 'BRANDES_KOEPF';
-export type ElkNodePlacementAlignment = 'NONE' | 'LEFTUP' | 'LEFTDOWN' | 'RIGHTUP' | 'RIGHTDOWN' | 'BALANCED';
+export type ElkNodePlacementStrategy =
+  'SIMPLE' | 'NETWORK_SIMPLEX' | 'LINEAR_SEGMENTS' | 'BRANDES_KOEPF';
+export type ElkNodePlacementAlignment =
+  'NONE' | 'LEFTUP' | 'LEFTDOWN' | 'RIGHTUP' | 'RIGHTDOWN' | 'BALANCED';
 export type ElkPreset = 'default' | 'legacy' | 'modelOrder' | 'depthFirst';
 export type DiagramDirection = 'TD' | 'TB' | 'BT' | 'LR' | 'RL';
 export type DiagramLook = 'neo' | 'classic' | 'handDrawn';

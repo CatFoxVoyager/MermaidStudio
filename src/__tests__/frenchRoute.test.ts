@@ -39,7 +39,9 @@ const ORIGIN = en.match(/rel="canonical" href="(https:\/\/[^/]+)\//)?.[1] ?? '';
 const FR_ROUTE = ORIGIN + '/fr/';
 
 // Pinned catalog strings (the FR page quotes these byte-for-byte).
-const frCatalog = JSON.parse(readIf(resolve(ROOT, 'src', 'i18n', 'locales', 'fr.json')) || '{}') as {
+const frCatalog = JSON.parse(
+  readIf(resolve(ROOT, 'src', 'i18n', 'locales', 'fr.json')) || '{}'
+) as {
   header?: { appHeading?: string };
   status?: { privacy?: string };
   welcome?: { intro?: string };
@@ -51,7 +53,7 @@ const PRIVACY_LABEL = frCatalog.status?.privacy ?? '';
 // (link-tag order in head is unspecified; the SET is the contract).
 function hreflangSet(html: string): Array<[string, string]> {
   return [...html.matchAll(/<link rel="alternate" hreflang="([^"]+)" href="([^"]+)"/g)]
-    .map((m) => [m[1], m[2]] as [string, string])
+    .map(m => [m[1], m[2]] as [string, string])
     .sort();
 }
 
@@ -70,14 +72,14 @@ describe('FR page exists + lang (FR-01)', () => {
   it('public/fr/index.html exists and is non-empty', () => {
     expect(
       fr,
-      'FR-01: public/fr/index.html is missing — the /fr/ route has no file to serve',
+      'FR-01: public/fr/index.html is missing — the /fr/ route has no file to serve'
     ).not.toBe('');
   });
 
   it('html lang equals fr', () => {
     expect(
       fr.includes('<html lang="fr">'),
-      'FR-01: the FR page must declare <html lang="fr">',
+      'FR-01: the FR page must declare <html lang="fr">'
     ).toBe(true);
   });
 });
@@ -98,11 +100,11 @@ describe('FR route URL contract (FR-03)', () => {
   it('og:locale fr_FR and og:locale:alternate en_US', () => {
     expect(
       fr.includes('<meta property="og:locale" content="fr_FR">'),
-      'FR-03: the FR page must declare og:locale fr_FR',
+      'FR-03: the FR page must declare og:locale fr_FR'
     ).toBe(true);
     expect(
       fr.includes('<meta property="og:locale:alternate" content="en_US">'),
-      'FR-03: the FR page must declare og:locale:alternate en_US',
+      'FR-03: the FR page must declare og:locale:alternate en_US'
     ).toBe(true);
   });
 });
@@ -112,14 +114,14 @@ describe('hreflang reciprocity (FR-02)', () => {
   it('both heads carry the identical (hreflang, href) set', () => {
     expect(
       hreflangSet(en),
-      'FR-02: the hreflang sets of index.html and public/fr/index.html must be identical (Google requires the same set on every version; non-reciprocal pairs are ignored)',
+      'FR-02: the hreflang sets of index.html and public/fr/index.html must be identical (Google requires the same set on every version; non-reciprocal pairs are ignored)'
     ).toEqual(hreflangSet(fr));
   });
 
   it('the set is exactly en→/, fr→/fr/, x-default→/ — bare codes, three entries', () => {
     expect(
       hreflangSet(fr),
-      'FR-02: the FR head must carry exactly the reciprocal trio (bare en/fr codes, x-default to the EN route)',
+      'FR-02: the FR head must carry exactly the reciprocal trio (bare en/fr codes, x-default to the EN route)'
     ).toEqual([
       ['en', ORIGIN + '/'],
       ['fr', ORIGIN + '/fr/'],
@@ -131,7 +133,7 @@ describe('hreflang reciprocity (FR-02)', () => {
   it('the hreflang removal comment is gone from index.html', () => {
     expect(
       en.includes('réintroduire des hreflang'),
-      'FR-02: the hreflang removal comment must be deleted — its documented condition (localized routes exist) is now met',
+      'FR-02: the hreflang removal comment must be deleted — its documented condition (localized routes exist) is now met'
     ).toBe(false);
   });
 });
@@ -141,11 +143,11 @@ describe('EN-side declarations byte-unchanged (FR-03)', () => {
   it('index.html still declares og:locale en_US + og:locale:alternate fr_FR', () => {
     expect(
       en.includes('<meta property="og:locale" content="en_US">'),
-      'FR-03: the EN og:locale en_US must stay byte-unchanged',
+      'FR-03: the EN og:locale en_US must stay byte-unchanged'
     ).toBe(true);
     expect(
       en.includes('<meta property="og:locale:alternate" content="fr_FR">'),
-      'FR-03: the EN og:locale:alternate fr_FR must stay byte-unchanged (it becomes true once /fr/ exists)',
+      'FR-03: the EN og:locale:alternate fr_FR must stay byte-unchanged (it becomes true once /fr/ exists)'
     ).toBe(true);
   });
 
@@ -164,7 +166,10 @@ describe('EN-side declarations byte-unchanged (FR-03)', () => {
 describe('FR JSON-LD mirror (FR-03)', () => {
   it('carries exactly one ld+json block that JSON.parses clean', () => {
     const m = fr.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
-    expect(m, 'FR-03: the application/ld+json block is missing from public/fr/index.html').not.toBeNull();
+    expect(
+      m,
+      'FR-03: the application/ld+json block is missing from public/fr/index.html'
+    ).not.toBeNull();
     expect(() => JSON.parse(m![1]), 'FR-03: the FR JSON-LD must parse clean').not.toThrow();
   });
 
@@ -179,11 +184,11 @@ describe('FR JSON-LD mirror (FR-03)', () => {
     const ld = frJsonLd();
     expect(
       Object.prototype.hasOwnProperty.call(ld, 'softwareVersion'),
-      'FR-03/T-31-03: softwareVersion must be omitted — %APP_VERSION% is substituted for the build entry only; a public/ file would serve it literally',
+      'FR-03/T-31-03: softwareVersion must be omitted — %APP_VERSION% is substituted for the build entry only; a public/ file would serve it literally'
     ).toBe(false);
     expect(
       fr.includes('%APP_VERSION%'),
-      'T-31-03: the vite placeholder must never appear in a public/ file',
+      'T-31-03: the vite placeholder must never appear in a public/ file'
     ).toBe(false);
   });
 });
@@ -194,16 +199,19 @@ describe('zero-JS census on the FR file (T-31-01)', () => {
     const scripts = fr.match(/<script\b[^>]*>/g) ?? [];
     expect(
       scripts,
-      'T-31-01: the FR page must carry exactly one script tag — the ld+json block; no app JS, no analytics',
+      'T-31-01: the FR page must carry exactly one script tag — the ld+json block; no app JS, no analytics'
     ).toHaveLength(1);
     expect(scripts[0], 'T-31-01: the only script must be the application/ld+json block').toContain(
-      'application/ld+json',
+      'application/ld+json'
     );
   });
 
   it('every <link> tag is the canonical or an hreflang alternate', () => {
     const links = fr.match(/<link\b[^>]*>/g) ?? [];
-    expect(links.length, 'T-31-01: expected the canonical + the hreflang trio').toBeGreaterThanOrEqual(4);
+    expect(
+      links.length,
+      'T-31-01: expected the canonical + the hreflang trio'
+    ).toBeGreaterThanOrEqual(4);
     for (const link of links) {
       const allowed = link.includes('rel="canonical"') || /rel="alternate" hreflang="/.test(link);
       expect(allowed, `T-31-01: non-canonical/alternate <link> found: ${link}`).toBe(true);
@@ -211,10 +219,12 @@ describe('zero-JS census on the FR file (T-31-01)', () => {
   });
 
   it('no @import rule and no url(http external fetch', () => {
-    expect(fr.includes('@import'), 'T-31-01: the FR page must not fetch CSS via @import').toBe(false);
+    expect(fr.includes('@import'), 'T-31-01: the FR page must not fetch CSS via @import').toBe(
+      false
+    );
     expect(
       fr.includes('url(http'),
-      'T-31-01: the FR page must not fetch external resources via url(...)',
+      'T-31-01: the FR page must not fetch external resources via url(...)'
     ).toBe(false);
   });
 });
@@ -232,7 +242,7 @@ describe('FR title + meta description bounds (FR-01)', () => {
     expect(desc, 'FR-01: the FR meta description is missing').not.toBe('');
     expect(
       desc.length,
-      `FR-01: the FR meta description must be <= 155 chars (got ${desc.length})`,
+      `FR-01: the FR meta description must be <= 155 chars (got ${desc.length})`
     ).toBeLessThanOrEqual(155);
   });
 });
@@ -248,7 +258,7 @@ function frShellBlock(): string {
   const start = fr.indexOf('<main class="shell">');
   expect(
     start,
-    'FR-01: <main class="shell"> not found in public/fr/index.html — the FR shell block is missing',
+    'FR-01: <main class="shell"> not found in public/fr/index.html — the FR shell block is missing'
   ).toBeGreaterThan(-1);
   const end = fr.indexOf('</main>', start);
   return fr.slice(start, end);
@@ -262,25 +272,21 @@ describe('FR shell body contract (FR-01)', () => {
       .filter(Boolean);
     expect(
       words.length,
-      `FR-01: FR shell prose word count below the 185-word crawlability floor (got ${words.length})`,
+      `FR-01: FR shell prose word count below the 185-word crawlability floor (got ${words.length})`
     ).toBeGreaterThanOrEqual(185);
   });
 
   it('carries exactly 4 h2s (comparison + the three definitional sections)', () => {
     const h2Count = (frShellBlock().match(/<h2/g) ?? []).length;
-    expect(
-      h2Count,
-      `FR-01: the FR shell must carry exactly 4 h2s (got ${h2Count})`,
-    ).toBe(4);
+    expect(h2Count, `FR-01: the FR shell must carry exactly 4 h2s (got ${h2Count})`).toBe(4);
   });
 
   it('keeps the three EN anchor ids verbatim (heading text is French)', () => {
     const block = frShellBlock();
     for (const id of ['what-is-mermaidstudio', 'how-it-works', 'privacy']) {
-      expect(
-        block,
-        `FR-01: missing anchor <h2 id="${id}"> in the FR shell block`,
-      ).toContain(`<h2 id="${id}">`);
+      expect(block, `FR-01: missing anchor <h2 id="${id}"> in the FR shell block`).toContain(
+        `<h2 id="${id}">`
+      );
     }
   });
 
@@ -294,7 +300,7 @@ describe('FR shell body contract (FR-01)', () => {
       // crawlableShell boundaries (the extractor already ends at <p class="trust").
       const nextH2 = block.indexOf('<h2', close);
       const trust = block.indexOf('<p class="trust"', close);
-      const candidates = [nextH2, trust].filter((i) => i !== -1);
+      const candidates = [nextH2, trust].filter(i => i !== -1);
       const end = candidates.length === 0 ? block.length : Math.min(...candidates);
       const answer = block
         .slice(close + '</h2>'.length, end)
@@ -303,11 +309,11 @@ describe('FR shell body contract (FR-01)', () => {
         .filter(Boolean).length;
       expect(
         answer,
-        `FR-01: "${id}" answer must be 40-60 words (got ${answer}) — direct-answer length for AI crawlers`,
+        `FR-01: "${id}" answer must be 40-60 words (got ${answer}) — direct-answer length for AI crawlers`
       ).toBeGreaterThanOrEqual(40);
       expect(
         answer,
-        `FR-01: "${id}" answer must be 40-60 words (got ${answer})`,
+        `FR-01: "${id}" answer must be 40-60 words (got ${answer})`
       ).toBeLessThanOrEqual(60);
     }
   });
@@ -316,16 +322,15 @@ describe('FR shell body contract (FR-01)', () => {
     const block = frShellBlock();
     expect(
       block,
-      'FR-01: strip main line missing — must carry the <p class="valueprop-main"><strong> lead-in (local-GPU claim)',
+      'FR-01: strip main line missing — must carry the <p class="valueprop-main"><strong> lead-in (local-GPU claim)'
     ).toMatch(/<p class="valueprop-main"><strong>[^<]+<\/strong>/);
     expect(
       block,
-      'FR-01: strip footnote missing — the 400-700 Mo first-use model download must be disclosed before commitment',
+      'FR-01: strip footnote missing — the 400-700 Mo first-use model download must be disclosed before commitment'
     ).toContain('400–700 Mo');
-    expect(
-      block,
-      'FR-01: the footnote must carry the runs-offline-after claim',
-    ).toContain('hors ligne');
+    expect(block, 'FR-01: the footnote must carry the runs-offline-after claim').toContain(
+      'hors ligne'
+    );
   });
 
   it('trust line carries every EN trust href byte-equal plus a visible app link and the catalog privacy label', () => {
@@ -333,25 +338,22 @@ describe('FR shell body contract (FR-01)', () => {
     expect(trust, 'FR-01: the FR trust line <p class="trust"> is missing').not.toBeNull();
     const enTrust = en.match(/<p class="trust">[\s\S]*?<\/p>/);
     expect(enTrust, 'the EN trust line is missing from index.html').not.toBeNull();
-    const enHrefs = [...enTrust![0].matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
+    const enHrefs = [...enTrust![0].matchAll(/href="([^"]+)"/g)].map(m => m[1]);
     expect(enHrefs.length, 'EN trust href extraction failed').toBeGreaterThan(0);
     for (const href of enHrefs) {
       expect(
         trust![0],
-        `FR-01: the FR trust line must carry the EN trust href byte-equal: ${href}`,
+        `FR-01: the FR trust line must carry the EN trust href byte-equal: ${href}`
       ).toContain(`href="${href}"`);
     }
     expect(
       trust![0],
-      'FR-01: the trust line must carry a visible link to the app (anchor href="/" with its own label)',
+      'FR-01: the trust line must carry a visible link to the app (anchor href="/" with its own label)'
     ).toContain('href="/">');
-    expect(
-      PRIVACY_LABEL,
-      'the fr.json status.privacy key must exist',
-    ).not.toBe('');
+    expect(PRIVACY_LABEL, 'the fr.json status.privacy key must exist').not.toBe('');
     expect(
       trust![0],
-      'FR-01: the /privacy anchor label must equal the fr.json status.privacy bytes',
+      'FR-01: the /privacy anchor label must equal the fr.json status.privacy bytes'
     ).toContain(`href="/privacy">${PRIVACY_LABEL}</a>`);
   });
 });
@@ -360,11 +362,11 @@ describe('FR typography hygiene (Pitfall 9)', () => {
   it('zero typographic apostrophes (U+2019) and zero non-breaking spaces (U+00A0)', () => {
     expect(
       fr.includes(String.fromCharCode(8217)),
-      'typographic apostrophe U+2019 found in public/fr/index.html — use the straight ASCII apostrophe so the catalog byte gates stay exact',
+      'typographic apostrophe U+2019 found in public/fr/index.html — use the straight ASCII apostrophe so the catalog byte gates stay exact'
     ).toBe(false);
     expect(
       fr.includes(String.fromCharCode(160)),
-      'non-breaking space U+00A0 found in public/fr/index.html — use the regular space',
+      'non-breaking space U+00A0 found in public/fr/index.html — use the regular space'
     ).toBe(false);
   });
 });

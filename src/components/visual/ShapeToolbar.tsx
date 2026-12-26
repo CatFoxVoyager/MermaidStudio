@@ -27,12 +27,25 @@ function ShapeButton({ shape, label, onPick, onDragStart }: ShapeButtonProps) {
   return (
     <button
       draggable={onDragStart ? true : undefined}
-      onDragStart={onDragStart ? (e) => { e.dataTransfer?.setData('text/plain', shape); onDragStart(shape); } : undefined}
+      onDragStart={
+        onDragStart
+          ? e => {
+              e.dataTransfer?.setData('text/plain', shape);
+              onDragStart(shape);
+            }
+          : undefined
+      }
       onClick={() => onPick(shape)}
       title={t('visual.shapeAddHint', { shape: label })}
       aria-label={t('visual.shapeAddHint', { shape: label })}
       className={`flex flex-col items-center gap-1 px-2 py-2 rounded-lg border transition-all hover:scale-105 active:scale-95 cursor-grab active:cursor-grabbing ${FOCUS_RING_CLASSES}`}
-      style={{ background: 'var(--surface-raised)', borderColor: 'var(--border-subtle)', color: 'var(--text-secondary)', minWidth: 52 }}>
+      style={{
+        background: 'var(--surface-raised)',
+        borderColor: 'var(--border-subtle)',
+        color: 'var(--text-secondary)',
+        minWidth: 52,
+      }}
+    >
       <ShapePreview shape={shape} />
       <span className="text-xs font-medium leading-none">{label}</span>
     </button>
@@ -47,10 +60,12 @@ function ShapeButton({ shape, label, onPick, onDragStart }: ShapeButtonProps) {
 // here: a shape added to the registry renders without a toolbar edit, and
 // the CI uniqueness lock moves with the registry, not with this file.
 const SHAPES: { shape: NodeShape; labelKey: string; category: CategoryKey }[] =
-  SHAPE_CATEGORIES.flatMap((category) =>
-    CANONICAL_SHAPES
-      .filter((s) => s.category === category)
-      .map((s) => ({ shape: s.shortName, labelKey: `visual.shapes.${s.shortName}`, category })),
+  SHAPE_CATEGORIES.flatMap(category =>
+    CANONICAL_SHAPES.filter(s => s.category === category).map(s => ({
+      shape: s.shortName,
+      labelKey: `visual.shapes.${s.shortName}`,
+      category,
+    }))
   );
 
 // Mobile-first split (critique iter-10→13): the pinned More chip occupies
@@ -107,9 +122,13 @@ export function ShapeToolbar({
     const el = scrollerRef.current;
     const measure = measureRef.current;
     const group = primaryGroupRef.current;
-    if (!el || !measure || !group) {return;}
+    if (!el || !measure || !group) {
+      return;
+    }
     const btns = Array.from(measure.querySelectorAll('button'));
-    if (btns.length === 0) {return;}
+    if (btns.length === 0) {
+      return;
+    }
     const scale = getUiScale();
     const gap = 4 * scale; // gap-1 inside the primary group
     const widths = btns.map(b => b.getBoundingClientRect().width + gap);
@@ -124,14 +143,14 @@ export function ShapeToolbar({
     const leftPrefix = group.getBoundingClientRect().left - elRect.left;
     const padRight = (parseFloat(getComputedStyle(el).paddingRight) || 0) * scale;
     const deleteCluster = el.querySelector('[data-shapes-after]');
-    const rightFixed = deleteCluster
-      ? deleteCluster.getBoundingClientRect().width + gap
-      : 0;
+    const rightFixed = deleteCluster ? deleteCluster.getBoundingClientRect().width + gap : 0;
     const greedy = (available: number) => {
       let acc = 0;
       let count = 0;
       for (let i = 0; i < widths.length; i++) {
-        if (acc + widths[i] > available) {break;}
+        if (acc + widths[i] > available) {
+          break;
+        }
         acc += widths[i];
         count = i + 1;
       }
@@ -146,14 +165,14 @@ export function ShapeToolbar({
     // pinned More chip (fixes 320px & narrow desktop split overlaps).
     const base = el.clientWidth * scale - leftPrefix - padRight - rightFixed;
     const countAll = greedy(base);
-    const count = el.clientWidth === 0
-      ? MIN_PRIMARY_SHAPE_COUNT
-      : countAll >= SHAPES.length
-        ? countAll
-        : greedy(base - 68 * scale);
+    const count =
+      el.clientWidth === 0
+        ? MIN_PRIMARY_SHAPE_COUNT
+        : countAll >= SHAPES.length
+          ? countAll
+          : greedy(base - 68 * scale);
     setVisibleCount(count);
   }, []);
-
 
   // First fit is a LAYOUT effect: measured and committed before the browser
   // paints, so the row never appears at the wrong count.
@@ -169,7 +188,9 @@ export function ShapeToolbar({
     }
     // Font swap changes label widths after first paint.
     document.fonts?.ready.then(fitShapes).catch(() => {});
-    return () => { ro?.disconnect(); };
+    return () => {
+      ro?.disconnect();
+    };
   }, [fitShapes, hasSelection]);
   // Anchored to the VIEWPORT (fixed), not the toolbar: the toolbar is an
   // overflow-x scroller whose computed overflow-y also clips, so an
@@ -180,18 +201,26 @@ export function ShapeToolbar({
   // grid now anchors DOWNWARD from the trigger with a viewport-height clamp
   // and internal scroll.
   const moreBtnRef = useRef<HTMLButtonElement>(null);
-  const [moreAnchor, setMoreAnchor] = useState<{ right: number; top: number; maxHeight: number } | null>(null);
+  const [moreAnchor, setMoreAnchor] = useState<{
+    right: number;
+    top: number;
+    maxHeight: number;
+  } | null>(null);
   const primary = SHAPES.slice(0, visibleCount);
   const secondary = SHAPES.slice(visibleCount);
 
   // A widened panel can absorb the last secondary shape while the popover is
   // open — an empty popover must not linger.
   useEffect(() => {
-    if (moreOpen && secondary.length === 0) {setMoreOpen(false);}
+    if (moreOpen && secondary.length === 0) {
+      setMoreOpen(false);
+    }
   }, [moreOpen, secondary.length]);
 
   const updateMoreAnchor = useCallback(() => {
-    if (!moreBtnRef.current) {return;}
+    if (!moreBtnRef.current) {
+      return;
+    }
     const r = moreBtnRef.current.getBoundingClientRect();
     const next = {
       right: window.innerWidth - r.right,
@@ -199,7 +228,10 @@ export function ShapeToolbar({
       maxHeight: window.innerHeight - r.bottom - 24,
     };
     setMoreAnchor(prev =>
-      prev && prev.right === next.right && prev.top === next.top && prev.maxHeight === next.maxHeight
+      prev &&
+      prev.right === next.right &&
+      prev.top === next.top &&
+      prev.maxHeight === next.maxHeight
         ? prev
         : next
     );
@@ -209,7 +241,9 @@ export function ShapeToolbar({
   // reflows after opening (e.g. ResizeObserver updates visibleCount after a
   // scale change, collapsing a horizontal scrollbar and shifting top-1/2).
   useLayoutEffect(() => {
-    if (!moreOpen) {return;}
+    if (!moreOpen) {
+      return;
+    }
     updateMoreAnchor();
   }, [moreOpen, visibleCount, updateMoreAnchor]);
 
@@ -217,7 +251,9 @@ export function ShapeToolbar({
   // effect so getBoundingClientRect() and ShapePicker's screenToLocal() both
   // observe the updated zoom even when visibleCount does not change.
   useEffect(() => {
-    if (!moreOpen) {return;}
+    if (!moreOpen) {
+      return;
+    }
     updateMoreAnchor();
   }, [moreOpen, uiScale, updateMoreAnchor]);
 
@@ -238,15 +274,23 @@ export function ShapeToolbar({
   // inside the picker — its search input included — never count as outside
   // taps. ShapePicker runs its own guard too; both close idempotently.
   useEffect(() => {
-    if (!moreOpen) {return;}
+    if (!moreOpen) {
+      return;
+    }
     const down = (e: PointerEvent) => {
       const t = e.target as Element;
-      if (moreBtnRef.current?.contains(t)) {return;}
-      if (t.closest('[data-shape-picker]')) {return;}
+      if (moreBtnRef.current?.contains(t)) {
+        return;
+      }
+      if (t.closest('[data-shape-picker]')) {
+        return;
+      }
       setMoreOpen(false);
     };
     const key = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {setMoreOpen(false);}
+      if (e.key === 'Escape') {
+        setMoreOpen(false);
+      }
     };
     document.addEventListener('pointerdown', down);
     document.addEventListener('keydown', key);
@@ -269,7 +313,10 @@ export function ShapeToolbar({
     : undefined;
 
   return (
-    <div className="relative shrink-0 border-b" style={{ background: 'var(--surface-base)', borderColor: 'var(--border-subtle)' }}>
+    <div
+      className="relative shrink-0 border-b"
+      style={{ background: 'var(--surface-base)', borderColor: 'var(--border-subtle)' }}
+    >
       {/* Root wrapper is NOT masked: a mask-image on an ancestor paints its
           whole subtree — including position:fixed descendants — in the
           mask's coordinate space, which buried the More popover at alpha 0
@@ -282,66 +329,88 @@ export function ShapeToolbar({
           clips: the leftover is the primary group's empty pr-16 More lane.
           Desktop keeps the scroller — the adaptive count follows the panel
           width and wide panels scroll legitimately. */}
-      <div ref={scrollerRef} className="flex items-center gap-1 px-3 py-2 overflow-x-auto max-md:overflow-x-hidden scroll-fade-x">
-      {/* Tool pills measured 30px tall on mobile (critique iter-8 P0) —
+      <div
+        ref={scrollerRef}
+        className="flex items-center gap-1 px-3 py-2 overflow-x-auto max-md:overflow-x-hidden scroll-fade-x"
+      >
+        {/* Tool pills measured 30px tall on mobile (critique iter-8 P0) —
           min-h-[44px] + aria-pressed (the accent fill was the only state
           signal) + the shared focus-ring idiom. */}
-      <div className="flex items-center gap-1 shrink-0 mr-2">
-        <button
-          onClick={() => onToolMode('select')}
-          aria-pressed={toolMode === 'select'}
-          title={t('visual.selectToolHint', 'Select tool (V)')}
-          aria-label={t('visual.selectTool')}
-          className={`flex items-center gap-1 px-3 min-h-[44px] rounded-lg text-xs font-medium transition-colors shrink-0 ${FOCUS_RING_CLASSES}`}
-          style={{
-            background: toolMode === 'select' ? 'var(--accent-dim)' : 'transparent',
-            color: toolMode === 'select' ? 'var(--accent)' : 'var(--text-secondary)',
-            border: `1px solid ${toolMode === 'select' ? 'rgba(var(--accent-rgb),0.3)' : 'var(--border-subtle)'}`,
-          }}>
-          <MousePointer2 size={14} />
-          <span>{t('visual.selectTool')}</span>
-        </button>
-        <button
-          onClick={() => onToolMode('connect')}
-          aria-pressed={toolMode === 'connect'}
-          title={t('visual.connectToolHint')}
-          aria-label={t('visual.connectTool')}
-          className={`flex items-center gap-1 px-3 min-h-[44px] rounded-lg text-xs font-medium transition-colors shrink-0 ${FOCUS_RING_CLASSES}`}
-          style={{
-            background: toolMode === 'connect' ? 'var(--accent-dim)' : 'transparent',
-            color: toolMode === 'connect' ? 'var(--accent)' : 'var(--text-secondary)',
-            border: `1px solid ${toolMode === 'connect' ? 'rgba(var(--accent-rgb),0.3)' : 'var(--border-subtle)'}`,
-          }}>
-          <Link size={14} />
-          <span>{t('visual.connectTool')}</span>
-        </button>
-      </div>
+        <div className="flex items-center gap-1 shrink-0 mr-2">
+          <button
+            onClick={() => onToolMode('select')}
+            aria-pressed={toolMode === 'select'}
+            title={t('visual.selectToolHint', 'Select tool (V)')}
+            aria-label={t('visual.selectTool')}
+            className={`flex items-center gap-1 px-3 min-h-[44px] rounded-lg text-xs font-medium transition-colors shrink-0 ${FOCUS_RING_CLASSES}`}
+            style={{
+              background: toolMode === 'select' ? 'var(--accent-dim)' : 'transparent',
+              color: toolMode === 'select' ? 'var(--accent)' : 'var(--text-secondary)',
+              border: `1px solid ${toolMode === 'select' ? 'rgba(var(--accent-rgb),0.3)' : 'var(--border-subtle)'}`,
+            }}
+          >
+            <MousePointer2 size={14} />
+            <span>{t('visual.selectTool')}</span>
+          </button>
+          <button
+            onClick={() => onToolMode('connect')}
+            aria-pressed={toolMode === 'connect'}
+            title={t('visual.connectToolHint')}
+            aria-label={t('visual.connectTool')}
+            className={`flex items-center gap-1 px-3 min-h-[44px] rounded-lg text-xs font-medium transition-colors shrink-0 ${FOCUS_RING_CLASSES}`}
+            style={{
+              background: toolMode === 'connect' ? 'var(--accent-dim)' : 'transparent',
+              color: toolMode === 'connect' ? 'var(--accent)' : 'var(--text-secondary)',
+              border: `1px solid ${toolMode === 'connect' ? 'rgba(var(--accent-rgb),0.3)' : 'var(--border-subtle)'}`,
+            }}
+          >
+            <Link size={14} />
+            <span>{t('visual.connectTool')}</span>
+          </button>
+        </div>
 
-      <div className="w-px h-8 shrink-0 mx-1" style={{ background: 'var(--border-subtle)' }} />
+        <div className="w-px h-8 shrink-0 mx-1" style={{ background: 'var(--border-subtle)' }} />
 
-      {/* No section label: "SHAPES" cost ~60px that pushed the More button
+        {/* No section label: "SHAPES" cost ~60px that pushed the More button
           off-screen at 390px (iter-14 P1) — the shape previews speak for
           themselves. */}
 
-      <div ref={primaryGroupRef} className={`flex items-center gap-1 shrink-0 ${secondary.length ? 'pr-16' : 'pr-1'}`}>
-        {primary.map(({ shape, labelKey }) => (
-          <ShapeButton key={shape} shape={shape} label={t(labelKey)} onPick={onAddShape} onDragStart={onDragStart} />
-        ))}
-      </div>
-
-      {hasSelection && onDeleteSelected && (
-        <div data-shapes-after className="flex items-center shrink-0">
-          <div className="w-px h-8 shrink-0 mx-1" style={{ background: 'var(--border-subtle)' }} />
-          <button
-            onClick={onDeleteSelected}
-            title={t('visual.deleteSelected')}
-            className={`flex items-center gap-1.5 px-3 min-h-[44px] rounded-lg text-xs font-medium transition-colors shrink-0 ${FOCUS_RING_CLASSES}`}
-            style={{ background: 'var(--danger-dim)', color: 'var(--danger)', border: '1px solid rgba(220,38,38,0.25)' }}>
-            <Trash2 size={14} />
-            {t('visual.deleteSelected')}
-          </button>
+        <div
+          ref={primaryGroupRef}
+          className={`flex items-center gap-1 shrink-0 ${secondary.length ? 'pr-16' : 'pr-1'}`}
+        >
+          {primary.map(({ shape, labelKey }) => (
+            <ShapeButton
+              key={shape}
+              shape={shape}
+              label={t(labelKey)}
+              onPick={onAddShape}
+              onDragStart={onDragStart}
+            />
+          ))}
         </div>
-      )}
+
+        {hasSelection && onDeleteSelected && (
+          <div data-shapes-after className="flex items-center shrink-0">
+            <div
+              className="w-px h-8 shrink-0 mx-1"
+              style={{ background: 'var(--border-subtle)' }}
+            />
+            <button
+              onClick={onDeleteSelected}
+              title={t('visual.deleteSelected')}
+              className={`flex items-center gap-1.5 px-3 min-h-[44px] rounded-lg text-xs font-medium transition-colors shrink-0 ${FOCUS_RING_CLASSES}`}
+              style={{
+                background: 'var(--danger-dim)',
+                color: 'var(--danger)',
+                border: '1px solid rgba(220,38,38,0.25)',
+              }}
+            >
+              <Trash2 size={14} />
+              {t('visual.deleteSelected')}
+            </button>
+          </div>
+        )}
       </div>
 
       {/* More trigger lives OUTSIDE the scroller, pinned to the toolbar's
@@ -366,11 +435,16 @@ export function ShapeToolbar({
             borderColor: moreOpen ? 'var(--accent)' : 'var(--border-subtle)',
             color: moreOpen ? 'var(--accent)' : 'var(--text-secondary)',
             minWidth: 52,
-          }}>
+          }}
+        >
           <LayoutGrid size={16} />
           <span className="text-xs font-medium leading-none flex items-center gap-0.5">
             {t('visual.moreShapes')}
-            <ChevronUp size={10} className={`transition-transform duration-150 ${moreOpen ? '' : 'rotate-180'}`} aria-hidden="true" />
+            <ChevronUp
+              size={10}
+              className={`transition-transform duration-150 ${moreOpen ? '' : 'rotate-180'}`}
+              aria-hidden="true"
+            />
           </span>
         </button>
       )}
@@ -409,7 +483,17 @@ export function ShapeToolbar({
       <div
         ref={measureRef}
         aria-hidden="true"
-        style={{ position: 'absolute', top: 0, left: -10000, width: 'max-content', visibility: 'hidden', pointerEvents: 'none', display: 'flex', gap: 4, whiteSpace: 'nowrap' }}
+        style={{
+          position: 'absolute',
+          top: 0,
+          left: -10000,
+          width: 'max-content',
+          visibility: 'hidden',
+          pointerEvents: 'none',
+          display: 'flex',
+          gap: 4,
+          whiteSpace: 'nowrap',
+        }}
       >
         {SHAPES.map(({ shape, labelKey }) => (
           <ShapeButton key={shape} shape={shape} label={t(labelKey)} onPick={() => {}} />

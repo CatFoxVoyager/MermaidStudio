@@ -1,4 +1,10 @@
-import type { NodeShape, NodeStyle, IconConfig, ImgConfig, EdgeMetadata } from '@/lib/mermaid/codeUtils';
+import type {
+  NodeShape,
+  NodeStyle,
+  IconConfig,
+  ImgConfig,
+  EdgeMetadata,
+} from '@/lib/mermaid/codeUtils';
 
 export type { NodeShape, NodeStyle };
 export type { IconConfig, ImgConfig };

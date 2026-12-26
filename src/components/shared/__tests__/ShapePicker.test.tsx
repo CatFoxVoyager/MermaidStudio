@@ -36,8 +36,12 @@ const FR_OVERRIDES: Record<string, string> = {
 
 const labelFor = (slug: string, lng?: string) => {
   const key = `visual.shapes.${slug}`;
-  if (lng === 'fr') {return FR_OVERRIDES[key] ?? slug;}
-  if (lng === 'en') {return EN_OVERRIDES[key] ?? slug;}
+  if (lng === 'fr') {
+    return FR_OVERRIDES[key] ?? slug;
+  }
+  if (lng === 'en') {
+    return EN_OVERRIDES[key] ?? slug;
+  }
   return slug;
 };
 
@@ -49,7 +53,8 @@ vi.mock('react-i18next', () => ({
         'visual.shapeSearch': 'Search shapes…',
         'visual.shapeSearchClear': 'Clear search',
         'visual.shapeSearchEmpty': 'No matching shape',
-        'visual.shapeSearchEmptyHint': 'No shape matches “{{query}}”. Try a shorter term or browse the categories.',
+        'visual.shapeSearchEmptyHint':
+          'No shape matches “{{query}}”. Try a shorter term or browse the categories.',
         'visual.shapeCategoryMedia': 'Media',
         'nodeStyle.tabIcon': lng === 'fr' ? 'Icône' : 'Icon',
         'nodeStyle.tabImage': 'Image',
@@ -63,19 +68,12 @@ vi.mock('react-i18next', () => ({
 }));
 
 /** Registry picker order: SHAPE_CATEGORIES sections, CANONICAL_SHAPES dist order within each. */
-const EXPECTED_CELL_ORDER = SHAPE_CATEGORIES.flatMap((category) =>
-  CANONICAL_SHAPES.filter((s) => s.category === category).map((s) => s.shortName),
+const EXPECTED_CELL_ORDER = SHAPE_CATEGORIES.flatMap(category =>
+  CANONICAL_SHAPES.filter(s => s.category === category).map(s => s.shortName)
 );
 
 function renderPicker(props: Partial<Parameters<typeof ShapePicker>[0]> = {}) {
-  return render(
-    <ShapePicker
-      anchor={ANCHOR}
-      onClose={vi.fn()}
-      onPick={vi.fn()}
-      {...props}
-    />,
-  );
+  return render(<ShapePicker anchor={ANCHOR} onClose={vi.fn()} onPick={vi.fn()} {...props} />);
 }
 
 function cell(container: HTMLElement, slug: string): HTMLElement {
@@ -89,18 +87,19 @@ describe('ShapePicker', () => {
     it('renders exactly 53 cells across 5 category sections in registry order', () => {
       const { container } = renderPicker();
 
-      const headers = Array.from(container.querySelectorAll('h3')).map((h) => h.textContent);
+      const headers = Array.from(container.querySelectorAll('h3')).map(h => h.textContent);
       expect(headers).toEqual([...SHAPE_CATEGORIES]);
 
       const cells = Array.from(container.querySelectorAll('button[data-shape-cell]'));
       expect(cells).toHaveLength(53);
-      expect(cells.map((c) => c.getAttribute('data-shape-cell'))).toEqual(EXPECTED_CELL_ORDER);
+      expect(cells.map(c => c.getAttribute('data-shape-cell'))).toEqual(EXPECTED_CELL_ORDER);
     });
 
     it('renders all 53 previews pairwise-unique (no default-rect fallback)', () => {
       const { container } = renderPicker();
-      const markups = Array.from(container.querySelectorAll('button[data-shape-cell] svg'))
-        .map((svg) => svg.outerHTML);
+      const markups = Array.from(container.querySelectorAll('button[data-shape-cell] svg')).map(
+        svg => svg.outerHTML
+      );
       expect(markups).toHaveLength(53);
       expect(new Set(markups).size).toBe(53);
     });
@@ -132,8 +131,9 @@ describe('ShapePicker', () => {
       fireEvent.change(screen.getByLabelText('Search shapes…'), { target: { value: query } });
     };
     const visibleSlugs = (container: HTMLElement) =>
-      Array.from(container.querySelectorAll('button[data-shape-cell]'))
-        .map((c) => c.getAttribute('data-shape-cell'));
+      Array.from(container.querySelectorAll('button[data-shape-cell]')).map(c =>
+        c.getAttribute('data-shape-cell')
+      );
 
     it('matches an EN label that no shortName/alias contains', () => {
       const { container } = renderPicker();
@@ -170,7 +170,7 @@ describe('ShapePicker', () => {
     it('hides categories with zero matches (only matching sections render)', () => {
       const { container } = renderPicker();
       type('losange'); // diam lives in flow only
-      const headers = Array.from(container.querySelectorAll('h3')).map((h) => h.textContent);
+      const headers = Array.from(container.querySelectorAll('h3')).map(h => h.textContent);
       expect(headers).toEqual(['flow']);
     });
 
@@ -180,7 +180,9 @@ describe('ShapePicker', () => {
       expect(container.querySelectorAll('button[data-shape-cell]')).toHaveLength(0);
       expect(container.querySelectorAll('h3')).toHaveLength(0);
       expect(screen.getByText('No matching shape')).not.toBeNull();
-      expect(screen.getByText('No shape matches “zzzz”. Try a shorter term or browse the categories.')).not.toBeNull();
+      expect(
+        screen.getByText('No shape matches “zzzz”. Try a shorter term or browse the categories.')
+      ).not.toBeNull();
       // The empty state renders inside the scrolling grid area, tinted with
       // the tertiary token (accent is never used for empty-search copy).
       const emptyWrap = screen.getByText('No matching shape').parentElement as HTMLElement;

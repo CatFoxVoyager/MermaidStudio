@@ -22,7 +22,8 @@ const KNOWLEDGE_BASE: Record<string, MermaidSnippet> = {
       'Subgraphs: subgraph ID [Title] ... end; collapsible: ID@{ view: collapsed }',
       'Styling: classDef className fill:#f9f,stroke:#333; class nodeID className',
     ],
-    example: 'flowchart TD\n  Start([Start]) e1@--> Proc@{ shape: rounded, label: "`Process`" }\n  e1@{ animate: true, curve: basis }\n  Proc --> Dec{Decision}\n  Dec -- Yes --> End([End])',
+    example:
+      'flowchart TD\n  Start([Start]) e1@--> Proc@{ shape: rounded, label: "`Process`" }\n  e1@{ animate: true, curve: basis }\n  Proc --> Dec{Decision}\n  Dec -- Yes --> End([End])',
   },
   sequence: {
     type: 'sequence',
@@ -34,7 +35,8 @@ const KNOWLEDGE_BASE: Record<string, MermaidSnippet> = {
       'Groups: alt/else (conditional), opt (optional), loop (repetition)',
       'Notes: Note over/left of/right of',
     ],
-    example: 'sequenceDiagram\n  autonumber\n  User->>+System: Request\n  System-->>-User: Response',
+    example:
+      'sequenceDiagram\n  autonumber\n  User->>+System: Request\n  System-->>-User: Response',
   },
   classDiagram: {
     type: 'classDiagram',
@@ -44,7 +46,8 @@ const KNOWLEDGE_BASE: Record<string, MermaidSnippet> = {
       'Relationships: <|-- (inheritance), *-- (composition), o-- (aggregation), --> (association)',
       'Members: className : +int attr, className : method() void',
     ],
-    example: 'classDiagram\n  class Vehicle {\n    +String make\n    +start() void\n  }\n  Vehicle <|-- Car',
+    example:
+      'classDiagram\n  class Vehicle {\n    +String make\n    +start() void\n  }\n  Vehicle <|-- Car',
   },
   stateDiagram: {
     type: 'stateDiagram',
@@ -75,15 +78,13 @@ const KNOWLEDGE_BASE: Record<string, MermaidSnippet> = {
       'Task syntax: Task name :[status], [id], [start], [duration]',
       'Status: active, done, crit',
     ],
-    example: 'gantt\n  title Project Plan\n  dateFormat YYYY-MM-DD\n  section Dev\n  Task1 :done, a1, 2024-01-01, 3d',
+    example:
+      'gantt\n  title Project Plan\n  dateFormat YYYY-MM-DD\n  section Dev\n  Task1 :done, a1, 2024-01-01, 3d',
   },
   pie: {
     type: 'pie',
     syntax: 'pie [showData]',
-    bestPractices: [
-      'Title: title Header',
-      'Data: "Label" : value',
-    ],
+    bestPractices: ['Title: title Header', 'Data: "Label" : value'],
     example: 'pie title Fruits\n  "Apple" : 45\n  "Banana" : 25',
   },
   gitGraph: {
@@ -117,10 +118,7 @@ const KNOWLEDGE_BASE: Record<string, MermaidSnippet> = {
   journey: {
     type: 'journey',
     syntax: 'journey',
-    bestPractices: [
-      'Syntax: section Title, Task: score: Actors',
-      'Scores are 1-5',
-    ],
+    bestPractices: ['Syntax: section Title, Task: score: Actors', 'Scores are 1-5'],
     example: 'journey\n  title My Day\n  section Work\n    Coffee: 5: Me\n    Email: 1: Me',
   },
   quadrantChart: {
@@ -140,7 +138,8 @@ const KNOWLEDGE_BASE: Record<string, MermaidSnippet> = {
       'Blocks: requirement Name { id: ..., text: ..., risk: low|medium|high, verifymethod: test|inspection|analysis|demonstration }',
       'Relationships: req1 - traces|satisfies|verifies|derives -> req2',
     ],
-    example: 'requirementDiagram\n  requirement sec_req {\n    id: 1\n    text: Encrypt data\n    risk: high\n    verifymethod: test\n  }\n  element api { type: service }\n  api - satisfies -> sec_req',
+    example:
+      'requirementDiagram\n  requirement sec_req {\n    id: 1\n    text: Encrypt data\n    risk: high\n    verifymethod: test\n  }\n  element api { type: service }\n  api - satisfies -> sec_req',
   },
   xyChart: {
     type: 'xyChart',
@@ -155,11 +154,7 @@ const KNOWLEDGE_BASE: Record<string, MermaidSnippet> = {
   blockDiagram: {
     type: 'blockDiagram',
     syntax: 'block-beta',
-    bestPractices: [
-      'Columns: columns N',
-      'Block ID["Text"]',
-      'Groups: block:ID ... end',
-    ],
+    bestPractices: ['Columns: columns N', 'Block ID["Text"]', 'Groups: block:ID ... end'],
     example: 'block-beta\n  columns 2\n  A["Start"] B["End"]',
   },
   architectureDiagram: {
@@ -170,7 +165,8 @@ const KNOWLEDGE_BASE: Record<string, MermaidSnippet> = {
       'Services: service ID(icon)[Title] in group',
       'Connections: ID1:R -- L:ID2',
     ],
-    example: 'architecture-beta\n  service web(server)[Web]\n  service db(database)[DB]\n  web:R -- L:db',
+    example:
+      'architecture-beta\n  service web(server)[Web]\n  service db(database)[DB]\n  web:R -- L:db',
   },
   c4: {
     type: 'c4',
@@ -184,28 +180,19 @@ const KNOWLEDGE_BASE: Record<string, MermaidSnippet> = {
   packetDiagram: {
     type: 'packetDiagram',
     syntax: 'packet-beta',
-    bestPractices: [
-      'Bit ranges: Start-End: "Label"',
-      'Bit values: Start: "Label"',
-    ],
+    bestPractices: ['Bit ranges: Start-End: "Label"', 'Bit values: Start: "Label"'],
     example: 'packet-beta\n  0-7: "Header"\n  8-15: "Data"',
   },
   kanban: {
     type: 'kanban',
     syntax: 'kanban',
-    bestPractices: [
-      'Headers: ## Title',
-      'Sections: ### Section',
-      'Items: - Task',
-    ],
+    bestPractices: ['Headers: ## Title', 'Sections: ### Section', 'Items: - Task'],
     example: 'kanban\n  ## Sprint\n  ### Todo\n  - Item 1',
   },
   sankey: {
     type: 'sankey',
     syntax: 'sankey-beta',
-    bestPractices: [
-      'CSV format: Source,Target,Value',
-    ],
+    bestPractices: ['CSV format: Source,Target,Value'],
     example: 'sankey-beta\n  A,B,10\n  B,C,5',
   },
   usecaseDiagram: {
@@ -216,7 +203,8 @@ const KNOWLEDGE_BASE: Record<string, MermaidSnippet> = {
       'Containers: systemBoundary Name ... end',
       'Links: User --> "Use Case", "A" ..> : include "B", Admin --|> User',
     ],
-    example: 'usecase-beta\n  actor User\n  systemBoundary App\n    "Log in"\n  end\n  User --> "Log in"',
+    example:
+      'usecase-beta\n  actor User\n  systemBoundary App\n    "Log in"\n  end\n  User --> "Log in"',
   },
   ishikawa: {
     type: 'ishikawa',
@@ -235,7 +223,8 @@ const KNOWLEDGE_BASE: Record<string, MermaidSnippet> = {
       'Series: curve c1["Series"]{80, 90}',
       'Scale: min 0, max 100, graticule polygon|circle',
     ],
-    example: 'radar-beta\n  axis q["Quality"], s["Speed"], r["Reliability"]\n  curve a["Team"]{85, 75, 90}\n  max 100\n  min 0',
+    example:
+      'radar-beta\n  axis q["Quality"], s["Speed"], r["Reliability"]\n  curve a["Team"]{85, 75, 90}\n  max 100\n  min 0',
   },
   treemap: {
     type: 'treemap',
@@ -249,11 +238,9 @@ const KNOWLEDGE_BASE: Record<string, MermaidSnippet> = {
   eventmodeling: {
     type: 'eventmodeling',
     syntax: 'eventmodeling',
-    bestPractices: [
-      'Frames: tf 01 ui|cmd|evt|rmo|prj|aut Name',
-      'Links: tf 04 rmo View ->> 03',
-    ],
-    example: 'eventmodeling\n  tf 01 ui Checkout\n  tf 02 cmd SubmitOrder\n  tf 03 evt OrderSubmitted\n  tf 04 rmo OrderView ->> 03',
+    bestPractices: ['Frames: tf 01 ui|cmd|evt|rmo|prj|aut Name', 'Links: tf 04 rmo View ->> 03'],
+    example:
+      'eventmodeling\n  tf 01 ui Checkout\n  tf 02 cmd SubmitOrder\n  tf 03 evt OrderSubmitted\n  tf 04 rmo OrderView ->> 03',
   },
   venn: {
     type: 'venn',
@@ -281,7 +268,8 @@ const KNOWLEDGE_BASE: Record<string, MermaidSnippet> = {
       'Nodes: anchor/component Name [visibility, evolution]',
       'Links: NodeA -> NodeB',
     ],
-    example: 'wardley-beta\n  title Cup of Tea\n  anchor Customer [0.95, 0.63]\n  component Tea [0.75, 0.60]\n  Customer -> Tea',
+    example:
+      'wardley-beta\n  title Cup of Tea\n  anchor Customer [0.95, 0.63]\n  component Tea [0.75, 0.60]\n  Customer -> Tea',
   },
   cynefin: {
     type: 'cynefin',
@@ -290,7 +278,8 @@ const KNOWLEDGE_BASE: Record<string, MermaidSnippet> = {
       'Domains: clear, complicated, complex, chaotic, confusion',
       'Quoted items indented under each domain header',
     ],
-    example: 'cynefin-beta\n  title Decision Map\n  clear\n    "Runbook fix"\n  complex\n    "Probe & learn"',
+    example:
+      'cynefin-beta\n  title Decision Map\n  clear\n    "Runbook fix"\n  complex\n    "Probe & learn"',
   },
   railroad: {
     type: 'railroad',
@@ -299,7 +288,8 @@ const KNOWLEDGE_BASE: Record<string, MermaidSnippet> = {
       'Rules end with `;`',
       'Combinators: sequence(...), choice(...), optional(...), oneOrMore(...), zeroOrMore(...), terminal("..."), nonterminal("...")',
     ],
-    example: 'railroad-beta\n  title Expr\n  expr = sequence(nonterminal("term"), terminal("+"), nonterminal("term")) ;',
+    example:
+      'railroad-beta\n  title Expr\n  expr = sequence(nonterminal("term"), terminal("+"), nonterminal("term")) ;',
   },
   swimlane: {
     type: 'swimlane',
@@ -308,7 +298,8 @@ const KNOWLEDGE_BASE: Record<string, MermaidSnippet> = {
       'Each lane is a `subgraph LaneName ... end` block',
       'Connect tasks across lanes using Flowchart arrows',
     ],
-    example: 'swimlane-beta LR\n  subgraph User\n    a[Submit]\n  end\n  subgraph Support\n    b[Triage]\n  end\n  a --> b',
+    example:
+      'swimlane-beta LR\n  subgraph User\n    a[Submit]\n  end\n  subgraph Support\n    b[Triage]\n  end\n  a --> b',
   },
   agentflow: {
     type: 'agentflow',
@@ -319,7 +310,8 @@ const KNOWLEDGE_BASE: Record<string, MermaidSnippet> = {
       'Use semantic edges: `-->` (sequence), `-.-` (unlabeled reference to `refdoc`), `--x` (failure/escalation)',
       'Every `flow` should contain at least one `input` node; label outgoing branches from `decision` nodes (`-->|Yes|`)',
     ],
-    example: 'agentflow-beta TB\n  connector api["CRM API"]\n  flow triage["Triage"]\n    inp@{ shape: input, label: "Ticket" }\n    step@{ shape: task, label: "Classify" }\n    tool1@{ shape: tool, label: "Lookup", connectorRef: "api" }\n    inp --> step --> tool1\n  end',
+    example:
+      'agentflow-beta TB\n  connector api["CRM API"]\n  flow triage["Triage"]\n    inp@{ shape: input, label: "Ticket" }\n    step@{ shape: task, label: "Classify" }\n    tool1@{ shape: tool, label: "Lookup", connectorRef: "api" }\n    inp --> step --> tool1\n  end',
   },
 };
 

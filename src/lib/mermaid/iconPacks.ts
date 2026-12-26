@@ -54,27 +54,27 @@ export interface FaIconPackLoader {
 export const FA_ICON_PACKS: readonly FaIconPackLoader[] = [
   {
     name: 'fa',
-    loader: () => import('@iconify-json/fa6-solid/icons.json').then((m) => m.default),
+    loader: () => import('@iconify-json/fa6-solid/icons.json').then(m => m.default),
   },
   {
     name: 'fas',
-    loader: () => import('@iconify-json/fa6-solid/icons.json').then((m) => m.default),
+    loader: () => import('@iconify-json/fa6-solid/icons.json').then(m => m.default),
   },
   {
     name: 'far',
-    loader: () => import('@iconify-json/fa6-regular/icons.json').then((m) => m.default),
+    loader: () => import('@iconify-json/fa6-regular/icons.json').then(m => m.default),
   },
   {
     name: 'fab',
-    loader: () => import('@iconify-json/fa6-brands/icons.json').then((m) => m.default),
+    loader: () => import('@iconify-json/fa6-brands/icons.json').then(m => m.default),
   },
   {
     name: 'logos',
-    loader: () => import('@iconify-json/logos/icons.json').then((m) => m.default),
+    loader: () => import('@iconify-json/logos/icons.json').then(m => m.default),
   },
   {
     name: 'mdi',
-    loader: () => import('@iconify-json/mdi/icons.json').then((m) => m.default),
+    loader: () => import('@iconify-json/mdi/icons.json').then(m => m.default),
   },
 ];
 
@@ -86,9 +86,7 @@ let registered = false;
  * Register the offline lazy Iconify icon packs on a mermaid-like instance.
  * Idempotent: the run-once guard makes repeat calls (double doInit, hot reload) no-ops.
  */
-export function registerFaIconPacks(
-  mermaidLike: Pick<typeof mermaid, 'registerIconPacks'>,
-): void {
+export function registerFaIconPacks(mermaidLike: Pick<typeof mermaid, 'registerIconPacks'>): void {
   if (registered) {
     return;
   }

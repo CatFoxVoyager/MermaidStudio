@@ -58,9 +58,10 @@ export function useTheme() {
     // swap only covers pre-mount failures (it is detached once React
     // mounts), and renderDiagram re-runs doInit per call, so the next
     // render attempt re-initializes once the chunk eventually loads.
-    import('@/lib/mermaid/core').then(({ initMermaid }) => {
-      if (!cancelled) initMermaid(theme, undefined, appTheme);
-    })
+    import('@/lib/mermaid/core')
+      .then(({ initMermaid }) => {
+        if (!cancelled) initMermaid(theme, undefined, appTheme);
+      })
       .catch((err: unknown) => {
         if (!cancelled) log.error('mermaid core chunk failed to load', err);
       });
@@ -77,9 +78,10 @@ export function useTheme() {
     // time a user picks a theme the boot effect has already loaded the
     // module, so this resolves in a microtask; renderDiagram re-applies
     // init per call, making the async set order-tolerant.
-    import('@/lib/mermaid/core').then(({ setDefaultTheme: setCoreDefaultTheme }) => {
-      setCoreDefaultTheme(theme);
-    })
+    import('@/lib/mermaid/core')
+      .then(({ setDefaultTheme: setCoreDefaultTheme }) => {
+        setCoreDefaultTheme(theme);
+      })
       // IN-01: same no-unhandled-rejection contract as the boot site (this
       // path has no cancellation flag — it is an event handler, not an
       // effect, and the next render attempt re-inits via doInit).

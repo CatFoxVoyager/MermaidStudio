@@ -34,10 +34,7 @@ const appCss = readFileSync(resolve(__dirname, '../../src/index.css'), 'utf8');
  */
 function bootSplashRule(): string {
   const start = html.indexOf('#boot-splash{');
-  expect(
-    start,
-    'PERF-04: the #boot-splash{ rule was not found in index.html',
-  ).toBeGreaterThan(-1);
+  expect(start, 'PERF-04: the #boot-splash{ rule was not found in index.html').toBeGreaterThan(-1);
   return html.slice(start, html.indexOf('}', start));
 }
 
@@ -46,55 +43,52 @@ describe('PERF-04 splash fade', () => {
     const rule = bootSplashRule();
     expect(
       rule,
-      'PERF-04: the #boot-splash rule carries no animation: declaration referencing boot-splash-out — the keyframes are still dead code and a hung bundle hangs silently until the 12s swap',
+      'PERF-04: the #boot-splash rule carries no animation: declaration referencing boot-splash-out — the keyframes are still dead code and a hung bundle hangs silently until the 12s swap'
     ).toMatch(/animation:[^;}]*boot-splash-out/);
     expect(
       rule,
-      'PERF-04: the #boot-splash fade must fire at 8s (animation-delay 8s) — earlier would fade during slow first loads, later strands users on a dead spinner',
+      'PERF-04: the #boot-splash fade must fire at 8s (animation-delay 8s) — earlier would fade during slow first loads, later strands users on a dead spinner'
     ).toContain('8s');
   });
 
   it('@keyframes boot-splash-out exists exactly once (keyframes untouched)', () => {
     const count = (html.match(/@keyframes boot-splash-out\{/g) ?? []).length;
-    expect(
-      count,
-      'PERF-04: expected exactly one @keyframes boot-splash-out in index.html',
-    ).toBe(1);
+    expect(count, 'PERF-04: expected exactly one @keyframes boot-splash-out in index.html').toBe(1);
   });
 
   it('12s handler cancels the fade BEFORE the innerHTML swap (cancel-before-swap composition)', () => {
     const guardIdx = html.indexOf('if(s&&s.parentNode){');
     expect(
       guardIdx,
-      'PERF-04: the 12s handler guard `if(s&&s.parentNode){` was not found — the React-detached bail-out must stay',
+      'PERF-04: the 12s handler guard `if(s&&s.parentNode){` was not found — the React-detached bail-out must stay'
     ).toBeGreaterThan(-1);
     const swapIdx = html.indexOf('s.innerHTML=', guardIdx);
     expect(
       swapIdx,
-      'PERF-04: the 12s handler innerHTML swap was not found after the guard',
+      'PERF-04: the 12s handler innerHTML swap was not found after the guard'
     ).toBeGreaterThan(-1);
     const animIdx = html.indexOf("s.style.animation='none'", guardIdx);
     const visIdx = html.indexOf("s.style.visibility='visible'", guardIdx);
     const opIdx = html.indexOf("s.style.opacity='1'", guardIdx);
     expect(
       animIdx,
-      'PERF-04: the handler never cancels the fade (style.animation=none missing between the guard and the swap) — after 8s the splash is visibility:hidden, so the error copy would swap in invisibly',
+      'PERF-04: the handler never cancels the fade (style.animation=none missing between the guard and the swap) — after 8s the splash is visibility:hidden, so the error copy would swap in invisibly'
     ).toBeGreaterThan(-1);
     expect(
       visIdx,
-      "PERF-04: the handler never restores visibility (style.visibility='visible' missing between the guard and the swap)",
+      "PERF-04: the handler never restores visibility (style.visibility='visible' missing between the guard and the swap)"
     ).toBeGreaterThan(-1);
     expect(
       opIdx,
-      "PERF-04: the handler never restores opacity (style.opacity='1' missing between the guard and the swap)",
+      "PERF-04: the handler never restores opacity (style.opacity='1' missing between the guard and the swap)"
     ).toBeGreaterThan(-1);
     expect(
       animIdx < swapIdx && visIdx < swapIdx && opIdx < swapIdx,
-      'PERF-04: the cancel statements must run BEFORE the innerHTML swap — cancelling after the swap leaves the error invisible for the fade window',
+      'PERF-04: the cancel statements must run BEFORE the innerHTML swap — cancelling after the swap leaves the error invisible for the fade window'
     ).toBe(true);
     expect(
       animIdx < visIdx && visIdx < opIdx,
-      'PERF-04: cancel statements out of order — expected animation=none, then visibility=visible, then opacity=1',
+      'PERF-04: cancel statements out of order — expected animation=none, then visibility=visible, then opacity=1'
     ).toBe(true);
   });
 
@@ -102,20 +96,14 @@ describe('PERF-04 splash fade', () => {
     // Byte-identity is enforced by crawlableShell.test.ts + trustCopy.test.ts;
     // these presence pins catch a fade edit that deleted the surfaces those
     // suites guard from inside THIS suite's own failure messages.
-    expect(html, 'PERF-04: splash spinner markup missing').toContain(
-      'class="boot-spinner"',
-    );
-    expect(html, 'PERF-04: splash title markup missing').toContain(
-      'class="boot-title"',
-    );
+    expect(html, 'PERF-04: splash spinner markup missing').toContain('class="boot-spinner"');
+    expect(html, 'PERF-04: splash title markup missing').toContain('class="boot-title"');
     expect(html, 'PERF-04: spinner animation rule missing').toContain(
-      'animation:boot-spin 1s linear infinite',
+      'animation:boot-spin 1s linear infinite'
     );
-    expect(html, 'PERF-04: 12s fallback copy missing').toContain(
-      'MermaidStudio failed to load.',
-    );
+    expect(html, 'PERF-04: 12s fallback copy missing').toContain('MermaidStudio failed to load.');
     expect(html, 'PERF-04: s.parentNode detached-splash guard missing').toContain(
-      'if(s&&s.parentNode){',
+      'if(s&&s.parentNode){'
     );
   });
 });
@@ -124,7 +112,7 @@ describe('PERF-03 font consolidation', () => {
   it('app CSS source carries zero remote font-host stylesheet URLs (duplicated @import deleted)', () => {
     expect(
       appCss,
-      'PERF-03: src/index.css still references fonts.googleapis — the index.html head link is the sole static delivery (its weight set is a strict superset), and a second URL here makes the browser fetch the same families twice',
+      'PERF-03: src/index.css still references fonts.googleapis — the index.html head link is the sole static delivery (its weight set is a strict superset), and a second URL here makes the browser fetch the same families twice'
     ).not.toContain('fonts.googleapis');
   });
 
@@ -132,7 +120,7 @@ describe('PERF-03 font consolidation', () => {
     const count = (html.match(/fonts\.googleapis\.com\/css2/g) ?? []).length;
     expect(
       count,
-      'PERF-03: expected exactly 1 Google Fonts css2 URL in index.html — more means the head link multiplied, zero means no fonts ship statically at all',
+      'PERF-03: expected exactly 1 Google Fonts css2 URL in index.html — more means the head link multiplied, zero means no fonts ship statically at all'
     ).toBe(1);
   });
 });
@@ -174,7 +162,7 @@ const PARSER_ONLY_FILES = [
 const stripCommentLines = (src: string): string =>
   src
     .split('\n')
-    .filter((line) => !/^\s*(\/\/|\/\*|\*)/.test(line))
+    .filter(line => !/^\s*(\/\/|\/\*|\*)/.test(line))
     .join('\n');
 
 // Every static-import specifier spelling that resolves to the core module
@@ -190,28 +178,28 @@ function coreSpecifiersFor(rel: (typeof PARSER_ONLY_FILES)[number]): string[] {
 describe('PERF-01 parser purity', () => {
   it.each(PARSER_ONLY_FILES)(
     '%s carries zero core-module import specifiers (any static import form)',
-    (rel) => {
+    rel => {
       const flat = stripCommentLines(
-        readFileSync(resolve(__dirname, '../..', rel), 'utf8'),
+        readFileSync(resolve(__dirname, '../..', rel), 'utf8')
       ).replace(/\s+/g, '');
       for (const spec of coreSpecifiersFor(rel)) {
-        for (const q of ['\'', '"', '`']) {
+        for (const q of ["'", '"', '`']) {
           expect(
             flat,
-            `PERF-01: ${rel} statically imports the mermaid core module ('${spec}') — parser-only consumers must import detectDiagramType from the core-free diagramType module ('@/lib/mermaid/diagramType') or the mermaid runtime stays on the eager boot chain`,
+            `PERF-01: ${rel} statically imports the mermaid core module ('${spec}') — parser-only consumers must import detectDiagramType from the core-free diagramType module ('@/lib/mermaid/diagramType') or the mermaid runtime stays on the eager boot chain`
           ).not.toContain(`${q}${spec}${q}`);
         }
       }
-    },
+    }
   );
 
   it('src/lib/mermaid/shapes.ts stays import-free (its documented contract is ZERO imports of any kind)', () => {
     const code = stripCommentLines(
-      readFileSync(resolve(__dirname, '../../src/lib/mermaid/shapes.ts'), 'utf8'),
+      readFileSync(resolve(__dirname, '../../src/lib/mermaid/shapes.ts'), 'utf8')
     );
     expect(
       code.match(/^\s*(?:import\b|export\s+(?:\*|\{))/m),
-      'PERF-01: src/lib/mermaid/shapes.ts must stay import-free — zero imports is the header-documented contract for this eager-boot parser-only module (any import or re-export drags runtime modules onto the boot chain)',
+      'PERF-01: src/lib/mermaid/shapes.ts must stay import-free — zero imports is the header-documented contract for this eager-boot parser-only module (any import or re-export drags runtime modules onto the boot chain)'
     ).toBeNull();
   });
 });
@@ -226,7 +214,7 @@ describe('PERF-01 parser purity', () => {
 // lock cannot be decoupled from the code it locks (0 B boot, ever). =====
 
 const viteConfigSrc = stripCommentLines(
-  readFileSync(resolve(__dirname, '../../vite.config.ts'), 'utf8'),
+  readFileSync(resolve(__dirname, '../../vite.config.ts'), 'utf8')
 ).replace(/\s+/g, '');
 
 // Static-import specifiers end with `from '<spec>'` (named/default/re-export
@@ -246,7 +234,12 @@ function srcSourceFiles(): string[] {
   >;
   const files: string[] = [];
   for (const entry of entries) {
-    const rel = typeof entry === 'string' ? entry : ((entry.name && entry.parentPath ? `${entry.parentPath}/${entry.name}` : String(entry)));
+    const rel =
+      typeof entry === 'string'
+        ? entry
+        : entry.name && entry.parentPath
+          ? `${entry.parentPath}/${entry.name}`
+          : String(entry);
     if (/\.tsx?$/.test(rel)) {
       files.push(rel);
     }
@@ -258,7 +251,7 @@ describe('PERF-01 icon pack lazy boundary (39-02)', () => {
   it('the vite vendor catch-all carries the negative clause excluding @iconify-json (pack bytes stay off the eager chunk)', () => {
     expect(
       viteConfigSrc,
-      "PERF-01 (39-02): vite.config.ts's vendor catch-all lost its `!id.includes('@iconify-json')` negative clause — the FA6 pack JSON would ride the eagerly imported vendor file into first paint (~1.5 MB of unused icon data on the boot budget)",
+      "PERF-01 (39-02): vite.config.ts's vendor catch-all lost its `!id.includes('@iconify-json')` negative clause — the FA6 pack JSON would ride the eagerly imported vendor file into first paint (~1.5 MB of unused icon data on the boot budget)"
     ).toContain("!id.includes('@iconify-json')");
   });
 
@@ -267,11 +260,11 @@ describe('PERF-01 icon pack lazy boundary (39-02)', () => {
     const vendorIdx = viteConfigSrc.indexOf("name:'vendor'");
     expect(
       packsIdx,
-      'PERF-01 (39-02): the icon-packs chunk group is missing from vite.config.ts — without it the @iconify-json JSON falls to automatic chunking and the vendor clause alone cannot give the packs a stable lazy chunk',
+      'PERF-01 (39-02): the icon-packs chunk group is missing from vite.config.ts — without it the @iconify-json JSON falls to automatic chunking and the vendor clause alone cannot give the packs a stable lazy chunk'
     ).toBeGreaterThan(-1);
     expect(
       packsIdx < vendorIdx,
-      `PERF-01 (39-02): the icon-packs group (idx ${packsIdx}) must precede the vendor catch-all (idx ${vendorIdx}) — at equal priority the earlier group wins, so a group after vendor would never claim the packages`,
+      `PERF-01 (39-02): the icon-packs group (idx ${packsIdx}) must precede the vendor catch-all (idx ${vendorIdx}) — at equal priority the earlier group wins, so a group after vendor would never claim the packages`
     ).toBe(true);
   });
 
@@ -279,16 +272,16 @@ describe('PERF-01 icon pack lazy boundary (39-02)', () => {
     const files = srcSourceFiles();
     expect(
       files.length,
-      'PERF-01 (39-02): the src walk found no .ts/.tsx files — the scan is silently empty and proves nothing',
+      'PERF-01 (39-02): the src walk found no .ts/.tsx files — the scan is silently empty and proves nothing'
     ).toBeGreaterThan(50);
     for (const rel of files) {
       const flat = stripCommentLines(
-        readFileSync(resolve(__dirname, '../../src', rel), 'utf8'),
+        readFileSync(resolve(__dirname, '../../src', rel), 'utf8')
       ).replace(/\s+/g, '');
       for (const pattern of STATIC_ICONIFY_IMPORT_PATTERNS) {
         expect(
           flat,
-          `PERF-01 (39-02): ${rel} contains a static iconify import (${pattern}) — pack JSON may only enter through the dynamic import() loader closures in src/lib/mermaid/iconPacks.ts, otherwise the pack bytes join the eager boot chain`,
+          `PERF-01 (39-02): ${rel} contains a static iconify import (${pattern}) — pack JSON may only enter through the dynamic import() loader closures in src/lib/mermaid/iconPacks.ts, otherwise the pack bytes join the eager boot chain`
         ).not.toMatch(pattern);
       }
     }
@@ -312,25 +305,25 @@ describe('PERF-01 Mermaid 13 chunk groups (50-02)', () => {
       const index = viteConfigSrc.indexOf(`name:'${name}'`);
       expect(
         index,
-        `PERF-01 (50-02): the ${name} group is missing from vite.config.ts`,
+        `PERF-01 (50-02): the ${name} group is missing from vite.config.ts`
       ).toBeGreaterThan(-1);
       expect(
         index,
-        `PERF-01 (50-02): ${name} must be declared after the previous group — order decides chunk ownership`,
+        `PERF-01 (50-02): ${name} must be declared after the previous group — order decides chunk ownership`
       ).toBeGreaterThan(previous);
       previous = index;
     }
     const vendorIndex = viteConfigSrc.indexOf("name:'vendor'");
     expect(
       previous,
-      'PERF-01 (50-02): every Mermaid 13 group must precede the vendor catch-all',
+      'PERF-01 (50-02): every Mermaid 13 group must precede the vendor catch-all'
     ).toBeLessThan(vendorIndex);
   });
 
   it('the vendor catch-all excludes @mermaid-js and elkjs', () => {
     expect(
       viteConfigSrc,
-      'PERF-01 (50-02): the vendor catch-all must exclude @mermaid-js (lazy plugin/core chunks) and elkjs (lazy ELK engine)',
+      'PERF-01 (50-02): the vendor catch-all must exclude @mermaid-js (lazy plugin/core chunks) and elkjs (lazy ELK engine)'
     ).toContain("!id.includes('@mermaid-js')");
     expect(viteConfigSrc).toContain("!id.includes('elkjs')");
   });
@@ -344,12 +337,12 @@ describe('PERF-01 Mermaid 13 chunk groups (50-02)', () => {
     expect(files.length).toBeGreaterThan(50);
     for (const rel of files) {
       const flat = stripCommentLines(
-        readFileSync(resolve(__dirname, '../../src', rel), 'utf8'),
+        readFileSync(resolve(__dirname, '../../src', rel), 'utf8')
       ).replace(/\s+/g, '');
       for (const pattern of patterns) {
         expect(
           flat,
-          `PERF-01 (50-02): ${rel} contains a static plugin/layout import (${pattern}) — these packages may only enter through the dynamic import() closures in src/lib/mermaid/plugins.ts`,
+          `PERF-01 (50-02): ${rel} contains a static plugin/layout import (${pattern}) — these packages may only enter through the dynamic import() closures in src/lib/mermaid/plugins.ts`
         ).not.toMatch(pattern);
       }
     }

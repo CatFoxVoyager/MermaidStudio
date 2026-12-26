@@ -68,24 +68,79 @@ interface ExtraKeyDef {
  *  the two visually-similar arrows are far apart). Module-level constant so
  *  the wrap-budget test can import and re-derive the arithmetic. */
 export const EXTRA_KEYS: readonly ExtraKeyDef[] = [
-  { testid: 'extra-key-arrow', labelKey: 'editor.extraKeys.arrow', glyph: '-->', action: { kind: 'insert', text: '-->' } },
-  { testid: 'extra-key-pipe', labelKey: 'editor.extraKeys.pipe', glyph: '|', action: { kind: 'insert', text: '|' } },
-  { testid: 'extra-key-brace-open', labelKey: 'editor.extraKeys.braceOpen', glyph: '{', action: { kind: 'insert', text: '{' } },
-  { testid: 'extra-key-brace-close', labelKey: 'editor.extraKeys.braceClose', glyph: '}', action: { kind: 'insert', text: '}' } },
-  { testid: 'extra-key-quote-double', labelKey: 'editor.extraKeys.quoteDouble', glyph: '"', action: { kind: 'insert', text: '"' } },
-  { testid: 'extra-key-quote-single', labelKey: 'editor.extraKeys.quoteSingle', glyph: "'", action: { kind: 'insert', text: "'" } },
+  {
+    testid: 'extra-key-arrow',
+    labelKey: 'editor.extraKeys.arrow',
+    glyph: '-->',
+    action: { kind: 'insert', text: '-->' },
+  },
+  {
+    testid: 'extra-key-pipe',
+    labelKey: 'editor.extraKeys.pipe',
+    glyph: '|',
+    action: { kind: 'insert', text: '|' },
+  },
+  {
+    testid: 'extra-key-brace-open',
+    labelKey: 'editor.extraKeys.braceOpen',
+    glyph: '{',
+    action: { kind: 'insert', text: '{' },
+  },
+  {
+    testid: 'extra-key-brace-close',
+    labelKey: 'editor.extraKeys.braceClose',
+    glyph: '}',
+    action: { kind: 'insert', text: '}' },
+  },
+  {
+    testid: 'extra-key-quote-double',
+    labelKey: 'editor.extraKeys.quoteDouble',
+    glyph: '"',
+    action: { kind: 'insert', text: '"' },
+  },
+  {
+    testid: 'extra-key-quote-single',
+    labelKey: 'editor.extraKeys.quoteSingle',
+    glyph: "'",
+    action: { kind: 'insert', text: "'" },
+  },
   // Tab runs the keymap's own binding run-command (CodeEditor keymap carries
   // `indentWithTab`), so indentation semantics match a hardware Tab exactly.
-  { testid: 'extra-key-tab', labelKey: 'editor.extraKeys.tab', glyph: '⇥', action: { kind: 'command', command: indentWithTab.run as Command } },
+  {
+    testid: 'extra-key-tab',
+    labelKey: 'editor.extraKeys.tab',
+    glyph: '⇥',
+    action: { kind: 'command', command: indentWithTab.run as Command },
+  },
   // Cursor keys dispatch the commands CM's own defaultKeymap binds to the
   // arrow keys: cursorCharLeft/Right horizontally, cursorLineUp/Down
   // vertically. (The UI-SPEC's "cursorLineLeft/Right" names do not exist in
   // @codemirror/commands — cursorCharLeft/Right are the keymap's real
   // horizontal-arrow commands.)
-  { testid: 'extra-key-cursor-left', labelKey: 'editor.extraKeys.cursorLeft', glyph: '←', action: { kind: 'command', command: cursorCharLeft } },
-  { testid: 'extra-key-cursor-right', labelKey: 'editor.extraKeys.cursorRight', glyph: '→', action: { kind: 'command', command: cursorCharRight } },
-  { testid: 'extra-key-cursor-up', labelKey: 'editor.extraKeys.cursorUp', glyph: '↑', action: { kind: 'command', command: cursorLineUp } },
-  { testid: 'extra-key-cursor-down', labelKey: 'editor.extraKeys.cursorDown', glyph: '↓', action: { kind: 'command', command: cursorLineDown } },
+  {
+    testid: 'extra-key-cursor-left',
+    labelKey: 'editor.extraKeys.cursorLeft',
+    glyph: '←',
+    action: { kind: 'command', command: cursorCharLeft },
+  },
+  {
+    testid: 'extra-key-cursor-right',
+    labelKey: 'editor.extraKeys.cursorRight',
+    glyph: '→',
+    action: { kind: 'command', command: cursorCharRight },
+  },
+  {
+    testid: 'extra-key-cursor-up',
+    labelKey: 'editor.extraKeys.cursorUp',
+    glyph: '↑',
+    action: { kind: 'command', command: cursorLineUp },
+  },
+  {
+    testid: 'extra-key-cursor-down',
+    labelKey: 'editor.extraKeys.cursorDown',
+    glyph: '↓',
+    action: { kind: 'command', command: cursorLineDown },
+  },
 ] as const;
 
 /**
@@ -152,7 +207,7 @@ export function ExtraKeysRow({ getView }: ExtraKeysRowProps) {
          neutral one — the "→" that TYPES "-->" and the "→" that MOVES the
          cursor were visually identical twins 48px apart. */
       className={`${KEY_BUTTON_CLASSES} ${key.action.kind === 'insert' ? 'bg-[var(--accent-dim)]' : 'bg-[var(--surface-container)]'}`}
-      onPointerDown={(e) => e.preventDefault()}
+      onPointerDown={e => e.preventDefault()}
       onClick={() => activate(key)}
     >
       {key.glyph}

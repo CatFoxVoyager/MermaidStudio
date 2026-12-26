@@ -8,8 +8,7 @@ import { describe, it, expect } from 'vitest';
 import { prepareAstMap, type AstRange } from '../core';
 
 const FLOWCHART = 'flowchart TD\n  A[Alpha] --> B{Beta}';
-const FLOWCHART_DUPLICATES =
-  'flowchart TD\n  A[Alpha] --> B{Beta}\n  B --> C[Gamma]\n  C --> B';
+const FLOWCHART_DUPLICATES = 'flowchart TD\n  A[Alpha] --> B{Beta}\n  B --> C[Gamma]\n  C --> B';
 const JSON_DOC = 'json\n{\n  "a": 1,\n  "nested": {\n    "b": 2\n  }\n}';
 const STATE_DOC = 'stateDiagram-v2\n  Idle --> Run: start\n  Run --> Idle';
 const EMBEDDED_HOST = `flowchart TD
@@ -32,11 +31,7 @@ config:
 flowchart TD
   A[Alpha] --> B{Beta}`;
 
-function sliceOf(
-  source: string,
-  map: Map<string, AstRange> | null,
-  id: string
-): string {
+function sliceOf(source: string, map: Map<string, AstRange> | null, id: string): string {
   const range = map?.get(id);
   expect(range, `expected AST id ${id} in map`).toBeDefined();
   return source.slice(range!.start, range!.end);

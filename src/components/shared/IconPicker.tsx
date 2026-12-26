@@ -104,15 +104,15 @@ function useIconPacks(sections: readonly IconPickerPackSection[]) {
       const runKey = `${section.key}:${attempt}`;
       if (loadedKeysRef.current.has(runKey)) continue;
       loadedKeysRef.current.add(runKey);
-      setRecords((prev) => ({
+      setRecords(prev => ({
         ...prev,
         [section.key]: { state: 'loading', data: prev[section.key]?.data ?? null },
       }));
       section
         .load()
-        .then((json) => {
+        .then(json => {
           if (!cancelled) {
-            setRecords((prev) => ({
+            setRecords(prev => ({
               ...prev,
               [section.key]: { state: 'loaded', data: json },
             }));
@@ -120,7 +120,7 @@ function useIconPacks(sections: readonly IconPickerPackSection[]) {
         })
         .catch(() => {
           if (!cancelled) {
-            setRecords((prev) => ({
+            setRecords(prev => ({
               ...prev,
               [section.key]: { state: 'error', data: null },
             }));
@@ -133,7 +133,7 @@ function useIconPacks(sections: readonly IconPickerPackSection[]) {
   }, [sections, attempts]);
 
   const retry = (key: IconPackKey) => {
-    setAttempts((prev) => ({ ...prev, [key]: (prev[key] ?? 0) + 1 }));
+    setAttempts(prev => ({ ...prev, [key]: (prev[key] ?? 0) + 1 }));
   };
 
   return { records, retry };
@@ -163,13 +163,21 @@ export function IconPicker({ anchor, onClose, onPick, selected, triggerRef }: Ic
   useEffect(() => {
     const down = (e: PointerEvent) => {
       const target = e.target as Element | null;
-      if (!target) {return;}
-      if (rootRef.current?.contains(target)) {return;}
-      if (triggerRef?.current?.contains(target)) {return;}
+      if (!target) {
+        return;
+      }
+      if (rootRef.current?.contains(target)) {
+        return;
+      }
+      if (triggerRef?.current?.contains(target)) {
+        return;
+      }
       onClose();
     };
     const key = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {onClose();}
+      if (e.key === 'Escape') {
+        onClose();
+      }
     };
     document.addEventListener('pointerdown', down);
     document.addEventListener('keydown', key);
@@ -179,11 +187,10 @@ export function IconPicker({ anchor, onClose, onPick, selected, triggerRef }: Ic
     };
   }, [onClose, triggerRef]);
 
-  const activeSections = activePack === 'all'
-    ? ICON_PICKER_PACKS
-    : ICON_PICKER_PACKS.filter((s) => s.key === activePack);
+  const activeSections =
+    activePack === 'all' ? ICON_PICKER_PACKS : ICON_PICKER_PACKS.filter(s => s.key === activePack);
 
-  const sections = activeSections.map((section) => {
+  const sections = activeSections.map(section => {
     const rec = records[section.key] ?? { state: 'loading' as PackState, data: null };
     const pack = {
       state: rec.state,
@@ -199,22 +206,30 @@ export function IconPicker({ anchor, onClose, onPick, selected, triggerRef }: Ic
         ...Object.keys((pack.data as { icons?: Record<string, unknown> }).icons ?? {}),
         ...Object.keys((pack.data as { aliases?: Record<string, unknown> }).aliases ?? {}),
       ];
-      names.push(...(q ? all.filter((name) => name.toLowerCase().includes(q)) : all));
+      names.push(...(q ? all.filter(name => name.toLowerCase().includes(q)) : all));
     }
     return { section, pack, names };
   });
 
-  const anyLoading = sections.some((s) => s.pack.state === 'loading');
-  const anyError = sections.some((s) => s.pack.state === 'error');
-  const loadedSections = sections.filter((s) => s.pack.state === 'loaded');
+  const anyLoading = sections.some(s => s.pack.state === 'loading');
+  const anyError = sections.some(s => s.pack.state === 'error');
+  const loadedSections = sections.filter(s => s.pack.state === 'loaded');
   const totalMatches = loadedSections.reduce((n, s) => n + s.names.length, 0);
-  const emptySearch = !anyLoading && !anyError && loadedSections.length === activeSections.length && totalMatches === 0;
+  const emptySearch =
+    !anyLoading &&
+    !anyError &&
+    loadedSections.length === activeSections.length &&
+    totalMatches === 0;
 
   const onScrollerScroll = () => {
     const el = scrollerRef.current;
-    if (!el) {return;}
-    if (el.scrollTop + el.clientHeight < el.scrollHeight - 48) {return;}
-    setVisible((prev) => {
+    if (!el) {
+      return;
+    }
+    if (el.scrollTop + el.clientHeight < el.scrollHeight - 48) {
+      return;
+    }
+    setVisible(prev => {
       const next = { ...prev };
       let changed = false;
       for (const { section, names } of sections) {
@@ -236,7 +251,9 @@ export function IconPicker({ anchor, onClose, onPick, selected, triggerRef }: Ic
     // mermaid's chunk-R3KSYZAL makes, so the picker previews exactly what
     // the rendered diagram will show.
     const icon = getIconData(pack, name);
-    if (!icon) {return null;}
+    if (!icon) {
+      return null;
+    }
     const width = icon.width ?? (pack as { width?: number }).width ?? 16;
     const height = icon.height ?? (pack as { height?: number }).height ?? 16;
     return (
@@ -272,11 +289,16 @@ export function IconPicker({ anchor, onClose, onPick, selected, triggerRef }: Ic
         className="shrink-0 flex items-center gap-1 px-2 py-2 border-b"
         style={{ borderColor: 'var(--border-subtle)' }}
       >
-        <Search size={14} aria-hidden="true" className="shrink-0" style={{ color: 'var(--text-tertiary)' }} />
+        <Search
+          size={14}
+          aria-hidden="true"
+          className="shrink-0"
+          style={{ color: 'var(--text-tertiary)' }}
+        />
         <input
           type="text"
           value={query}
-          onChange={(e) => setQuery(e.target.value)}
+          onChange={e => setQuery(e.target.value)}
           placeholder={t('visual.iconSearch')}
           aria-label={t('visual.iconSearch')}
           className={`flex-1 min-w-0 bg-transparent rounded-sm text-xs leading-[1.5] max-md:min-h-[44px] ${FOCUS_RING_CLASSES}`}
@@ -319,7 +341,7 @@ export function IconPicker({ anchor, onClose, onPick, selected, triggerRef }: Ic
           >
             {t('visual.iconPacks.all')}
           </button>
-          {ICON_PICKER_PACKS.map((section) => {
+          {ICON_PICKER_PACKS.map(section => {
             const active = activePack === section.key;
             return (
               <button
@@ -347,11 +369,17 @@ export function IconPicker({ anchor, onClose, onPick, selected, triggerRef }: Ic
           clamps the whole popover; flex-1 + min-h-0 keep the grid scrolling
           under the fixed search row. Scroll near the bottom extends every
           still-truncated section by one bounded window step. */}
-      <div ref={scrollerRef} className="flex-1 min-h-0 overflow-y-auto p-4" onScroll={onScrollerScroll}>
+      <div
+        ref={scrollerRef}
+        className="flex-1 min-h-0 overflow-y-auto p-4"
+        onScroll={onScrollerScroll}
+      >
         {emptySearch ? (
           <div className="py-6 text-center" style={{ color: 'var(--text-tertiary)' }}>
             <p className="text-xs font-medium">{t('visual.iconSearchEmpty')}</p>
-            <p className="text-[11px] leading-[1.5] mt-1">{t('visual.iconSearchEmptyHint', { query: trimmed })}</p>
+            <p className="text-[11px] leading-[1.5] mt-1">
+              {t('visual.iconSearchEmptyHint', { query: trimmed })}
+            </p>
           </div>
         ) : (
           <div className="flex flex-col gap-2">
@@ -402,7 +430,7 @@ export function IconPicker({ anchor, onClose, onPick, selected, triggerRef }: Ic
                       {t(section.headerKey)}
                     </h3>
                     <div className="grid grid-cols-4 gap-1 mt-1">
-                      {names.slice(0, visible[section.key]).map((name) => {
+                      {names.slice(0, visible[section.key]).map(name => {
                         const value = `${section.prefix}:${name}`;
                         const isSelected = selected === value;
                         return (
@@ -420,7 +448,9 @@ export function IconPicker({ anchor, onClose, onPick, selected, triggerRef }: Ic
                             aria-label={name}
                             className={`${cellBase} ${FOCUS_RING_CLASSES}`}
                             style={{
-                              background: isSelected ? 'var(--accent-dim)' : 'var(--surface-raised)',
+                              background: isSelected
+                                ? 'var(--accent-dim)'
+                                : 'var(--surface-raised)',
                               borderColor: isSelected ? 'var(--accent)' : 'var(--border-subtle)',
                               color: isSelected ? 'var(--accent)' : 'var(--text-secondary)',
                             }}
@@ -428,7 +458,9 @@ export function IconPicker({ anchor, onClose, onPick, selected, triggerRef }: Ic
                             {renderGlyph(pack.data as IconPack, name)}
                             {/* 10px single-line truncated label; the full
                                 name rides title + aria-label. */}
-                            <span className="text-[10px] font-normal leading-none truncate max-w-full">{name}</span>
+                            <span className="text-[10px] font-normal leading-none truncate max-w-full">
+                              {name}
+                            </span>
                           </button>
                         );
                       })}

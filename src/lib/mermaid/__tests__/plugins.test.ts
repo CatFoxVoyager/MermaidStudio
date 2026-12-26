@@ -109,7 +109,9 @@ describe('SAN-03: html-labels image policy (52 CR-01)', () => {
     const { htmlLabels } = await import('@mermaid-js/plugin-html-labels');
     const guarded = guardHtmlLabelsImagePolicy(htmlLabels) as unknown as PluginLike;
     const off = requestFor(false);
-    expect(guarded.label!.box(IMAGE_LABEL, off, { config: { imageLabels: false } })).toBeUndefined();
+    expect(
+      guarded.label!.box(IMAGE_LABEL, off, { config: { imageLabels: false } })
+    ).toBeUndefined();
     expect(guarded.resources!.missing({}, off)).toEqual([]);
   });
 
@@ -196,7 +198,9 @@ describe('warning codes: unregistered, then registered', () => {
     ).warnings;
     const before = {
       elk: codesOf((await render('w_elk', 'flowchart LR\n  A --> B', { layout: 'elk' })).warnings),
-      grid: codesOf((await render('w_grid', 'flowchart LR\n  A --> B', { layout: 'grid' })).warnings),
+      grid: codesOf(
+        (await render('w_grid', 'flowchart LR\n  A --> B', { layout: 'grid' })).warnings
+      ),
       tidy: codesOf(
         (await render('w_tidy', 'mindmap\n  root((R))\n    A', { layout: 'tidy-tree' })).warnings
       ),
@@ -204,7 +208,9 @@ describe('warning codes: unregistered, then registered', () => {
         (await render('w_look', 'flowchart LR\n  A --> B', { look: 'handDrawn' })).warnings
       ),
       math: codesOf((await render('w_math', 'flowchart LR\n  A["$$x^2$$"] --> B')).warnings),
-      icon: codesOf((await render('w_icon', 'flowchart LR\n  A@{ icon: "fa:user" } --> B')).warnings),
+      icon: codesOf(
+        (await render('w_icon', 'flowchart LR\n  A@{ icon: "fa:user" } --> B')).warnings
+      ),
       callback: messagesOf(callbackBeforeWarnings),
       callbackCodes: codesOf(callbackBeforeWarnings),
     };
@@ -225,7 +231,9 @@ describe('warning codes: unregistered, then registered', () => {
     ).warnings;
     const after = {
       elk: codesOf((await render('a_elk', 'flowchart LR\n  A --> B', { layout: 'elk' })).warnings),
-      grid: codesOf((await render('a_grid', 'flowchart LR\n  A --> B', { layout: 'grid' })).warnings),
+      grid: codesOf(
+        (await render('a_grid', 'flowchart LR\n  A --> B', { layout: 'grid' })).warnings
+      ),
       tidy: codesOf(
         (await render('a_tidy', 'mindmap\n  root((R))\n    A', { layout: 'tidy-tree' })).warnings
       ),
@@ -233,7 +241,9 @@ describe('warning codes: unregistered, then registered', () => {
         (await render('a_look', 'flowchart LR\n  A --> B', { look: 'handDrawn' })).warnings
       ),
       math: codesOf((await render('a_math', 'flowchart LR\n  A["$$x^2$$"] --> B')).warnings),
-      icon: codesOf((await render('a_icon', 'flowchart LR\n  A@{ icon: "fa:user" } --> B')).warnings),
+      icon: codesOf(
+        (await render('a_icon', 'flowchart LR\n  A@{ icon: "fa:user" } --> B')).warnings
+      ),
       callback: messagesOf(callbackAfterWarnings),
       callbackCodes: codesOf(callbackAfterWarnings),
     };
@@ -246,9 +256,9 @@ describe('warning codes: unregistered, then registered', () => {
       'ICON_NOT_RENDERED',
       'LOOK_REMOVED',
     ]) {
-      expect(after.elk.concat(after.grid, after.tidy, after.look, after.math, after.icon)).not.toContain(
-        code
-      );
+      expect(
+        after.elk.concat(after.grid, after.tidy, after.look, after.math, after.icon)
+      ).not.toContain(code);
     }
     // Strict security level is unchanged: the message now explains that
     // callbacks need securityLevel 'loose' instead of asking to install.

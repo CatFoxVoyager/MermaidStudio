@@ -3,15 +3,22 @@
  */
 
 import { describe, it, expect } from 'vitest';
-import { buildSystemPrompt, buildCompactRAGPrompt, type DiagramContext } from '../mermaidSystemPrompt';
-import { getMermaidContext, detectDiagramType as ragDetectType } from '@/services/ai/MermaidRAGService';
+import {
+  buildSystemPrompt,
+  buildCompactRAGPrompt,
+  type DiagramContext,
+} from '../mermaidSystemPrompt';
+import {
+  getMermaidContext,
+  detectDiagramType as ragDetectType,
+} from '@/services/ai/MermaidRAGService';
 
 describe('buildSystemPrompt', () => {
   it('should return default prompt for undefined diagram type', () => {
     const context: DiagramContext = {
       currentContent: '',
       hasDiagram: false,
-      diagramType: undefined
+      diagramType: undefined,
     };
     const prompt = buildSystemPrompt(context);
 
@@ -24,7 +31,7 @@ describe('buildSystemPrompt', () => {
     const context: DiagramContext = {
       currentContent: 'flowchart TD\nA-->B',
       hasDiagram: true,
-      diagramType: 'flowchart'
+      diagramType: 'flowchart',
     };
     const prompt = buildSystemPrompt(context);
 
@@ -37,7 +44,7 @@ describe('buildSystemPrompt', () => {
     const context: DiagramContext = {
       currentContent: 'sequenceDiagram\nA->B: Hello',
       hasDiagram: true,
-      diagramType: 'sequenceDiagram'
+      diagramType: 'sequenceDiagram',
     };
     const prompt = buildSystemPrompt(context);
 
@@ -50,7 +57,7 @@ describe('buildSystemPrompt', () => {
     const context: DiagramContext = {
       currentContent: 'classDiagram\nAnimal --> Duck',
       hasDiagram: true,
-      diagramType: 'classDiagram'
+      diagramType: 'classDiagram',
     };
     const prompt = buildSystemPrompt(context);
 
@@ -62,7 +69,7 @@ describe('buildSystemPrompt', () => {
     const context: DiagramContext = {
       currentContent: 'stateDiagram-v2\n[*] --> Active',
       hasDiagram: true,
-      diagramType: 'stateDiagram-v2'
+      diagramType: 'stateDiagram-v2',
     };
     const prompt = buildSystemPrompt(context);
 
@@ -74,7 +81,7 @@ describe('buildSystemPrompt', () => {
     const context: DiagramContext = {
       currentContent: 'flowchart TD\nA-->B',
       hasDiagram: true,
-      diagramType: 'flowchart'
+      diagramType: 'flowchart',
     };
     const prompt = buildSystemPrompt(context);
 
@@ -85,7 +92,7 @@ describe('buildSystemPrompt', () => {
     const context: DiagramContext = {
       currentContent: 'flowchart TD\nA-->B',
       hasDiagram: true,
-      diagramType: 'flowchart'
+      diagramType: 'flowchart',
     };
     const prompt = buildSystemPrompt(context);
 
@@ -98,7 +105,7 @@ describe('buildSystemPrompt', () => {
     const context: DiagramContext = {
       currentContent: 'customDiagram\nA-->B',
       hasDiagram: true,
-      diagramType: 'customDiagram'
+      diagramType: 'customDiagram',
     };
     const prompt = buildSystemPrompt(context);
 
@@ -111,7 +118,7 @@ describe('buildSystemPrompt', () => {
     const context: DiagramContext = {
       currentContent: '',
       hasDiagram: false,
-      diagramType: undefined
+      diagramType: undefined,
     };
     const prompt = buildSystemPrompt(context);
 
@@ -123,7 +130,7 @@ describe('buildSystemPrompt', () => {
     const context: DiagramContext = {
       currentContent: 'flowchart TD\nA-->B',
       hasDiagram: true,
-      diagramType: 'flowchart'
+      diagramType: 'flowchart',
     };
     const prompt = buildSystemPrompt(context);
 
@@ -136,7 +143,7 @@ describe('buildSystemPrompt', () => {
     const context: DiagramContext = {
       currentContent: 'flowchart TD\nA-->B',
       hasDiagram: true,
-      diagramType: 'flowchart'
+      diagramType: 'flowchart',
     };
     const prompt = buildSystemPrompt(context);
 
@@ -155,9 +162,16 @@ describe('buildSystemPrompt', () => {
     expect(prompt).toContain('@{ animate:');
     expect(prompt).toContain('@{ view: collapsed }');
     for (const family of [
-      'ishikawa-beta', 'radar-beta', 'treemap-beta', 'eventmodeling',
-      'venn-beta', 'treeView-beta', 'wardley-beta', 'cynefin-beta',
-      'railroad-beta', 'swimlane-beta',
+      'ishikawa-beta',
+      'radar-beta',
+      'treemap-beta',
+      'eventmodeling',
+      'venn-beta',
+      'treeView-beta',
+      'wardley-beta',
+      'cynefin-beta',
+      'railroad-beta',
+      'swimlane-beta',
     ]) {
       expect(prompt).toContain(family);
     }
@@ -180,4 +194,3 @@ describe('MermaidRAGService & buildCompactRAGPrompt (EDIT-02)', () => {
     expect(compact).toContain('cynefin-beta');
   });
 });
-

@@ -10,8 +10,16 @@ import { MobileWorkspace } from '@/components/layout/MobileWorkspace';
 const LazyAIPanel = lazy(() => import('@/ai/AIPanel').then(m => ({ default: m.AIPanel })));
 
 // Lazy load style panels to preserve chunk-split strategy (Phase 17)
-const LazyDiagramColorsPanel = lazy(() => import('@/components/modals/settings/DiagramColorsPanel').then(m => ({ default: m.DiagramColorsPanel })));
-const LazyAdvancedStylePanel = lazy(() => import('@/components/modals/settings/AdvancedStylePanel').then(m => ({ default: m.AdvancedStylePanel })));
+const LazyDiagramColorsPanel = lazy(() =>
+  import('@/components/modals/settings/DiagramColorsPanel').then(m => ({
+    default: m.DiagramColorsPanel,
+  }))
+);
+const LazyAdvancedStylePanel = lazy(() =>
+  import('@/components/modals/settings/AdvancedStylePanel').then(m => ({
+    default: m.AdvancedStylePanel,
+  }))
+);
 
 interface MobileLayoutProps {
   theme: 'light' | 'dark';
@@ -23,7 +31,7 @@ interface MobileLayoutProps {
   onShowExport?: () => void;
   onOpenCommandPalette: () => void;
   onToggleTheme?: () => void;
-  onOpenAbout?: () => void;  // optional — surfaced as the MobileTopBar theme toggle (G-26-3)
+  onOpenAbout?: () => void; // optional — surfaced as the MobileTopBar theme toggle (G-26-3)
   onOpenBackup?: () => void;
   onOpenTemplates?: () => void;
   onOpenReleaseNotes?: () => void;

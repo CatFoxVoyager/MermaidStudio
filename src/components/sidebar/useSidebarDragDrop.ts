@@ -54,7 +54,7 @@ export function useSidebarDragDrop({
   const expandTargetRef = useRef<string | null>(null);
 
   const diagramById = useMemo(
-    () => new Map(diagrams.map((diagram) => [diagram.id, diagram])),
+    () => new Map(diagrams.map(diagram => [diagram.id, diagram])),
     [diagrams]
   );
 
@@ -80,7 +80,7 @@ export function useSidebarDragDrop({
       if (ids.length === 0) {
         return false;
       }
-      return ids.some((id) => {
+      return ids.some(id => {
         const diagram = diagramById.get(id);
         return diagram !== undefined && diagram.folder_id !== targetFolderId;
       });
@@ -98,7 +98,7 @@ export function useSidebarDragDrop({
 
   const isDragging = draggedIds.length > 0;
   const showRootDropZone = useMemo(
-    () => draggedIds.some((id) => (diagramById.get(id)?.folder_id ?? null) !== null),
+    () => draggedIds.some(id => (diagramById.get(id)?.folder_id ?? null) !== null),
     [draggedIds, diagramById]
   );
 
@@ -135,11 +135,15 @@ export function useSidebarDragDrop({
     (folderId: string, isExpanded: boolean): DropTargetProps => ({
       onDragOver: (e: React.DragEvent) => {
         e.stopPropagation();
-        if (!enabled || !hasDiagramPayload(e) || !hasMovableDiagram(draggedIdsRef.current, folderId)) {
+        if (
+          !enabled ||
+          !hasDiagramPayload(e) ||
+          !hasMovableDiagram(draggedIdsRef.current, folderId)
+        ) {
           if (expandTargetRef.current === folderId) {
             clearExpandTimer();
           }
-          setDropTarget((prev) => (prev === folderId ? null : prev));
+          setDropTarget(prev => (prev === folderId ? null : prev));
           return;
         }
         e.preventDefault();
@@ -167,15 +171,19 @@ export function useSidebarDragDrop({
         if (expandTargetRef.current === folderId) {
           clearExpandTimer();
         }
-        setDropTarget((prev) => (prev === folderId ? null : prev));
+        setDropTarget(prev => (prev === folderId ? null : prev));
       },
       onDrop: (e: React.DragEvent) => {
         e.stopPropagation();
-        if (!enabled || !hasDiagramPayload(e) || !hasMovableDiagram(draggedIdsRef.current, folderId)) {
+        if (
+          !enabled ||
+          !hasDiagramPayload(e) ||
+          !hasMovableDiagram(draggedIdsRef.current, folderId)
+        ) {
           return;
         }
         e.preventDefault();
-        const ids = draggedIdsRef.current.filter((id) => diagramById.has(id));
+        const ids = draggedIdsRef.current.filter(id => diagramById.has(id));
         resetDragState();
         if (ids.length > 0) {
           void onMoveToFolder(ids, folderId);
@@ -199,7 +207,7 @@ export function useSidebarDragDrop({
       onDragOver: (e: React.DragEvent) => {
         e.stopPropagation();
         if (!enabled || !hasDiagramPayload(e) || !hasMovableDiagram(draggedIdsRef.current, null)) {
-          setDropTarget((prev) => (prev === ROOT_DROP_TARGET ? null : prev));
+          setDropTarget(prev => (prev === ROOT_DROP_TARGET ? null : prev));
           return;
         }
         e.preventDefault();
@@ -214,7 +222,7 @@ export function useSidebarDragDrop({
         if (e.currentTarget.contains(e.relatedTarget as Node | null)) {
           return;
         }
-        setDropTarget((prev) => (prev === ROOT_DROP_TARGET ? null : prev));
+        setDropTarget(prev => (prev === ROOT_DROP_TARGET ? null : prev));
       },
       onDrop: (e: React.DragEvent) => {
         e.stopPropagation();
@@ -222,7 +230,7 @@ export function useSidebarDragDrop({
           return;
         }
         e.preventDefault();
-        const ids = draggedIdsRef.current.filter((id) => diagramById.has(id));
+        const ids = draggedIdsRef.current.filter(id => diagramById.has(id));
         resetDragState();
         if (ids.length > 0) {
           void onMoveToFolder(ids, null);

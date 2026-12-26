@@ -13,24 +13,30 @@ vi.mock('@/lib/editor/codeViewRegistry', () => ({
 
 // Mock database functions
 vi.mock('@/services/storage/database', () => ({
-  createDiagram: vi.fn((title: string, content?: string) => Promise.resolve({
-    id: `diagram-${Date.now()}`,
-    title,
-    content: content || 'flowchart TD\n    A --> B',
-    created_at: new Date().toISOString(),
-    updated_at: new Date().toISOString(),
-  })),
-  createFolder: vi.fn(() => Promise.resolve({
-    id: `folder-${Date.now()}`,
-    name: 'New Folder',
-    parent_id: null,
-    created_at: new Date().toISOString(),
-  })),
-  getSettings: vi.fn(() => Promise.resolve({
-    theme: 'light',
-    language: 'en',
-    lastOpenDiagramId: null,
-  })),
+  createDiagram: vi.fn((title: string, content?: string) =>
+    Promise.resolve({
+      id: `diagram-${Date.now()}`,
+      title,
+      content: content || 'flowchart TD\n    A --> B',
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+    })
+  ),
+  createFolder: vi.fn(() =>
+    Promise.resolve({
+      id: `folder-${Date.now()}`,
+      name: 'New Folder',
+      parent_id: null,
+      created_at: new Date().toISOString(),
+    })
+  ),
+  getSettings: vi.fn(() =>
+    Promise.resolve({
+      theme: 'light',
+      language: 'en',
+      lastOpenDiagramId: null,
+    })
+  ),
   updateSettings: vi.fn(() => Promise.resolve()),
 }));
 

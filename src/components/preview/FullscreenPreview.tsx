@@ -15,8 +15,17 @@ interface Props {
 function extractSvgIntrinsicSize(svgMarkup: string): { width: number; height: number } {
   const vbMatch = svgMarkup.match(/viewBox=["']([^"']+)["']/i);
   if (vbMatch) {
-    const parts = vbMatch[1].trim().split(/[\s,]+/).map(Number);
-    if (parts.length >= 4 && Number.isFinite(parts[2]) && Number.isFinite(parts[3]) && parts[2] > 0 && parts[3] > 0) {
+    const parts = vbMatch[1]
+      .trim()
+      .split(/[\s,]+/)
+      .map(Number);
+    if (
+      parts.length >= 4 &&
+      Number.isFinite(parts[2]) &&
+      Number.isFinite(parts[3]) &&
+      parts[2] > 0 &&
+      parts[3] > 0
+    ) {
       return { width: parts[2], height: parts[3] };
     }
   }
@@ -40,21 +49,24 @@ export function FullscreenPreview({ content, themeId, onClose }: Props) {
   // Same parse as the preview, passed to the shared post-processing pipeline.
   const parsedDiagram = useMemo(() => parseDiagram(content), [content]);
 
-  const fitToScreen = useCallback((svgMarkup?: string) => {
-    const targetSvg = svgMarkup ?? svg;
-    const el = containerRef.current;
-    if (!targetSvg || !el) return;
-    const rect = el.getBoundingClientRect();
-    if (rect.width <= 0 || rect.height <= 0) return;
-    const { width: natW, height: natH } = extractSvgIntrinsicSize(targetSvg);
-    if (natW <= 0 || natH <= 0) return;
-    const padding = 32;
-    const availW = Math.max(64, screenToLocal(rect.width) - padding * 2);
-    const availH = Math.max(64, screenToLocal(rect.height) - padding * 2);
-    const optimal = Math.min(1, availW / natW, availH / natH);
-    setZoom(Math.max(0.05, Math.round(optimal * 100) / 100));
-    setPan({ x: 0, y: 0 });
-  }, [svg]);
+  const fitToScreen = useCallback(
+    (svgMarkup?: string) => {
+      const targetSvg = svgMarkup ?? svg;
+      const el = containerRef.current;
+      if (!targetSvg || !el) return;
+      const rect = el.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+      const { width: natW, height: natH } = extractSvgIntrinsicSize(targetSvg);
+      if (natW <= 0 || natH <= 0) return;
+      const padding = 32;
+      const availW = Math.max(64, screenToLocal(rect.width) - padding * 2);
+      const availH = Math.max(64, screenToLocal(rect.height) - padding * 2);
+      const optimal = Math.min(1, availW / natW, availH / natH);
+      setZoom(Math.max(0.05, Math.round(optimal * 100) / 100));
+      setPan({ x: 0, y: 0 });
+    },
+    [svg]
+  );
 
   useEffect(() => {
     didInitialFitRef.current = false;
@@ -83,25 +95,37 @@ export function FullscreenPreview({ content, themeId, onClose }: Props) {
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
-      if (e.defaultPrevented) {return;}
+      if (e.defaultPrevented) {
+        return;
+      }
       const isZoomKey = e.key === '+' || e.key === '=' || e.key === '-' || e.key === '0';
       const handled = e.key === 'Escape' || (isZoomKey && !e.altKey);
-      if (!handled) {return;}
+      if (!handled) {
+        return;
+      }
       // Capture phase: the preview panel keeps its own ctrl+zoom window
       // listener while this modal is open — stop the event here so the
       // diagram behind the fullscreen view is not zoomed twice.
       e.stopPropagation();
-      if (e.key === 'Escape') {onClose();}
+      if (e.key === 'Escape') {
+        onClose();
+      }
       if (e.key === '+' || e.key === '=') {
-        if (e.ctrlKey || e.metaKey) {e.preventDefault();}
+        if (e.ctrlKey || e.metaKey) {
+          e.preventDefault();
+        }
         zoomBy(0.25);
       }
       if (e.key === '-') {
-        if (e.ctrlKey || e.metaKey) {e.preventDefault();}
+        if (e.ctrlKey || e.metaKey) {
+          e.preventDefault();
+        }
         zoomBy(-0.25);
       }
       if (e.key === '0') {
-        if (e.ctrlKey || e.metaKey) {e.preventDefault();}
+        if (e.ctrlKey || e.metaKey) {
+          e.preventDefault();
+        }
         setZoom(1);
         setPan({ x: 0, y: 0 });
       }
@@ -111,13 +135,17 @@ export function FullscreenPreview({ content, themeId, onClose }: Props) {
   }, [onClose, zoomBy]);
 
   const onMouseDown = useCallback((e: React.MouseEvent) => {
-    if (e.button !== 0) {return;}
+    if (e.button !== 0) {
+      return;
+    }
     setDragging(true);
     lastPos.current = { x: e.clientX, y: e.clientY };
   }, []);
 
   useEffect(() => {
-    if (!dragging) {return;}
+    if (!dragging) {
+      return;
+    }
     const onMove = (e: MouseEvent) => {
       const dx = e.clientX - lastPos.current.x;
       const dy = e.clientY - lastPos.current.y;
@@ -130,7 +158,10 @@ export function FullscreenPreview({ content, themeId, onClose }: Props) {
     const onUp = () => setDragging(false);
     window.addEventListener('mousemove', onMove);
     window.addEventListener('mouseup', onUp);
-    return () => { window.removeEventListener('mousemove', onMove); window.removeEventListener('mouseup', onUp); };
+    return () => {
+      window.removeEventListener('mousemove', onMove);
+      window.removeEventListener('mouseup', onUp);
+    };
   }, [dragging]);
 
   // React registers `wheel` as a passive listener, where preventDefault is
@@ -138,7 +169,9 @@ export function FullscreenPreview({ content, themeId, onClose }: Props) {
   // page zoom. Same pattern as the preview panel.
   useEffect(() => {
     const el = containerRef.current;
-    if (!el) {return;}
+    if (!el) {
+      return;
+    }
     const handleWheel = (e: WheelEvent) => {
       e.preventDefault();
       const clampedDeltaY = Math.max(-50, Math.min(50, e.deltaY));
@@ -150,65 +183,102 @@ export function FullscreenPreview({ content, themeId, onClose }: Props) {
 
   return (
     <div className="fixed inset-0 z-50 flex flex-col" style={{ background: 'var(--surface-base)' }}>
-      <div className="flex items-center justify-between px-4 h-12 shrink-0 border-b"
-        style={{ borderColor: 'var(--border-subtle)', background: 'var(--surface-raised)' }}>
-        <span className="text-sm font-medium" style={{ color: 'var(--text-primary)' }}>{t('fullscreen.title')}</span>
+      <div
+        className="flex items-center justify-between px-4 h-12 shrink-0 border-b"
+        style={{ borderColor: 'var(--border-subtle)', background: 'var(--surface-raised)' }}
+      >
+        <span className="text-sm font-medium" style={{ color: 'var(--text-primary)' }}>
+          {t('fullscreen.title')}
+        </span>
         <div className="flex items-center gap-2">
-          <button onClick={() => setZoom(z => Math.max(0.05, z <= 0.25 ? z - 0.05 : z - 0.25))}
-            title={t('preview.zoomOut')} aria-label={t('preview.zoomOut')}
-            className="p-1.5 rounded-lg transition-colors hover:bg-[var(--hover)]" style={{ color: 'var(--text-secondary)' }}>
+          <button
+            onClick={() => setZoom(z => Math.max(0.05, z <= 0.25 ? z - 0.05 : z - 0.25))}
+            title={t('preview.zoomOut')}
+            aria-label={t('preview.zoomOut')}
+            className="p-1.5 rounded-lg transition-colors hover:bg-[var(--hover)]"
+            style={{ color: 'var(--text-secondary)' }}
+          >
             <ZoomOut size={16} />
           </button>
-          <span className="text-xs w-12 text-center font-mono" style={{ color: 'var(--text-secondary)' }}>
+          <span
+            className="text-xs w-12 text-center font-mono"
+            style={{ color: 'var(--text-secondary)' }}
+          >
             {Math.round(zoom * 100)}%
           </span>
-          <button onClick={() => setZoom(z => Math.min(5, z < 0.25 ? z + 0.05 : z + 0.25))}
-            title={t('preview.zoomIn')} aria-label={t('preview.zoomIn')}
-            className="p-1.5 rounded-lg transition-colors hover:bg-[var(--hover)]" style={{ color: 'var(--text-secondary)' }}>
+          <button
+            onClick={() => setZoom(z => Math.min(5, z < 0.25 ? z + 0.05 : z + 0.25))}
+            title={t('preview.zoomIn')}
+            aria-label={t('preview.zoomIn')}
+            className="p-1.5 rounded-lg transition-colors hover:bg-[var(--hover)]"
+            style={{ color: 'var(--text-secondary)' }}
+          >
             <ZoomIn size={16} />
           </button>
-          <button onClick={() => fitToScreen()}
-            title={t('preview.fitToScreen')} aria-label={t('preview.fitToScreen')}
-            className="p-1.5 rounded-lg transition-colors hover:bg-[var(--hover)]" style={{ color: 'var(--text-secondary)' }}>
+          <button
+            onClick={() => fitToScreen()}
+            title={t('preview.fitToScreen')}
+            aria-label={t('preview.fitToScreen')}
+            className="p-1.5 rounded-lg transition-colors hover:bg-[var(--hover)]"
+            style={{ color: 'var(--text-secondary)' }}
+          >
             <Scan size={16} />
           </button>
-          <button onClick={() => { setZoom(1); setPan({ x: 0, y: 0 }); }}
-            title={t('preview.resetZoom')} aria-label={t('preview.resetZoom')}
-            className="p-1.5 rounded-lg transition-colors hover:bg-[var(--hover)]" style={{ color: 'var(--text-secondary)' }}>
+          <button
+            onClick={() => {
+              setZoom(1);
+              setPan({ x: 0, y: 0 });
+            }}
+            title={t('preview.resetZoom')}
+            aria-label={t('preview.resetZoom')}
+            className="p-1.5 rounded-lg transition-colors hover:bg-[var(--hover)]"
+            style={{ color: 'var(--text-secondary)' }}
+          >
             <Maximize2 size={16} />
           </button>
           <div className="w-px h-5 mx-1" style={{ background: 'var(--border-subtle)' }} />
-          <button onClick={onClose}
+          <button
+            onClick={onClose}
             aria-label={t('common.close', 'Close')}
-            className="p-1.5 rounded-lg transition-colors hover:bg-[var(--hover)]" style={{ color: 'var(--text-secondary)' }}>
+            className="p-1.5 rounded-lg transition-colors hover:bg-[var(--hover)]"
+            style={{ color: 'var(--text-secondary)' }}
+          >
             <X size={16} />
           </button>
         </div>
       </div>
 
-      <div ref={containerRef}
+      <div
+        ref={containerRef}
         className="flex-1 overflow-hidden cursor-grab active:cursor-grabbing preview-grid"
         onMouseDown={onMouseDown}
-        style={{ userSelect: 'none' }}>
+        style={{ userSelect: 'none' }}
+      >
         <div className="w-full h-full flex items-center justify-center">
           {/* Safe sink: `svg` was sanitized by renderDiagram (DOMPurify) and
               the post-processing pipeline only mutates attributes via DOM APIs. */}
           {svg ? (
-            <div className="mermaid-container mermaid-canvas-svg shrink-0"
+            <div
+              className="mermaid-container mermaid-canvas-svg shrink-0"
               style={{
                 transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`,
                 transformOrigin: 'center center',
               }}
-              dangerouslySetInnerHTML={{ __html: svg }} />
+              dangerouslySetInnerHTML={{ __html: svg }}
+            />
           ) : (
-            <div className="w-8 h-8 rounded-full border-2 border-t-transparent animate-spin"
-              style={{ borderColor: 'var(--border-strong)', borderTopColor: 'var(--accent)' }} />
+            <div
+              className="w-8 h-8 rounded-full border-2 border-t-transparent animate-spin"
+              style={{ borderColor: 'var(--border-strong)', borderTopColor: 'var(--accent)' }}
+            />
           )}
         </div>
       </div>
 
-      <div className="flex items-center justify-center gap-4 px-4 h-8 shrink-0 border-t text-[11px]"
-        style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-tertiary)' }}>
+      <div
+        className="flex items-center justify-center gap-4 px-4 h-8 shrink-0 border-t text-[11px]"
+        style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-tertiary)' }}
+      >
         <span>{t('fullscreen.scrollToZoom')}</span>
         <span>{t('fullscreen.dragToPan')}</span>
         <span>{t('fullscreen.zeroToReset')}</span>

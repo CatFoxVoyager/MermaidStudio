@@ -1010,7 +1010,8 @@ swimlane-beta LR
   {
     id: 'agentflow-support-triage',
     title: 'AI Support Triage Agentflow',
-    description: 'Agentic workflow with flow/global containers, connector, semantic edges, and collapsed subflow',
+    description:
+      'Agentic workflow with flow/global containers, connector, semantic edges, and collapsed subflow',
     category: 'Agentflow',
     complexity: 'moderate',
     type: 'agentflow',

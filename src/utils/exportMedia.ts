@@ -81,10 +81,7 @@ async function fetchOneAsDataUri(url: string, timeoutMs: number): Promise<string
         return `data:${declared};base64,${base64FromArrayBuffer(await response.arrayBuffer())}`;
       })(),
       new Promise<never>((_, reject) => {
-        const raceTimer = setTimeout(
-          () => reject(new Error('Image fetch timed out')),
-          timeoutMs
-        );
+        const raceTimer = setTimeout(() => reject(new Error('Image fetch timed out')), timeoutMs);
         cancelRaceTimer = () => clearTimeout(raceTimer);
       }),
     ]);

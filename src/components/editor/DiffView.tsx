@@ -19,25 +19,37 @@ function computeDiff(original: string, modified: string): DiffLine[] {
   const result: DiffLine[] = [];
 
   const maxLen = Math.max(origLines.length, modLines.length);
-  let oi = 0, mi = 0;
+  let oi = 0,
+    mi = 0;
 
   while (oi < origLines.length || mi < modLines.length) {
     if (oi < origLines.length && mi < modLines.length && origLines[oi] === modLines[mi]) {
       result.push({ type: 'same', text: modLines[mi], lineNum: mi + 1, origLineNum: oi + 1 });
-      oi++; mi++;
+      oi++;
+      mi++;
     } else {
       let found = false;
       for (let look = 1; look <= 3 && !found; look++) {
         if (mi + look < modLines.length && origLines[oi] === modLines[mi + look]) {
           for (let j = 0; j < look; j++) {
-            result.push({ type: 'added', text: modLines[mi + j], lineNum: mi + j + 1, origLineNum: null });
+            result.push({
+              type: 'added',
+              text: modLines[mi + j],
+              lineNum: mi + j + 1,
+              origLineNum: null,
+            });
           }
           mi += look;
           found = true;
         }
         if (!found && oi + look < origLines.length && origLines[oi + look] === modLines[mi]) {
           for (let j = 0; j < look; j++) {
-            result.push({ type: 'removed', text: origLines[oi + j], lineNum: null, origLineNum: oi + j + 1 });
+            result.push({
+              type: 'removed',
+              text: origLines[oi + j],
+              lineNum: null,
+              origLineNum: oi + j + 1,
+            });
           }
           oi += look;
           found = true;
@@ -54,7 +66,9 @@ function computeDiff(original: string, modified: string): DiffLine[] {
         }
       }
     }
-    if (result.length > maxLen * 3) {break;}
+    if (result.length > maxLen * 3) {
+      break;
+    }
   }
 
   return result;
@@ -73,28 +87,42 @@ export function DiffView({ original, modified }: Props) {
 
   if (!hasChanges) {
     return (
-      <div className="flex items-center justify-center h-full" style={{ color: 'var(--text-tertiary)' }}>
+      <div
+        className="flex items-center justify-center h-full"
+        style={{ color: 'var(--text-tertiary)' }}
+      >
         <span className="text-xs">{t('diff.noChanges')}</span>
       </div>
     );
   }
 
   return (
-    <div className="h-full overflow-auto font-mono text-[12px] leading-[1.65]"
-      style={{ background: 'var(--surface-base)' }}>
+    <div
+      className="h-full overflow-auto font-mono text-[12px] leading-[1.65]"
+      style={{ background: 'var(--surface-base)' }}
+    >
       {diff.map((line, i) => {
         const s = lineStyles[line.type];
         return (
           <div key={i} className="flex" style={{ background: s.bg }}>
-            <span className="w-8 text-right pr-2 select-none shrink-0 text-[11px] leading-[1.65]"
-              style={{ color: s.gutter }}>
+            <span
+              className="w-8 text-right pr-2 select-none shrink-0 text-[11px] leading-[1.65]"
+              style={{ color: s.gutter }}
+            >
               {line.type === 'removed' ? '-' : line.type === 'added' ? '+' : ' '}
             </span>
-            <span className="w-8 text-right pr-2 select-none shrink-0 text-[11px] leading-[1.65]"
-              style={{ color: 'var(--text-tertiary)', borderRight: '1px solid var(--border-subtle)' }}>
+            <span
+              className="w-8 text-right pr-2 select-none shrink-0 text-[11px] leading-[1.65]"
+              style={{
+                color: 'var(--text-tertiary)',
+                borderRight: '1px solid var(--border-subtle)',
+              }}
+            >
               {line.origLineNum ?? line.lineNum ?? ''}
             </span>
-            <span className="pl-2 whitespace-pre" style={{ color: s.color }}>{line.text}</span>
+            <span className="pl-2 whitespace-pre" style={{ color: s.color }}>
+              {line.text}
+            </span>
           </div>
         );
       })}

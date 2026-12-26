@@ -76,7 +76,7 @@ describe('useModalManager', () => {
         'showAdvancedStyle',
       ];
 
-      modalNames.forEach((modalName) => {
+      modalNames.forEach(modalName => {
         const { result } = renderHook(() => useModalManager());
 
         act(() => {
@@ -210,7 +210,7 @@ describe('useModalManager', () => {
         result.current.closeAllModals();
       });
 
-      Object.values(result.current.modals).forEach((modalState) => {
+      Object.values(result.current.modals).forEach(modalState => {
         expect(modalState).toBe(false);
       });
     });

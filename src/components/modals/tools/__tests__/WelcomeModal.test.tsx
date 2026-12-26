@@ -51,7 +51,15 @@ describe('WelcomeModal (Release Notes)', () => {
     render(<WelcomeModal onClose={onClose} />);
     const card = screen.getByTestId('mermaid13-card');
     expect(screen.getByRole('region', { name: 'welcome.mermaid13.title' })).toBe(card);
-    for (const key of ['engine', 'themes', 'layouts', 'formats', 'ascii', 'clickToSource', 'compat']) {
+    for (const key of [
+      'engine',
+      'themes',
+      'layouts',
+      'formats',
+      'ascii',
+      'clickToSource',
+      'compat',
+    ]) {
       expect(card).toHaveTextContent(`welcome.mermaid13.${key}`);
     }
     const link = screen.getByRole('link', { name: /welcome\.mermaid13\.link/ });

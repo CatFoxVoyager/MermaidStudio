@@ -25,7 +25,7 @@ function runCompletions(doc: string, pos?: number, explicit = true): CompletionO
   const state = EditorState.create({ doc });
   const context = new CompletionContext(state, pos ?? doc.length, explicit);
   const result = mermaidCompletions(context);
-  return result ? Array.from(result.options) as CompletionOption[] : [];
+  return result ? (Array.from(result.options) as CompletionOption[]) : [];
 }
 
 describe('Mermaid Autocomplete', () => {
@@ -401,15 +401,47 @@ describe('v12 adopted-type completions', () => {
 });
 
 describe('v12 gap entries', () => {
-  const RAILROAD_LABELS = ['terminal', 'nonterminal', 'choice', 'sequence', 'optional', 'oneOrMore'];
+  const RAILROAD_LABELS = [
+    'terminal',
+    'nonterminal',
+    'choice',
+    'sequence',
+    'optional',
+    'oneOrMore',
+  ];
   const CYNEFIN_LABELS = ['clear', 'complicated', 'complex', 'chaotic', 'confusion'];
   const SWIMLANE_LABELS = ['subgraph', 'direction', 'end', '-->'];
   const SHAPE_LABELS = [
-    'doc', 'docs', 'dbl-circ', 'cross-circ', 'bow-rect', 'flip-tri', 'curv-trap',
-    'manual-file', 'manual-input', 'procs', 'paper-tape',
-    'person', 'browser', 'cloud', 'console', 'bucket', 'folder', 'fork', 'join',
-    'hourglass', 'flag', 'text', 'odd', 'bang', 'bolt',
-    'delay', 'sl-rect', 'div-rect', 'datastore', 'tri',
+    'doc',
+    'docs',
+    'dbl-circ',
+    'cross-circ',
+    'bow-rect',
+    'flip-tri',
+    'curv-trap',
+    'manual-file',
+    'manual-input',
+    'procs',
+    'paper-tape',
+    'person',
+    'browser',
+    'cloud',
+    'console',
+    'bucket',
+    'folder',
+    'fork',
+    'join',
+    'hourglass',
+    'flag',
+    'text',
+    'odd',
+    'bang',
+    'bolt',
+    'delay',
+    'sl-rect',
+    'div-rect',
+    'datastore',
+    'tri',
   ];
 
   describe('starter keywords (verified -beta spellings)', () => {
@@ -502,11 +534,17 @@ describe('v12 metadata completions — post-accept buffer text (WR-01)', () => {
     const at = pos ?? doc.length;
     const context = new CompletionContext(state, at, explicit);
     const result = mermaidCompletions(context);
-    if (!result) { throw new Error(`no completions offered at pos ${at}`); }
+    if (!result) {
+      throw new Error(`no completions offered at pos ${at}`);
+    }
     const option = Array.from(result.options).find(o => o.label === label);
-    if (!option) { throw new Error(`option not offered: ${label}`); }
+    if (!option) {
+      throw new Error(`option not offered: ${label}`);
+    }
     const to = result.to ?? at;
-    return state.update({ changes: { from: result.from, to, insert: option.label } }).state.doc.toString();
+    return state
+      .update({ changes: { from: result.from, to, insert: option.label } })
+      .state.doc.toString();
   }
 
   it('typing `A@{` then accepting `@{ shape: ` yields `A@{ shape: ` — the typed @ is replaced, not doubled', () => {
@@ -580,8 +618,18 @@ describe('phase 27 — 12-shape set: completions and copy accuracy', () => {
 
   // The full 12-shape toolbar set (27-03 surface): every key must be suggested.
   const TARGET_12 = [
-    'person', 'browser', 'cloud', 'folder', 'hourglass', 'bolt', 'doc',
-    'delay', 'sl-rect', 'div-rect', 'datastore', 'tri',
+    'person',
+    'browser',
+    'cloud',
+    'folder',
+    'hourglass',
+    'bolt',
+    'doc',
+    'delay',
+    'sl-rect',
+    'div-rect',
+    'datastore',
+    'tri',
   ];
 
   it('offers each of the 5 newly-added shape names in flowchart context', () => {
@@ -602,9 +650,7 @@ describe('phase 27 — 12-shape set: completions and copy accuracy', () => {
     const options = runCompletions('flowchart TD\n@{');
     const atShape = options.find(o => o.label === '@{ shape: ');
     expect(atShape).toBeDefined();
-    expect(atShape!.detail).toBe(
-      'Attach shape metadata to a node (editable in the visual editor)'
-    );
+    expect(atShape!.detail).toBe('Attach shape metadata to a node (editable in the visual editor)');
   });
 
   it('the view-collapsed completion copy is unchanged (its form stays fenced)', () => {
@@ -632,10 +678,19 @@ describe('phase 42 EDIT-01 — 53 shapes, v12 directives, arrows & 32 families',
     const labels = runCompletions('flowchart TD\n').map(o => o.label);
     expect(labels).not.toContain('-->>');
     for (const item of [
-      'x--x', 'o--o', '<-.->', '<==>', '~~~',
-      '@{ icon: "fa:star" }', '@{ img: "https://..." }',
-      '@{ animate: true }', '@{ animation: fast }', '@{ animation: slow }',
-      '@{ step: 1 }', '@{ curve: basis }', '"`Markdown`"',
+      'x--x',
+      'o--o',
+      '<-.->',
+      '<==>',
+      '~~~',
+      '@{ icon: "fa:star" }',
+      '@{ img: "https://..." }',
+      '@{ animate: true }',
+      '@{ animation: fast }',
+      '@{ animation: slow }',
+      '@{ step: 1 }',
+      '@{ curve: basis }',
+      '"`Markdown`"',
     ]) {
       expect(labels).toContain(item);
     }
@@ -644,9 +699,18 @@ describe('phase 42 EDIT-01 — 53 shapes, v12 directives, arrows & 32 families',
   it('offers starters for all 10 new families including exact-case treeView-beta', () => {
     const starters = runCompletions('').map(o => o.label);
     for (const starter of [
-      'ishikawa-beta', 'radar-beta', 'treemap-beta', 'eventmodeling',
-      'venn-beta', 'treeView-beta', 'wardley-beta', 'cynefin-beta',
-      'railroad-beta', 'railroad-ebnf-beta', 'railroad-abnf-beta', 'railroad-peg-beta',
+      'ishikawa-beta',
+      'radar-beta',
+      'treemap-beta',
+      'eventmodeling',
+      'venn-beta',
+      'treeView-beta',
+      'wardley-beta',
+      'cynefin-beta',
+      'railroad-beta',
+      'railroad-ebnf-beta',
+      'railroad-abnf-beta',
+      'railroad-peg-beta',
       'swimlane-beta',
     ]) {
       expect(starters).toContain(starter);
@@ -672,4 +736,3 @@ describe('phase 42 EDIT-01 — 53 shapes, v12 directives, arrows & 32 families',
     expect(starters).not.toContain('zenuml');
   });
 });
-

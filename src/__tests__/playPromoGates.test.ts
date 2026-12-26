@@ -67,12 +67,12 @@ const NAMED_SOURCES: Array<[string, string]> = (
     'src/components/mobile/MobileMenuSheet.tsx',
     'src/components/shared/MobileUpsellBanner.tsx',
   ] as const
-).map((rel) => [rel, readFileSync(join(ROOT, rel), 'utf8')]);
+).map(rel => [rel, readFileSync(join(ROOT, rel), 'utf8')]);
 
 describe('D1 Android coming-soon copy census (PROM-03)', () => {
   it('finds zero retired copy at the four named emission sites', () => {
     const offenders = NAMED_SOURCES.flatMap(([name, source]) =>
-      censusMatches(source).map((match) => `${name}: "${match}"`),
+      censusMatches(source).map(match => `${name}: "${match}"`)
     );
     // Count assertion (not toEqual([])): the scalar keeps the TAP diagnostic
     // single-line; the joined offender list lives in the failure message.
@@ -80,19 +80,19 @@ describe('D1 Android coming-soon copy census (PROM-03)', () => {
       offenders.length,
       `PROM-03: retired Android coming-soon copy survives at ${offenders.length} named ` +
         `site(s): ${offenders.join(' | ')}. The app is live on Google Play — this copy is ` +
-        `false now. Remove the key/value (and, in components, the t() fallback literal).`,
+        `false now. Remove the key/value (and, in components, the t() fallback literal).`
     ).toBe(0);
   });
 
   it('finds zero retired copy across the recursive src/ walk (ts/tsx/json, __tests__ excluded)', () => {
     const offenders = walkSrcFiles(join(ROOT, 'src')).flatMap(([path, source]) =>
-      censusMatches(source).map((match) => `${path}: "${match}"`),
+      censusMatches(source).map(match => `${path}: "${match}"`)
     );
     expect(
       offenders.length,
       `PROM-03: retired Android coming-soon copy survives at ${offenders.length} src/ ` +
         `site(s): ${offenders.join(' | ')}. The census is class-scoped — never ban the bare ` +
-        `phrase "coming soon" (the AISettingsModal hardware-tier chip is truthful copy).`,
+        `phrase "coming soon" (the AISettingsModal hardware-tier chip is truthful copy).`
     ).toBe(0);
   });
 });
@@ -133,7 +133,7 @@ describe('D5 badge asset integrity + hot-link ban (PROM-05)', () => {
     for (const badge of BADGES) {
       expect(
         existsSync(badge.file),
-        `PROM-05: committed badge missing at public/badges/${badge.file.split('-').pop()} — both official variants (EN + FR) must be committed`,
+        `PROM-05: committed badge missing at public/badges/${badge.file.split('-').pop()} — both official variants (EN + FR) must be committed`
       ).toBe(true);
     }
   });
@@ -145,34 +145,34 @@ describe('D5 badge asset integrity + hot-link ban (PROM-05)', () => {
       expect(
         buf.length,
         `T-34-03: ${name} is ${buf.length} bytes (pin: ${badge.bytes}). The committed badge ` +
-          `bytes ship verbatim to every visitor — the pin is tamper detection. ${REBASELINE_NOTE}`,
+          `bytes ship verbatim to every visitor — the pin is tamper detection. ${REBASELINE_NOTE}`
       ).toBe(badge.bytes);
       expect(
         buf.subarray(0, 8).toString('hex'),
         `T-34-03: ${name} lost the PNG magic bytes (89 50 4E 47 0D 0A 1A 0A) — the file is ` +
-          `not a real PNG. ${REBASELINE_NOTE}`,
+          `not a real PNG. ${REBASELINE_NOTE}`
       ).toBe(PNG_MAGIC_HEX);
       expect(
         buf.readUInt32BE(16),
-        `T-34-03: ${name} IHDR width is ${buf.readUInt32BE(16)} (pin: 646). ${REBASELINE_NOTE}`,
+        `T-34-03: ${name} IHDR width is ${buf.readUInt32BE(16)} (pin: 646). ${REBASELINE_NOTE}`
       ).toBe(646);
       expect(
         buf.readUInt32BE(20),
-        `T-34-03: ${name} IHDR height is ${buf.readUInt32BE(20)} (pin: 250). ${REBASELINE_NOTE}`,
+        `T-34-03: ${name} IHDR height is ${buf.readUInt32BE(20)} (pin: 250). ${REBASELINE_NOTE}`
       ).toBe(250);
     }
   });
 
   it('finds zero img tags hot-linking play.google.com in the src/ walk', () => {
     const offenders = walkSrcFiles(join(ROOT, 'src')).flatMap(([path, source]) =>
-      (source.match(HOTLINKED_BADGE_IMG) ?? []).map((match) => `${path}: "${match}"`),
+      (source.match(HOTLINKED_BADGE_IMG) ?? []).map(match => `${path}: "${match}"`)
     );
     expect(
       offenders.length,
       `PROM-05: hot-linked Play badge img src survives at ${offenders.length} src/ ` +
         `site(s): ${offenders.join(' | ')}. Badges are committed under public/badges/ — ` +
         `hot-linking is COEP-fragile under require-corp and drift-prone (Google retires art). ` +
-        `Serve the local /badges/ asset.`,
+        `Serve the local /badges/ asset.`
     ).toBe(0);
   });
 });
@@ -184,12 +184,11 @@ describe('D5 badge asset integrity + hot-link ban (PROM-05)', () => {
 // the rounded-xl hover pills read as distinct rows with 4px gaps.
 const MENU_SHEET_SRC = readFileSync(
   join(ROOT, 'src/components/mobile/MobileMenuSheet.tsx'),
-  'utf8',
+  'utf8'
 );
 // String.match returns null at zero occurrences — a bare .length on that is
 // undefined, which silently breaks exact-count assertions; ?? [] normalizes.
-const countOccurrences = (source: string, pattern: RegExp) =>
-  (source.match(pattern) ?? []).length;
+const countOccurrences = (source: string, pattern: RegExp) => (source.match(pattern) ?? []).length;
 
 describe('D6 menu-sheet spacing rhythm (PROM-04)', () => {
   it('separates rows by spacing rhythm only (no divide-y, no border-subtle token)', () => {
@@ -203,7 +202,7 @@ describe('D6 menu-sheet spacing rhythm (PROM-04)', () => {
       counts,
       `PROM-04: the menu-sheet wrapper must separate rows by spacing rhythm only — ` +
         `divide-y=0 AND border-subtle=0 (both mechanisms go, never the class alone), ` +
-        `className="space-y-1"=1 on the items wrapper, py-3.5=10 (9 rows + the promo anchor).`,
+        `className="space-y-1"=1 on the items wrapper, py-3.5=10 (9 rows + the promo anchor).`
     ).toEqual({ divideY: 0, borderSubtle: 0, spaceY1Wrapper: 1, py35Rows: 10 });
   });
 });

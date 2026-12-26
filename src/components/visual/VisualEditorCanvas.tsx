@@ -3,23 +3,63 @@ import { useTranslation } from 'react-i18next';
 import { ZoomIn, ZoomOut, Maximize2, RefreshCw, AlertTriangle, Scan } from 'lucide-react';
 import { renderDiagram } from '@/lib/mermaid/core';
 import { postProcessDiagramSvg } from '@/utils/svgPostProcessing';
-import { buildSvgToParsedEdgeMap, collectFlowchartEdgePaths, resolveSvgNodeId, isCollapsedSubgraphGroup, COLLAPSED_GROUP_SELECTOR } from '@/utils/svgEdgeMatching';
 import {
-  parseDiagram, updateNodeStyle, updateNodeLabel, updateNodeShape,
-  addNode, removeNode, addEdge, generateNodeId, getNodeStyle,
-  updateEdgeArrowType, updateEdgeLabel, removeEdge,
-  updateEdgeMetadata, updateEdgeId, assignOrUpdateEdgeId, upsertEdgeMetadataAtIndex, applyEdgeAnimatePreset,
-  updateLinkStyle, removeLinkStyles,
-  updateSubgraphView, updateSubgraphLabel, removeSubgraph, removeNodeStyles,
-  bodyHasUnparsedAtDirective, bodyHasEmbeddedDiagram, updateNodeIcon, updateNodeImg,
+  buildSvgToParsedEdgeMap,
+  collectFlowchartEdgePaths,
+  resolveSvgNodeId,
+  isCollapsedSubgraphGroup,
+  COLLAPSED_GROUP_SELECTOR,
+} from '@/utils/svgEdgeMatching';
+import {
+  parseDiagram,
+  updateNodeStyle,
+  updateNodeLabel,
+  updateNodeShape,
+  addNode,
+  removeNode,
+  addEdge,
+  generateNodeId,
+  getNodeStyle,
+  updateEdgeArrowType,
+  updateEdgeLabel,
+  removeEdge,
+  updateEdgeMetadata,
+  updateEdgeId,
+  assignOrUpdateEdgeId,
+  upsertEdgeMetadataAtIndex,
+  applyEdgeAnimatePreset,
+  updateLinkStyle,
+  removeLinkStyles,
+  updateSubgraphView,
+  updateSubgraphLabel,
+  removeSubgraph,
+  removeNodeStyles,
+  bodyHasUnparsedAtDirective,
+  bodyHasEmbeddedDiagram,
+  updateNodeIcon,
+  updateNodeImg,
 } from '@/lib/mermaid/codeUtils';
-import type { ParsedDiagram, ParsedEdge, IconConfig, ImgConfig, EdgeMetadata, EdgeStyle } from '@/lib/mermaid/codeUtils';
+import type {
+  ParsedDiagram,
+  ParsedEdge,
+  IconConfig,
+  ImgConfig,
+  EdgeMetadata,
+  EdgeStyle,
+} from '@/lib/mermaid/codeUtils';
 import { detectDiagramType } from '@/lib/mermaid/diagramType';
 import { getUiScale, screenToLocal } from '@/utils/uiScale';
 import { ShapeToolbar } from './ShapeToolbar';
 import { PropertiesPanel } from './PropertiesPanel';
 import type { SpecialMediaShape } from '../shared/ShapePicker';
-import type { NodeShape, NodeStyle, VisualNode, VisualEdge, SelectionState, ToolMode } from './types';
+import type {
+  NodeShape,
+  NodeStyle,
+  VisualNode,
+  VisualEdge,
+  SelectionState,
+  ToolMode,
+} from './types';
 
 interface NodeOverlay {
   id: string;
@@ -46,7 +86,9 @@ export interface SubgraphOverlay {
 // overlays drift away from their nodes by (zoom-1) × distance-from-origin.
 export function extractSvgNodes(container: HTMLDivElement, zoom: number): NodeOverlay[] {
   const svg = container.querySelector('svg');
-  if (!svg) {return [];}
+  if (!svg) {
+    return [];
+  }
 
   // 39-04 (ICON-03, UI-SPEC Surface 4): the selector also matches mermaid
   // 12.3's special-shape groups — measured live DOM (39-04 dom probe): img
@@ -56,7 +98,9 @@ export function extractSvgNodes(container: HTMLDivElement, zoom: number): NodeOv
   // (class substrings over-match — the 39-01 oracle lesson). The id regex
   // below is unchanged: special-shape groups carry the same
   // flowchart-<id>-<n> ids, so selection parity is selector-widening only.
-  const nodeElements = svg.querySelectorAll('g.node, g.rough-node, g.nodeLabel, g.icon-shape, g.image-shape');
+  const nodeElements = svg.querySelectorAll(
+    'g.node, g.rough-node, g.nodeLabel, g.icon-shape, g.image-shape'
+  );
   const overlays: NodeOverlay[] = [];
   const seen = new Set<string>();
 
@@ -64,11 +108,15 @@ export function extractSvgNodes(container: HTMLDivElement, zoom: number): NodeOv
     // 52-02 (ENG-08): same node identity resolver as PreviewPanel — data-id
     // first (v13), legacy flowchart-<id>-<n> id regex as the tested fallback.
     const nodeId = resolveSvgNodeId(el);
-    if (!nodeId || seen.has(nodeId)) {return;}
+    if (!nodeId || seen.has(nodeId)) {
+      return;
+    }
     // 40-04 (EDGE-05, UI-SPEC Grey Area 7): a collapsed subgraph wears a
     // node shape inside g.nodes (mermaid places `.collapsed-group` on its
     // child <rect>/<path>, or on the group in mocks) — it IS the subgraph.
-    if (isCollapsedSubgraphGroup(el)) {return;}
+    if (isCollapsedSubgraphGroup(el)) {
+      return;
+    }
     seen.add(nodeId);
 
     try {
@@ -102,11 +150,15 @@ export function extractSvgNodes(container: HTMLDivElement, zoom: number): NodeOv
 export function extractSvgSubgraphs(
   container: HTMLDivElement,
   zoom: number,
-  knownSubgraphIds: string[],
+  knownSubgraphIds: string[]
 ): SubgraphOverlay[] {
-  if (knownSubgraphIds.length === 0) {return [];}
+  if (knownSubgraphIds.length === 0) {
+    return [];
+  }
   const svg = container.querySelector('svg');
-  if (!svg) {return [];}
+  if (!svg) {
+    return [];
+  }
 
   // 52-02 (ENG-08): v13 clusters are `g.cluster[data-id]` with no id; legacy
   // fixtures use g[id] (direct or `-<sgId>` suffix). Compare strings by
@@ -126,7 +178,9 @@ export function extractSvgSubgraphs(
     }
 
     const collapsedMatch = allGs.find(g => {
-      if (!isCollapsedSubgraphGroup(g)) {return false;}
+      if (!isCollapsedSubgraphGroup(g)) {
+        return false;
+      }
       const id = g.id || '';
       const dataId = g.getAttribute('data-id') || '';
       const flowchartMatch = id.match(/flowchart-([A-Za-z0-9_-]+)-\d+$/);
@@ -178,14 +232,18 @@ export function extractSvgSubgraphs(
 function isPointInCollapsedGroup(
   container: HTMLDivElement | null,
   clientX: number,
-  clientY: number,
+  clientY: number
 ): boolean {
   const svg = container?.querySelector('svg');
-  if (!svg) {return false;}
+  if (!svg) {
+    return false;
+  }
   const groups = svg.querySelectorAll(COLLAPSED_GROUP_SELECTOR);
   for (const group of groups) {
     const r = group.getBoundingClientRect();
-    if (r.width === 0 && r.height === 0) {continue;}
+    if (r.width === 0 && r.height === 0) {
+      continue;
+    }
     if (clientX >= r.left && clientX <= r.right && clientY >= r.top && clientY <= r.bottom) {
       return true;
     }
@@ -211,15 +269,26 @@ function extractSvgIntrinsicSize(svgEl: SVGSVGElement): { width: number; height:
   const hAttr = svgEl.getAttribute('height');
   let w = wAttr && !wAttr.includes('%') ? parseFloat(wAttr) : 0;
   let h = hAttr && !hAttr.includes('%') ? parseFloat(hAttr) : 0;
-  if (!Number.isFinite(w)) {w = 0;}
-  if (!Number.isFinite(h)) {h = 0;}
+  if (!Number.isFinite(w)) {
+    w = 0;
+  }
+  if (!Number.isFinite(h)) {
+    h = 0;
+  }
   if (w === 0 || h === 0) {
     const vb = svgEl.getAttribute('viewBox');
     if (vb) {
-      const parts = vb.trim().split(/[\s,]+/).map(Number);
+      const parts = vb
+        .trim()
+        .split(/[\s,]+/)
+        .map(Number);
       if (parts.length >= 4) {
-        if (w === 0 && Number.isFinite(parts[2])) {w = parts[2];}
-        if (h === 0 && Number.isFinite(parts[3])) {h = parts[3];}
+        if (w === 0 && Number.isFinite(parts[2])) {
+          w = parts[2];
+        }
+        if (h === 0 && Number.isFinite(parts[3])) {
+          h = parts[3];
+        }
       }
     }
   }
@@ -235,16 +304,22 @@ function extractSvgIntrinsicSize(svgEl: SVGSVGElement): { width: number; height:
 export function extractSvgEdges(
   container: HTMLDivElement,
   zoom: number,
-  parsedEdges: ParsedEdge[],
+  parsedEdges: ParsedEdge[]
 ): EdgeLayer {
   const svg = container.querySelector('svg');
-  if (!svg) {return { edges: [], svgBox: null, viewBox: null };}
+  if (!svg) {
+    return { edges: [], svgBox: null, viewBox: null };
+  }
 
   const edgePaths = collectFlowchartEdgePaths(svg);
-  if (edgePaths.length === 0) {return { edges: [], svgBox: null, viewBox: null };}
+  if (edgePaths.length === 0) {
+    return { edges: [], svgBox: null, viewBox: null };
+  }
   // Without parsed edges there is nothing to label a hit target with — the
   // order fallback below would index out of bounds.
-  if (parsedEdges.length === 0) {return { edges: [], svgBox: null, viewBox: null };}
+  if (parsedEdges.length === 0) {
+    return { edges: [], svgBox: null, viewBox: null };
+  }
 
   const containerRect = container.getBoundingClientRect();
   const svgRect = svg.getBoundingClientRect();
@@ -262,7 +337,9 @@ export function extractSvgEdges(
   const edges: EdgeOverlay[] = [];
   edgePaths.forEach((path, svgIndex) => {
     const d = path.getAttribute('d');
-    if (!d) {return;}
+    if (!d) {
+      return;
+    }
 
     const parsedIdx = svgToParsed.get(svgIndex) ?? Math.min(svgIndex, parsedEdges.length - 1);
     edges.push({
@@ -286,14 +363,20 @@ export function extractSvgEdges(
 function edgeKeyAtPoint(x: number, y: number): string | null {
   for (const svg of document.querySelectorAll<SVGSVGElement>('svg[data-edge-overlay]')) {
     const rect = svg.getBoundingClientRect();
-    if (rect.width === 0 || rect.height === 0) {continue;}
+    if (rect.width === 0 || rect.height === 0) {
+      continue;
+    }
     const ctm = svg.getScreenCTM();
-    if (!ctm) {continue;}
+    if (!ctm) {
+      continue;
+    }
     const inv = ctm.inverse();
     const localX = inv.a * x + inv.c * y + inv.e;
     const localY = inv.b * x + inv.d * y + inv.f;
     for (const path of svg.querySelectorAll<SVGPathElement>('path[data-edge-key]')) {
-      if (typeof path.isPointInStroke !== 'function') {continue;}
+      if (typeof path.isPointInStroke !== 'function') {
+        continue;
+      }
       if (path.isPointInStroke({ x: localX, y: localY })) {
         return path.getAttribute('data-edge-key');
       }
@@ -340,7 +423,11 @@ export function VisualEditorCanvas({ content, diagramKey, theme, themeId, onChan
   // overlay-positioning effect re-runs even when the canvas was hidden (e.g.
   // display:none) at mount time — see the container-observer effect below.
   const [visibilityTick, setVisibilityTick] = useState(0);
-  const [selection, setSelection] = useState<SelectionState>({ nodeIds: [], edgeKey: null, subgraphId: null });
+  const [selection, setSelection] = useState<SelectionState>({
+    nodeIds: [],
+    edgeKey: null,
+    subgraphId: null,
+  });
   const [toolMode, setToolMode] = useState<ToolMode>('select');
   const [connectFirst, setConnectFirst] = useState<string | null>(null);
   const [pan, setPan] = useState({ x: 0, y: 0 });
@@ -349,15 +436,22 @@ export function VisualEditorCanvas({ content, diagramKey, theme, themeId, onChan
   const panStartRef = useRef({ x: 0, y: 0 });
   const [dragShape, setDragShape] = useState<NodeShape | null>(null);
   const [dragSpecialShape, setDragSpecialShape] = useState<SpecialMediaShape | null>(null);
-  const [pendingSpecialShape, setPendingSpecialShape] = useState<{ nodeId: string; mode: SpecialMediaShape } | null>(null);
+  const [pendingSpecialShape, setPendingSpecialShape] = useState<{
+    nodeId: string;
+    mode: SpecialMediaShape;
+  } | null>(null);
   const [longPressTimer, setLongPressTimer] = useState<NodeJS.Timeout | null>(null);
   // Drag-to-connect: source anchor (node center) + current pointer position
   // (viewport coords) for the ghost line. The anchor is captured at arm time
   // so rendering never reads a ref. The refs below hold the gesture's
   // working state — the state only exists to render the indicator.
-  const [dragConnect, setDragConnect] = useState<
-    { sourceId: string; x1: number; y1: number; x: number; y: number } | null
-  >(null);
+  const [dragConnect, setDragConnect] = useState<{
+    sourceId: string;
+    x1: number;
+    y1: number;
+    x: number;
+    y: number;
+  } | null>(null);
 
   const containerRef = useRef<HTMLDivElement>(null);
   const svgContainerRef = useRef<HTMLDivElement>(null);
@@ -381,8 +475,12 @@ export function VisualEditorCanvas({ content, diagramKey, theme, themeId, onChan
   const dragStartRef = useRef<{ x: number; y: number } | null>(null);
   const dragConnectRef = useRef<string | null>(null);
 
-  useEffect(() => { zoomRef.current = zoom; }, [zoom]);
-  useEffect(() => { panRef.current = pan; }, [pan]);
+  useEffect(() => {
+    zoomRef.current = zoom;
+  }, [zoom]);
+  useEffect(() => {
+    panRef.current = pan;
+  }, [pan]);
 
   useEffect(() => {
     if (prevDiagramKeyRef.current !== diagramKey) {
@@ -405,9 +503,15 @@ export function VisualEditorCanvas({ content, diagramKey, theme, themeId, onChan
   // metadata fence, then embedded blocks (host-wide for any host).
   const readOnlyReason = useMemo<ReadOnlyReason | null>(() => {
     const diagramType = detectDiagramType(content);
-    if (diagramType === 'json' || diagramType === 'yaml') {return 'json-yaml';}
-    if (bodyHasUnparsedAtDirective(content)) {return 'metadata';}
-    if (bodyHasEmbeddedDiagram(content)) {return 'embedded';}
+    if (diagramType === 'json' || diagramType === 'yaml') {
+      return 'json-yaml';
+    }
+    if (bodyHasUnparsedAtDirective(content)) {
+      return 'metadata';
+    }
+    if (bodyHasEmbeddedDiagram(content)) {
+      return 'embedded';
+    }
     return null;
   }, [content]);
   const readOnly = readOnlyReason !== null;
@@ -424,16 +528,25 @@ export function VisualEditorCanvas({ content, diagramKey, theme, themeId, onChan
   // below and the node/edge style helpers.
   const parsed = useMemo(
     () => (readOnly ? EMPTY_PARSED : parseDiagram(content)),
-    [content, readOnly],
+    [content, readOnly]
   );
 
   const render = useCallback(async () => {
     const id = ++renderIdRef.current;
     setLoading(true);
-    const { svg: s, error: e } = await renderDiagram(content, `visual_${id}_${Date.now()}`, themeId);
-    if (id !== renderIdRef.current) {return;}
+    const { svg: s, error: e } = await renderDiagram(
+      content,
+      `visual_${id}_${Date.now()}`,
+      themeId
+    );
+    if (id !== renderIdRef.current) {
+      return;
+    }
     setLoading(false);
-    if (e) { setError(e); return; }
+    if (e) {
+      setError(e);
+      return;
+    }
     setError(null);
     if (readOnly) {
       // D6 read-only mode: postProcessDiagramSvg's second argument is the
@@ -454,7 +567,9 @@ export function VisualEditorCanvas({ content, diagramKey, theme, themeId, onChan
   }, [render, theme]);
 
   useEffect(() => {
-    if (!svg || !svgContainerRef.current) {return;}
+    if (!svg || !svgContainerRef.current) {
+      return;
+    }
     const svgEl = svgContainerRef.current.querySelector('svg');
     const viewport = containerRef.current;
     if (svgEl && viewport) {
@@ -490,13 +605,21 @@ export function VisualEditorCanvas({ content, diagramKey, theme, themeId, onChan
   }, [svg, visibilityTick]);
 
   useEffect(() => {
-    if (!svg || !svgContainerRef.current) {return;}
+    if (!svg || !svgContainerRef.current) {
+      return;
+    }
     const container = svgContainerRef.current;
     const timer = setTimeout(() => {
       setOverlays(extractSvgNodes(container, zoom));
       setEdgeLayer(extractSvgEdges(container, zoom, parsed.edges));
       if (isFlowchart && parsed.subgraphs.length > 0) {
-        setSubgraphOverlays(extractSvgSubgraphs(container, zoom, parsed.subgraphs.map(s => s.id)));
+        setSubgraphOverlays(
+          extractSvgSubgraphs(
+            container,
+            zoom,
+            parsed.subgraphs.map(s => s.id)
+          )
+        );
       } else {
         setSubgraphOverlays([]);
       }
@@ -511,7 +634,9 @@ export function VisualEditorCanvas({ content, diagramKey, theme, themeId, onChan
   // resizes), forcing the overlay-positioning effect above to recompute.
   useEffect(() => {
     const container = svgContainerRef.current;
-    if (!container) {return;}
+    if (!container) {
+      return;
+    }
 
     if (typeof IntersectionObserver === 'undefined' || typeof ResizeObserver === 'undefined') {
       // jsdom / unsupported environment — skip silently.
@@ -521,12 +646,16 @@ export function VisualEditorCanvas({ content, diagramKey, theme, themeId, onChan
     const intersection = new IntersectionObserver(
       entries => {
         for (const entry of entries) {
-          if (entry.isIntersecting && entry.boundingClientRect.width > 0 && entry.boundingClientRect.height > 0) {
+          if (
+            entry.isIntersecting &&
+            entry.boundingClientRect.width > 0 &&
+            entry.boundingClientRect.height > 0
+          ) {
             setVisibilityTick(t => t + 1);
           }
         }
       },
-      { threshold: 0 },
+      { threshold: 0 }
     );
     intersection.observe(container);
 
@@ -548,7 +677,9 @@ export function VisualEditorCanvas({ content, diagramKey, theme, themeId, onChan
 
   function getVisualNode(id: string): VisualNode | null {
     const node = parsed.nodes.find(n => n.id === id);
-    if (!node) {return null;}
+    if (!node) {
+      return null;
+    }
     const overlay = overlays.find(o => o.id === id);
     const style = getNodeStyle(parsed.styles, parsed.classDefs, parsed.nodeClasses, id);
     return {
@@ -579,10 +710,16 @@ export function VisualEditorCanvas({ content, diagramKey, theme, themeId, onChan
   const allIconSel = selectedNodes.length > 0 && selectedNodes.every(n => !!n.icon);
   const allPlainSel = selectedNodes.length > 0 && selectedNodes.every(n => !n.icon && !n.img);
   const allImgSel = !allIconSel && selectedNodes.length > 0 && selectedNodes.every(n => !!n.img);
-  const sharedNodeIcon: IconConfig | null | undefined =
-    allIconSel ? selectedNodes[0].icon : (allPlainSel || allImgSel) ? null : undefined;
-  const sharedNodeImage: ImgConfig | null | undefined =
-    allImgSel ? selectedNodes[0].img : (allPlainSel || allIconSel) ? null : undefined;
+  const sharedNodeIcon: IconConfig | null | undefined = allIconSel
+    ? selectedNodes[0].icon
+    : allPlainSel || allImgSel
+      ? null
+      : undefined;
+  const sharedNodeImage: ImgConfig | null | undefined = allImgSel
+    ? selectedNodes[0].img
+    : allPlainSel || allIconSel
+      ? null
+      : undefined;
 
   const edgePairCounts = useMemo(() => {
     const counts = new Map<string, number>();
@@ -594,7 +731,9 @@ export function VisualEditorCanvas({ content, diagramKey, theme, themeId, onChan
   }, [parsed.edges]);
 
   const selectedEdgeIndex: number = (() => {
-    if (!selection.edgeKey) {return -1;}
+    if (!selection.edgeKey) {
+      return -1;
+    }
     const parts = selection.edgeKey.split('::');
     if (parts.length >= 3 && parts[2] !== '') {
       const idx = Number(parts[2]);
@@ -607,9 +746,13 @@ export function VisualEditorCanvas({ content, diagramKey, theme, themeId, onChan
   })();
 
   const selectedEdge: VisualEdge | null = (() => {
-    if (selectedEdgeIndex < 0) {return null;}
+    if (selectedEdgeIndex < 0) {
+      return null;
+    }
     const edge = parsed.edges[selectedEdgeIndex];
-    if (!edge) {return null; }
+    if (!edge) {
+      return null;
+    }
     return {
       source: edge.source,
       target: edge.target,
@@ -625,7 +768,9 @@ export function VisualEditorCanvas({ content, diagramKey, theme, themeId, onChan
   })();
 
   const selectedEdgeStyle: EdgeStyle = useMemo(() => {
-    if (selectedEdgeIndex < 0) {return {};}
+    if (selectedEdgeIndex < 0) {
+      return {};
+    }
     return {
       ...(parsed.linkStyles.get('default') ?? {}),
       ...(parsed.linkStyles.get(selectedEdgeIndex) ?? {}),
@@ -633,11 +778,13 @@ export function VisualEditorCanvas({ content, diagramKey, theme, themeId, onChan
   }, [parsed.linkStyles, selectedEdgeIndex]);
 
   const selectedSubgraph = selection.subgraphId
-    ? parsed.subgraphs.find(s => s.id === selection.subgraphId) ?? null
+    ? (parsed.subgraphs.find(s => s.id === selection.subgraphId) ?? null)
     : null;
 
   const selectedSubgraphStyle: NodeStyle | undefined = useMemo(() => {
-    if (!selectedSubgraph) {return undefined;}
+    if (!selectedSubgraph) {
+      return undefined;
+    }
     return getNodeStyle(parsed.styles, parsed.classDefs, parsed.nodeClasses, selectedSubgraph.id);
   }, [selectedSubgraph, parsed.styles, parsed.classDefs, parsed.nodeClasses]);
 
@@ -653,7 +800,8 @@ export function VisualEditorCanvas({ content, diagramKey, theme, themeId, onChan
     // at the contact coordinates and honor the edge instead.
     if (toolMode !== 'connect' && e.pointerType !== 'mouse') {
       const r = e.currentTarget.getBoundingClientRect();
-      const inside = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+      const inside =
+        e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
       if (!inside) {
         const adjustedEdgeKey = edgeKeyAtPoint(e.clientX, e.clientY);
         if (adjustedEdgeKey) {
@@ -692,7 +840,9 @@ export function VisualEditorCanvas({ content, diagramKey, theme, themeId, onChan
     if (e.pointerType === 'touch') {
       const timer = setTimeout(() => {
         setSelection(s => ({
-          nodeIds: s.nodeIds.includes(nodeId) ? s.nodeIds.filter(id => id !== nodeId) : [...s.nodeIds, nodeId],
+          nodeIds: s.nodeIds.includes(nodeId)
+            ? s.nodeIds.filter(id => id !== nodeId)
+            : [...s.nodeIds, nodeId],
           edgeKey: null,
           subgraphId: null,
         }));
@@ -703,7 +853,9 @@ export function VisualEditorCanvas({ content, diagramKey, theme, themeId, onChan
     // Handle multi-select on Shift key (mouse) or immediate select for non-touch
     if (e.shiftKey && e.pointerType === 'mouse') {
       setSelection(s => ({
-        nodeIds: s.nodeIds.includes(nodeId) ? s.nodeIds.filter(id => id !== nodeId) : [...s.nodeIds, nodeId],
+        nodeIds: s.nodeIds.includes(nodeId)
+          ? s.nodeIds.filter(id => id !== nodeId)
+          : [...s.nodeIds, nodeId],
         edgeKey: null,
         subgraphId: null,
       }));
@@ -723,19 +875,27 @@ export function VisualEditorCanvas({ content, diagramKey, theme, themeId, onChan
 
   function handleNodePointerMove(e: React.PointerEvent, nodeId: string) {
     // Not a drag candidate (no recent pointerdown on this overlay)
-    if (!dragStartRef.current && !dragConnectRef.current) {return;}
+    if (!dragStartRef.current && !dragConnectRef.current) {
+      return;
+    }
 
     if (dragConnectRef.current) {
       // Armed: follow the pointer with the ghost line. The indicator SVG's
       // user units are local px, so screen clientX/Y are converted.
-      setDragConnect(prev => (prev ? { ...prev, x: screenToLocal(e.clientX), y: screenToLocal(e.clientY) } : prev));
+      setDragConnect(prev =>
+        prev ? { ...prev, x: screenToLocal(e.clientX), y: screenToLocal(e.clientY) } : prev
+      );
       return;
     }
 
     const start = dragStartRef.current;
-    if (!start) {return;}
+    if (!start) {
+      return;
+    }
     const distance = Math.hypot(e.clientX - start.x, e.clientY - start.y);
-    if (distance <= DRAG_CONNECT_THRESHOLD_PX) {return;}
+    if (distance <= DRAG_CONNECT_THRESHOLD_PX) {
+      return;
+    }
 
     // Past the threshold: arm the drag. The long-press timer is cancelled
     // so a touch drag never fires the 500ms multi-select, and the click
@@ -807,9 +967,16 @@ export function VisualEditorCanvas({ content, diagramKey, theme, themeId, onChan
       const sourceId = dragConnectRef.current;
       let targetId: string | null = null;
       for (const [id, el] of overlayElsRef.current) {
-        if (id === sourceId) {continue;}
+        if (id === sourceId) {
+          continue;
+        }
         const r = el.getBoundingClientRect();
-        if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) {
+        if (
+          e.clientX >= r.left &&
+          e.clientX <= r.right &&
+          e.clientY >= r.top &&
+          e.clientY <= r.bottom
+        ) {
           targetId = id;
           break;
         }
@@ -841,7 +1008,9 @@ export function VisualEditorCanvas({ content, diagramKey, theme, themeId, onChan
     // canvas), so the button's own onClick never fires — the zoom buttons
     // were dead in-browser. Pinch/gesture tracking only matters on the
     // diagram itself.
-    if ((e.target as Element).closest?.('button')) {return;}
+    if ((e.target as Element).closest?.('button')) {
+      return;
+    }
 
     // Capture pointer for reliable gesture tracking
     const target = e.currentTarget as HTMLElement;
@@ -965,7 +1134,9 @@ export function VisualEditorCanvas({ content, diagramKey, theme, themeId, onChan
   // Unlimited wheel/trackpad panning + Ctrl/Cmd wheel zoom
   useEffect(() => {
     const el = containerRef.current;
-    if (!el) {return;}
+    if (!el) {
+      return;
+    }
     const handleWheel = (e: WheelEvent) => {
       e.preventDefault();
       if (e.ctrlKey || e.metaKey) {
@@ -973,7 +1144,10 @@ export function VisualEditorCanvas({ content, diagramKey, theme, themeId, onChan
         setZoom(z => Math.max(0.05, Math.min(3, z - clampedDeltaY * 0.0025)));
       } else {
         // Wheel deltas are screen px; pan offsets are local CSS px.
-        setPan(prev => ({ x: prev.x - screenToLocal(e.deltaX), y: prev.y - screenToLocal(e.deltaY) }));
+        setPan(prev => ({
+          x: prev.x - screenToLocal(e.deltaX),
+          y: prev.y - screenToLocal(e.deltaY),
+        }));
       }
     };
     el.addEventListener('wheel', handleWheel, { passive: false });
@@ -994,7 +1168,9 @@ export function VisualEditorCanvas({ content, diagramKey, theme, themeId, onChan
   }, [content]);
 
   function handleAddShape(shape: NodeShape) {
-    if (readOnly) {return;}
+    if (readOnly) {
+      return;
+    }
     const id = generateNodeId(parsed.nodes.map(n => n.id));
     const result = addNode(content, id, 'New Node', shape);
     mediaContentRef.current = result;
@@ -1004,7 +1180,9 @@ export function VisualEditorCanvas({ content, diagramKey, theme, themeId, onChan
   }
 
   function handleAddSpecialShape(kind: SpecialMediaShape) {
-    if (readOnly) {return;}
+    if (readOnly) {
+      return;
+    }
     const id = generateNodeId(parsed.nodes.map(n => n.id));
     let result = addNode(content, id, 'New Node', 'rect');
     if (kind === 'icon') {
@@ -1020,7 +1198,9 @@ export function VisualEditorCanvas({ content, diagramKey, theme, themeId, onChan
 
   function handleDropOnCanvas(e: React.DragEvent) {
     e.preventDefault();
-    if (readOnly || (!dragShape && !dragSpecialShape)) {return;}
+    if (readOnly || (!dragShape && !dragSpecialShape)) {
+      return;
+    }
     if (isPointInCollapsedGroup(svgContainerRef.current, e.clientX, e.clientY)) {
       setDragShape(null);
       setDragSpecialShape(null);
@@ -1038,20 +1218,28 @@ export function VisualEditorCanvas({ content, diagramKey, theme, themeId, onChan
   }
 
   function handleDeleteSelected() {
-    if (readOnly) {return;}
+    if (readOnly) {
+      return;
+    }
     let updated = content;
-    selection.nodeIds.forEach(id => { updated = removeNode(updated, id); });
+    selection.nodeIds.forEach(id => {
+      updated = removeNode(updated, id);
+    });
     setSelection({ nodeIds: [], edgeKey: null, subgraphId: null });
     onChange(updated);
   }
 
   function handleLabelChange(id: string, label: string) {
-    if (readOnly) {return;}
+    if (readOnly) {
+      return;
+    }
     onChange(updateNodeLabel(content, id, label));
   }
 
   function handleShapeChange(id: string, shape: NodeShape) {
-    if (readOnly) {return;}
+    if (readOnly) {
+      return;
+    }
     const result = updateNodeShape(mediaContentRef.current, id, shape);
     mediaContentRef.current = result;
     setPendingSpecialShape(null);
@@ -1059,24 +1247,34 @@ export function VisualEditorCanvas({ content, diagramKey, theme, themeId, onChan
   }
 
   function handleIconChange(nodeIds: string[], icon: IconConfig | null) {
-    if (readOnly) {return;}
+    if (readOnly) {
+      return;
+    }
     let result = mediaContentRef.current;
-    for (const id of nodeIds) {result = updateNodeIcon(result, id, icon);}
+    for (const id of nodeIds) {
+      result = updateNodeIcon(result, id, icon);
+    }
     mediaContentRef.current = result;
     setPendingSpecialShape(null);
     onChange(result);
   }
   function handleImageChange(nodeIds: string[], img: ImgConfig | null) {
-    if (readOnly) {return;}
+    if (readOnly) {
+      return;
+    }
     let result = mediaContentRef.current;
-    for (const id of nodeIds) {result = updateNodeImg(result, id, img);}
+    for (const id of nodeIds) {
+      result = updateNodeImg(result, id, img);
+    }
     mediaContentRef.current = result;
     setPendingSpecialShape(null);
     onChange(result);
   }
 
   function handleStyleChange(id: string, style: NodeStyle) {
-    if (readOnly) {return;}
+    if (readOnly) {
+      return;
+    }
     onChange(updateNodeStyle(content, id, style));
   }
 
@@ -1088,7 +1286,9 @@ export function VisualEditorCanvas({ content, diagramKey, theme, themeId, onChan
   const handleFitToScreen = useCallback(() => {
     const svgEl = svgContainerRef.current?.querySelector('svg');
     const viewport = containerRef.current;
-    if (!svgEl || !viewport) {return;}
+    if (!svgEl || !viewport) {
+      return;
+    }
     const vpRect = viewport.getBoundingClientRect();
     let { width: natW, height: natH } = extractSvgIntrinsicSize(svgEl);
     if (natW === 0 || natH === 0) {
@@ -1096,7 +1296,9 @@ export function VisualEditorCanvas({ content, diagramKey, theme, themeId, onChan
       natW = screenToLocal(r.width) / zoomRef.current;
       natH = screenToLocal(r.height) / zoomRef.current;
     }
-    if (natW <= 0 || natH <= 0 || vpRect.width <= 0 || vpRect.height <= 0) {return;}
+    if (natW <= 0 || natH <= 0 || vpRect.width <= 0 || vpRect.height <= 0) {
+      return;
+    }
     // Screen px → local px, same as the auto-fit effect.
     const availW = Math.max(64, screenToLocal(vpRect.width) - 64);
     const availH = Math.max(64, screenToLocal(vpRect.height) - 64);
@@ -1107,108 +1309,159 @@ export function VisualEditorCanvas({ content, diagramKey, theme, themeId, onChan
   }, []);
 
   function handleArrowChange(source: string, target: string, arrowType: string) {
-    if (readOnly) {return;}
+    if (readOnly) {
+      return;
+    }
     // 40-02: the family switch preserves the selected edge's authored length
     // (the length row owns length edits — picking a family never resets it).
     const current = selectedEdge;
-    const length = current && current.source === source && current.target === target
-      ? (current.length ?? 1)
-      : 1;
+    const length =
+      current && current.source === source && current.target === target ? (current.length ?? 1) : 1;
     const idx = selectedEdgeIndex >= 0 ? selectedEdgeIndex : undefined;
     onChange(updateEdgeArrowType(content, source, target, arrowType, length, idx));
   }
 
   function handleEdgeLabelChange(source: string, target: string, label: string) {
-    if (readOnly) {return;}
+    if (readOnly) {
+      return;
+    }
     const idx = selectedEdgeIndex >= 0 ? selectedEdgeIndex : undefined;
     onChange(updateEdgeLabel(content, source, target, label, idx));
   }
 
   function handleEdgeStyleChange(styleUpdate: Partial<EdgeStyle>) {
-    if (readOnly || selectedEdgeIndex < 0) {return;}
+    if (readOnly || selectedEdgeIndex < 0) {
+      return;
+    }
     const existing = parsed.linkStyles.get(selectedEdgeIndex) ?? {};
     onChange(updateLinkStyle(content, selectedEdgeIndex, { ...existing, ...styleUpdate }));
   }
 
   function handleEdgeReset() {
-    if (readOnly || selectedEdgeIndex < 0) {return;}
+    if (readOnly || selectedEdgeIndex < 0) {
+      return;
+    }
     onChange(removeLinkStyles(content, [selectedEdgeIndex]));
   }
 
   function handleEdgeAnimateChange(animate: boolean) {
-    if (readOnly || selectedEdgeIndex < 0) {return;}
+    if (readOnly || selectedEdgeIndex < 0) {
+      return;
+    }
     const edge = selectedEdge;
-    if (!edge) {return;}
+    if (!edge) {
+      return;
+    }
     const { unknownParams: _fenced, ...typed } = edge.metadata ?? {};
-    onChange(upsertEdgeMetadataAtIndex(content, selectedEdgeIndex, { ...typed, animate }, edge.source, edge.target));
+    onChange(
+      upsertEdgeMetadataAtIndex(
+        content,
+        selectedEdgeIndex,
+        { ...typed, animate },
+        edge.source,
+        edge.target
+      )
+    );
   }
 
   // 40-02 (EDGE-03): the inspector's edge-row delegates — auto-assigns a bare
   // 12.3 edge id when editing motion metadata or id on an id-less edge.
   function handleEdgeMetaChange(meta: EdgeMetadata) {
-    if (readOnly || selectedEdgeIndex < 0) {return;}
+    if (readOnly || selectedEdgeIndex < 0) {
+      return;
+    }
     const edge = selectedEdge;
-    if (!edge) {return;}
+    if (!edge) {
+      return;
+    }
     onChange(upsertEdgeMetadataAtIndex(content, selectedEdgeIndex, meta, edge.source, edge.target));
   }
 
   function handleEdgeIdChange(newId: string) {
-    if (readOnly || selectedEdgeIndex < 0) {return;}
+    if (readOnly || selectedEdgeIndex < 0) {
+      return;
+    }
     const edge = selectedEdge;
-    if (!edge) {return;}
+    if (!edge) {
+      return;
+    }
     onChange(assignOrUpdateEdgeId(content, selectedEdgeIndex, newId, edge.source, edge.target));
   }
 
   function handleEdgeLengthChange(token: string, length: number) {
-    if (readOnly || selectedEdgeIndex < 0) {return;}
+    if (readOnly || selectedEdgeIndex < 0) {
+      return;
+    }
     const edge = selectedEdge;
-    if (!edge) {return;}
-    onChange(updateEdgeArrowType(content, edge.source, edge.target, token, length, selectedEdgeIndex));
+    if (!edge) {
+      return;
+    }
+    onChange(
+      updateEdgeArrowType(content, edge.source, edge.target, token, length, selectedEdgeIndex)
+    );
   }
 
   function handleAnimatePreset() {
-    if (readOnly || selectedEdgeIndex < 0) {return;}
+    if (readOnly || selectedEdgeIndex < 0) {
+      return;
+    }
     const edge = selectedEdge;
-    if (!edge) {return;}
+    if (!edge) {
+      return;
+    }
     onChange(applyEdgeAnimatePreset(content, edge.source, edge.target, selectedEdgeIndex));
   }
 
   function handleDeleteEdge(source: string, target: string) {
-    if (readOnly) {return;}
+    if (readOnly) {
+      return;
+    }
     const idx = selectedEdgeIndex >= 0 ? selectedEdgeIndex : undefined;
     onChange(removeEdge(content, source, target, idx));
     setSelection({ nodeIds: [], edgeKey: null, subgraphId: null });
   }
 
   function handleSubgraphViewChange(view: 'collapsed' | 'expanded') {
-    if (readOnly || !selection.subgraphId) {return;}
+    if (readOnly || !selection.subgraphId) {
+      return;
+    }
     onChange(updateSubgraphView(content, selection.subgraphId, view));
   }
 
   function handleSubgraphLabelChange(sgId: string, label: string) {
-    if (readOnly) {return;}
+    if (readOnly) {
+      return;
+    }
     onChange(updateSubgraphLabel(content, sgId, label));
   }
 
   function handleSubgraphStyleChange(sgId: string, patch: Partial<NodeStyle>) {
-    if (readOnly) {return;}
+    if (readOnly) {
+      return;
+    }
     const current = parsed.styles.get(sgId) ?? {};
     onChange(updateNodeStyle(content, sgId, { ...current, ...patch }));
   }
 
   function handleSubgraphReset(sgId: string) {
-    if (readOnly) {return;}
+    if (readOnly) {
+      return;
+    }
     onChange(removeNodeStyles(content, [sgId]));
   }
 
   function handleDeleteSubgraph(sgId: string) {
-    if (readOnly) {return;}
+    if (readOnly) {
+      return;
+    }
     const sg = parsed.subgraphs.find(s => s.id === sgId);
     let updated = content;
     if (sg) {
       parsed.nodes
         .filter(n => n.parentSubgraphId === sgId && n.label.trim() === sg.label.trim())
-        .forEach(n => { updated = removeNode(updated, n.id); });
+        .forEach(n => {
+          updated = removeNode(updated, n.id);
+        });
     }
     updated = removeSubgraph(updated, sgId);
     setSelection({ nodeIds: [], edgeKey: null, subgraphId: null });
@@ -1223,15 +1476,25 @@ export function VisualEditorCanvas({ content, diagramKey, theme, themeId, onChan
     // content DOM), so a visual selection persisting into a typing context
     // must not be mutated by these window-level shortcuts.
     function isEditableTarget(el: Element | null): boolean {
-      if (!el) {return false;}
+      if (!el) {
+        return false;
+      }
       const t = el as HTMLElement;
-      if (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT') {return true;}
-      if (t.isContentEditable) {return true;}
-      return typeof t.closest === 'function' && t.closest('input, textarea, [contenteditable]') !== null;
+      if (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT') {
+        return true;
+      }
+      if (t.isContentEditable) {
+        return true;
+      }
+      return (
+        typeof t.closest === 'function' && t.closest('input, textarea, [contenteditable]') !== null
+      );
     }
     function onKey(e: KeyboardEvent) {
       if (e.key === 'Delete' || e.key === 'Backspace') {
-        if (isEditableTarget(document.activeElement)) {return;}
+        if (isEditableTarget(document.activeElement)) {
+          return;
+        }
         if (selection.nodeIds.length > 0) {
           e.preventDefault();
           handleDeleteSelected();
@@ -1244,13 +1507,21 @@ export function VisualEditorCanvas({ content, diagramKey, theme, themeId, onChan
         }
       }
       if (e.key === 'v' || e.key === 'V') {
-        if (isEditableTarget(document.activeElement)) {return;}
+        if (isEditableTarget(document.activeElement)) {
+          return;
+        }
         setToolMode('select');
       }
       if (e.key === 'c' || e.key === 'C') {
-        if (isEditableTarget(document.activeElement)) {return;}
-        if (e.ctrlKey || e.metaKey) {return;}
-        if (!readOnly) {setToolMode('connect');}
+        if (isEditableTarget(document.activeElement)) {
+          return;
+        }
+        if (e.ctrlKey || e.metaKey) {
+          return;
+        }
+        if (!readOnly) {
+          setToolMode('connect');
+        }
       }
       if (e.key === 'Escape') {
         setConnectFirst(null);
@@ -1266,7 +1537,10 @@ export function VisualEditorCanvas({ content, diagramKey, theme, themeId, onChan
       {!readOnly && (
         <ShapeToolbar
           toolMode={toolMode}
-          onToolMode={m => { setToolMode(m); setConnectFirst(null); }}
+          onToolMode={m => {
+            setToolMode(m);
+            setConnectFirst(null);
+          }}
           onAddShape={handleAddShape}
           onDragStart={shape => setDragShape(shape)}
           onAddSpecialShape={handleAddSpecialShape}
@@ -1291,30 +1565,70 @@ export function VisualEditorCanvas({ content, diagramKey, theme, themeId, onChan
             cursor: toolMode === 'connect' ? 'crosshair' : undefined,
             touchAction: 'none',
             backgroundPosition: `${pan.x}px ${pan.y}px`,
-          }}>
-
-          <div className="absolute top-2 right-2 z-10 flex items-center gap-1 px-2 py-1 rounded-lg border shadow-xs"
-            style={{ background: 'var(--surface-floating)', borderColor: 'var(--border-subtle)' }}>
-            {loading && <RefreshCw size={11} className="animate-spin mr-1" style={{ color: 'var(--text-tertiary)' }} />}
-            <button onClick={() => setZoom(z => Math.max(0.05, z <= 0.25 ? Math.round((z - 0.05) * 100) / 100 : z - 0.25))}
-              className="p-1 rounded-sm transition-colors hover:bg-[var(--hover)]" style={{ color: 'var(--text-tertiary)' }} title="Zoom out">
+          }}
+        >
+          <div
+            className="absolute top-2 right-2 z-10 flex items-center gap-1 px-2 py-1 rounded-lg border shadow-xs"
+            style={{ background: 'var(--surface-floating)', borderColor: 'var(--border-subtle)' }}
+          >
+            {loading && (
+              <RefreshCw
+                size={11}
+                className="animate-spin mr-1"
+                style={{ color: 'var(--text-tertiary)' }}
+              />
+            )}
+            <button
+              onClick={() =>
+                setZoom(z =>
+                  Math.max(0.05, z <= 0.25 ? Math.round((z - 0.05) * 100) / 100 : z - 0.25)
+                )
+              }
+              className="p-1 rounded-sm transition-colors hover:bg-[var(--hover)]"
+              style={{ color: 'var(--text-tertiary)' }}
+              title="Zoom out"
+            >
               <ZoomOut size={11} />
             </button>
-            <span className="text-[11px] w-9 text-center" style={{ color: 'var(--text-secondary)' }}>
+            <span
+              className="text-[11px] w-9 text-center"
+              style={{ color: 'var(--text-secondary)' }}
+            >
               {Math.round(zoom * 100)}%
             </span>
-            <button onClick={() => setZoom(z => Math.min(3, z < 0.25 ? Math.min(0.25, Math.round((z + 0.05) * 100) / 100) : z + 0.25))}
-              className="p-1 rounded-sm transition-colors hover:bg-[var(--hover)]" style={{ color: 'var(--text-tertiary)' }} title="Zoom in">
+            <button
+              onClick={() =>
+                setZoom(z =>
+                  Math.min(
+                    3,
+                    z < 0.25 ? Math.min(0.25, Math.round((z + 0.05) * 100) / 100) : z + 0.25
+                  )
+                )
+              }
+              className="p-1 rounded-sm transition-colors hover:bg-[var(--hover)]"
+              style={{ color: 'var(--text-tertiary)' }}
+              title="Zoom in"
+            >
               <ZoomIn size={11} />
             </button>
             <button
               data-testid="visual-fit-button"
               onClick={handleFitToScreen}
-              className="p-1 rounded-sm transition-colors hover:bg-[var(--hover)]" style={{ color: 'var(--text-tertiary)' }} title="Fit to screen">
+              className="p-1 rounded-sm transition-colors hover:bg-[var(--hover)]"
+              style={{ color: 'var(--text-tertiary)' }}
+              title="Fit to screen"
+            >
               <Scan size={11} />
             </button>
-            <button onClick={() => { setZoom(1); setPan({ x: 0, y: 0 }); }}
-              className="p-1 rounded-sm transition-colors hover:bg-[var(--hover)]" style={{ color: 'var(--text-tertiary)' }} title="Reset zoom">
+            <button
+              onClick={() => {
+                setZoom(1);
+                setPan({ x: 0, y: 0 });
+              }}
+              className="p-1 rounded-sm transition-colors hover:bg-[var(--hover)]"
+              style={{ color: 'var(--text-tertiary)' }}
+              title="Reset zoom"
+            >
               <Maximize2 size={11} />
             </button>
           </div>
@@ -1325,14 +1639,25 @@ export function VisualEditorCanvas({ content, diagramKey, theme, themeId, onChan
               data-readonly-reason={readOnlyReason}
               aria-live="polite"
               className="absolute top-2 left-2 z-10 px-2 py-1 rounded-lg border text-[11px] font-medium max-w-[calc(100%-1rem)] whitespace-normal break-words"
-              style={{ background: 'var(--surface-floating)', borderColor: 'var(--border-subtle)', color: 'var(--text-secondary)' }}>
+              style={{
+                background: 'var(--surface-floating)',
+                borderColor: 'var(--border-subtle)',
+                color: 'var(--text-secondary)',
+              }}
+            >
               {readOnlyBannerText}
             </div>
           )}
 
           {toolMode === 'connect' && !readOnly && (
-            <div className="absolute top-2 left-1/2 -translate-x-1/2 z-10 px-3 py-1.5 rounded-full text-xs font-medium border"
-              style={{ background: 'var(--accent-dim)', borderColor: 'rgba(var(--accent-rgb),0.3)', color: 'var(--accent)' }}>
+            <div
+              className="absolute top-2 left-1/2 -translate-x-1/2 z-10 px-3 py-1.5 rounded-full text-xs font-medium border"
+              style={{
+                background: 'var(--accent-dim)',
+                borderColor: 'rgba(var(--accent-rgb),0.3)',
+                color: 'var(--accent)',
+              }}
+            >
               {connectFirst
                 ? `Click target node to connect from "${connectFirst}"`
                 : 'Click first node to start connection (Esc to cancel)'}
@@ -1341,16 +1666,27 @@ export function VisualEditorCanvas({ content, diagramKey, theme, themeId, onChan
 
           {error ? (
             <div className="flex flex-col items-center justify-center h-full p-8 text-center">
-              <div className="w-10 h-10 rounded-full flex items-center justify-center mb-3" style={{ background: 'rgba(239,68,68,0.1)' }}>
+              <div
+                className="w-10 h-10 rounded-full flex items-center justify-center mb-3"
+                style={{ background: 'rgba(239,68,68,0.1)' }}
+              >
                 <AlertTriangle size={18} className="text-red-400" />
               </div>
-              <p className="text-sm font-medium mb-1" style={{ color: 'var(--text-primary)' }}>Parse Error</p>
-              <p className="text-xs font-mono max-w-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+              <p className="text-sm font-medium mb-1" style={{ color: 'var(--text-primary)' }}>
+                Parse Error
+              </p>
+              <p
+                className="text-xs font-mono max-w-sm leading-relaxed"
+                style={{ color: 'var(--text-secondary)' }}
+              >
                 {error.split('\n')[0]}
               </p>
             </div>
           ) : (
-            <div className="h-full w-full flex items-center justify-center p-8" style={{ overflow: 'visible' }}>
+            <div
+              className="h-full w-full flex items-center justify-center p-8"
+              style={{ overflow: 'visible' }}
+            >
               <div
                 data-pan-layer=""
                 className="relative shrink-0"
@@ -1368,75 +1704,87 @@ export function VisualEditorCanvas({ content, diagramKey, theme, themeId, onChan
                   dangerouslySetInnerHTML={{ __html: svg }}
                 />
 
-                {!readOnly && isFlowchart && subgraphOverlays.map(sg => {
-                  const isSelected = selection.subgraphId === sg.id;
-                  const isConnectSource = sg.id === connectFirst;
-                  return (
-                    <div
-                      key={`sg-${sg.id}`}
-                      data-subgraph-id={sg.id}
-                      onPointerDown={e => {
-                        e.stopPropagation();
-                        if (toolMode === 'connect') {
-                          if (!connectFirst) {
-                            setConnectFirst(sg.id);
+                {!readOnly &&
+                  isFlowchart &&
+                  subgraphOverlays.map(sg => {
+                    const isSelected = selection.subgraphId === sg.id;
+                    const isConnectSource = sg.id === connectFirst;
+                    return (
+                      <div
+                        key={`sg-${sg.id}`}
+                        data-subgraph-id={sg.id}
+                        onPointerDown={e => {
+                          e.stopPropagation();
+                          if (toolMode === 'connect') {
+                            if (!connectFirst) {
+                              setConnectFirst(sg.id);
+                              return;
+                            }
+                            if (!readOnly && connectFirst !== sg.id) {
+                              onChange(addEdge(content, connectFirst, sg.id));
+                            }
+                            setConnectFirst(null);
+                            setToolMode('select');
                             return;
                           }
-                          if (!readOnly && connectFirst !== sg.id) {
-                            onChange(addEdge(content, connectFirst, sg.id));
-                          }
-                          setConnectFirst(null);
-                          setToolMode('select');
-                          return;
-                        }
-                        setSelection({ nodeIds: [], edgeKey: null, subgraphId: sg.id });
-                      }}
-                      className={`visual-subgraph-overlay ${isSelected ? 'selected' : ''} ${isConnectSource ? 'connect-source' : ''}`}
-                      style={{
-                        position: 'absolute',
-                        left: sg.x,
-                        top: sg.y,
-                        width: sg.width,
-                        height: sg.height,
-                        cursor: toolMode === 'connect' ? 'crosshair' : 'pointer',
-                        zIndex: 9,
-                        background: isConnectSource ? 'rgba(var(--accent-rgb), 0.1)' : 'transparent',
-                        border: isSelected ? '2px solid var(--accent)' : isConnectSource ? '2px dashed var(--accent)' : '2px solid transparent',
-                        borderRadius: '4px',
-                      }}
-                      title={sg.label}
-                    />
-                  );
-                })}
+                          setSelection({ nodeIds: [], edgeKey: null, subgraphId: sg.id });
+                        }}
+                        className={`visual-subgraph-overlay ${isSelected ? 'selected' : ''} ${isConnectSource ? 'connect-source' : ''}`}
+                        style={{
+                          position: 'absolute',
+                          left: sg.x,
+                          top: sg.y,
+                          width: sg.width,
+                          height: sg.height,
+                          cursor: toolMode === 'connect' ? 'crosshair' : 'pointer',
+                          zIndex: 9,
+                          background: isConnectSource
+                            ? 'rgba(var(--accent-rgb), 0.1)'
+                            : 'transparent',
+                          border: isSelected
+                            ? '2px solid var(--accent)'
+                            : isConnectSource
+                              ? '2px dashed var(--accent)'
+                              : '2px solid transparent',
+                          borderRadius: '4px',
+                        }}
+                        title={sg.label}
+                      />
+                    );
+                  })}
 
-                {!readOnly && overlays.map(overlay => {
-                  const isSelected = selection.nodeIds.includes(overlay.id);
-                  const isConnectSource = overlay.id === connectFirst;
-                  return (
-                    <div
-                      key={overlay.id}
-                      ref={el => {
-                        if (el) {overlayElsRef.current.set(overlay.id, el);}
-                        else {overlayElsRef.current.delete(overlay.id);}
-                      }}
-                      onPointerDown={e => handleNodePointerDown(e, overlay.id)}
-                      onPointerMove={e => handleNodePointerMove(e, overlay.id)}
-                      onPointerUp={e => handleNodePointerUp(e, overlay.id)}
-                      onPointerCancel={handleNodePointerCancel}
-                      className={`visual-node-overlay ${isSelected ? 'selected' : ''} ${isConnectSource ? 'connect-source' : ''}`}
-                      style={{
-                        position: 'absolute',
-                        left: overlay.x,
-                        top: overlay.y,
-                        width: overlay.width,
-                        height: overlay.height,
-                        cursor: toolMode === 'connect' ? 'crosshair' : 'pointer',
-                        zIndex: 10,
-                      }}
-                      title={overlay.id}
-                    />
-                  );
-                })}
+                {!readOnly &&
+                  overlays.map(overlay => {
+                    const isSelected = selection.nodeIds.includes(overlay.id);
+                    const isConnectSource = overlay.id === connectFirst;
+                    return (
+                      <div
+                        key={overlay.id}
+                        ref={el => {
+                          if (el) {
+                            overlayElsRef.current.set(overlay.id, el);
+                          } else {
+                            overlayElsRef.current.delete(overlay.id);
+                          }
+                        }}
+                        onPointerDown={e => handleNodePointerDown(e, overlay.id)}
+                        onPointerMove={e => handleNodePointerMove(e, overlay.id)}
+                        onPointerUp={e => handleNodePointerUp(e, overlay.id)}
+                        onPointerCancel={handleNodePointerCancel}
+                        className={`visual-node-overlay ${isSelected ? 'selected' : ''} ${isConnectSource ? 'connect-source' : ''}`}
+                        style={{
+                          position: 'absolute',
+                          left: overlay.x,
+                          top: overlay.y,
+                          width: overlay.width,
+                          height: overlay.height,
+                          cursor: toolMode === 'connect' ? 'crosshair' : 'pointer',
+                          zIndex: 10,
+                        }}
+                        title={overlay.id}
+                      />
+                    );
+                  })}
 
                 {/* Edge hit-targets: transparent 15px-wide strokes above each
                     flowchart-link path (same pattern as PreviewPanel). Rendered
@@ -1460,9 +1808,10 @@ export function VisualEditorCanvas({ content, diagramKey, theme, themeId, onChan
                   >
                     {edgeLayer.edges.map((edge, i) => {
                       const pairKey = `${edge.source}::${edge.target}`;
-                      const edgeKey = (edgePairCounts.get(pairKey) ?? 0) > 1
-                        ? `${pairKey}::${edge.parsedIndex}`
-                        : pairKey;
+                      const edgeKey =
+                        (edgePairCounts.get(pairKey) ?? 0) > 1
+                          ? `${pairKey}::${edge.parsedIndex}`
+                          : pairKey;
                       const isSelected = selection.edgeKey === edgeKey;
                       return (
                         <g key={`${edgeKey}#${i}`}>
@@ -1491,7 +1840,9 @@ export function VisualEditorCanvas({ content, diagramKey, theme, themeId, onChan
                               // the canvas so it cancels a pending connectFirst —
                               // return BEFORE stopPropagation (same contract as
                               // the PreviewPanel edge targets).
-                              if (toolMode === 'connect') {return;}
+                              if (toolMode === 'connect') {
+                                return;
+                              }
                               e.stopPropagation();
                               setSelection({ nodeIds: [], edgeKey: edgeKey, subgraphId: null });
                             }}
@@ -1507,8 +1858,10 @@ export function VisualEditorCanvas({ content, diagramKey, theme, themeId, onChan
         </div>
 
         {!readOnly && (
-          <div className="shrink-0 overflow-hidden transition-all duration-200"
-            style={{ width: 220 }}>
+          <div
+            className="shrink-0 overflow-hidden transition-all duration-200"
+            style={{ width: 220 }}
+          >
             <PropertiesPanel
               selectedNodes={selectedNodes}
               selectedEdge={selectedEdge}
@@ -1520,7 +1873,8 @@ export function VisualEditorCanvas({ content, diagramKey, theme, themeId, onChan
               onIconChange={handleIconChange}
               onImageChange={handleImageChange}
               initialMediaMode={
-                selection.nodeIds.length === 1 && pendingSpecialShape?.nodeId === selection.nodeIds[0]
+                selection.nodeIds.length === 1 &&
+                pendingSpecialShape?.nodeId === selection.nodeIds[0]
                   ? pendingSpecialShape.mode
                   : null
               }
@@ -1557,10 +1911,17 @@ export function VisualEditorCanvas({ content, diagramKey, theme, themeId, onChan
           aria-hidden="true"
           width="100%"
           height="100%"
-          style={{ position: 'fixed', inset: 0, pointerEvents: 'none', zIndex: 50 }}>
+          style={{ position: 'fixed', inset: 0, pointerEvents: 'none', zIndex: 50 }}
+        >
           <line
-            x1={dragConnect.x1} y1={dragConnect.y1} x2={dragConnect.x} y2={dragConnect.y}
-            stroke="var(--accent)" strokeWidth={2} strokeDasharray="6 4" />
+            x1={dragConnect.x1}
+            y1={dragConnect.y1}
+            x2={dragConnect.x}
+            y2={dragConnect.y}
+            stroke="var(--accent)"
+            strokeWidth={2}
+            strokeDasharray="6 4"
+          />
           <circle cx={dragConnect.x} cy={dragConnect.y} r={4} fill="var(--accent)" />
         </svg>
       )}

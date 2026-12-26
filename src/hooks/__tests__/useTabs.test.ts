@@ -8,25 +8,29 @@ import { renderHook, waitFor, act } from '@testing-library/react';
 import { useTabs } from '../useTabs';
 
 // Mock database functions
-vi.mock('@/services/storage/database', async (importOriginal) => {
+vi.mock('@/services/storage/database', async importOriginal => {
   const actual = await importOriginal<typeof import('@/services/storage/database')>();
   return {
     ...actual,
-    getDiagram: vi.fn((diagramId: string) => Promise.resolve({
-      id: diagramId,
-      title: diagramId,
-      content: `graph TD\n  A${diagramId}-->B${diagramId}`,
-      created_at: new Date().toISOString(),
-      updated_at: new Date().toISOString(),
-    })),
+    getDiagram: vi.fn((diagramId: string) =>
+      Promise.resolve({
+        id: diagramId,
+        title: diagramId,
+        content: `graph TD\n  A${diagramId}-->B${diagramId}`,
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString(),
+      })
+    ),
     getDiagrams: vi.fn(() => Promise.resolve([])),
     updateDiagram: vi.fn(() => Promise.resolve()),
     saveVersion: vi.fn(() => Promise.resolve()),
-    getSettings: vi.fn(() => Promise.resolve({
-      theme: 'light',
-      language: 'en',
-      lastOpenDiagramId: null,
-    })),
+    getSettings: vi.fn(() =>
+      Promise.resolve({
+        theme: 'light',
+        language: 'en',
+        lastOpenDiagramId: null,
+      })
+    ),
     updateSettings: vi.fn(() => Promise.resolve()),
   };
 });
@@ -72,9 +76,12 @@ describe('useTabs Hook', () => {
         await result.current.openDiagram('diagram-1');
       });
 
-      await waitFor(() => {
-        expect(result.current.tabs[0].title).toBe('diagram-1');
-      }, { timeout: 3000 });
+      await waitFor(
+        () => {
+          expect(result.current.tabs[0].title).toBe('diagram-1');
+        },
+        { timeout: 3000 }
+      );
     });
 
     it('should set tab content from diagram content', async () => {
@@ -267,7 +274,7 @@ describe('useTabs Hook', () => {
       await act(async () => {
         await result.current.openDiagram('diagram-1');
       });
-      
+
       await act(async () => {
         await result.current.openDiagram('diagram-2');
       });

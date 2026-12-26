@@ -9,8 +9,16 @@ import type { Tab, MermaidTheme } from '@/types';
 
 // Lazy load heavy panel components
 const LazyAIPanel = lazy(() => import('@/ai/AIPanel').then(m => ({ default: m.AIPanel })));
-const LazyDiagramColorsPanel = lazy(() => import('@/components/modals/settings/DiagramColorsPanel').then(m => ({ default: m.DiagramColorsPanel })));
-const LazyAdvancedStylePanel = lazy(() => import('@/components/modals/settings/AdvancedStylePanel').then(m => ({ default: m.AdvancedStylePanel })));
+const LazyDiagramColorsPanel = lazy(() =>
+  import('@/components/modals/settings/DiagramColorsPanel').then(m => ({
+    default: m.DiagramColorsPanel,
+  }))
+);
+const LazyAdvancedStylePanel = lazy(() =>
+  import('@/components/modals/settings/AdvancedStylePanel').then(m => ({
+    default: m.AdvancedStylePanel,
+  }))
+);
 
 interface AppLayoutProps {
   // Theme
@@ -176,7 +184,9 @@ export function AppLayout({
         }}
         themeId={activeTab?.themeId}
         onPreviewError={onPreviewError}
-        defaultThemeId={defaultTheme?.id ?? (theme === 'dark' ? DEFAULT_DARK_THEME.id : DEFAULT_LIGHT_THEME.id)}
+        defaultThemeId={
+          defaultTheme?.id ?? (theme === 'dark' ? DEFAULT_DARK_THEME.id : DEFAULT_LIGHT_THEME.id)
+        }
         onSetDefaultTheme={setDefaultTheme}
         onThemeIdChange={onThemeIdChange}
       />
@@ -185,8 +195,10 @@ export function AppLayout({
 
   // Desktop tree (unchanged from pre-Phase-14)
   return (
-    <div className={`flex flex-col h-full overflow-hidden ${theme === 'dark' ? 'dark' : ''}`}
-      style={{ background: 'var(--surface-base)', color: 'var(--text-primary)' }}>
+    <div
+      className={`flex flex-col h-full overflow-hidden ${theme === 'dark' ? 'dark' : ''}`}
+      style={{ background: 'var(--surface-base)', color: 'var(--text-primary)' }}
+    >
       <TopBar
         theme={theme}
         onToggleTheme={toggleTheme}
@@ -205,8 +217,10 @@ export function AppLayout({
       />
 
       <div className="flex flex-1 overflow-hidden">
-        <div className="shrink-0 overflow-hidden transition-all duration-200"
-          style={{ width: sidebarOpen ? 260 : 0 }}>
+        <div
+          className="shrink-0 overflow-hidden transition-all duration-200"
+          style={{ width: sidebarOpen ? 260 : 0 }}
+        >
           {sidebarOpen && (
             <Sidebar
               onOpenDiagram={onOpenDiagram}
@@ -254,42 +268,51 @@ export function AppLayout({
             previewError={previewError}
           />
 
-          <div className="shrink-0 overflow-hidden transition-all duration-200"
-            style={{ width: showDiagramColors ? 280 : 0 }}>
+          <div
+            className="shrink-0 overflow-hidden transition-all duration-200"
+            style={{ width: showDiagramColors ? 280 : 0 }}
+          >
             {showDiagramColors && activeTab && (
               <Suspense fallback={null}>
                 <LazyDiagramColorsPanel
                   isOpen
                   onClose={onDiagramColorsClose}
                   currentContent={activeTab.content}
-                  onContentChange={(content) => onContentChange(activeTab.id, content)}
+                  onContentChange={content => onContentChange(activeTab.id, content)}
                   theme={theme}
                   currentThemeId={activeTab.themeId}
                   onThemeIdChange={onThemeIdChange}
-                  defaultThemeId={defaultTheme?.id ?? (theme === 'dark' ? DEFAULT_DARK_THEME.id : DEFAULT_LIGHT_THEME.id)}
+                  defaultThemeId={
+                    defaultTheme?.id ??
+                    (theme === 'dark' ? DEFAULT_DARK_THEME.id : DEFAULT_LIGHT_THEME.id)
+                  }
                   onSetDefaultTheme={setDefaultTheme}
                 />
               </Suspense>
             )}
           </div>
 
-          <div className="shrink-0 overflow-hidden transition-all duration-200"
-            style={{ width: showAdvancedStyle ? 280 : 0 }}>
+          <div
+            className="shrink-0 overflow-hidden transition-all duration-200"
+            style={{ width: showAdvancedStyle ? 280 : 0 }}
+          >
             {showAdvancedStyle && activeTab && (
               <Suspense fallback={null}>
                 <LazyAdvancedStylePanel
                   isOpen
                   onClose={onAdvancedStyleClose}
                   currentContent={activeTab.content}
-                  onContentChange={(content) => onContentChange(activeTab.id, content)}
+                  onContentChange={content => onContentChange(activeTab.id, content)}
                   theme={theme}
                 />
               </Suspense>
             )}
           </div>
 
-          <div className="shrink-0 overflow-hidden transition-all duration-200"
-            style={{ width: showAI ? 300 : 0 }}>
+          <div
+            className="shrink-0 overflow-hidden transition-all duration-200"
+            style={{ width: showAI ? 300 : 0 }}
+          >
             {showAI && (
               <Suspense fallback={null}>
                 <LazyAIPanel

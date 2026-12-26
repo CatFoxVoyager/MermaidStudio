@@ -148,7 +148,10 @@ describe('markdown survival — arrow-like text inside labels never splits', () 
   it('a chain through a Markdown-span hop keeps the trailing hop', () => {
     const chained = 'flowchart LR\n  A --> B["`x --> y`"] --> C';
     const g = parseDiagram(chained);
-    expect(g.edges.map(e => [e.source, e.target])).toEqual([['A', 'B'], ['B', 'C']]);
+    expect(g.edges.map(e => [e.source, e.target])).toEqual([
+      ['A', 'B'],
+      ['B', 'C'],
+    ]);
     expect(g.nodes.find(n => n.id === 'B')?.raw).toBe('["`x --> y`"]');
   });
 

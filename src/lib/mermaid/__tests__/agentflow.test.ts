@@ -27,8 +27,12 @@ describe('Phase 46 — Agentflow diagram family (AGF-01..AGF-04)', () => {
 
   describe('AGF-01: Detection, labels, capabilities, theme derivation & config round-trip', () => {
     it('detects both agentflow-beta and agentflow headers (with or without frontmatter)', () => {
-      expect(detectDiagramType('agentflow-beta TB\n  flow f["F"]\n    a@{ shape: input }\n  end')).toBe('agentflow');
-      expect(detectDiagramType('agentflow LR\n  flow f["F"]\n    a@{ shape: input }\n  end')).toBe('agentflow');
+      expect(
+        detectDiagramType('agentflow-beta TB\n  flow f["F"]\n    a@{ shape: input }\n  end')
+      ).toBe('agentflow');
+      expect(detectDiagramType('agentflow LR\n  flow f["F"]\n    a@{ shape: input }\n  end')).toBe(
+        'agentflow'
+      );
       expect(
         detectDiagramType('---\ntitle: My Flow\n---\nagentflow-beta TB\n  flow f["F"]\n  end')
       ).toBe('agentflow');
@@ -96,15 +100,19 @@ agentflow-beta TB
   });
 
   describe('AGF-02: Curated template & autocomplete', () => {
-    it('ships a curated agentflow template that renders cleanly via renderDiagram', { timeout: 30000 }, async () => {
-      const tpl = TEMPLATES.find(t => t.type === 'agentflow');
-      expect(tpl).toBeDefined();
-      expect(tpl?.id).toBe('agentflow-support-triage');
-      const { svg, error } = await renderDiagram(tpl!.content, 'agf_tpl_test');
-      expect(error).toBeNull();
-      expect(svg).toContain('<svg');
-      expect(svg).toMatch(/<(path|rect|polygon)[\s>]/);
-    });
+    it(
+      'ships a curated agentflow template that renders cleanly via renderDiagram',
+      { timeout: 30000 },
+      async () => {
+        const tpl = TEMPLATES.find(t => t.type === 'agentflow');
+        expect(tpl).toBeDefined();
+        expect(tpl?.id).toBe('agentflow-support-triage');
+        const { svg, error } = await renderDiagram(tpl!.content, 'agf_tpl_test');
+        expect(error).toBeNull();
+        expect(svg).toContain('<svg');
+        expect(svg).toMatch(/<(path|rect|polygon)[\s>]/);
+      }
+    );
 
     it('offers Agentflow starters on line 1 and Agentflow completions inside body', () => {
       const starterState = EditorState.create({ doc: 'agent' });

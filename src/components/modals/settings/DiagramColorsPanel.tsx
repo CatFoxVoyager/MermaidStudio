@@ -1,6 +1,12 @@
 import { RotateCcw, X, Palette, Check, Plus, Pencil, Star, Trash2 } from 'lucide-react';
 import { builtinThemes, NATIVE_MERMAID_THEMES } from '@/constants/themes';
-import { applyC4FromTheme, stripThemeDirective, getSwatchColors, applyThemeToFrontmatter, removeThemeColorsFromFrontmatter } from '@/constants/themeDerivation';
+import {
+  applyC4FromTheme,
+  stripThemeDirective,
+  getSwatchColors,
+  applyThemeToFrontmatter,
+  removeThemeColorsFromFrontmatter,
+} from '@/constants/themeDerivation';
 import type { MermaidTheme, DiagramType } from '@/types';
 import { getStylingCapabilities } from '@/types';
 import { useTranslation } from 'react-i18next';
@@ -36,7 +42,17 @@ const SAMPLE_DIAGRAM = `flowchart TD
     C --> E[End]
     D --> E`;
 
-export function DiagramColorsPanel({ isOpen, onClose, currentContent, onContentChange, theme, currentThemeId, onThemeIdChange, defaultThemeId, onSetDefaultTheme }: DiagramColorsPanelProps) {
+export function DiagramColorsPanel({
+  isOpen,
+  onClose,
+  currentContent,
+  onContentChange,
+  theme,
+  currentThemeId,
+  onThemeIdChange,
+  defaultThemeId,
+  onSetDefaultTheme,
+}: DiagramColorsPanelProps) {
   const { t } = useTranslation();
   const isDark = theme === 'dark';
 
@@ -47,7 +63,9 @@ export function DiagramColorsPanel({ isOpen, onClose, currentContent, onContentC
     try {
       const stored = localStorage.getItem('mermaid-studio-custom-themes');
       return stored ? JSON.parse(stored) : [];
-    } catch { return []; }
+    } catch {
+      return [];
+    }
   });
 
   // Combine builtin and custom themes
@@ -86,11 +104,13 @@ export function DiagramColorsPanel({ isOpen, onClose, currentContent, onContentC
       const id = ++previewIdRef.current;
       // Use render-time theming for preview
       setDiagramTheme(theme.id);
-      renderDiagram(SAMPLE_DIAGRAM, `theme_preview_${id}_${Date.now()}`, theme.id).then(({ svg }) => {
-        if (svg && id === previewIdRef.current) {
-          setPreviewSvg(svg);
+      renderDiagram(SAMPLE_DIAGRAM, `theme_preview_${id}_${Date.now()}`, theme.id).then(
+        ({ svg }) => {
+          if (svg && id === previewIdRef.current) {
+            setPreviewSvg(svg);
+          }
         }
-      });
+      );
     } else {
       setPreviewSvg('');
     }
@@ -112,7 +132,9 @@ export function DiagramColorsPanel({ isOpen, onClose, currentContent, onContentC
     }
 
     // Update preset colors if there are any preset classDef lines
-    const hasPresets = /\bclassDef\s+preset(?:Primary|Success|Warning|Danger|Info)\b/.test(newContent);
+    const hasPresets = /\bclassDef\s+preset(?:Primary|Success|Warning|Danger|Info)\b/.test(
+      newContent
+    );
     if (hasPresets) {
       // Update preset colors to match the new theme. Adapt coreColors to the
       // 5-slot PresetColors shape exactly like PreviewPanel does for the same
@@ -193,18 +215,36 @@ export function DiagramColorsPanel({ isOpen, onClose, currentContent, onContentC
   if (!isOpen) return null;
 
   return (
-    <div data-testid="settings-modal theme-modal" className="flex flex-col h-full border-l" style={{ background: 'var(--surface-raised)', borderColor: 'var(--border-subtle)' }}>
-      <div className="flex items-center justify-between px-4 py-3 border-b shrink-0"
-        style={{ borderColor: 'var(--border-subtle)' }}>
+    <div
+      data-testid="settings-modal theme-modal"
+      className="flex flex-col h-full border-l"
+      style={{ background: 'var(--surface-raised)', borderColor: 'var(--border-subtle)' }}
+    >
+      <div
+        className="flex items-center justify-between px-4 py-3 border-b shrink-0"
+        style={{ borderColor: 'var(--border-subtle)' }}
+      >
         <div className="flex items-center gap-2">
-          <div className="w-6 h-6 rounded-lg flex items-center justify-center" style={{ background: 'var(--accent-dim)' }}>
+          <div
+            className="w-6 h-6 rounded-lg flex items-center justify-center"
+            style={{ background: 'var(--accent-dim)' }}
+          >
             <Palette size={12} style={{ color: 'var(--accent)' }} />
           </div>
-          <span className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }} data-testid="settings-title">{t('editor.diagramColors')}</span>
+          <span
+            className="text-sm font-semibold"
+            style={{ color: 'var(--text-primary)' }}
+            data-testid="settings-title"
+          >
+            {t('editor.diagramColors')}
+          </span>
         </div>
         <div className="flex items-center gap-2">
           <button
-            onClick={() => { setEditingTheme(null); setShowThemeEditor(true); }}
+            onClick={() => {
+              setEditingTheme(null);
+              setShowThemeEditor(true);
+            }}
             className="flex items-center gap-1 px-2 py-1 rounded text-[11px] font-medium transition-colors hover:bg-[var(--hover)]"
             style={{ color: 'var(--text-secondary)' }}
             title={t('themeEditor.createTheme')}
@@ -216,249 +256,265 @@ export function DiagramColorsPanel({ isOpen, onClose, currentContent, onContentC
             data-testid="close-theme close-settings"
             onClick={onClose}
             className="p-1.5 rounded-sm transition-colors hover:bg-[var(--hover)]"
-            style={{ color: 'var(--text-secondary)' }}>
+            style={{ color: 'var(--text-secondary)' }}
+          >
             <X size={14} />
           </button>
         </div>
       </div>
 
       {!showThemeEditor && (
-      <div className="flex-1 overflow-y-auto p-3 space-y-3">
-        {/* Reset Button */}
-        {currentThemeId && (
-          <button
-            onClick={handleResetToDefault}
-            className="w-full p-3 rounded-lg border text-left transition-all hover:scale-[1.02] active:scale-[0.98] flex items-center gap-2.5"
-            style={{
-              background: isDark ? 'rgba(239,68,68,0.06)' : 'rgba(239,68,68,0.04)',
-              borderColor: isDark ? 'rgba(239,68,68,0.2)' : 'rgba(239,68,68,0.15)',
-            }}
-          >
-            <div className="w-8 h-8 rounded-md flex items-center justify-center shrink-0"
-              style={{ background: isDark ? 'rgba(239,68,68,0.12)' : 'rgba(239,68,68,0.08)' }}>
-              <RotateCcw size={14} style={{ color: isDark ? '#f87171' : '#dc2626' }} />
-            </div>
-            <div>
-              <p className="text-[11px] font-semibold" style={{ color: isDark ? '#f87171' : '#dc2626' }}>
-                Reset to Default
-              </p>
-              <p className="text-[11px] mt-0.5 leading-snug" style={{ color: 'var(--text-tertiary)' }}>
-                Remove custom theme and use default
-              </p>
-            </div>
-          </button>
-        )}
-
-        {/* Official Mermaid v13 Native Themes (13 entries, v13 order) + Studio & Custom Palettes */}
-        {(
-          [
-            {
-              key: 'native',
-              heading: t('themeEditor.nativeMermaidThemes'),
-              themes: NATIVE_MERMAID_THEMES,
-            },
-            {
-              key: 'studio',
-              heading: t('themeEditor.studioPalettes'),
-              themes: allThemes,
-            },
-          ] as const
-        ).map(section => (
-          <div key={section.key} className="space-y-2.5">
-            <h3
-              className="text-[10px] font-bold uppercase tracking-wider px-0.5 pt-1"
-              style={{ color: 'var(--text-tertiary)' }}
+        <div className="flex-1 overflow-y-auto p-3 space-y-3">
+          {/* Reset Button */}
+          {currentThemeId && (
+            <button
+              onClick={handleResetToDefault}
+              className="w-full p-3 rounded-lg border text-left transition-all hover:scale-[1.02] active:scale-[0.98] flex items-center gap-2.5"
+              style={{
+                background: isDark ? 'rgba(239,68,68,0.06)' : 'rgba(239,68,68,0.04)',
+                borderColor: isDark ? 'rgba(239,68,68,0.2)' : 'rgba(239,68,68,0.15)',
+              }}
             >
-              {section.heading}
-            </h3>
-            {section.themes.map(themeItem => {
-              const isActive = effectiveActiveThemeId === themeItem.id;
-              const isDefault = defaultThemeId === themeItem.id;
-              const isSelected = selectedTheme?.id === themeItem.id;
-              const showPreview = isSelected && previewSvg;
-              const swatchColors = getSwatchColors(themeItem.coreColors, isDark);
-
-              return (
-                <div
-                  key={themeItem.id}
-                  data-testid="theme-item"
-                  data-native-theme={themeItem.isNativeMermaidTheme ? themeItem.baseTheme : undefined}
-                  onClick={() => setSelectedTheme(themeItem)}
-                  className="rounded-lg border transition-all overflow-hidden cursor-pointer"
-                  style={{
-                    background: isActive
-                      ? isDark
-                        ? 'rgba(255,255,255,0.05)'
-                        : 'rgba(0,0,0,0.03)'
-                      : isSelected
-                        ? 'var(--surface-floating)'
-                        : 'var(--surface-base)',
-                    borderColor: isActive
-                      ? 'var(--accent)'
-                      : isSelected
-                        ? 'var(--accent)'
-                        : 'var(--border-subtle)',
-                  }}
-                  title={themeItem.description}
+              <div
+                className="w-8 h-8 rounded-md flex items-center justify-center shrink-0"
+                style={{ background: isDark ? 'rgba(239,68,68,0.12)' : 'rgba(239,68,68,0.08)' }}
+              >
+                <RotateCcw size={14} style={{ color: isDark ? '#f87171' : '#dc2626' }} />
+              </div>
+              <div>
+                <p
+                  className="text-[11px] font-semibold"
+                  style={{ color: isDark ? '#f87171' : '#dc2626' }}
                 >
-                  <div className="p-3">
-                    <div className="flex items-center justify-between mb-2">
-                      <div className="flex items-center gap-1.5 min-w-0">
-                        <p className="text-[11px] font-semibold truncate" style={{ color: 'var(--text-primary)' }}>
-                          {themeItem.name}
-                        </p>
-                        {themeItem.isNativeMermaidTheme && themeItem.baseTheme && (
-                          <span
-                            className="text-[9px] font-mono px-1 py-0.5 rounded shrink-0"
-                            style={{
-                              color: 'var(--text-tertiary)',
-                              background: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.05)',
-                            }}
+                  Reset to Default
+                </p>
+                <p
+                  className="text-[11px] mt-0.5 leading-snug"
+                  style={{ color: 'var(--text-tertiary)' }}
+                >
+                  Remove custom theme and use default
+                </p>
+              </div>
+            </button>
+          )}
+
+          {/* Official Mermaid v13 Native Themes (13 entries, v13 order) + Studio & Custom Palettes */}
+          {(
+            [
+              {
+                key: 'native',
+                heading: t('themeEditor.nativeMermaidThemes'),
+                themes: NATIVE_MERMAID_THEMES,
+              },
+              {
+                key: 'studio',
+                heading: t('themeEditor.studioPalettes'),
+                themes: allThemes,
+              },
+            ] as const
+          ).map(section => (
+            <div key={section.key} className="space-y-2.5">
+              <h3
+                className="text-[10px] font-bold uppercase tracking-wider px-0.5 pt-1"
+                style={{ color: 'var(--text-tertiary)' }}
+              >
+                {section.heading}
+              </h3>
+              {section.themes.map(themeItem => {
+                const isActive = effectiveActiveThemeId === themeItem.id;
+                const isDefault = defaultThemeId === themeItem.id;
+                const isSelected = selectedTheme?.id === themeItem.id;
+                const showPreview = isSelected && previewSvg;
+                const swatchColors = getSwatchColors(themeItem.coreColors, isDark);
+
+                return (
+                  <div
+                    key={themeItem.id}
+                    data-testid="theme-item"
+                    data-native-theme={
+                      themeItem.isNativeMermaidTheme ? themeItem.baseTheme : undefined
+                    }
+                    onClick={() => setSelectedTheme(themeItem)}
+                    className="rounded-lg border transition-all overflow-hidden cursor-pointer"
+                    style={{
+                      background: isActive
+                        ? isDark
+                          ? 'rgba(255,255,255,0.05)'
+                          : 'rgba(0,0,0,0.03)'
+                        : isSelected
+                          ? 'var(--surface-floating)'
+                          : 'var(--surface-base)',
+                      borderColor: isActive
+                        ? 'var(--accent)'
+                        : isSelected
+                          ? 'var(--accent)'
+                          : 'var(--border-subtle)',
+                    }}
+                    title={themeItem.description}
+                  >
+                    <div className="p-3">
+                      <div className="flex items-center justify-between mb-2">
+                        <div className="flex items-center gap-1.5 min-w-0">
+                          <p
+                            className="text-[11px] font-semibold truncate"
+                            style={{ color: 'var(--text-primary)' }}
                           >
-                            {themeItem.baseTheme}
-                          </span>
-                        )}
-                      </div>
-                      <div className="flex items-center gap-1.5 shrink-0">
-                        {isDefault && (
-                          <span
-                            className="text-[8px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full"
-                            style={{
-                              color: '#16a34a',
-                              background: isDark ? 'rgba(74,222,128,0.12)' : 'rgba(22,163,74,0.1)',
-                            }}
-                          >
-                            Default
-                          </span>
-                        )}
-                        {isActive && (
-                          <span
-                            className="text-[8px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full"
-                            style={{
-                              color: 'var(--accent)',
-                              background: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.04)',
-                            }}
-                          >
-                            Active
-                          </span>
-                        )}
-                        {!themeItem.isBuiltin && (
-                          <>
-                            <button
-                              onClick={e => {
-                                e.stopPropagation();
-                                handleEditTheme(themeItem);
+                            {themeItem.name}
+                          </p>
+                          {themeItem.isNativeMermaidTheme && themeItem.baseTheme && (
+                            <span
+                              className="text-[9px] font-mono px-1 py-0.5 rounded shrink-0"
+                              style={{
+                                color: 'var(--text-tertiary)',
+                                background: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.05)',
                               }}
-                              className="p-1 rounded transition-colors hover:bg-[var(--hover)]"
-                              style={{ color: 'var(--text-secondary)' }}
-                              title={t('themeEditor.editTheme')}
                             >
-                              <Pencil size={10} />
-                            </button>
-                            <button
-                              onClick={e => handleDeleteTheme(e, themeItem.id)}
-                              className="p-1 rounded transition-colors hover:bg-red-500/20 hover:text-red-500"
-                              style={{ color: 'var(--text-tertiary)' }}
-                              title="Delete theme"
-                            >
-                              <Trash2 size={10} />
-                            </button>
-                          </>
-                        )}
-                        {isSelected && !isActive && (
-                          <div className="flex items-center gap-1">
-                            <button
-                              onClick={e => {
-                                e.stopPropagation();
-                                handleApplyTheme(themeItem);
+                              {themeItem.baseTheme}
+                            </span>
+                          )}
+                        </div>
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          {isDefault && (
+                            <span
+                              className="text-[8px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full"
+                              style={{
+                                color: '#16a34a',
+                                background: isDark
+                                  ? 'rgba(74,222,128,0.12)'
+                                  : 'rgba(22,163,74,0.1)',
                               }}
-                              className="flex items-center gap-1 px-2 py-1 rounded text-[11px] font-medium text-white transition-colors hover:opacity-90"
-                              style={{ background: 'var(--accent)' }}
                             >
-                              <Check size={10} />
-                              Apply
-                            </button>
-                            {onSetDefaultTheme && (
+                              Default
+                            </span>
+                          )}
+                          {isActive && (
+                            <span
+                              className="text-[8px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full"
+                              style={{
+                                color: 'var(--accent)',
+                                background: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.04)',
+                              }}
+                            >
+                              Active
+                            </span>
+                          )}
+                          {!themeItem.isBuiltin && (
+                            <>
                               <button
                                 onClick={e => {
                                   e.stopPropagation();
-                                  onSetDefaultTheme(themeItem);
+                                  handleEditTheme(themeItem);
                                 }}
-                                className={`flex items-center gap-1 px-2 py-1 rounded text-[11px] font-medium transition-colors ${
-                                  defaultThemeId === themeItem.id
-                                    ? 'text-green-400 bg-green-500/10'
-                                    : 'hover:bg-[var(--hover)]'
-                                }`}
-                                style={{
-                                  color:
-                                    defaultThemeId === themeItem.id
-                                      ? '#4ade80'
-                                      : 'var(--text-secondary)',
-                                }}
-                                title={
-                                  defaultThemeId === themeItem.id
-                                    ? 'Current default theme'
-                                    : 'Set as app default'
-                                }
+                                className="p-1 rounded transition-colors hover:bg-[var(--hover)]"
+                                style={{ color: 'var(--text-secondary)' }}
+                                title={t('themeEditor.editTheme')}
                               >
-                                <Star size={10} />
-                                {defaultThemeId === themeItem.id ? 'Default' : 'Set Default'}
+                                <Pencil size={10} />
                               </button>
-                            )}
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                    <div className="grid grid-cols-8 gap-0.5">
-                      {swatchColors.map((color, i) => (
-                        <div
-                          key={i}
-                          className="h-5 rounded-sm border"
-                          style={{
-                            backgroundColor: color,
-                            borderColor: isDark ? 'rgba(255,255,255,0.15)' : 'rgba(0,0,0,0.08)',
-                          }}
-                        />
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Preview Section - Below the theme colors, shown on click */}
-                  {showPreview && (
-                    <div className="border-t" style={{ borderColor: 'var(--border-subtle)' }}>
-                      <div
-                        className="px-3 py-2 border-b"
-                        style={{ borderColor: 'var(--border-subtle)' }}
-                      >
-                        <span
-                          className="text-[11px] font-medium"
-                          style={{ color: 'var(--text-secondary)' }}
-                        >
-                          Preview
-                        </span>
-                      </div>
-                      <div className="relative">
-                        <div
-                          className="flex justify-center items-center overflow-auto"
-                          style={{
-                            background: themeItem.coreColors.background,
-                            maxHeight: '180px',
-                          }}
-                        >
-                          <div
-                            className="pointer-events-none p-2"
-                            dangerouslySetInnerHTML={{ __html: sanitizeSVG(previewSvg) }}
-                          />
+                              <button
+                                onClick={e => handleDeleteTheme(e, themeItem.id)}
+                                className="p-1 rounded transition-colors hover:bg-red-500/20 hover:text-red-500"
+                                style={{ color: 'var(--text-tertiary)' }}
+                                title="Delete theme"
+                              >
+                                <Trash2 size={10} />
+                              </button>
+                            </>
+                          )}
+                          {isSelected && !isActive && (
+                            <div className="flex items-center gap-1">
+                              <button
+                                onClick={e => {
+                                  e.stopPropagation();
+                                  handleApplyTheme(themeItem);
+                                }}
+                                className="flex items-center gap-1 px-2 py-1 rounded text-[11px] font-medium text-white transition-colors hover:opacity-90"
+                                style={{ background: 'var(--accent)' }}
+                              >
+                                <Check size={10} />
+                                Apply
+                              </button>
+                              {onSetDefaultTheme && (
+                                <button
+                                  onClick={e => {
+                                    e.stopPropagation();
+                                    onSetDefaultTheme(themeItem);
+                                  }}
+                                  className={`flex items-center gap-1 px-2 py-1 rounded text-[11px] font-medium transition-colors ${
+                                    defaultThemeId === themeItem.id
+                                      ? 'text-green-400 bg-green-500/10'
+                                      : 'hover:bg-[var(--hover)]'
+                                  }`}
+                                  style={{
+                                    color:
+                                      defaultThemeId === themeItem.id
+                                        ? '#4ade80'
+                                        : 'var(--text-secondary)',
+                                  }}
+                                  title={
+                                    defaultThemeId === themeItem.id
+                                      ? 'Current default theme'
+                                      : 'Set as app default'
+                                  }
+                                >
+                                  <Star size={10} />
+                                  {defaultThemeId === themeItem.id ? 'Default' : 'Set Default'}
+                                </button>
+                              )}
+                            </div>
+                          )}
                         </div>
                       </div>
+                      <div className="grid grid-cols-8 gap-0.5">
+                        {swatchColors.map((color, i) => (
+                          <div
+                            key={i}
+                            className="h-5 rounded-sm border"
+                            style={{
+                              backgroundColor: color,
+                              borderColor: isDark ? 'rgba(255,255,255,0.15)' : 'rgba(0,0,0,0.08)',
+                            }}
+                          />
+                        ))}
+                      </div>
                     </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        ))}
-      </div>
+
+                    {/* Preview Section - Below the theme colors, shown on click */}
+                    {showPreview && (
+                      <div className="border-t" style={{ borderColor: 'var(--border-subtle)' }}>
+                        <div
+                          className="px-3 py-2 border-b"
+                          style={{ borderColor: 'var(--border-subtle)' }}
+                        >
+                          <span
+                            className="text-[11px] font-medium"
+                            style={{ color: 'var(--text-secondary)' }}
+                          >
+                            Preview
+                          </span>
+                        </div>
+                        <div className="relative">
+                          <div
+                            className="flex justify-center items-center overflow-auto"
+                            style={{
+                              background: themeItem.coreColors.background,
+                              maxHeight: '180px',
+                            }}
+                          >
+                            <div
+                              className="pointer-events-none p-2"
+                              dangerouslySetInnerHTML={{ __html: sanitizeSVG(previewSvg) }}
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          ))}
+        </div>
       )}
 
       {/* Theme Editor Panel (preserved from Plan 02) */}

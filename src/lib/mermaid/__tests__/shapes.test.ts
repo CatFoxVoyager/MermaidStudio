@@ -169,10 +169,9 @@ describe('shapes registry — dist drift (can-fail instrument, v13 oracle)', () 
     const oracle = extractShapesOracle(driftChunk());
     for (const def of oracle.defs) {
       for (const alias of def.aliases) {
-        expect(
-          ALIAS_TO_CANONICAL.get(alias),
-          `alias ${alias} must resolve to ${def.name}`
-        ).toBe(def.name);
+        expect(ALIAS_TO_CANONICAL.get(alias), `alias ${alias} must resolve to ${def.name}`).toBe(
+          def.name
+        );
       }
     }
   });

@@ -26,7 +26,7 @@ export function useAIChat() {
       id: generateSecureId('msg'),
       role,
       content,
-      timestamp: new Date().toISOString()
+      timestamp: new Date().toISOString(),
     };
     setMessages(prev => [...prev, msg]);
     return msg;

@@ -49,10 +49,14 @@ export function SubgraphStylePanel({
   // panel-level keydown only fired when focus was inside the panel).
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {onClose();}
+      if (e.key === 'Escape') {
+        onClose();
+      }
     };
     document.addEventListener('keydown', onKey);
-    return () => {document.removeEventListener('keydown', onKey);};
+    return () => {
+      document.removeEventListener('keydown', onKey);
+    };
   }, [onClose]);
 
   const handleLabelChange = useCallback(
@@ -60,7 +64,7 @@ export function SubgraphStylePanel({
       setLabel(newLabel);
       onLabelChange(subgraphId, newLabel);
     },
-    [subgraphId, onLabelChange],
+    [subgraphId, onLabelChange]
   );
 
   const BORDER_STYLE_OPTIONS = [
@@ -98,7 +102,7 @@ export function SubgraphStylePanel({
     (field: keyof NodeStyle, value: string | undefined) => {
       onStyleChange(subgraphId, { [field]: value });
     },
-    [subgraphId, onStyleChange],
+    [subgraphId, onStyleChange]
   );
 
   const parsePx = (v: string | undefined): number => parseInt(v?.replace('px', '') ?? '') || 0;
@@ -111,7 +115,9 @@ export function SubgraphStylePanel({
       onMouseDown={e => e.stopPropagation()}
       onKeyDown={e => {
         // Escape parity with the shared Modal (iter-27 P1).
-        if (e.key === 'Escape') {onClose();}
+        if (e.key === 'Escape') {
+          onClose();
+        }
       }}
     >
       {/* Header */}
@@ -121,10 +127,7 @@ export function SubgraphStylePanel({
       >
         <div className="flex items-center gap-2 min-w-0">
           <Settings2 size={13} style={{ color: 'var(--accent)' }} />
-          <span
-            className="text-xs font-semibold truncate"
-            style={{ color: 'var(--text-primary)' }}
-          >
+          <span className="text-xs font-semibold truncate" style={{ color: 'var(--text-primary)' }}>
             {subgraphLabel || subgraphId}
           </span>
         </div>
@@ -198,9 +201,10 @@ export function SubgraphStylePanel({
               title={t('subgraphStyle.viewHint')}
             >
               {VIEW_OPTIONS.map(opt => {
-                const isActive = opt.value === 'collapsed'
-                  ? subgraphView === 'collapsed'
-                  : subgraphView !== 'collapsed';
+                const isActive =
+                  opt.value === 'collapsed'
+                    ? subgraphView === 'collapsed'
+                    : subgraphView !== 'collapsed';
                 return (
                   <button
                     key={opt.value}
@@ -282,9 +286,7 @@ export function SubgraphStylePanel({
                   key={opt.value}
                   type="button"
                   aria-pressed={isActive}
-                  onClick={() =>
-                    handleStyleChange('strokeDasharray', opt.value || undefined)
-                  }
+                  onClick={() => handleStyleChange('strokeDasharray', opt.value || undefined)}
                   className={`flex-1 py-1.5 rounded-md border text-[11px] font-medium transition-all ${FOCUS_RING_CLASSES}`}
                   style={{
                     borderColor: isActive ? 'var(--accent)' : 'var(--border-subtle)',
@@ -343,9 +345,7 @@ export function SubgraphStylePanel({
               <div className="relative">
                 <select
                   value={subgraphStyle.fontFamily ?? ''}
-                  onChange={e =>
-                    handleStyleChange('fontFamily', e.target.value || undefined)
-                  }
+                  onChange={e => handleStyleChange('fontFamily', e.target.value || undefined)}
                   className="w-full px-2.5 py-1.5 rounded-md border text-xs appearance-none pr-8"
                   style={{
                     background: 'var(--surface-base)',
@@ -381,9 +381,7 @@ export function SubgraphStylePanel({
               <div className="relative">
                 <select
                   value={subgraphStyle.fontWeight ?? ''}
-                  onChange={e =>
-                    handleStyleChange('fontWeight', e.target.value || undefined)
-                  }
+                  onChange={e => handleStyleChange('fontWeight', e.target.value || undefined)}
                   className="w-full px-2.5 py-1.5 rounded-md border text-xs appearance-none pr-8"
                   style={{
                     background: 'var(--surface-base)',
@@ -420,9 +418,7 @@ export function SubgraphStylePanel({
                   min={10}
                   max={48}
                   step={1}
-                  value={
-                    subgraphStyle.fontSize ? parsePx(subgraphStyle.fontSize) : 16
-                  }
+                  value={subgraphStyle.fontSize ? parsePx(subgraphStyle.fontSize) : 16}
                   onChange={e => {
                     const v = e.target.value;
                     handleStyleChange('fontSize', v ? `${v}px` : undefined);
@@ -475,7 +471,10 @@ export function SubgraphStylePanel({
 
         {/* Reset / Delete Buttons — delete BELOW the divider, two-step armed
             (iter-24 P1: single-tap delete matched the Edge panel pattern). */}
-        <div className="mt-auto pt-2 border-t space-y-2" style={{ borderColor: 'var(--border-subtle)' }}>
+        <div
+          className="mt-auto pt-2 border-t space-y-2"
+          style={{ borderColor: 'var(--border-subtle)' }}
+        >
           <button
             type="button"
             onClick={() => onReset(subgraphId)}
@@ -507,7 +506,9 @@ export function SubgraphStylePanel({
                     delete btn.dataset.armed;
                     btn.style.background = '#dc2626';
                     const span = btn.querySelector('span');
-                    if (span) {span.textContent = t('subgraphStyle.delete');}
+                    if (span) {
+                      span.textContent = t('subgraphStyle.delete');
+                    }
                   }
                 }, 3000);
               }}

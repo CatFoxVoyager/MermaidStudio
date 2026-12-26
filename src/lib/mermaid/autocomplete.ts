@@ -60,7 +60,11 @@ const DIAGRAM_STARTERS: CompletionEntry[] = [
 const ACCESSIBILITY_COMPLETIONS: CompletionEntry[] = [
   { label: 'accTitle: ', detail: 'Accessible diagram title (screen readers)', type: 'keyword' },
   { label: 'accDescr: ', detail: 'Accessible single-line diagram description', type: 'keyword' },
-  { label: 'accDescr {\n  \n}', detail: 'Accessible multi-line diagram description', type: 'keyword' },
+  {
+    label: 'accDescr {\n  \n}',
+    detail: 'Accessible multi-line diagram description',
+    type: 'keyword',
+  },
 ];
 
 const canonicalNameSet = new Set<string>(CANONICAL_SHAPES.map(shape => shape.shortName));
@@ -105,8 +109,16 @@ const FLOWCHART_COMPLETIONS: CompletionEntry[] = [
   { label: 'o--', detail: 'Start circle edge', type: 'operator' },
   { label: '~~~', detail: 'Invisible link', type: 'operator' },
   { label: '"`Markdown`"', detail: 'Markdown formatted node label', type: 'string' },
-  { label: '@{ view: collapsed }', detail: 'Collapse subgraph to a single node (makes the visual editor read-only)', type: 'keyword' },
-  { label: '@{ shape: ', detail: 'Attach shape metadata to a node (editable in the visual editor)', type: 'keyword' },
+  {
+    label: '@{ view: collapsed }',
+    detail: 'Collapse subgraph to a single node (makes the visual editor read-only)',
+    type: 'keyword',
+  },
+  {
+    label: '@{ shape: ',
+    detail: 'Attach shape metadata to a node (editable in the visual editor)',
+    type: 'keyword',
+  },
   { label: '@{ icon: "fa:star" }', detail: 'Attach FontAwesome icon node', type: 'keyword' },
   { label: '@{ img: "https://..." }', detail: 'Attach image node', type: 'keyword' },
   { label: '@{ animate: true }', detail: 'Animate edge flow', type: 'keyword' },
@@ -119,12 +131,36 @@ const FLOWCHART_COMPLETIONS: CompletionEntry[] = [
 
 const SEQUENCE_COMPLETIONS: CompletionEntry[] = [
   { label: 'participant', detail: 'Declare a participant', type: 'keyword' },
-  { label: 'participant A@{ "type": "boundary", "alias": "API" }', detail: 'Typed participant (boundary|control|entity|database|collections|queue)', type: 'keyword' },
-  { label: 'participant DB@{ "type": "database" }', detail: 'Database participant shape', type: 'keyword' },
-  { label: 'participant Q@{ "type": "queue" }', detail: 'Queue participant shape', type: 'keyword' },
-  { label: 'participant C@{ "type": "collections" }', detail: 'Collections participant shape', type: 'keyword' },
-  { label: 'participant E@{ "type": "entity" }', detail: 'Entity participant shape', type: 'keyword' },
-  { label: 'participant Ctrl@{ "type": "control" }', detail: 'Control participant shape', type: 'keyword' },
+  {
+    label: 'participant A@{ "type": "boundary", "alias": "API" }',
+    detail: 'Typed participant (boundary|control|entity|database|collections|queue)',
+    type: 'keyword',
+  },
+  {
+    label: 'participant DB@{ "type": "database" }',
+    detail: 'Database participant shape',
+    type: 'keyword',
+  },
+  {
+    label: 'participant Q@{ "type": "queue" }',
+    detail: 'Queue participant shape',
+    type: 'keyword',
+  },
+  {
+    label: 'participant C@{ "type": "collections" }',
+    detail: 'Collections participant shape',
+    type: 'keyword',
+  },
+  {
+    label: 'participant E@{ "type": "entity" }',
+    detail: 'Entity participant shape',
+    type: 'keyword',
+  },
+  {
+    label: 'participant Ctrl@{ "type": "control" }',
+    detail: 'Control participant shape',
+    type: 'keyword',
+  },
   { label: 'actor', detail: 'Declare an actor', type: 'keyword' },
   { label: 'create participant', detail: 'Dynamically create participant', type: 'keyword' },
   { label: 'destroy', detail: 'Destroy participant lifeline', type: 'keyword' },
@@ -145,8 +181,16 @@ const SEQUENCE_COMPLETIONS: CompletionEntry[] = [
   { label: 'end', detail: 'End a block', type: 'keyword' },
   { label: 'autonumber', detail: 'Auto-number messages', type: 'keyword' },
   { label: 'autonumber 10 10', detail: 'Auto-number with start & increment', type: 'keyword' },
-  { label: 'link Alice: Dashboard @ https://example.com', detail: 'Actor popup link menu item', type: 'keyword' },
-  { label: 'links Alice: {"Dashboard": "https://example.com"}', detail: 'Actor popup links JSON map', type: 'keyword' },
+  {
+    label: 'link Alice: Dashboard @ https://example.com',
+    detail: 'Actor popup link menu item',
+    type: 'keyword',
+  },
+  {
+    label: 'links Alice: {"Dashboard": "https://example.com"}',
+    detail: 'Actor popup links JSON map',
+    type: 'keyword',
+  },
   { label: '->>', detail: 'Solid arrow with head', type: 'operator' },
   { label: '-->>', detail: 'Dotted arrow with head', type: 'operator' },
   { label: '->>()', detail: 'Central connection to target center', type: 'operator' },
@@ -222,7 +266,11 @@ const CLASS_COMPLETIONS: CompletionEntry[] = [
   { label: 'class', detail: 'Define a class', type: 'keyword' },
   { label: 'namespace', detail: 'Define a namespace', type: 'keyword' },
   { label: 'namespace Auth["Authentication"]', detail: 'Labeled namespace block', type: 'keyword' },
-  { label: 'namespace Auth.OAuth', detail: 'Dotted nested hierarchical namespace', type: 'keyword' },
+  {
+    label: 'namespace Auth.OAuth',
+    detail: 'Dotted nested hierarchical namespace',
+    type: 'keyword',
+  },
   { label: 'classDef', detail: 'Define a style class', type: 'keyword' },
   { label: 'style', detail: 'Style an individual class', type: 'keyword' },
   { label: 'direction', detail: 'Set diagram direction', type: 'keyword' },
@@ -432,7 +480,11 @@ const SWIMLANE_COMPLETIONS: CompletionEntry[] = [
 
 const AGENTFLOW_COMPLETIONS: CompletionEntry[] = [
   { label: 'flow', detail: 'Start a flow container block', type: 'keyword' },
-  { label: 'global', detail: 'Start a global-scope block (shared refdocs/actions)', type: 'keyword' },
+  {
+    label: 'global',
+    detail: 'Start a global-scope block (shared refdocs/actions)',
+    type: 'keyword',
+  },
   { label: 'connector', detail: 'Declare a connector (connector id["Title"])', type: 'keyword' },
   { label: 'end', detail: 'End a flow or global block', type: 'keyword' },
   { label: 'direction', detail: 'Set container direction (TB, LR, RL, BT)', type: 'keyword' },
@@ -442,20 +494,54 @@ const AGENTFLOW_COMPLETIONS: CompletionEntry[] = [
   { label: '-->', detail: 'Sequence / control-flow edge', type: 'operator' },
   { label: '-.-', detail: 'Reference edge (attach refdoc)', type: 'operator' },
   { label: '--x', detail: 'Failure / escalation edge', type: 'operator' },
-  { label: '@{ shape: task, label: "Task" }', detail: 'Agentflow task node (roundedRect)', type: 'type' },
-  { label: '@{ shape: tool, label: "Tool", connectorRef: "conn" }', detail: 'Agentflow tool node (subroutine)', type: 'type' },
-  { label: '@{ shape: input, label: "Input" }', detail: 'Agentflow input node (lean-right)', type: 'type' },
-  { label: '@{ shape: decision, label: "Condition?" }', detail: 'Agentflow decision node (diamond)', type: 'type' },
-  { label: '@{ shape: refdoc, label: "Reference Doc" }', detail: 'Agentflow reference document (lin-doc)', type: 'type' },
-  { label: '@{ shape: action, label: "Action" }', detail: 'Agentflow external action (hexagon)', type: 'type' },
+  {
+    label: '@{ shape: task, label: "Task" }',
+    detail: 'Agentflow task node (roundedRect)',
+    type: 'type',
+  },
+  {
+    label: '@{ shape: tool, label: "Tool", connectorRef: "conn" }',
+    detail: 'Agentflow tool node (subroutine)',
+    type: 'type',
+  },
+  {
+    label: '@{ shape: input, label: "Input" }',
+    detail: 'Agentflow input node (lean-right)',
+    type: 'type',
+  },
+  {
+    label: '@{ shape: decision, label: "Condition?" }',
+    detail: 'Agentflow decision node (diamond)',
+    type: 'type',
+  },
+  {
+    label: '@{ shape: refdoc, label: "Reference Doc" }',
+    detail: 'Agentflow reference document (lin-doc)',
+    type: 'type',
+  },
+  {
+    label: '@{ shape: action, label: "Action" }',
+    detail: 'Agentflow external action (hexagon)',
+    type: 'type',
+  },
   { label: '@{ view: collapsed }', detail: 'Collapse a flow container', type: 'keyword' },
-  { label: '@{ algorithm: "elk.rectpacking" }', detail: 'Override container layout algorithm', type: 'keyword' },
-  { label: '@{ schedule: "0 9 * * 1-5" }', detail: 'Attach a schedule trigger to a flow', type: 'keyword' },
+  {
+    label: '@{ algorithm: "elk.rectpacking" }',
+    detail: 'Override container layout algorithm',
+    type: 'keyword',
+  },
+  {
+    label: '@{ schedule: "0 9 * * 1-5" }',
+    detail: 'Attach a schedule trigger to a flow',
+    type: 'keyword',
+  },
 ];
 
 export function mermaidCompletions(context: CompletionContext): CompletionResult | null {
   const word = context.matchBefore(/[\w\-.|<>{}[\]():#"`~=*+?]+/);
-  if (!word && !context.explicit) { return null; }
+  if (!word && !context.explicit) {
+    return null;
+  }
 
   // Extend backwards across `@` so accepting `@{...}` replaces `@` cleanly instead of doubling `@@{...}`
   let from = word?.from ?? context.pos;
@@ -475,38 +561,102 @@ export function mermaidCompletions(context: CompletionContext): CompletionResult
     completions = [...DIAGRAM_STARTERS];
   } else {
     switch (type) {
-      case 'flowchart':           completions = FLOWCHART_COMPLETIONS; break;
-      case 'sequence':            completions = SEQUENCE_COMPLETIONS; break;
-      case 'classDiagram':        completions = CLASS_COMPLETIONS; break;
-      case 'stateDiagram':        completions = STATE_COMPLETIONS; break;
-      case 'erDiagram':           completions = ER_COMPLETIONS; break;
-      case 'gantt':               completions = GANTT_COMPLETIONS; break;
-      case 'pie':                 completions = PIE_COMPLETIONS; break;
-      case 'mindmap':             completions = MINDMAP_COMPLETIONS; break;
-      case 'gitGraph':            completions = GITGRAPH_COMPLETIONS; break;
-      case 'journey':             completions = JOURNEY_COMPLETIONS; break;
-      case 'quadrantChart':       completions = QUADRANT_COMPLETIONS; break;
-      case 'requirementDiagram':  completions = REQUIREMENT_COMPLETIONS; break;
-      case 'timeline':            completions = TIMELINE_COMPLETIONS; break;
-      case 'sankey':              completions = SANKEY_COMPLETIONS; break;
-      case 'xyChart':             completions = XYCHART_COMPLETIONS; break;
-      case 'packetDiagram':       completions = PACKET_COMPLETIONS; break;
-      case 'kanban':              completions = KANBAN_COMPLETIONS; break;
-      case 'architectureDiagram': completions = ARCHITECTURE_COMPLETIONS; break;
-      case 'usecaseDiagram':      completions = USECASE_COMPLETIONS; break;
-      case 'blockDiagram':        completions = BLOCK_COMPLETIONS; break;
-      case 'c4':                  completions = C4_COMPLETIONS; break;
-      case 'ishikawa':            completions = ISHIKAWA_COMPLETIONS; break;
-      case 'radar':               completions = RADAR_COMPLETIONS; break;
-      case 'treemap':             completions = TREEMAP_COMPLETIONS; break;
-      case 'eventmodeling':       completions = EVENTMODELING_COMPLETIONS; break;
-      case 'venn':                completions = VENN_COMPLETIONS; break;
-      case 'treeView':            completions = TREEVIEW_COMPLETIONS; break;
-      case 'wardley':             completions = WARDLEY_COMPLETIONS; break;
-      case 'cynefin':             completions = CYNEFIN_COMPLETIONS; break;
-      case 'railroad':            completions = RAILROAD_COMPLETIONS; break;
-      case 'swimlane':            completions = SWIMLANE_COMPLETIONS; break;
-      case 'agentflow':           completions = AGENTFLOW_COMPLETIONS; break;
+      case 'flowchart':
+        completions = FLOWCHART_COMPLETIONS;
+        break;
+      case 'sequence':
+        completions = SEQUENCE_COMPLETIONS;
+        break;
+      case 'classDiagram':
+        completions = CLASS_COMPLETIONS;
+        break;
+      case 'stateDiagram':
+        completions = STATE_COMPLETIONS;
+        break;
+      case 'erDiagram':
+        completions = ER_COMPLETIONS;
+        break;
+      case 'gantt':
+        completions = GANTT_COMPLETIONS;
+        break;
+      case 'pie':
+        completions = PIE_COMPLETIONS;
+        break;
+      case 'mindmap':
+        completions = MINDMAP_COMPLETIONS;
+        break;
+      case 'gitGraph':
+        completions = GITGRAPH_COMPLETIONS;
+        break;
+      case 'journey':
+        completions = JOURNEY_COMPLETIONS;
+        break;
+      case 'quadrantChart':
+        completions = QUADRANT_COMPLETIONS;
+        break;
+      case 'requirementDiagram':
+        completions = REQUIREMENT_COMPLETIONS;
+        break;
+      case 'timeline':
+        completions = TIMELINE_COMPLETIONS;
+        break;
+      case 'sankey':
+        completions = SANKEY_COMPLETIONS;
+        break;
+      case 'xyChart':
+        completions = XYCHART_COMPLETIONS;
+        break;
+      case 'packetDiagram':
+        completions = PACKET_COMPLETIONS;
+        break;
+      case 'kanban':
+        completions = KANBAN_COMPLETIONS;
+        break;
+      case 'architectureDiagram':
+        completions = ARCHITECTURE_COMPLETIONS;
+        break;
+      case 'usecaseDiagram':
+        completions = USECASE_COMPLETIONS;
+        break;
+      case 'blockDiagram':
+        completions = BLOCK_COMPLETIONS;
+        break;
+      case 'c4':
+        completions = C4_COMPLETIONS;
+        break;
+      case 'ishikawa':
+        completions = ISHIKAWA_COMPLETIONS;
+        break;
+      case 'radar':
+        completions = RADAR_COMPLETIONS;
+        break;
+      case 'treemap':
+        completions = TREEMAP_COMPLETIONS;
+        break;
+      case 'eventmodeling':
+        completions = EVENTMODELING_COMPLETIONS;
+        break;
+      case 'venn':
+        completions = VENN_COMPLETIONS;
+        break;
+      case 'treeView':
+        completions = TREEVIEW_COMPLETIONS;
+        break;
+      case 'wardley':
+        completions = WARDLEY_COMPLETIONS;
+        break;
+      case 'cynefin':
+        completions = CYNEFIN_COMPLETIONS;
+        break;
+      case 'railroad':
+        completions = RAILROAD_COMPLETIONS;
+        break;
+      case 'swimlane':
+        completions = SWIMLANE_COMPLETIONS;
+        break;
+      case 'agentflow':
+        completions = AGENTFLOW_COMPLETIONS;
+        break;
       default:
         completions = MERMAID_KEYWORDS.map(k => ({ label: k, type: 'keyword' }));
         completions.push(...MERMAID_ARROWS.map(a => ({ label: a, type: 'operator' })));
@@ -518,7 +668,9 @@ export function mermaidCompletions(context: CompletionContext): CompletionResult
     completions = completions.filter(c => c.label.toLowerCase().includes(text));
   }
 
-  if (completions.length === 0) { return null; }
+  if (completions.length === 0) {
+    return null;
+  }
 
   return { from, options: completions, validFor: /^[\w\-.|<>{}[\]():#"`~=*+?]*$/ };
 }

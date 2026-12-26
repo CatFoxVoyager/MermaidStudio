@@ -81,11 +81,15 @@ function openDB(): Promise<IDBDatabase> {
  * clears itself once the relations are written.
  */
 function backfillSeedTagRelations(data: DBData): void {
-  if (data.diagramTags.length > 0) {return;}
+  if (data.diagramTags.length > 0) {
+    return;
+  }
   const welcome = data.diagrams.find(d => d.title === 'Welcome Diagram');
   const architecture = data.tags.find(t => t.name === 'architecture');
   const workflow = data.tags.find(t => t.name === 'workflow');
-  if (!welcome || !architecture || !workflow) {return;}
+  if (!welcome || !architecture || !workflow) {
+    return;
+  }
   data.diagramTags = [
     { diagram_id: welcome.id, tag_id: architecture.id },
     { diagram_id: welcome.id, tag_id: workflow.id },
@@ -334,7 +338,8 @@ function migrateThemeContent(content: string): string {
           );
           if (themeMatch) {
             const mapped = themeMatch[3] === 'default' ? 'classic' : 'classic-dark';
-            lines[i] = `${themeMatch[1]}${themeMatch[2]}${mapped}${themeMatch[4]}${themeMatch[5]}${hasCR ? '\r' : ''}`;
+            lines[i] =
+              `${themeMatch[1]}${themeMatch[2]}${mapped}${themeMatch[4]}${themeMatch[5]}${hasCR ? '\r' : ''}`;
             changed = true;
           }
         }

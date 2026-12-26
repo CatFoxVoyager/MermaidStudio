@@ -344,9 +344,7 @@ describe('AIPanel - Characterization Tests', () => {
 
   describe('7. Phase 42 EDIT-03 Validation & Apply Parity', () => {
     it('applies asymmetric flag syntax (A>Label]) without false bracket-mismatch warning', async () => {
-      mockCallAI.mockResolvedValueOnce(
-        '```mermaid\nflowchart TD\n  A>Start Flag] --> B[End]\n```'
-      );
+      mockCallAI.mockResolvedValueOnce('```mermaid\nflowchart TD\n  A>Start Flag] --> B[End]\n```');
 
       render(<AIPanel {...mockProps} />);
       await userEvent.type(screen.getByTestId('ai-input'), 'Create');
@@ -392,4 +390,3 @@ describe('AIPanel - Characterization Tests', () => {
     });
   });
 });
-
