@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>MermaidStudio — Éditeur de diagrammes Mermaid en ligne gratuit</title>
+    <title>MermaidStudio — Éditeur Mermaid en ligne gratuit</title>
     <meta name="description" content="Éditeur de diagrammes Mermaid gratuit et open source, dans votre navigateur — IA locale (WebGPU), éditeur visuel, dossiers et historique de versions.">
     <meta name="robots" content="index, follow">
     <link rel="canonical" href="https://www.mermaidstudio.net/fr/" />
@@ -17,7 +17,7 @@
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://www.mermaidstudio.net/fr/">
-    <meta property="og:title" content="MermaidStudio — Éditeur de diagrammes Mermaid en ligne gratuit">
+    <meta property="og:title" content="MermaidStudio — Éditeur Mermaid en ligne gratuit">
     <meta property="og:description" content="Éditeur de diagrammes Mermaid gratuit et open source, dans votre navigateur — IA locale (WebGPU), éditeur visuel, dossiers et historique de versions.">
     <meta property="og:image" content="https://www.mermaidstudio.net/og-image.png">
     <meta property="og:image:width" content="1200">
@@ -29,48 +29,87 @@
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image">
     <meta property="twitter:url" content="https://www.mermaidstudio.net/fr/">
-    <meta property="twitter:title" content="MermaidStudio — Éditeur de diagrammes Mermaid en ligne gratuit">
+    <meta property="twitter:title" content="MermaidStudio — Éditeur Mermaid en ligne gratuit">
     <meta property="twitter:description" content="Éditeur de diagrammes Mermaid gratuit et open source, dans votre navigateur — IA locale (WebGPU), éditeur visuel, dossiers et historique de versions.">
     <meta property="twitter:image" content="https://www.mermaidstudio.net/og-image.png">
 
-    <!-- Structured data: WebApplication, transplanted from the EN head with
-         url/inLanguage/description localized. softwareVersion is deliberately
-         OMITTED: vite substitutes its version placeholder in the build entry
-         document only — a public/ file would serve it literally, and a
-         hand-hardcoded version would recreate the dual-version-string failure
-         phase 30 eliminated. -->
+    <!-- Structured data: WebApplication, localized per audit 2026-12-26
+         (featureList + browserRequirements translated, @id added).
+         softwareVersion still deliberately OMITTED (same rationale): vite
+         substitutes its version placeholder in the build entry document
+         only — a public/ file would serve it literally, and a hand-hardcoded
+         version would recreate the dual-version-string failure phase 30
+         eliminated. -->
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
       "@type": "WebApplication",
+      "@id": "https://www.mermaidstudio.net/fr/#app",
       "name": "MermaidStudio",
       "alternateName": "MermaidStudio by Jérémie Dufault",
       "url": "https://www.mermaidstudio.net/fr/",
       "description": "Éditeur de diagrammes Mermaid gratuit et open source, dans votre navigateur — IA locale (WebGPU), éditeur visuel, dossiers et historique de versions.",
       "applicationCategory": "DesignApplication",
       "operatingSystem": "Any",
-      "browserRequirements": "Requires JavaScript. AI features require a WebGPU-capable browser.",
+      "browserRequirements": "Nécessite JavaScript. Les fonctions d'IA nécessitent un navigateur compatible WebGPU.",
       "inLanguage": "fr",
       "isAccessibleForFree": true,
       "image": "https://www.mermaidstudio.net/og-image.png",
-      "screenshot": ["https://www.mermaidstudio.net/screenshot-wide.png", "https://www.mermaidstudio.net/screenshot-narrow.png"],
+      "screenshot": [
+        "https://www.mermaidstudio.net/screenshot-wide.png",
+        "https://www.mermaidstudio.net/screenshot-narrow.png"
+      ],
       "license": "https://opensource.org/license/MIT",
-      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD", "availability": "https://schema.org/InStock" },
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD",
+        "availability": "https://schema.org/InStock"
+      },
       "author": {
         "@type": "Person",
+        "@id": "https://jeremiedufault.ca/#person",
         "name": "Jérémie Dufault",
         "url": "https://jeremiedufault.ca",
-        "sameAs": ["https://github.com/CatFoxVoyager", "https://www.linkedin.com/in/jeremiedufault/"]
+        "sameAs": [
+          "https://github.com/CatFoxVoyager",
+          "https://www.linkedin.com/in/jeremiedufault/"
+        ]
       },
       "featureList": [
-        "In-browser AI diagram generation via WebGPU (local LLM)",
-        "Drag-and-drop visual editor over the live Mermaid preview",
-        "Multi-tab workspace with folders, tags and version history",
-        "SVG/PNG export with themes and custom styling",
-        "Offline-capable PWA with English and French UI"
+        "Génération et correction de diagrammes par IA locale dans le navigateur (WebGPU)",
+        "Éditeur visuel par glisser-déposer sur l'aperçu Mermaid en direct",
+        "Moteur Mermaid 13 : dispositions grille et tidy-tree, diagrammes JSON/YAML et diagrammes imbriqués",
+        "Espace de travail multi-onglets avec dossiers, étiquettes et historique de versions",
+        "Export SVG, PNG et ASCII avec thèmes et styles personnalisés",
+        "Application web progressive utilisable hors ligne, interface en anglais et en français"
       ],
       "codeRepository": "https://github.com/CatFoxVoyager/MermaidStudio",
       "sameAs": ["https://github.com/CatFoxVoyager/MermaidStudio"]
+    }
+    </script>
+
+    <!-- Structured data: WebSite entity (SEO audit 2026-12-26) —
+         disambiguates the MermaidStudio brand (JetBrains plugin, iOS app). -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "@id": "https://www.mermaidstudio.net/#website",
+      "name": "MermaidStudio",
+      "alternateName": ["MermaidStudio by Jérémie Dufault", "mermaidstudio.net"],
+      "url": "https://www.mermaidstudio.net/",
+      "inLanguage": ["en", "fr"],
+      "publisher": {
+        "@type": "Person",
+        "@id": "https://jeremiedufault.ca/#person",
+        "name": "Jérémie Dufault",
+        "url": "https://jeremiedufault.ca",
+        "sameAs": [
+          "https://github.com/CatFoxVoyager",
+          "https://www.linkedin.com/in/jeremiedufault/"
+        ]
+      }
     }
     </script>
 
@@ -84,6 +123,7 @@
       .shell li{margin-bottom:.4rem}
       .shell a{color:#58a6ff}
       .shell .trust{font-size:.95rem;opacity:.85}
+      .shell .lang{font-size:.9rem;opacity:.85;margin:0 0 1rem}
       .shell h2{font-size:1.375rem;line-height:1.3;font-weight:600;margin:2rem 0 .75rem}
       .shell .valueprop{border-left:4px solid #2dd4bf;background:rgba(45,212,191,.1);padding:1rem;margin:0 0 2rem;border-radius:0 8px 8px 0}
       .shell .valueprop-note{font-size:.875rem;opacity:.85;margin:.5rem 0 0}
@@ -100,6 +140,7 @@
   <body>
     <main class="shell">
       <h1>MermaidStudio — Éditeur de diagrammes Mermaid en ligne gratuit</h1>
+      <p class="lang"><a href="/" hreflang="en" lang="en">English</a></p>
       <p>Un éditeur de diagrammes Mermaid rapide et entièrement côté client. Vos diagrammes, paramètres et modèles d'IA restent dans votre navigateur — gratuit, open source, avec une analytique sans cookies uniquement.</p>
       <a class="cta" href="/">Ouvrir l'application</a>
       <figure class="shell-figure"><img src="/screenshot-wide.png" alt="Éditeur MermaidStudio : code Mermaid à gauche, aperçu du diagramme en direct à droite" width="1280" height="720"></figure>

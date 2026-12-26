@@ -99,6 +99,30 @@
     }
     </script>
 
+    <!-- Structured data: WebSite entity (SEO audit 2026-12-26) —
+         disambiguates the MermaidStudio brand (JetBrains plugin, iOS app). -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "@id": "https://www.mermaidstudio.net/#website",
+      "name": "MermaidStudio",
+      "alternateName": ["MermaidStudio by Jérémie Dufault", "mermaidstudio.net"],
+      "url": "https://www.mermaidstudio.net/",
+      "inLanguage": ["en", "fr"],
+      "publisher": {
+        "@type": "Person",
+        "@id": "https://jeremiedufault.ca/#person",
+        "name": "Jérémie Dufault",
+        "url": "https://jeremiedufault.ca",
+        "sameAs": [
+          "https://github.com/CatFoxVoyager",
+          "https://www.linkedin.com/in/jeremiedufault/"
+        ]
+      }
+    }
+    </script>
+
     <!-- PWA -->
     <!-- First-paint fallbacks follow the system scheme; useTheme then syncs
          both metas to the app's active theme (browser chrome — URL bar and
@@ -135,6 +159,7 @@
       .shell li{margin-bottom:.4rem}
       .shell a{color:#58a6ff}
       .shell .trust{font-size:.95rem;opacity:.85}
+      .shell .lang{font-size:.9rem;opacity:.85;margin:0 0 1rem}
       .shell h2{font-size:1.375rem;line-height:1.3;font-weight:600;margin:2rem 0 .75rem}
       .shell .valueprop{border-left:4px solid #2dd4bf;background:rgba(45,212,191,.1);padding:1rem;margin:0 0 2rem;border-radius:0 8px 8px 0}
       .shell .valueprop-note{font-size:.875rem;opacity:.85;margin:.5rem 0 0}
@@ -191,6 +216,7 @@
            on first render — keep an equivalent fallback if this block changes. -->
       <main class="shell">
         <h1>MermaidStudio — Free &amp; Open-Source Mermaid Diagram Editor</h1>
+        <p class="lang"><a href="/fr/" hreflang="fr" lang="fr">Français</a></p>
         <p>Draw flowcharts, sequence diagrams, class diagrams, Gantt charts and mind maps directly in your browser — with a drag-and-drop visual editor, folders and version history, and an AI assistant that runs locally on your GPU. No account: your diagrams stay on your device.</p>
         <a class="cta" href="/">Open the editor</a>
         <figure class="shell-figure"><img src="/screenshot-wide.png" alt="MermaidStudio editor: Mermaid code on the left, live diagram preview on the right" width="1280" height="720"></figure>

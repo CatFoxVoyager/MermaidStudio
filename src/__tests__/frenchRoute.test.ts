@@ -42,11 +42,9 @@ const FR_ROUTE = ORIGIN + '/fr/';
 const frCatalog = JSON.parse(
   readIf(resolve(ROOT, 'src', 'i18n', 'locales', 'fr.json')) || '{}'
 ) as {
-  header?: { appHeading?: string };
   status?: { privacy?: string };
   welcome?: { intro?: string };
 };
-const APP_HEADING = frCatalog.header?.appHeading ?? '';
 const PRIVACY_LABEL = frCatalog.status?.privacy ?? '';
 
 // Sorted (hreflang, href) tuples — order-insensitive reciprocity comparison
@@ -195,15 +193,17 @@ describe('FR JSON-LD mirror (FR-03)', () => {
 
 // --- T-31-01: zero-JS / zero-external census on the FR file ----------------
 describe('zero-JS census on the FR file (T-31-01)', () => {
-  it('exactly one <script> tag and it is the ld+json block', () => {
+  it('exactly two <script> tags and both are ld+json blocks', () => {
     const scripts = fr.match(/<script\b[^>]*>/g) ?? [];
     expect(
       scripts,
-      'T-31-01: the FR page must carry exactly one script tag — the ld+json block; no app JS, no analytics'
-    ).toHaveLength(1);
-    expect(scripts[0], 'T-31-01: the only script must be the application/ld+json block').toContain(
-      'application/ld+json'
-    );
+      'T-31-01: the FR page must carry exactly two script tags — the WebApplication + WebSite ld+json blocks; no app JS, no analytics'
+    ).toHaveLength(2);
+    for (const script of scripts) {
+      expect(script, 'T-31-01: both scripts must be application/ld+json blocks').toContain(
+        'application/ld+json'
+      );
+    }
   });
 
   it('every <link> tag is the canonical or an hreflang alternate', () => {
@@ -231,10 +231,12 @@ describe('zero-JS census on the FR file (T-31-01)', () => {
 
 // --- FR-01: title + description bounds --------------------------------------
 describe('FR title + meta description bounds (FR-01)', () => {
-  it('title is the pinned fr.json app heading (catalog-derived, non-empty)', () => {
+  it('title is the audit-shortened SEO title (48 chars; decoupled from header.appHeading)', () => {
     const title = fr.match(/<title>([^<]*)<\/title>/)?.[1] ?? '';
-    expect(APP_HEADING, 'the fr.json header.appHeading key must exist').not.toBe('');
-    expect(title, 'FR-01: the FR title must equal the pinned app heading').toBe(APP_HEADING);
+    expect(title, 'FR-01: the FR title must equal the pinned SEO-shortened title').toBe(
+      'MermaidStudio — Éditeur Mermaid en ligne gratuit'
+    );
+    expect(title.length, 'FR-01: the FR title must stay <= 60 chars').toBeLessThanOrEqual(60);
   });
 
   it('meta description is non-empty and at most 155 chars', () => {

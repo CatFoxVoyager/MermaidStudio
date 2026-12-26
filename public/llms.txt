@@ -1,17 +1,25 @@
 # MermaidStudio
 
-> Free, open-source diagram editor that runs entirely in your browser:
+> Free, open-source Mermaid diagram editor that runs entirely in your browser:
 > drag-and-drop visual editing over the live preview, folders, tags and
 > version history, and in-browser AI (WebGPU) running locally on your GPU.
-> The public website uses cookieless analytics: Vercel Analytics and Google Analytics 4 in consent-denied (cookieless) mode.
+> Renders with Mermaid 13. The public website uses cookieless analytics:
+> Vercel Analytics and Google Analytics 4 in consent-denied (cookieless) mode.
 
-- Canonical site: https://www.mermaidstudio.net/
-- Version: 4.1.0
-- License: MIT (https://opensource.org/license/MIT)
-- Source & README: https://github.com/CatFoxVoyager/MermaidStudio
-- Docs: https://catfoxvoyager.github.io/MermaidStudio/
-- Privacy: https://www.mermaidstudio.net/privacy
+Version: 4.1.0 · License: MIT
+
+## Site
+
+- [MermaidStudio editor (English)](https://www.mermaidstudio.net/): the app itself; no account, diagrams stay on the device
+- [MermaidStudio (français)](https://www.mermaidstudio.net/fr/): French landing page
+- [Privacy policy](https://www.mermaidstudio.net/privacy): what is stored locally and which cookieless analytics run
+
+## Project
+
+- [Source code and README](https://github.com/CatFoxVoyager/MermaidStudio): MIT-licensed React + TypeScript app
+- [Documentation](https://catfoxvoyager.github.io/MermaidStudio/): user and developer docs
 
 ## Optional
 
-- Changelog: https://github.com/CatFoxVoyager/MermaidStudio/releases
+- [Changelog / releases](https://github.com/CatFoxVoyager/MermaidStudio/releases): version history
+- [License text](https://opensource.org/license/MIT)
