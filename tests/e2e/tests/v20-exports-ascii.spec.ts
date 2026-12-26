@@ -124,7 +124,9 @@ test.describe('Desktop export modal', () => {
     await setCode(page, TWO_NODE);
     await waitPreview(page);
     await page.locator('[data-testid="preview-panel"] button[aria-label="Export"]').first().click();
-    await expect(dialog(page)).toBeVisible();
+    // The export modal is a lazy chunk; its first fetch under parallel load
+    // outlasts the 5 s default.
+    await expect(dialog(page)).toBeVisible({ timeout: 15_000 });
   });
 
   test('Export ASCII downloads the engine text under the diagram title', async ({ page }) => {
@@ -170,7 +172,7 @@ test.describe('Mobile bottom-sheet export', () => {
     await page.locator('[data-testid="mobile-workspace-tab-visual"]').click();
     await waitPreview(page);
     await page.getByTestId('mobile-topbar-export').click();
-    await expect(dialog(page)).toBeVisible();
+    await expect(dialog(page)).toBeVisible({ timeout: 15_000 });
   });
 
   /** The sheet title comes from the active tab; mobile has no tab bar. */
