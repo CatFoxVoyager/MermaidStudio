@@ -1,5 +1,18 @@
 # Changelog
 
+## [4.2.0](https://github.com/CatFoxVoyager/MermaidStudio/compare/mermaid-studio-v4.1.0...mermaid-studio-v4.2.0) (2026-12-26)
+
+
+### Features
+
+* **seo:** /fr/ links, WebSite entity, FR schema, privacy OG, llms.txt ([837399c](https://github.com/CatFoxVoyager/MermaidStudio/commit/837399c5145a010a2653947d0a1bd4fb5463237f))
+
+
+### Bug Fixes
+
+* **a11y:** active sidebar title meets AA contrast (text-primary) ([ddb69f2](https://github.com/CatFoxVoyager/MermaidStudio/commit/ddb69f25581ea234ad717f7b9985447fc870b666))
+* **pwa:** no reload on first-install controllerchange ([994157f](https://github.com/CatFoxVoyager/MermaidStudio/commit/994157f3b12ccbe9b11a6059f7af21cef77beec8))
+
 ## [4.1.0](https://github.com/CatFoxVoyager/MermaidStudio/compare/mermaid-studio-v4.0.0...mermaid-studio-v4.1.0) (2026-12-26)
 
 
