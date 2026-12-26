@@ -4,6 +4,8 @@ Welcome to the MermaidStudio tutorials section! This guide walks you through com
 
 > **What's new in the shapes palette**: 12 new node shapes were added (v1.5), including `double-circle` — written `((( Node )))` in code or picked from the visual editor. Shapes can also be declared with the `@{ shape: double-circle }` directive syntax.
 
+> **What's new in Mermaid 13**: ASCII export, JSON/YAML diagrams, embedded diagrams, click-to-source, the Grid layout and the v13 theme set. Tutorial 7 walks through each one.
+
 ## Tutorial 1: Creating a User Registration Flow
 
 ### Goal: Create a complete user registration flowchart
@@ -1078,8 +1080,59 @@ flowchart TD
 
 ---
 
+## Tutorial 7: Mermaid 13 Capabilities
+
+### Goal: Use the v13 additions — ASCII export, JSON/YAML diagrams, embedded diagrams, click-to-source and the Grid layout
+
+### Export ASCII and copy it
+
+1. Open a flowchart and press **Export**
+2. Choose **Export ASCII** — the diagram downloads as `diagram_title.txt`, drawn with text characters
+3. Open the file in a terminal or a monospace editor; the ASCII rendering is meant for logs, commit messages and docs
+4. Choose **Copy ASCII** instead to put the same text on the clipboard
+5. If the engine omitted details, the dialog shows a notice — SVG and PNG keep every detail
+6. Switch to a family the engine cannot render as text: both ASCII actions disappear from the dialog
+
+### Draw a JSON or YAML document
+
+1. **New Diagram** → **Templates** → **JSON Diagram** → **API Response**
+2. Open the **Visual Editor**: the canvas is read-only and the banner explains why ("JSON/YAML diagrams cannot be edited visually")
+3. Stay in the code editor; change one value (for example `"status": "shipped"`) and watch the preview redraw
+4. Repeat with **YAML Diagram** → **Service Configuration**; the same read-only rule applies
+5. Theme either diagram like any other: the v13 theme picker (Default/Dark, Classic/Classic Dark, …) works on both families
+
+### Embed a diagram inside a diagram
+
+1. Open **Templates** → **Flowchart with Embedded Diagram** (or **State Diagram with Embedded Chart**)
+2. The host contains a block such as `mermaid seq["Request Flow"] { sequenceDiagram … }` inside a flowchart
+3. The preview draws the embedded diagram as a framed sub-diagram, and the preview toolbar shows a **Read-only** pill because the host cannot be edited visually
+4. Add a fifth nesting level to see the failure mode: the preview shows an error card naming the nesting limit and the line
+5. Remove the extra level; four levels deep render normally
+
+### Click-to-source
+
+1. Render a flowchart with several nodes
+2. Click a node in the preview: the editor selects its source range, scrolls it into view and flashes a highlight for about two seconds
+3. Click an edge: the same happens for the edge's source line
+4. Click the empty canvas: the preview selection clears
+
+### Lay nodes out on a Grid
+
+1. Open **Advanced Styling** (the Advanced Style toggle in the preview toolbar)
+2. Set **Layout Engine** to **Grid** — available for flowcharts, class, state, ER, requirement, usecase, agentflow, architecture, mindmap, JSON and YAML diagrams
+3. The Grid options appear: columns (auto or a number), row gap, column gap, cell gap, horizontal alignment and vertical alignment
+4. Set 3 columns and a row/column gap, then switch Grid off to compare against Dagre
+
+### Keep a hand-drawn look stable
+
+1. Turn on the **Hand-Drawn** toggle in the visual editor styling options
+2. Set a numeric **seed**; the sketch strokes stay identical between renders and exports
+3. Clear the seed to let the renderer pick new strokes each time
+
+---
+
 ## Conclusion
 
 These tutorials cover the most common use cases for MermaidStudio. Practice with different diagram types and explore the AI features to create professional diagrams quickly. Remember to save your work regularly and use version history for important diagrams.
 
-*Updated: 2026-11-03*
+*Updated: 2026-12-25*

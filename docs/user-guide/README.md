@@ -28,7 +28,7 @@ MermaidStudio is a modern web-based editor for creating and editing Mermaid diag
 - **Multi-tab Support**: Work on multiple diagrams simultaneously
 - **Version History**: Track changes and revert to previous versions
 - **Template Library**: Pre-built templates for common diagrams
-- **Export Options**: Export as PNG, JPEG, SVG, or share via link
+- **Export Options**: SVG, PNG, ASCII text, Markdown, CDN embed code, or share via link
 
 ### System Requirements
 
@@ -110,6 +110,13 @@ classDiagram
     User "1" -- "0..*" Order : places
 ```
 
+### Data Documents and Embedded Diagrams (Mermaid 13, beta)
+
+Two families beyond the classic diagrams:
+
+- **JSON and YAML documents** — start the body with `json` or `yaml`, then paste the document. The **JSON Diagram** and **YAML Diagram** templates in the template library are working examples. The visual editor is read-only for these families: their bodies hold arbitrary strings that the visual editor's line-based parser cannot safely rewrite, so the canvas shows a **Read-only** banner instead. The code editor and preview behave normally.
+- **Embedded diagrams** — a flowchart or state diagram can host another diagram inside a `mermaid <id> { … }` block, as the **Flowchart with Embedded Diagram** and **State Diagram with Embedded Chart** templates show. Host diagrams are also read-only in the visual editor, and nesting is limited to four levels deep — a deeper block fails the render with an error card naming the nesting limit and the line.
+
 ## Working with the Editor
 
 ### The Main Interface
@@ -143,6 +150,12 @@ const diagramCode = `flowchart TD
 // The preview updates automatically
 renderDiagram(diagramCode, 'my-diagram');
 ```
+
+### Click-to-Source
+
+Click a node or edge in the preview and the editor selects the matching source range and scrolls it into view. The range flashes a temporary highlight for about two seconds, then the highlight clears and leaves the selection in place so you can edit right away. Clicking empty canvas clears the preview selection instead.
+
+Click-to-source uses Mermaid's AST ranges for the current render. When the diagram has a syntax error there is no AST map, so a click falls back to the line-based node lookup or does nothing.
 
 ### Split View
 
@@ -185,6 +198,16 @@ palette (`Ctrl/Cmd + K`).
 1. Click the **"Visual Editor"** button in the toolbar
 2. Switch from code view to drag-and-drop interface
 
+### Read-Only Diagrams
+
+Some content opens in the visual editor read-only: a banner on the canvas explains why, and nodes cannot be dragged, added or restyled.
+
+- **JSON/YAML diagrams** — “Read-only — JSON/YAML diagrams cannot be edited visually”
+- **Embedded diagrams** — “Read-only — diagrams with embedded blocks cannot be edited visually”; the whole host is locked, not just the embedded block. The preview toolbar also shows a **Read-only** pill for these diagrams.
+- **Body metadata** — content using `@{…}` directives the line parser cannot fully consume
+
+Switch to the code editor for these diagrams; the preview and every export still work.
+
 ### Creating Diagram Visually
 
 1. **Drag Shapes** from the toolbar
@@ -204,10 +227,13 @@ Available shapes:
 
 ### Styling Options
 
-- Colors: Fill and stroke colors
-- Fonts: Size, weight, and family
-- Layout: Auto-arrange with Dagre/ELK
-- Grid: Snap to grid for precise alignment
+- **Themes**: 23 built-in themes — the 13 official Mermaid 13 variants (Default, Dark, Redux, Redux Color, Redux Dark, Redux Dark Color, Classic, Classic Dark, Forest, Neutral, Base, Neo, Neo Dark) and 10 custom palettes. **Classic** / **Classic Dark** keep the older lavender look, so saved v12 default/dark choices migrate to that pair.
+- **Hand-Drawn**: switches the v13 hand-drawn (rough) renderer on or off; a numeric **seed** keeps the sketch strokes stable between renders.
+- **Colors**: Fill and stroke colors
+- **Fonts**: Size, weight, and family
+- **Layout**: Dagre (default), seven ELK algorithms, Tidy Tree (mindmaps) and Grid
+- **Grid options** (shown while Grid is active): columns (auto or a number), row gap, column gap, cell gap, horizontal alignment (left/center/right) and vertical alignment (top/center/bottom)
+- **Grid**: Snap to grid for precise alignment
 
 ## AI Assistance
 
@@ -297,11 +323,12 @@ const results = searchDiagrams('registration');
 
 1. Click **"Templates"** in the toolbar
 2. Browse categories:
-   - Flowcharts
+   - Flowcharts (including hosts with embedded diagrams)
    - Sequence Diagrams
    - Class Diagrams
    - UI Mockups
    - Architecture Diagrams
+   - JSON Diagram / YAML Diagram (beta)
 3. Click "Use Template" to start
 
 ### Custom Templates
@@ -322,31 +349,31 @@ Save your own diagrams as templates:
 | Class | Object-oriented design | Entity models, domain models |
 | UI/UX | Interface designs | Wireframes, mockups |
 | Architecture | System designs | Microservices, infrastructure |
+| JSON Diagram | JSON documents drawn as boxes (beta, read-only visual editor) | API response, config tree |
+| YAML Diagram | YAML documents drawn as boxes (beta, read-only visual editor) | Service configuration |
 
 ## Exporting and Sharing
 
 ### Export Options
 
 1. Click **"Export"** button
-2. Choose format:
-   - **PNG**: Best for documents
-   - **JPEG**: Smaller file size
+2. Choose an action:
    - **SVG**: Scalable vector graphics
-   - **PDF**: Print-ready format
+   - **PNG**: Best for documents and slides (the PNG options expose the resolution scale)
+   - **Export ASCII**: Downloads the diagram as plain text (`diagram_title.txt`)
+   - **Copy ASCII**: Copies the same plain text for terminals or docs
+   - **Copy Markdown**: A Mermaid code block for docs
+   - **Copy Embed Code**: Paste-ready HTML with the pinned CDN script
+   - **Copy Share Link**: A URL-encoded link to the diagram
+3. Download or copy to clipboard
 
-3. Select size and quality
-4. Download or copy to clipboard
+**Export ASCII / Copy ASCII** are offered only for the diagram families the Mermaid engine can render as text; for the other families both actions are hidden. ASCII output is a text approximation — nodes and edges are drawn with characters, so labels are abbreviated and some styling is lost. When the engine reports omissions, the dialog shows a notice; SVG and PNG keep every detail.
 
 ### Sharing Links
 
-1. Click **"Share"** button
-2. Generate shareable link
-3. Options:
-   - **View only**: Anyone can view
-   - **Edit access**: Allow editing
-   - **Password protected**: Secure sharing
-
-4. Copy link and share
+1. Open **Export** and choose **Copy Share Link**
+2. The diagram is encoded into a URL — nothing is uploaded to a server, so there is no account, permission or password layer
+3. Copy the link and share it; whoever opens it sees the same diagram source
 
 ### Embedding Diagrams
 
