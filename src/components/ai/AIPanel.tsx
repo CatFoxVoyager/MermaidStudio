@@ -107,8 +107,12 @@ function CodeBlock({
             <button
               data-testid="apply-ai"
               onClick={handleApply}
-              className={`flex items-center gap-1 px-2 py-0.5 rounded-sm text-[11px] font-medium text-white transition-all ${!isValid ? 'opacity-50' : ''}`}
-              style={{ background: !isValid ? 'var(--text-tertiary)' : 'var(--accent)' }}
+              className={`flex items-center gap-1 px-2 py-0.5 rounded-sm text-[11px] font-medium transition-all ${!isValid ? 'opacity-50' : ''}`}
+              style={
+                !isValid
+                  ? { background: 'var(--surface-container)', color: 'var(--text-secondary)' }
+                  : { background: 'var(--accent)', color: 'var(--on-accent)' }
+              }
               title={!isValid ? 'Code may have syntax issues' : t('ai.apply')}
             >
               <RotateCcw size={9} /> {t('ai.apply')}
@@ -205,7 +209,7 @@ function Bubble({ msg, onApply }: { msg: AIMessage; onApply?: (c: string) => voi
         }}
       >
         {isUser ? (
-          <User size={11} className="text-white" />
+          <User size={11} style={{ color: 'var(--on-accent)' }} />
         ) : (
           <Bot size={11} style={{ color: 'var(--accent)' }} />
         )}
