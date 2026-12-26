@@ -46,7 +46,7 @@ async function setCode(page: Page, code: string) {
         })
       | null;
     const view = editor?.cmView;
-    if (!view) return;
+    if (!view) throw new Error('CodeMirror view is not mounted');
     view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: next } });
   }, code);
 }
@@ -115,8 +115,10 @@ test.describe('Desktop export modal', () => {
 
   test.beforeEach(async ({ page }) => {
     const app = new AppLayoutPage(page);
+    // Readiness is proven by the explicit waits below. `networkidle` is not a
+    // gate: Vite's HMR socket reconnects under load and never goes idle, which
+    // turned this beforeEach into a 180 s timeout on Firefox.
     await page.goto('/');
-    await page.waitForLoadState('networkidle');
     await createFreshDiagram(page, app);
     await page.locator('[data-testid="code-editor"] .cm-editor').waitFor({ state: 'visible' });
     await setCode(page, TWO_NODE);
@@ -152,14 +154,21 @@ test.describe('Mobile bottom-sheet export', () => {
   test.describe.configure({ timeout: 180_000 });
 
   test.beforeEach(async ({ page }) => {
+    // Readiness is proven by `mobile-layout-root` + the editor wait below;
+    // `networkidle` never settles on Firefox under load (see the desktop hook).
     await page.goto('/');
-    await page.waitForLoadState('networkidle');
     await expect(page.getByTestId('mobile-layout-root')).toBeVisible({ timeout: 15_000 });
     await page.locator('[data-testid="mobile-workspace-tab-code"]').click();
     await page
       .locator('[data-testid="code-editor"] .cm-editor')
       .waitFor({ state: 'visible', timeout: 15_000 });
     await setCode(page, TWO_NODE);
+    // The sheet exports the active tab's content, which the editor's change
+    // lands one render later: prove the diagram picked the code up by reading
+    // the rendered preview before opening the sheet, or the export races the
+    // sync and writes the previous diagram's text.
+    await page.locator('[data-testid="mobile-workspace-tab-visual"]').click();
+    await waitPreview(page);
     await page.getByTestId('mobile-topbar-export').click();
     await expect(dialog(page)).toBeVisible();
   });
