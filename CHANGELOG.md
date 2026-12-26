@@ -1,5 +1,19 @@
 # Changelog
 
+## [4.1.0](https://github.com/CatFoxVoyager/MermaidStudio/compare/mermaid-studio-v4.0.0...mermaid-studio-v4.1.0) (2026-12-26)
+
+
+### Features
+
+* **ui:** a new colour system — the interface takes on the teal brand hue, with a tinted frame around the editor and canvas, and a new teal-ink dark mode
+* **ui:** AI features now have their own coral colour, and unsaved changes are marked in coral too
+* **ui:** success, warning and info states share one consistent set of colours
+
+### Bug Fixes
+
+* **ui:** primary buttons are readable in dark mode (Save, Apply, Restore, Reload had white text on bright teal)
+* **ui:** red text, the AI model badge and status labels are readable in dark mode
+
 ## [4.0.0](https://github.com/CatFoxVoyager/MermaidStudio/compare/mermaid-studio-v3.6.0...mermaid-studio-v4.0.0) (2026-12-25)
 
 
