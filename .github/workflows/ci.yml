@@ -57,7 +57,8 @@ jobs:
     runs-on: [self-hosted, Linux, X64]
     strategy:
       matrix:
-        node-version: ['22.12', 24]
+        # undici 8.x (transitif via jsdom 31) exige Node >= 22.19 ; la ligne LTS 22 suit donc 22.24.
+        node-version: ['22.24', 24]
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
