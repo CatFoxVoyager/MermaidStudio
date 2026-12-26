@@ -90,9 +90,11 @@ const BANNED = [
 // [D6] Honesty anchor, grounded verbatim in the app repo: PRODUCT.md:41 —
 // "The native Android build currently gates out AI entry points; AI is not
 // part of the Android v1 product path."
+// Prettier-formatted (column-padded) rows: README.md is kept Prettier-clean.
 const EXPECTED_AI_ROW =
-  '| AI assistant (WebGPU, in-browser) | ❌ Web-only — not in the Android v1 build | ✅ |';
-const PARITY_HEADER = '| Capability | Android app | Web |';
+  '| AI assistant (WebGPU, in-browser)                                 | ❌ Web-only — not in the Android v1 build | ✅                        |';
+const PARITY_HEADER =
+  '| Capability                                                        | Android app                               | Web                       |';
 
 const ALT_PREFIX = 'MermaidStudio Android app — ';
 const EXPECTED_STRIP_SRCS = [
@@ -298,7 +300,7 @@ const MUTATIONS = [
     dim: 'D4',
     apply: (d) =>
       editReadme(d, (t) =>
-        t.replace(/\*Google Play and the Google Play logo are trademarks of Google LLC\.\*\r?\n/, ''),
+        t.replace(/_Google Play and the Google Play logo are trademarks of Google LLC\._\r?\n/, ''),
       ),
   },
   {

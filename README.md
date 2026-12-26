@@ -34,19 +34,20 @@ MermaidStudio is available **on Google Play** — the full Mermaid diagram edito
   <img src="./docs/images/app-3.png" alt="MermaidStudio Android app — dark and light, local-first" width="220" />
 </p>
 
-| Capability | Android app | Web |
-|------------|-------------|-----|
-| Code editor + live preview | ✅ Same editor, touch-optimized | ✅ |
-| Visual flowchart editor | ✅ | ✅ |
-| Local library — folders, tags, templates, version history, backup | ✅ On-device, no account | ✅ In-browser (IndexedDB) |
-| Export — SVG, PNG, Markdown, share link | ✅ | ✅ |
-| AI assistant (WebGPU, in-browser) | ❌ Web-only — not in the Android v1 build | ✅ |
+| Capability                                                        | Android app                               | Web                       |
+| ----------------------------------------------------------------- | ----------------------------------------- | ------------------------- |
+| Code editor + live preview                                        | ✅ Same editor, touch-optimized           | ✅                        |
+| Visual flowchart editor                                           | ✅                                        | ✅                        |
+| Local library — folders, tags, templates, version history, backup | ✅ On-device, no account                  | ✅ In-browser (IndexedDB) |
+| Export — SVG, PNG, Markdown, share link                           | ✅                                        | ✅                        |
+| AI assistant (WebGPU, in-browser)                                 | ❌ Web-only — not in the Android v1 build | ✅                        |
 
-*Google Play and the Google Play logo are trademarks of Google LLC.*
+_Google Play and the Google Play logo are trademarks of Google LLC._
 
 ## ✨ Features
 
 ### 🎨 Main Editor & Mermaid 13 Parity
+
 - 📝 **CodeMirror 6 Editor** — Mermaid syntax highlighting, autocomplete, `agentflow` semantic diagnostics, diff view, and real-time preview
 - 🖱️ **Visual Flowchart Editor** — Drag-and-drop canvas for creating and styling nodes, edges, and collapsible subgraphs
 - 🔷 **53 Node Shapes + Icons & Images** — Full Mermaid 13 shape palette plus bundled offline Iconify packs (FontAwesome 6, Logos, MDI) and local image upload/paste nodes
@@ -80,6 +81,7 @@ The model is downloaded once and cached. Works offline after initial load.
 - 🎛️ **No API keys, no server** — inference runs entirely on your GPU; nothing ever leaves your machine
 
 #### AI Features
+
 - ✨ **Diagram Generation** - Create diagrams from natural language prompts
 - 🔧 **AI Fix Diagram** - Automatically detect and repair syntax errors, semantic issues, and style problems with a single click
 - 💡 **Diagram Enhancement** - Refine your diagrams with suggestions and improvements
@@ -87,6 +89,7 @@ The model is downloaded once and cached. Works offline after initial load.
 - 📊 **Download Progress** - Real-time model download percentage for WebGPU models
 
 ### 📄 Data Management
+
 - 💾 **Local Storage** — Persistent in-browser IndexedDB storage with zero backend (legacy localStorage data migrates automatically)
 - 🗂️ **Folders & Drag-and-Drop** — Organize diagrams into folders and subfolders; drag and drop single or multi-selected diagrams into folders or back to root on desktop
 - 🏷️ **Tag System & Search** — Categorize with color tags and search across both diagram titles and Mermaid source
@@ -94,6 +97,7 @@ The model is downloaded once and cached. Works offline after initial load.
 - 📤 **Backup & Export** — Full JSON backup/import; export SVG, PNG or ASCII text (transparent background & step-number options), or copy Markdown, CDN embed code, and share links
 
 ### 🚀 Productivity Features
+
 - 🎯 **Template Library & Official Examples** — Built-in templates, official Mermaid examples (`@mermaid-js/examples`), and user-saved custom templates
 - ⌨️ **Command Palette & Focus Mode** — Fast keyboard navigation (`Ctrl+K`), keyboard shortcuts, and distraction-free focus mode
 - 📝 **Explicit Naming Dialog** — Name new diagrams at creation time with a one-click default title
@@ -141,6 +145,7 @@ Application will be available at **http://localhost:3000**
 ## 📦 Installation
 
 ### Prerequisites
+
 - **Node.js**: 24.24 or higher on the 24.x line (`engines`: `^24.24.0`)
 - **Package manager**: pnpm 10 (canonical, `pnpm-lock.yaml` committed) or npm 10.9.11+
 - **Docker** (optional): Docker Desktop or Docker Engine
@@ -192,12 +197,12 @@ docker build -f docker/Dockerfile -t mermaid-studio:prod .
 
 MermaidStudio targets **evergreen browsers that ship ES2024** — the practical floor for the Mermaid 13 bundle:
 
-| Browser | Minimum version |
-|---------|-----------------|
-| Chrome / Edge | 115+ |
-| Firefox | 118+ |
-| Safari (macOS) | 17.4+ |
-| iOS Safari | 17.4+ |
+| Browser        | Minimum version |
+| -------------- | --------------- |
+| Chrome / Edge  | 115+            |
+| Firefox        | 118+            |
+| Safari (macOS) | 17.4+           |
+| iOS Safari     | 17.4+           |
 
 **Below the floor:** the application bundle — and Mermaid 13 itself — uses ES2024+ syntax with **no transpilation or polyfill fallback**. On older browsers (including iOS ≤ 17.3) the bundle **fails to parse** rather than degrading gracefully: the app does not load, with no partial functionality. This is a deliberate trade-off — a lower build target could not fix Mermaid 13's own modern syntax.
 
@@ -254,6 +259,7 @@ The AI will automatically generate the corresponding Mermaid diagram.
 ### Multi-stage Dockerfile (`docker/Dockerfile`)
 
 The project uses an optimized multi-stage build:
+
 1. **Build stage**: Installs dependencies with `pnpm@10` and compiles the application with Vite
 2. **Production stage**: Serves static files with nginx (`docker/nginx.conf`) on port `80`
 
@@ -332,18 +338,18 @@ pnpm run test:e2e       # Playwright E2E tests
 
 ### Tech Stack
 
-| Dependency | Version | Description |
-|-------------|---------|-------------|
-| **React** | 19.3.1 | UI framework |
-| **TypeScript** | 7.1.2 | Static typing |
-| **Vite** | 8.4.6 | Build and dev server |
-| **Tailwind CSS** | 4.3.5 | Utility-first CSS framework |
-| **Mermaid** | 13.0.0 | Diagram rendering (+ plugins & ELK, Tidy Tree, Grid layouts) |
-| **CodeMirror** | 6 | Code editor |
-| **@mlc-ai/web-llm** | 0.2.86 (vendored) | In-browser WebGPU inference |
-| **@huggingface/transformers** | 4.3.2 | ONNX/Transformer models in browser |
-| **OxLint** | 1.99.0 | Fast JS/TS linter |
-| **Node.js / pnpm** | ^24.24.0 / 10 | Required runtime and package manager |
+| Dependency                    | Version           | Description                                                  |
+| ----------------------------- | ----------------- | ------------------------------------------------------------ |
+| **React**                     | 19.3.1            | UI framework                                                 |
+| **TypeScript**                | 7.1.2             | Static typing                                                |
+| **Vite**                      | 8.4.6             | Build and dev server                                         |
+| **Tailwind CSS**              | 4.3.5             | Utility-first CSS framework                                  |
+| **Mermaid**                   | 13.0.0            | Diagram rendering (+ plugins & ELK, Tidy Tree, Grid layouts) |
+| **CodeMirror**                | 6                 | Code editor                                                  |
+| **@mlc-ai/web-llm**           | 0.2.86 (vendored) | In-browser WebGPU inference                                  |
+| **@huggingface/transformers** | 4.3.2             | ONNX/Transformer models in browser                           |
+| **OxLint**                    | 1.99.0            | Fast JS/TS linter                                            |
+| **Node.js / pnpm**            | ^24.24.0 / 10     | Required runtime and package manager                         |
 
 ---
 
@@ -355,10 +361,10 @@ No environment variables are required: the app is fully client-side, and the onl
 
 ### Ports
 
-| Context | Port | Description |
-|-----------|------|-------------|
-| **Development (`pnpm run dev`)** | 5173 | Vite dev server |
-| **Docker Production** | 3000 → 80 | Host port 3000 mapped to nginx port 80 |
+| Context                          | Port      | Description                            |
+| -------------------------------- | --------- | -------------------------------------- |
+| **Development (`pnpm run dev`)** | 5173      | Vite dev server                        |
+| **Docker Production**            | 3000 → 80 | Host port 3000 mapped to nginx port 80 |
 
 ---
 
@@ -381,16 +387,19 @@ MermaidStudio is an active open-source project. Whether you're a developer, desi
 ### How to contribute?
 
 1. **Fork the project**
+
    ```bash
    git clone https://github.com/CatFoxVoyager/mermaidstudio.git
    ```
 
 2. **Create a branch**
+
    ```bash
    git checkout -b feature/your-feature
    ```
 
 3. **Make your changes**
+
    ```bash
    # Commit with a clear message
    git commit -m 'feat: add amazing feature'
