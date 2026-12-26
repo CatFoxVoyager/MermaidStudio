@@ -255,7 +255,7 @@ export function ColorPicker({ label, value, onChange, labelVariant = 'inspector'
                   }}
                 >
                   {(color === 'none' || color === 'transparent') && (
-                    <span className="text-[8px] font-bold text-gray-500">∅</span>
+                    <span className="text-[8px] font-bold text-[var(--text-tertiary)]">∅</span>
                   )}
                 </button>
               ))}

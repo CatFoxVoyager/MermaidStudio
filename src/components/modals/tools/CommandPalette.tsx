@@ -341,7 +341,7 @@ export function CommandPalette({
                       data-idx={idx}
                       onClick={cmd.action}
                       onMouseEnter={() => setSel(idx)}
-                      className="w-full flex items-center gap-3 px-4 py-2 text-left transition-colors duration-100"
+                      className={`w-full flex items-center gap-3 px-4 py-2 text-left transition-colors duration-100${cmd.id === 'ai' ? ' ai-zone' : ''}`}
                       style={{
                         background: isSelected ? 'var(--accent-dim)' : undefined,
                         color: isSelected ? 'var(--text-primary)' : 'var(--text-secondary)',
@@ -352,7 +352,10 @@ export function CommandPalette({
                         style={{
                           background: isSelected ? 'var(--accent-dim)' : 'var(--surface-floating)',
                           borderColor: 'var(--border-subtle)',
-                          color: isSelected ? 'var(--accent)' : 'var(--text-tertiary)',
+                          color:
+                            isSelected || cmd.id === 'ai'
+                              ? 'var(--accent)'
+                              : 'var(--text-tertiary)',
                         }}
                       >
                         {cmd.icon}

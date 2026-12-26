@@ -2,9 +2,9 @@ import { CheckCircle, XCircle, Info, X } from 'lucide-react';
 import type { ToastItem } from '@/hooks/useToast';
 
 const ICONS = {
-  success: <CheckCircle size={13} className="text-green-400 shrink-0" />,
-  error: <XCircle size={13} className="text-red-400 shrink-0" />,
-  info: <Info size={13} className="text-blue-400 shrink-0" />,
+  success: <CheckCircle size={13} className="shrink-0" style={{ color: 'var(--success)' }} />,
+  error: <XCircle size={13} className="shrink-0" style={{ color: 'var(--danger)' }} />,
+  info: <Info size={13} className="shrink-0" style={{ color: 'var(--info)' }} />,
 };
 
 export function Toast({ toasts, dismiss }: { toasts: ToastItem[]; dismiss: (id: string) => void }) {

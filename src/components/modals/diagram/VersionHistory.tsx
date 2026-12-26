@@ -117,8 +117,8 @@ function VersionRow({
           e.stopPropagation();
           onRestore();
         }}
-        className="opacity-0 group-hover:opacity-100 flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-medium text-white transition-all"
-        style={{ background: 'var(--accent)' }}
+        className="opacity-0 group-hover:opacity-100 flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-medium transition-all"
+        style={{ background: 'var(--accent)', color: 'var(--on-accent)' }}
       >
         <RotateCcw size={10} /> {t('versions.restore')}
       </button>
@@ -182,8 +182,8 @@ export function VersionHistory({ diagramId, currentContent, onRestore, onClose }
           />
           <button
             onClick={saveSnapshot}
-            className="px-3 py-1.5 rounded-lg text-xs font-medium text-white"
-            style={{ background: 'var(--accent)' }}
+            className="px-3 py-1.5 rounded-lg text-xs font-medium"
+            style={{ background: 'var(--accent)', color: 'var(--on-accent)' }}
           >
             {t('common.save')}
           </button>

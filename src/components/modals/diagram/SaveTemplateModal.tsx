@@ -53,8 +53,8 @@ export function SaveTemplateModal({ content, onClose, onSaved }: Props) {
       <button
         onClick={handleSave}
         disabled={!title.trim()}
-        className="px-4 py-2 rounded-lg text-xs font-medium text-white transition-all hover:opacity-90 disabled:opacity-30 disabled:cursor-not-allowed"
-        style={{ background: 'var(--accent)' }}
+        className="px-4 py-2 rounded-lg text-xs font-medium transition-all hover:opacity-90 disabled:opacity-30 disabled:cursor-not-allowed"
+        style={{ background: 'var(--accent)', color: 'var(--on-accent)' }}
       >
         {t('templates.saveTemplate')}
       </button>
@@ -129,7 +129,11 @@ export function SaveTemplateModal({ content, onClose, onSaved }: Props) {
                 className="px-2.5 py-1 rounded-full text-[11px] font-medium border transition-all duration-150"
                 style={
                   category === c
-                    ? { background: 'var(--accent)', color: '#fff', borderColor: 'transparent' }
+                    ? {
+                        background: 'var(--accent)',
+                        color: 'var(--on-accent)',
+                        borderColor: 'transparent',
+                      }
                     : {
                         background: 'var(--surface-floating)',
                         color: 'var(--text-secondary)',
@@ -158,7 +162,11 @@ export function SaveTemplateModal({ content, onClose, onSaved }: Props) {
                 className="px-3 py-1.5 rounded-lg text-xs font-medium border transition-all duration-150"
                 style={
                   complexity === c
-                    ? { background: 'var(--accent)', color: '#fff', borderColor: 'transparent' }
+                    ? {
+                        background: 'var(--accent)',
+                        color: 'var(--on-accent)',
+                        borderColor: 'transparent',
+                      }
                     : {
                         background: 'var(--surface-floating)',
                         color: 'var(--text-secondary)',
@@ -178,7 +186,11 @@ export function SaveTemplateModal({ content, onClose, onSaved }: Props) {
             className="w-full px-3 py-2 rounded-lg text-xs font-medium border transition-all"
             style={
               showThemeSelector
-                ? { background: 'var(--accent)', color: '#fff', borderColor: 'transparent' }
+                ? {
+                    background: 'var(--accent)',
+                    color: 'var(--on-accent)',
+                    borderColor: 'transparent',
+                  }
                 : {
                     background: 'var(--surface-floating)',
                     color: 'var(--text-secondary)',

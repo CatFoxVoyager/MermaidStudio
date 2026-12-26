@@ -202,7 +202,7 @@ export function MobileTopBar({
             <span
               aria-hidden="true"
               data-testid="mobile-topbar-dirty-dot"
-              className="absolute right-1 top-1 w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0"
+              className="absolute right-1 top-1 w-1.5 h-1.5 rounded-full bg-[var(--signal)] shrink-0"
             />
           )}
         </button>

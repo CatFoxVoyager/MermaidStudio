@@ -83,7 +83,7 @@ export function TopBar({
   return (
     <header
       className="@container flex items-center justify-between h-11 px-3 shrink-0 border-b z-20"
-      style={{ background: 'var(--surface-raised)', borderColor: 'var(--border-subtle)' }}
+      style={{ background: 'var(--surface-chrome)', borderColor: 'var(--border-subtle)' }}
     >
       <div className="flex items-center gap-2.5 shrink-0">
         <button

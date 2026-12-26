@@ -123,14 +123,14 @@ function CodeBlock({
             className="p-1 rounded-sm transition-colors hover:bg-[var(--hover)]"
             style={{ color: 'var(--text-tertiary)' }}
           >
-            {copied ? <Check size={11} className="text-green-400" /> : <Copy size={11} />}
+            {copied ? <Check size={11} style={{ color: 'var(--success)' }} /> : <Copy size={11} />}
           </button>
         </div>
       </div>
       {showWarning && (
         <div
           className="px-3 py-2 text-[11px] flex items-start gap-2"
-          style={{ background: 'rgba(245,158,11,0.1)', color: '#f59e0b' }}
+          style={{ background: 'var(--warning-dim)', color: 'var(--warning)' }}
         >
           <AlertCircle size={11} className="shrink-0 mt-0.5" />
           <div>
@@ -146,14 +146,14 @@ function CodeBlock({
                   setShowWarning(false);
                 }}
                 className="px-2 py-0.5 rounded-sm text-[11px] font-medium"
-                style={{ background: 'rgba(245,158,11,0.2)' }}
+                style={{ background: 'var(--warning-dim)' }}
               >
                 {t('ai.applyAnyway', 'Apply Anyway')}
               </button>
               <button
                 onClick={() => setShowWarning(false)}
                 className="px-2 py-0.5 rounded-sm text-[11px] font-medium"
-                style={{ background: 'rgba(255,255,255,0.1)' }}
+                style={{ background: 'var(--hover)' }}
               >
                 Cancel
               </button>
@@ -232,7 +232,7 @@ function Bubble({ msg, onApply }: { msg: AIMessage; onApply?: (c: string) => voi
               className={`px-3 py-2 rounded-2xl text-xs leading-relaxed mb-1 ai-bubble ${isUser ? 'ml-8' : 'mr-4'}`}
               style={{
                 background: isUser ? 'var(--accent)' : 'var(--surface-floating)',
-                color: isUser ? '#fff' : 'var(--text-primary)',
+                color: isUser ? 'var(--on-accent)' : 'var(--text-primary)',
               }}
             >
               <Markdown>{p.trim()}</Markdown>
@@ -242,8 +242,8 @@ function Bubble({ msg, onApply }: { msg: AIMessage; onApply?: (c: string) => voi
         {showFallbackApply && (
           <button
             onClick={() => onApply?.(extractMermaidCode(msg.content))}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-medium text-white mr-4 mb-1 transition-all hover:opacity-90"
-            style={{ background: 'var(--accent)' }}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-medium mr-4 mb-1 transition-all hover:opacity-90"
+            style={{ background: 'var(--accent)', color: 'var(--on-accent)' }}
           >
             <RotateCcw size={11} /> {t('ai.apply')}
           </button>
@@ -316,7 +316,7 @@ export function AIPanel({
       /* border-l dropped on mobile: the drawer is full-screen there, so the
          "split-pane divider" rendered as a dead 1px line flush at the screen
          edge (iter-13 B L2). */
-      className="flex flex-col h-full max-md:border-l-0 border-l"
+      className="ai-zone flex flex-col h-full max-md:border-l-0 border-l"
       style={{ background: 'var(--surface-raised)', borderColor: 'var(--border-subtle)' }}
     >
       <div
@@ -349,9 +349,9 @@ export function AIPanel({
               className="inline-flex items-center text-xs font-semibold px-2 py-1 rounded-full border max-w-full overflow-hidden mt-0.5"
               title={config.label}
               style={{
-                background: 'rgba(34,197,94,0.1)',
-                borderColor: 'rgba(34,197,94,0.3)',
-                color: '#15803d',
+                background: 'var(--accent-dim)',
+                borderColor: 'rgba(var(--accent-rgb), 0.3)',
+                color: 'var(--accent)',
               }}
             >
               <span className="truncate">{config.label}</span>

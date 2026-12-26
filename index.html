@@ -104,8 +104,8 @@
          both metas to the app's active theme (browser chrome — URL bar and
          the Android edge-to-edge gesture zone — is painted from theme-color,
          not from the page). -->
-    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fafaf9">
-    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0d1117">
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f5fafa">
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0d1518">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="MermaidStudio">
@@ -128,7 +128,7 @@
          React replaces #root's children on first render, after which none of
          this applies. -->
     <style>
-      .shell{min-height:calc(100vh / var(--ui-scale, 1));box-sizing:border-box;max-width:52rem;margin:0 auto;padding:4.5rem 1.5rem;background:#0d1117;color:#e6edf3;font-family:Inter,system-ui,-apple-system,sans-serif}
+      .shell{min-height:calc(100vh / var(--ui-scale, 1));box-sizing:border-box;max-width:52rem;margin:0 auto;padding:4.5rem 1.5rem;background:#0d1518;color:#eef5f5;font-family:Inter,system-ui,-apple-system,sans-serif}
       .shell h1{font-size:2rem;line-height:1.25;margin:0 0 1rem;font-weight:600}
       .shell p{line-height:1.65;margin:0 0 1.25rem}
       .shell ul{line-height:1.65;margin:0 0 1.5rem;padding-left:1.25rem}
@@ -138,23 +138,23 @@
       .shell h2{font-size:1.375rem;line-height:1.3;font-weight:600;margin:2rem 0 .75rem}
       .shell .valueprop{border-left:4px solid #2dd4bf;background:rgba(45,212,191,.1);padding:1rem;margin:0 0 2rem;border-radius:0 8px 8px 0}
       .shell .valueprop-note{font-size:.875rem;opacity:.85;margin:.5rem 0 0}
-      @media (prefers-color-scheme:light){.shell{background:#fafaf9;color:#1f2328}.shell a{color:#0969da}}
+      @media (prefers-color-scheme:light){.shell{background:#f5fafa;color:#102127}.shell a{color:#0969da}}
       @media (prefers-color-scheme:light){.shell .valueprop{border-left-color:#0d7377;background:rgba(13,115,119,.08)}}
-      .shell .cta{display:inline-block;background:#2dd4bf;color:#0d1117;font-weight:600;padding:.7rem 1.4rem;border-radius:.6rem;text-decoration:none;margin:.25rem 0 1.5rem}
+      .shell .cta{display:inline-block;background:#2dd4bf;color:#0d1518;font-weight:600;padding:.7rem 1.4rem;border-radius:.6rem;text-decoration:none;margin:.25rem 0 1.5rem}
       .shell .cta:hover{filter:brightness(1.1)}
       .shell .cta:focus-visible{outline:2px solid #58a6ff;outline-offset:2px}
       .shell .shell-figure{margin:0 0 1.5rem}
       .shell .shell-figure img{display:block;max-width:100%;height:auto;border-radius:8px;border:1px solid rgba(128,128,128,.35)}
-      @media (prefers-color-scheme:light){.shell .cta{background:#0d7377;color:#fafaf9}.shell .shell-figure img{border-color:rgba(13,115,119,.25)}}
+      @media (prefers-color-scheme:light){.shell .cta{background:#0d7377;color:#f5fafa}.shell .shell-figure img{border-color:rgba(13,115,119,.25)}}
       /* Boot splash: covers the crawlable shell while the bundle loads (a
          cold Wi-Fi fetch shows it for seconds — without it users see the
          marketing shell flash and read it as a nag screen). Lives INSIDE
          #root so React's first render removes it; the 8s CSS timeout fades
          it anyway if the bundle fails, revealing the crawlable shell. */
-      #boot-splash{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.1rem;background:#0d1117;color:#e6edf3;font-family:Inter,system-ui,-apple-system,sans-serif;animation:boot-splash-out .6s ease-out 8s forwards;}
+      #boot-splash{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.1rem;background:#0d1518;color:#eef5f5;font-family:Inter,system-ui,-apple-system,sans-serif;animation:boot-splash-out .6s ease-out 8s forwards;}
       #boot-splash .boot-title{font-size:1.05rem;font-weight:600;letter-spacing:.01em}
       #boot-splash .boot-spinner{width:28px;height:28px;border:3px solid rgba(128,128,128,.25);border-top-color:#2dd4bf;border-radius:50%;animation:boot-spin 1s linear infinite}
-      @media (prefers-color-scheme:light){#boot-splash{background:#fafaf9;color:#1f2328}#boot-splash .boot-spinner{border-top-color:#0d7377}}
+      @media (prefers-color-scheme:light){#boot-splash{background:#f5fafa;color:#102127}#boot-splash .boot-spinner{border-top-color:#0d7377}}
       @keyframes boot-spin{to{transform:rotate(360deg)}}
       @keyframes boot-splash-out{to{opacity:0;visibility:hidden}}
       @media (prefers-reduced-motion:reduce){#boot-splash .boot-spinner{animation-duration:2s}}

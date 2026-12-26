@@ -44,7 +44,7 @@ function SectionBlock({ section, t }: { section: ReleaseSection; t: TranslateFn 
       ? {
           icon: AlertTriangle,
           label: t('welcome.breakingChanges', 'Breaking changes'),
-          color: '#f59e0b',
+          color: 'var(--warning)',
         }
       : section.kind === 'features'
         ? {

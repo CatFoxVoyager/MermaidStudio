@@ -480,9 +480,9 @@ export function SubgraphStylePanel({
             onClick={() => onReset(subgraphId)}
             className={`flex items-center justify-center gap-1.5 w-full min-w-0 py-2 rounded-lg text-xs font-medium transition-colors ${FOCUS_RING_CLASSES}`}
             style={{
-              background: 'rgba(220,38,38,0.08)',
-              color: '#b91c1c',
-              border: '1px solid rgba(220,38,38,0.25)',
+              background: 'var(--danger-dim)',
+              color: 'var(--danger)',
+              border: '1px solid color-mix(in srgb, var(--danger) 30%, transparent)',
             }}
           >
             <RotateCcw size={12} className="shrink-0" />

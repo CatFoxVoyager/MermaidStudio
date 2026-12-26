@@ -354,7 +354,7 @@ export function WorkspacePanel({
         <div className="flex items-center gap-2 mr-4">
           {activeTab.is_dirty && (
             <div
-              className="w-1.5 h-1.5 rounded-full bg-amber-400"
+              className="w-1.5 h-1.5 rounded-full bg-[var(--signal)]"
               title={t('status.editedAutosave')}
             />
           )}
@@ -374,8 +374,8 @@ export function WorkspacePanel({
           <button
             onClick={() => onSave(activeTab.id)}
             disabled={!activeTab.is_dirty}
-            className="flex items-center gap-1.5 px-2.5 py-1 rounded-sm text-xs font-medium text-white transition-all hover:opacity-90 disabled:opacity-30 disabled:cursor-not-allowed"
-            style={{ background: 'var(--accent)' }}
+            className="flex items-center gap-1.5 px-2.5 py-1 rounded-sm text-xs font-medium transition-all hover:opacity-90 disabled:opacity-30 disabled:cursor-not-allowed"
+            style={{ background: 'var(--accent)', color: 'var(--on-accent)' }}
             title={t('editor.saveShortcut')}
           >
             <Save size={11} /> {t('editor.save')}
@@ -405,7 +405,11 @@ export function WorkspacePanel({
             className="flex items-center gap-1.5 px-2.5 py-1 rounded-sm text-xs font-medium transition-all hover:bg-[var(--hover)]"
             style={{ color: 'var(--text-tertiary)' }}
           >
-            {copiedCode ? <Check size={11} className="text-green-400" /> : <Copy size={11} />}
+            {copiedCode ? (
+              <Check size={11} style={{ color: 'var(--success)' }} />
+            ) : (
+              <Copy size={11} />
+            )}
           </button>
           <button
             type="button"
@@ -497,6 +501,7 @@ export function WorkspacePanel({
             onClick={onToggleAI}
             title={t('editor.aiAssistant')}
             active={showAI}
+            ai
           />
           <ToolbarButton
             data-testid="fix-diagram-button"
@@ -511,6 +516,7 @@ export function WorkspacePanel({
             onClick={() => onOpenAIPanel?.({ mode: 'fix' })}
             disabled={!previewError}
             title={previewError ? t('ai.fixDiagram') : t('ai.noErrors')}
+            ai
           />
           <ToolbarButton
             icon={<SlidersHorizontal size={13} />}
@@ -727,6 +733,7 @@ function ToolbarButton({
   title,
   disabled,
   active,
+  ai,
   'data-testid': dataTestId,
 }: {
   icon: React.ReactNode;
@@ -736,6 +743,8 @@ function ToolbarButton({
   title?: string;
   disabled?: boolean;
   active?: boolean;
+  /** AI entry: lives in the signal colour (`.ai-zone`), icon tinted at rest. */
+  ai?: boolean;
   'data-testid'?: string;
 }) {
   return (
@@ -745,9 +754,9 @@ function ToolbarButton({
       disabled={disabled}
       title={title ?? label}
       aria-label={title ?? label}
-      className="flex items-center gap-1.5 px-1.5 py-1 rounded-sm text-xs transition-colors hover:bg-[var(--hover)] disabled:opacity-30 disabled:cursor-not-allowed"
+      className={`flex items-center gap-1.5 px-1.5 py-1 rounded-sm text-xs transition-colors hover:bg-[var(--hover)] disabled:opacity-30 disabled:cursor-not-allowed${ai ? ' ai-zone' : ''}`}
       style={{
-        color: active ? 'var(--accent)' : 'var(--text-tertiary)',
+        color: active || ai ? 'var(--accent)' : 'var(--text-tertiary)',
         background: active ? 'var(--accent-dim)' : undefined,
       }}
     >

@@ -153,8 +153,8 @@ ${SAMPLE_DIAGRAM}`;
         <div className="flex items-center gap-2">
           <button
             onClick={handleSave}
-            className="flex items-center gap-1 px-2 py-1 rounded text-[11px] font-medium text-white transition-colors hover:opacity-90"
-            style={{ background: 'var(--accent)' }}
+            className="flex items-center gap-1 px-2 py-1 rounded text-[11px] font-medium transition-colors hover:opacity-90"
+            style={{ background: 'var(--accent)', color: 'var(--on-accent)' }}
             title={t('themeEditor.saveTheme')}
           >
             <Check size={10} />

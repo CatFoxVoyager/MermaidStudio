@@ -2590,7 +2590,11 @@ function PreviewPanelInner({
               className={`w-11 h-11 inline-flex items-center justify-center rounded-md shrink-0 transition-colors hover:bg-[var(--state-hover)] active:bg-[var(--state-pressed)] ${FOCUS_RING_CLASSES}`}
               style={{ color: 'var(--text-tertiary)' }}
             >
-              {copied ? <Check size={16} className="text-green-400" /> : <Copy size={16} />}
+              {copied ? (
+                <Check size={16} style={{ color: 'var(--success)' }} />
+              ) : (
+                <Copy size={16} />
+              )}
             </button>
           )}
           {onExport && (
@@ -2667,7 +2671,7 @@ function PreviewPanelInner({
                 type="button"
                 onClick={onOpenCode}
                 className="px-4 py-2.5 min-h-[44px] rounded-lg text-sm font-medium transition-colors"
-                style={{ background: 'var(--accent)', color: '#ffffff' }}
+                style={{ background: 'var(--accent)', color: 'var(--on-accent)' }}
               >
                 {t('preview.openInCode')}
               </button>

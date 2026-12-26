@@ -76,8 +76,8 @@ function computeDiff(original: string, modified: string): DiffLine[] {
 
 const lineStyles: Record<string, { bg: string; color: string; gutter: string }> = {
   same: { bg: 'transparent', color: 'var(--text-primary)', gutter: 'var(--text-tertiary)' },
-  added: { bg: 'rgba(34,197,94,0.08)', color: '#22c55e', gutter: '#22c55e' },
-  removed: { bg: 'rgba(239,68,68,0.08)', color: '#ef4444', gutter: '#ef4444' },
+  added: { bg: 'var(--success-dim)', color: 'var(--success)', gutter: 'var(--success)' },
+  removed: { bg: 'var(--danger-dim)', color: 'var(--danger)', gutter: 'var(--danger)' },
 };
 
 export function DiffView({ original, modified }: Props) {

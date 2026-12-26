@@ -1839,9 +1839,9 @@ function EdgePanel({
           onClick={onEdgeReset}
           className={`flex items-center justify-center gap-1.5 w-full py-1.5 rounded-lg text-xs font-medium transition-colors max-md:min-h-[44px] ${FOCUS_RING_CLASSES}`}
           style={{
-            background: 'rgba(220,38,38,0.08)',
-            color: '#b91c1c',
-            border: '1px solid rgba(220,38,38,0.25)',
+            background: 'var(--danger-dim)',
+            color: 'var(--danger)',
+            border: '1px solid color-mix(in srgb, var(--danger) 30%, transparent)',
           }}
         >
           <RotateCcw size={11} className="shrink-0" />
@@ -1856,7 +1856,7 @@ function EdgePanel({
         style={{
           background: 'var(--danger-dim)',
           color: 'var(--danger)',
-          border: '1px solid rgba(220,38,38,0.25)',
+          border: '1px solid color-mix(in srgb, var(--danger) 30%, transparent)',
         }}
       >
         {t('edgeStyle.delete')}
@@ -2116,9 +2116,9 @@ function SubgraphPanel({
           onClick={() => onSubgraphReset(subgraphId)}
           className={`flex items-center justify-center gap-1.5 w-full py-1.5 rounded-lg text-xs font-medium transition-colors max-md:min-h-[44px] ${FOCUS_RING_CLASSES}`}
           style={{
-            background: 'rgba(220,38,38,0.08)',
-            color: '#b91c1c',
-            border: '1px solid rgba(220,38,38,0.25)',
+            background: 'var(--danger-dim)',
+            color: 'var(--danger)',
+            border: '1px solid color-mix(in srgb, var(--danger) 30%, transparent)',
           }}
         >
           <RotateCcw size={11} className="shrink-0" />
@@ -2135,7 +2135,7 @@ function SubgraphPanel({
           style={{
             background: 'var(--danger-dim)',
             color: 'var(--danger)',
-            border: '1px solid rgba(220,38,38,0.25)',
+            border: '1px solid color-mix(in srgb, var(--danger) 30%, transparent)',
           }}
         >
           <Trash2 size={11} className="shrink-0" />

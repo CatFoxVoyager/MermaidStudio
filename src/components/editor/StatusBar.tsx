@@ -61,7 +61,7 @@ export function StatusBar({ content, lastSaved, renderTimeMs, isDirty }: Props) 
       data-testid="status"
       className="flex items-center justify-between px-3 h-6 shrink-0 border-t text-[12px]"
       style={{
-        background: 'var(--surface-raised)',
+        background: 'var(--surface-chrome)',
         borderColor: 'var(--border-subtle)',
         color: 'var(--text-secondary)',
       }}

@@ -4,7 +4,7 @@
   "description": "Advanced Mermaid diagram editor with AI assistance",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#fafaf9",
+  "background_color": "#f5fafa",
   "theme_color": "#0d7377",
   "orientation": "any",
   "scope": "/",

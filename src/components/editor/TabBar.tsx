@@ -92,7 +92,7 @@ export function TabBar({ tabs, activeTabId, onSelect, onClose }: Props) {
                 a dot inside "Close X" is a misleading affordance (iter-3). */}
             {tab.is_dirty && (
               <div
-                className="w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0"
+                className="w-1.5 h-1.5 rounded-full bg-[var(--signal)] shrink-0"
                 title={t('status.editedAutosave')}
               />
             )}

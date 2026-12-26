@@ -85,8 +85,8 @@ export function ServiceWorkerUpdateToast() {
       <button
         type="button"
         onClick={handleReload}
-        className="flex min-h-[36px] items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium text-white"
-        style={{ background: 'var(--accent)' }}
+        className="flex min-h-[36px] items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium"
+        style={{ background: 'var(--accent)', color: 'var(--on-accent)' }}
       >
         <RefreshCw size={14} />
         {t('update.reload', 'Reload')}

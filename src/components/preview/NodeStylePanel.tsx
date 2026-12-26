@@ -1509,9 +1509,9 @@ export function NodeStylePanel({
           {/* Reset / Delete Buttons — separated (iter-13) AND delete is a
             two-step arm (iter-14 P1: removeNode executed with zero
             confirmation, 8px below Reset, both red-family — a mis-tap at
-            momentum-scroll speed destroyed diagram content). Contrast:
-            red-600 ink on the tint (3.29 → ≥4.6) and red-600 fill (white
-            4.83 vs #ef4444's 3.76). */}
+            momentum-scroll speed destroyed diagram content). Contrast: the
+            theme's --danger ink on its --danger-dim tint (≥5:1 in both
+            themes) and the --danger-fill button (white ≥4.8:1). */}
           <div
             className="mt-auto pt-2 border-t space-y-2"
             style={{ borderColor: 'var(--border-subtle)' }}
@@ -1521,9 +1521,9 @@ export function NodeStylePanel({
               onClick={() => onReset(selectedNodeIds)}
               className={`flex items-center justify-center gap-1.5 w-full min-w-0 py-2 rounded-lg text-xs font-medium transition-colors ${FOCUS_RING_CLASSES}`}
               style={{
-                background: 'rgba(220,38,38,0.08)',
-                color: '#b91c1c',
-                border: '1px solid rgba(220,38,38,0.25)',
+                background: 'var(--danger-dim)',
+                color: 'var(--danger)',
+                border: '1px solid color-mix(in srgb, var(--danger) 30%, transparent)',
               }}
             >
               <RotateCcw size={12} className="shrink-0" />

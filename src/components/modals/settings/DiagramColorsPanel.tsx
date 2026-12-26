@@ -271,21 +271,18 @@ export function DiagramColorsPanel({
               onClick={handleResetToDefault}
               className="w-full p-3 rounded-lg border text-left transition-all hover:scale-[1.02] active:scale-[0.98] flex items-center gap-2.5"
               style={{
-                background: isDark ? 'rgba(239,68,68,0.06)' : 'rgba(239,68,68,0.04)',
-                borderColor: isDark ? 'rgba(239,68,68,0.2)' : 'rgba(239,68,68,0.15)',
+                background: 'var(--danger-dim)',
+                borderColor: 'color-mix(in srgb, var(--danger) 25%, transparent)',
               }}
             >
               <div
                 className="w-8 h-8 rounded-md flex items-center justify-center shrink-0"
-                style={{ background: isDark ? 'rgba(239,68,68,0.12)' : 'rgba(239,68,68,0.08)' }}
+                style={{ background: 'var(--danger-dim)' }}
               >
-                <RotateCcw size={14} style={{ color: isDark ? '#f87171' : '#dc2626' }} />
+                <RotateCcw size={14} style={{ color: 'var(--danger)' }} />
               </div>
               <div>
-                <p
-                  className="text-[11px] font-semibold"
-                  style={{ color: isDark ? '#f87171' : '#dc2626' }}
-                >
+                <p className="text-[11px] font-semibold" style={{ color: 'var(--danger)' }}>
                   Reset to Default
                 </p>
                 <p
@@ -378,10 +375,8 @@ export function DiagramColorsPanel({
                             <span
                               className="text-[8px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full"
                               style={{
-                                color: '#16a34a',
-                                background: isDark
-                                  ? 'rgba(74,222,128,0.12)'
-                                  : 'rgba(22,163,74,0.1)',
+                                color: 'var(--success)',
+                                background: 'var(--success-dim)',
                               }}
                             >
                               Default
@@ -413,7 +408,7 @@ export function DiagramColorsPanel({
                               </button>
                               <button
                                 onClick={e => handleDeleteTheme(e, themeItem.id)}
-                                className="p-1 rounded transition-colors hover:bg-red-500/20 hover:text-red-500"
+                                className="p-1 rounded transition-colors hover:bg-[var(--danger-dim)] hover:text-[var(--danger)]"
                                 style={{ color: 'var(--text-tertiary)' }}
                                 title="Delete theme"
                               >
@@ -428,8 +423,8 @@ export function DiagramColorsPanel({
                                   e.stopPropagation();
                                   handleApplyTheme(themeItem);
                                 }}
-                                className="flex items-center gap-1 px-2 py-1 rounded text-[11px] font-medium text-white transition-colors hover:opacity-90"
-                                style={{ background: 'var(--accent)' }}
+                                className="flex items-center gap-1 px-2 py-1 rounded text-[11px] font-medium transition-colors hover:opacity-90"
+                                style={{ background: 'var(--accent)', color: 'var(--on-accent)' }}
                               >
                                 <Check size={10} />
                                 Apply
@@ -442,13 +437,13 @@ export function DiagramColorsPanel({
                                   }}
                                   className={`flex items-center gap-1 px-2 py-1 rounded text-[11px] font-medium transition-colors ${
                                     defaultThemeId === themeItem.id
-                                      ? 'text-green-400 bg-green-500/10'
+                                      ? 'bg-[var(--success-dim)]'
                                       : 'hover:bg-[var(--hover)]'
                                   }`}
                                   style={{
                                     color:
                                       defaultThemeId === themeItem.id
-                                        ? '#4ade80'
+                                        ? 'var(--success)'
                                         : 'var(--text-secondary)',
                                   }}
                                   title={

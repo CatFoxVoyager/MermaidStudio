@@ -738,7 +738,7 @@ export function Sidebar({
       data-sidebar-root="true"
       className={`relative flex flex-col h-full ${mobileScreen ? 'bg-[var(--surface-base)]' : 'border-r'}`}
       style={{
-        background: mobileScreen ? 'var(--surface-base)' : 'var(--surface-raised)',
+        background: mobileScreen ? 'var(--surface-base)' : 'var(--surface-chrome)',
         borderColor: 'var(--border-subtle)',
       }}
     >
@@ -1268,11 +1268,11 @@ export function Sidebar({
             <div
               className="w-10 h-10 rounded-full flex items-center justify-center mb-3 mx-auto"
               style={{
-                background: deleteConfirm.folder ? 'rgba(59,130,246,0.1)' : 'var(--danger-dim)',
+                background: deleteConfirm.folder ? 'var(--accent-dim)' : 'var(--danger-dim)',
               }}
             >
               {deleteConfirm.folder ? (
-                <Folder size={20} style={{ color: '#3b82f6' }} />
+                <Folder size={20} style={{ color: 'var(--accent)' }} />
               ) : (
                 <Trash2 size={20} style={{ color: 'var(--danger)' }} />
               )}
@@ -1297,7 +1297,7 @@ export function Sidebar({
                 onClick={handleDeleteConfirm}
                 className="flex-1 px-3 py-2 rounded-lg text-xs font-medium transition-colors"
                 style={{
-                  background: deleteConfirm.folder ? 'var(--accent)' : 'var(--danger)',
+                  background: deleteConfirm.folder ? 'var(--accent)' : 'var(--danger-fill)',
                   color: deleteConfirm.folder ? 'var(--on-accent)' : '#ffffff',
                 }}
               >

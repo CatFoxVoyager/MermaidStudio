@@ -691,8 +691,8 @@ export function ExportModal({
             <span
               className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0"
               style={{
-                background: 'var(--accent-dim)',
-                color: done === opt.id ? '#22c55e' : 'var(--accent)',
+                background: done === opt.id ? 'var(--success-dim)' : 'var(--accent-dim)',
+                color: done === opt.id ? 'var(--success)' : 'var(--accent)',
               }}
             >
               {done === opt.id ? <Check size={16} /> : opt.icon}

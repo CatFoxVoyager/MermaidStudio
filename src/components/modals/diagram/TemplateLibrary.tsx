@@ -11,9 +11,9 @@ import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { MobileUpsellBanner } from '@/components/shared/MobileUpsellBanner';
 
 const COMPLEXITY_COLORS = {
-  simple: { bg: 'rgba(34,197,94,0.1)', color: '#22c55e' },
-  moderate: { bg: 'rgba(245,158,11,0.1)', color: '#f59e0b' },
-  advanced: { bg: 'rgba(239,68,68,0.1)', color: '#ef4444' },
+  simple: { bg: 'var(--success-dim)', color: 'var(--success)' },
+  moderate: { bg: 'var(--warning-dim)', color: 'var(--warning)' },
+  advanced: { bg: 'var(--danger-dim)', color: 'var(--danger)' },
 };
 
 interface Props {
@@ -129,7 +129,7 @@ function TemplateCard({
               onDelete();
             }}
             className="absolute top-2 left-2 p-1 rounded-md opacity-0 group-hover:opacity-100 transition-opacity"
-            style={{ background: 'rgba(239,68,68,0.9)', color: '#fff' }}
+            style={{ background: 'var(--danger-fill)', color: '#ffffff' }}
           >
             <Trash2 size={10} />
           </button>
@@ -346,7 +346,11 @@ export function TemplateLibrary({ isOpen = true, onSelect, onClose }: Props) {
               className="px-2 py-1 rounded-full text-[11px] font-medium whitespace-nowrap transition-all duration-150 border"
               style={
                 cat === key
-                  ? { background: 'var(--accent)', color: '#fff', borderColor: 'transparent' }
+                  ? {
+                      background: 'var(--accent)',
+                      color: 'var(--on-accent)',
+                      borderColor: 'transparent',
+                    }
                   : {
                       background: 'var(--surface-floating)',
                       color: 'var(--text-secondary)',

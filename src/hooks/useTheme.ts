@@ -14,7 +14,7 @@ const log = logger.scope('useTheme');
 // Browser chrome (URL bar, Android edge-to-edge gesture zone) is painted from
 // theme-color, not from the page: a stale color shows as a mismatched band
 // around the viewport on mobile. Keep it on the app's base surface.
-const THEME_CHROME_COLORS = { light: '#fafaf9', dark: '#0d1117' } as const;
+const THEME_CHROME_COLORS = { light: '#f5fafa', dark: '#0d1518' } as const;
 
 export function useTheme() {
   const [theme, setTheme] = useState<'dark' | 'light'>('light');

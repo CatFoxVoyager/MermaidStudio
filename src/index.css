@@ -180,23 +180,47 @@ input::placeholder {
      (`calc(<X> / var(--ui-scale))`). JavaScript reflects the preference
      here via src/utils/uiScale.ts (applyScale); at 1 nothing changes. */
   --ui-scale: 1;
-  --surface-base: #fafaf9;
+  /* ─── Colour system (colorize pass) ───────────────────────────
+     One brand hue family carries the whole interface: neutrals are tinted
+     toward the teal accent (OKLCH hue ~195) instead of warm stone, the
+     chrome frame (top bar, explorer, status bar) owns a deeper brand tint,
+     and the workbench (editor, canvas, panels) stays near-neutral so
+     diagram colours read true. Every foreground below is measured against
+     base, raised, floating, container and chrome (≥4.5:1 for text). */
+  --surface-base: #f5fafa;      /* oklch(0.982 0.005 195) */
   --surface-raised: #ffffff;
-  --surface-floating: #f4f4f2;
+  --surface-floating: #edf4f4;  /* oklch(0.962 0.008 195) */
   /* Between floating and raised — icon tiles, neutral command keycaps.
      Used by MobileMenuSheet tiles and ExtraKeysRow command keys since their
      introduction; was UNDEFINED until iter-19 (A19 measured transparent
      backgrounds — the #5120 silent-fail pattern). */
-  --surface-container: #ecebe8;
-  --border-subtle: rgba(0,0,0,0.07);
-  --border-strong: rgba(0,0,0,0.14);
-  --text-primary: #111827;
-  /* #67707a: ≥4.5:1 on --surface-floating (was #6b7280 at 4.39:1, critique iter-1 P3) */
-  --text-secondary: #67707a;
-  --text-tertiary: #666e79; /* was #6d7580 at 4.46:1 on surface-base — critique iter-7 (mobile web), 4.94:1 */
+  --surface-container: #e0ebeb; /* oklch(0.932 0.012 195) */
+  /* Desktop chrome frame: top bar, explorer, status bar. */
+  --surface-chrome: #e3f3f2;    /* oklch(0.952 0.017 192) */
+  /* Scrim/keycap fill on floating cards (was referenced, never defined). */
+  --surface-overlay: var(--surface-container);
+  --border-subtle: rgba(16,33,39,0.08);
+  --border-strong: rgba(16,33,39,0.15);
+  --text-primary: #102127;      /* ink, oklch(0.235 0.025 225) — 14.5:1 on chrome */
+  --text-secondary: #4b6067;    /* 5.45:1 on container, 5.8:1 on chrome */
+  --text-tertiary: #52646a;     /* 5.09:1 on container, 5.42:1 on chrome */
   --accent: #0d7377;
   --accent-dim: rgba(13,115,119,0.1);
   --accent-rgb: 13,115,119;
+  /* Second brand colour — coral "signal". Owns attention and the AI zone:
+     unsaved-change markers and everything inside `.ai-zone` (AI panel, AI
+     toolbar entries). 4.59:1 on chrome; white on it 5.24:1. */
+  --signal: #bd4419;            /* oklch(0.55 0.165 38) */
+  --signal-dim: rgba(189,68,25,0.1);
+  --signal-rgb: 189,68,25;
+  --on-signal: #ffffff;
+  /* Semantic status — text-safe (≥4.5:1 on base/raised/floating/chrome). */
+  --success: #12773d;
+  --success-dim: rgba(18,119,61,0.1);
+  --warning: #9b5f00;
+  --warning-dim: rgba(155,95,0,0.1);
+  --info: #146db7;
+  --info-dim: rgba(20,109,183,0.1);
   /* Pressed/hover washes for touch chrome — accent-tinted, not gray (craft
      floor). Referenced 7× by MobileTopBar/MobileWorkspace before being
      defined (critique iter-8: zero touch feedback). */
@@ -208,12 +232,13 @@ input::placeholder {
   --on-accent: #ffffff;
   /* Interactive hover feedback — visible on white (hover:bg-white/8 is a
      zero-delta wash on light surfaces, see critique iter-1 P2) */
-  --hover: rgba(0,0,0,0.05);
-  /* Destructive action background: white text on #dc2626 is 4.8:1 (AA) —
-     #ef4444 was 3.76:1 (critique iter-6 P3) */
-  --danger: #dc2626;
+  --hover: rgba(16,33,39,0.05);
+  /* Danger: `--danger` is the text/icon/border colour (5.26:1 on floating);
+     `--danger-fill` is the destructive button background (white 5.86:1). */
+  --danger: #c51e21;
+  --danger-fill: #c51e21;
   /* Tinted wash for danger surfaces — derives from --danger, not the old red */
-  --danger-dim: rgba(220,38,38,0.08);
+  --danger-dim: rgba(197,30,33,0.08);
 
   /* ─── Z-index layering (Phase 14, MFDN-04) ─── */
   --z-base: 0;
@@ -227,24 +252,61 @@ input::placeholder {
 }
 
 .dark {
-  --surface-base: #0d1117;
-  --surface-raised: #161b22;
-  --surface-floating: #21262d;
-  --surface-container: #2a3038;
-  --border-subtle: rgba(255,255,255,0.08);
-  --border-strong: rgba(255,255,255,0.16);
-  --text-primary: #f0f6fc;
-  --text-secondary: #8b949e;
-  --text-tertiary: #7d8590; /* was #6e7681 at 3.77:1 on raised — critique iter-2 */
+  /* Teal-ink dark world (hue ~215) instead of GitHub gray-blue; the chrome
+     frame is a deeper, more saturated teal than the workbench. */
+  --surface-base: #0d1518;      /* oklch(0.19 0.014 222) */
+  --surface-raised: #131e21;    /* oklch(0.225 0.016 220) */
+  --surface-floating: #1b272b;  /* oklch(0.265 0.018 218) */
+  --surface-container: #223034; /* oklch(0.3 0.02 216) */
+  --surface-chrome: #061e1f;    /* oklch(0.215 0.03 200) */
+  --border-subtle: rgba(200,235,235,0.08);
+  --border-strong: rgba(200,235,235,0.16);
+  --text-primary: #eef5f5;
+  --text-secondary: #9aadb1;    /* 5.83:1 on container */
+  --text-tertiary: #92a4a7;     /* 5.25:1 on container */
   --accent: #2dd4bf;
   --accent-dim: rgba(45,212,191,0.12);
   --accent-rgb: 45,212,191;
   --state-hover: rgba(45,212,191,0.12);
   --state-pressed: rgba(45,212,191,0.22);
   --on-accent: var(--surface-base);
-  --hover: rgba(255,255,255,0.08);
-  --danger: #dc2626;
-  --danger-dim: rgba(220,38,38,0.08);
+  --signal: #f69561;            /* oklch(0.76 0.135 48) — 6.1:1 on container */
+  --signal-dim: rgba(246,149,97,0.14);
+  --signal-rgb: 246,149,97;
+  --on-signal: var(--surface-base);
+  --success: #59d38c;
+  --success-dim: rgba(89,211,140,0.14);
+  --warning: #f3be55;
+  --warning-dim: rgba(243,190,85,0.14);
+  --info: #6fb8f5;
+  --info-dim: rgba(111,184,245,0.14);
+  --hover: rgba(200,235,235,0.07);
+  /* Text-safe red on dark surfaces (5.13:1 on container); the fill keeps
+     #dc2626 so white button text stays 4.8:1. */
+  --danger: #f97770;
+  --danger-fill: #dc2626;
+  --danger-dim: rgba(249,119,112,0.12);
+}
+
+/* AI zone: everything AI-related speaks in the signal colour. Remapping the
+   accent roles (not restyling components) recolours the panel, its buttons,
+   focus and selection states in one place. */
+.ai-zone {
+  --accent: var(--signal);
+  --accent-dim: var(--signal-dim);
+  --accent-rgb: var(--signal-rgb);
+  --on-accent: var(--on-signal);
+  --state-hover: rgba(var(--signal-rgb), 0.08);
+  --state-pressed: rgba(var(--signal-rgb), 0.16);
+}
+
+/* Browser surfaces from the palette, not defaults. */
+:root {
+  accent-color: var(--accent);
+}
+::selection {
+  background: rgba(var(--accent-rgb), 0.24);
+  color: inherit;
 }
 
 /* ─── Base ───────────────────────────────────────────────────── */
@@ -261,6 +323,7 @@ html {
 body {
   font-family: 'Inter', system-ui, sans-serif;
   background: var(--surface-base);
+  caret-color: var(--accent);
   color: var(--text-primary);
   overflow: hidden;
 }

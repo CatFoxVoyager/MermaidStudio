@@ -165,7 +165,7 @@ export function BackupPanel({ isOpen = true, onClose, onImported }: Props) {
             <button
               onClick={confirmReplace}
               className="flex-1 px-3 py-2 rounded-lg text-xs font-medium text-white transition-colors"
-              style={{ background: 'var(--danger)' }}
+              style={{ background: 'var(--danger-fill)' }}
             >
               {t('backup.replaceEverything')}
             </button>
