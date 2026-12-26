@@ -25,6 +25,11 @@ export function ServiceWorkerUpdateToast() {
   useEffect(() => {
     if (!('serviceWorker' in navigator) || !import.meta.env.PROD) return;
 
+    // First install: sw.js activate calls clients.claim(), which fires
+    // controllerchange with NO previous controller — that is not an update,
+    // so it must not reload the page (PSI measured it as a 9.4 s self-redirect).
+    const hadController = navigator.serviceWorker.controller !== null;
+
     navigator.serviceWorker
       .register('/sw.js')
       .then(reg => {
@@ -49,9 +54,10 @@ export function ServiceWorkerUpdateToast() {
         // SW registration failed silently — app still works online.
       });
 
-    // When the waiting SW takes control (after SKIP_WAITING), reload once.
+    // When the waiting SW takes control (after SKIP_WAITING), reload once —
+    // but only when a controller existed before (real update, not first claim).
     navigator.serviceWorker.addEventListener('controllerchange', () => {
-      if (refreshingRef.current) return;
+      if (!hadController || refreshingRef.current) return;
       refreshingRef.current = true;
       window.location.reload();
     });
