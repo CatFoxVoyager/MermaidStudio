@@ -85,6 +85,33 @@ test.describe('Milestone v2.0: Mermaid 13 plugins', () => {
     expect(labels.boldDisplay).toBe('inline');
     expect(labels.boldParentDisplay).not.toBeNull();
     expect(labels.boldParentDisplay).not.toBe('flex');
+
+    // The labels must survive the fullscreen surface: FullscreenPreview
+    // re-injects the same sanitized svg outside the shadow root.
+    await page.locator('[data-testid="fullscreen-button"]').click();
+    const fullscreenSvg = page.locator('.mermaid-canvas-svg svg');
+    await fullscreenSvg.first().waitFor({ state: 'visible', timeout: 20_000 });
+
+    const fullscreen = await page.evaluate(() => {
+      const svg = document.querySelector('.mermaid-canvas-svg svg');
+      return {
+        foreignObjects: svg?.querySelectorAll('foreignObject').length ?? -1,
+        widths: Array.from(svg?.querySelectorAll('.html-label') ?? []).map(
+          el => el.getBoundingClientRect().width
+        ),
+        text: (svg?.textContent ?? '').replace(/\s+/g, ' '),
+      };
+    });
+
+    expect(fullscreen.foreignObjects).toBeGreaterThanOrEqual(2);
+    expect(fullscreen.widths.length).toBeGreaterThanOrEqual(2);
+    for (const width of fullscreen.widths) expect(width).toBeGreaterThan(0);
+    expect(fullscreen.text).toContain('HtmlAlpha');
+    expect(fullscreen.text).toContain('Beta');
+    expect(fullscreen.text).toContain('bold');
+
+    await page.locator('button[aria-label="Close"]').first().click();
+    await fullscreenSvg.first().waitFor({ state: 'detached', timeout: 10_000 });
   });
 
   test('math: a formula is drawn instead of its source', async ({ page }) => {
