@@ -46,11 +46,15 @@ MermaidStudio is available **on Google Play** — the full Mermaid diagram edito
 
 ## ✨ Features
 
-### 🎨 Main Editor & Mermaid 12.4 Parity
+### 🎨 Main Editor & Mermaid 13 Parity
 - 📝 **CodeMirror 6 Editor** — Mermaid syntax highlighting, autocomplete, `agentflow` semantic diagnostics, diff view, and real-time preview
 - 🖱️ **Visual Flowchart Editor** — Drag-and-drop canvas for creating and styling nodes, edges, and collapsible subgraphs
-- 🔷 **54 Node Shapes + Icons & Images** — Full Mermaid v11/v12 shape palette plus bundled offline Iconify packs (FontAwesome 6, Logos, MDI) and local image upload/paste nodes
-- 🎭 **Themes, Looks & Layout Engines** — 11 built-in Mermaid themes, Neo/Classic/Hand-drawn looks (with optional `Recursive` font), custom color palettes, KaTeX math, step numbers, and 9 layout engines (Dagre, 7 ELK algorithms, Tidy Tree)
+- 🔷 **54 Node Shapes + Icons & Images** — Full Mermaid 13 shape palette plus bundled offline Iconify packs (FontAwesome 6, Logos, MDI) and local image upload/paste nodes
+- 🎭 **Themes, Looks & Layout Engines** — 23 built-in themes (13 official Mermaid 13 variants, including Default/Dark and Classic/Classic Dark, plus 10 custom palettes), Hand-Drawn toggle with seed, KaTeX math, step numbers, and 10 layout options (Dagre, seven ELK algorithms, Tidy Tree, Grid)
+- 🅰️ **Export ASCII / Copy ASCII** — Render supported diagram families to plain text (`.txt`) or copy the text for terminals and docs
+- 🧩 **JSON/YAML Diagrams (beta)** — Draw JSON and YAML documents as diagrams; the visual editor is read-only for these families
+- 🪆 **Embedded Diagrams** — Host a sub-diagram (up to four levels deep) inside a flowchart or state diagram; the visual editor is read-only for hosts
+- 🎯 **Click-to-Source** — Click a node or edge in the preview to select its source range in the editor, with a temporary highlight
 - 🔄 **Live & Fullscreen Preview** — Instant rendering while typing, auto-fit zoom, pan/zoom controls, and fullscreen mode
 - 🔍 **UI Scale (10%–200% + Auto)** — Scale the entire interface from the top bar, command palette, or `Alt`/`Ctrl` shortcuts
 - 📊 **Multi-tab Workspace** — Work on multiple diagrams simultaneously in dark or light mode
@@ -86,7 +90,7 @@ The model is downloaded once and cached. Works offline after initial load.
 - 🗂️ **Folders & Drag-and-Drop** — Organize diagrams into folders and subfolders; drag and drop single or multi-selected diagrams into folders or back to root on desktop
 - 🏷️ **Tag System & Search** — Categorize with color tags and search across both diagram titles and Mermaid source
 - 📜 **Version History** — Track up to 50 snapshots per diagram with optional auto-checkpoints and diff comparison
-- 📤 **Backup & Export** — Full JSON backup/import; export SVG or PNG (transparent background & step-number options), or copy Markdown, CDN embed code, and share links
+- 📤 **Backup & Export** — Full JSON backup/import; export SVG, PNG or ASCII text (transparent background & step-number options), or copy Markdown, CDN embed code, and share links
 
 ### 🚀 Productivity Features
 - 🎯 **Template Library & Official Examples** — Built-in templates, official Mermaid examples (`@mermaid-js/examples`), and user-saved custom templates
@@ -186,7 +190,7 @@ docker build -f docker/Dockerfile -t mermaid-studio:prod .
 
 ## 🌐 Browser support
 
-MermaidStudio targets **evergreen browsers that ship ES2024** — the practical floor for the Mermaid 12 bundle:
+MermaidStudio targets **evergreen browsers that ship ES2024** — the practical floor for the Mermaid 13 bundle:
 
 | Browser | Minimum version |
 |---------|-----------------|
@@ -195,9 +199,11 @@ MermaidStudio targets **evergreen browsers that ship ES2024** — the practical 
 | Safari (macOS) | 17.4+ |
 | iOS Safari | 17.4+ |
 
-**Below the floor:** the application bundle — and Mermaid 12 itself — uses ES2024+ syntax with **no transpilation or polyfill fallback**. On older browsers (including iOS ≤ 17.3) the bundle **fails to parse** rather than degrading gracefully: the app does not load, with no partial functionality. This is a deliberate trade-off — a lower build target could not fix Mermaid 12's own modern syntax.
+**Below the floor:** the application bundle — and Mermaid 13 itself — uses ES2024+ syntax with **no transpilation or polyfill fallback**. On older browsers (including iOS ≤ 17.3) the bundle **fails to parse** rather than degrading gracefully: the app does not load, with no partial functionality. This is a deliberate trade-off — a lower build target could not fix Mermaid 13's own modern syntax.
 
-Developers: see [docs/developer-guide/browser-support.md](./docs/developer-guide/browser-support.md) for the technical detail (build target, the E2E ×3 browser matrix, and the planned dynamic-import fallback, FR-03).
+**v2.0 delivery gate:** E2E is green on **Chromium + Firefox** (desktop Chromium and desktop Firefox, plus mobile Chromium). WebKit stays in the declared chromium/firefox/webkit matrix and in the minimum-version table above, but its E2E suite has known debt that v2.0 does not fix.
+
+Developers: see [docs/developer-guide/browser-support.md](./docs/developer-guide/browser-support.md) for the technical detail (build target, the E2E ×3 browser matrix, the WebKit known debt, and the planned dynamic-import fallback, FR-03).
 
 ---
 
@@ -291,7 +297,7 @@ src/
 ├── i18n/                # i18next translations (en, fr)
 ├── lib/
 │   ├── editor/          # CodeMirror view registry & history actions
-│   └── mermaid/         # Mermaid 12.4 rendering, shapes, layouts, icon packs, diagnostics
+│   └── mermaid/         # Mermaid 13 rendering, plugins, shapes, layouts, icon packs, diagnostics
 ├── services/
 │   ├── ai/              # AI provider (in-browser WebGPU/MLC)
 │   └── storage/         # IndexedDB persistence
@@ -332,7 +338,7 @@ pnpm run test:e2e       # Playwright E2E tests
 | **TypeScript** | 7.0.2 | Static typing |
 | **Vite** | 8.4.1 | Build and dev server |
 | **Tailwind CSS** | 4.3.5 | Utility-first CSS framework |
-| **Mermaid** | 12.4.1 | Diagram rendering (+ ELK & Tidy Tree layouts) |
+| **Mermaid** | 13.0.0 | Diagram rendering (+ plugins & ELK, Tidy Tree, Grid layouts) |
 | **CodeMirror** | 6 | Code editor |
 | **@mlc-ai/web-llm** | 0.2.86 (vendored) | In-browser WebGPU inference |
 | **@huggingface/transformers** | 4.3.2 | ONNX/Transformer models in browser |
