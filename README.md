@@ -1,4 +1,4 @@
-# MermaidStudio ⚜️
+# MermaidStudio
 
 [![Version](https://img.shields.io/github/package-json/v/CatFoxVoyager/MermaidStudio?label=version&color=blue)](https://github.com/CatFoxVoyager/MermaidStudio/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/license/MIT)
@@ -8,9 +8,9 @@
 [![Node](https://img.shields.io/badge/node-24.24%2B-brightgreen.svg)](https://nodejs.org/)
 [![Liberapay](https://img.shields.io/badge/Liberapay-Donate-F6C915?logo=liberapay&logoColor=white)](https://liberapay.com/Jeremie/)
 
-**🚀 Try the demo: [https://www.mermaidstudio.net/](https://www.mermaidstudio.net/)**
+**Try the demo: [https://www.mermaidstudio.net/](https://www.mermaidstudio.net/)**
 
-## 🎯 Open-Source Alternative to Mermaid Live Editor
+## Open-Source Alternative to Mermaid Live Editor
 
 Created by [Jérémie Dufault](https://jeremiedufault.ca)
 
@@ -22,7 +22,7 @@ MermaidStudio is an open-source, self-hosted Mermaid diagram editor that runs en
 
 [![MermaidStudio Screenshot](./docs/images/screenshot.png)](./docs/images/screenshot.png)
 
-## 📱 Android App
+## Android App
 
 MermaidStudio is available **on Google Play** — the full Mermaid diagram editor for Android, no account required:
 
@@ -44,66 +44,66 @@ MermaidStudio is available **on Google Play** — the full Mermaid diagram edito
 
 _Google Play and the Google Play logo are trademarks of Google LLC._
 
-## ✨ Features
+## Features
 
-### 🎨 Main Editor & Mermaid 13 Parity
+### Main Editor & Mermaid 13 Parity
 
-- 📝 **CodeMirror 6 Editor** — Mermaid syntax highlighting, autocomplete, `agentflow` semantic diagnostics, diff view, and real-time preview
-- 🖱️ **Visual Flowchart Editor** — Drag-and-drop canvas for creating and styling nodes, edges, and collapsible subgraphs
-- 🔷 **53 Node Shapes + Icons & Images** — Full Mermaid 13 shape palette plus bundled offline Iconify packs (FontAwesome 6, Logos, MDI) and local image upload/paste nodes
-- 🔗 **Edge Styling** — Arrow types, labels, edge ids, link length, six curves (Smooth, Linear, Rounded, Step, Step Before, Step After), stroke color/width/dash, label colors, native animation (fast/slow) and step playback
-- 🎭 **Themes, Looks & Layout Engines** — 23 built-in themes (13 official Mermaid 13 variants, including Default/Dark and Classic/Classic Dark, plus 10 custom palettes), Hand-Drawn toggle with seed, KaTeX math, step numbers, and 10 layout options (Dagre, seven ELK algorithms, Tidy Tree, Grid)
-- 🅰️ **Export ASCII / Copy ASCII** — Render supported diagram families to plain text (`.txt`) or copy the text for terminals and docs
-- 🧩 **JSON/YAML Diagrams (beta)** — Draw JSON and YAML documents as diagrams; the visual editor is read-only for these families
-- 🪆 **Embedded Diagrams** — Host a sub-diagram (up to four levels deep) inside a flowchart or state diagram; the visual editor is read-only for hosts
-- 🎯 **Click-to-Source** — Click a node or edge in the preview to select its source range in the editor, with a temporary highlight
-- 🔄 **Live & Fullscreen Preview** — Instant rendering while typing, auto-fit zoom, pan/zoom controls, and fullscreen mode
-- 🔍 **UI Scale (10%–200% + Auto)** — Scale the entire interface from the top bar, command palette, or `Alt`/`Ctrl` shortcuts
-- 📊 **Multi-tab Workspace** — Work on multiple diagrams simultaneously in dark or light mode
-- 📱 **Mobile-First Shell** — Dedicated smartphone layout with Files/Code/Visual tabs, touch-optimized toolbars, and device-language detection
+- **CodeMirror 6 Editor** — Mermaid syntax highlighting, autocomplete, `agentflow` semantic diagnostics, diff view, and real-time preview
+- **Visual Flowchart Editor** — Drag-and-drop canvas for creating and styling nodes, edges, and collapsible subgraphs
+- **53 Node Shapes + Icons & Images** — Full Mermaid 13 shape palette plus bundled offline Iconify packs (FontAwesome 6, Logos, MDI) and local image upload/paste nodes
+- **Edge Styling** — Arrow types, labels, edge ids, link length, six curves (Smooth, Linear, Rounded, Step, Step Before, Step After), stroke color/width/dash, label colors, native animation (fast/slow) and step playback
+- **Themes, Looks & Layout Engines** — 23 built-in themes (13 official Mermaid 13 variants, including Default/Dark and Classic/Classic Dark, plus 10 custom palettes), Hand-Drawn toggle with seed, KaTeX math, step numbers, and 10 layout options (Dagre, seven ELK algorithms, Tidy Tree, Grid)
+- **Export ASCII / Copy ASCII** — Render supported diagram families to plain text (`.txt`) or copy the text for terminals and docs
+- **JSON/YAML Diagrams (beta)** — Draw JSON and YAML documents as diagrams; the visual editor is read-only for these families
+- **Embedded Diagrams** — Host a sub-diagram (up to four levels deep) inside a flowchart or state diagram; the visual editor is read-only for hosts
+- **Click-to-Source** — Click a node or edge in the preview to select its source range in the editor, with a temporary highlight
+- **Live & Fullscreen Preview** — Instant rendering while typing, auto-fit zoom, pan/zoom controls, and fullscreen mode
+- **UI Scale (10%–200% + Auto)** — Scale the entire interface from the top bar, command palette, or `Alt`/`Ctrl` shortcuts
+- **Multi-tab Workspace** — Work on multiple diagrams simultaneously in dark or light mode
+- **Mobile-First Shell** — Dedicated smartphone layout with Files/Code/Visual tabs, touch-optimized toolbars, and device-language detection
 
-### 🤖 AI Integration
+### AI Integration
 
-> **⚠️ Experimental** - AI features are under development. May not work as expected.
+> **Experimental** - AI features are under development. May not work as expected.
 
 #### WebGPU In-Browser AI (Private, Free, No Server)
 
 Run AI models directly in your browser via WebGPU — no API keys, no server, complete privacy.
 
-- 🧠 **Gemma 4 E2B** (~2.7GB download) — One instruction-tuned model for diagram generation, modification, explanation and syntax fixing, in English and French.
+- **Gemma 4 E2B** (~2.7GB download) — One instruction-tuned model for diagram generation, modification, explanation and syntax fixing, in English and French.
 
 The model is downloaded once and cached. Works offline after initial load.
 
 #### Requirements
 
-- 🖥️ **A WebGPU-capable browser** — Chrome or Edge 113+ recommended (Firefox/Safari support still experimental)
-- 🎮 **A GPU with ~3.4GB of available memory** — the model runs entirely on your GPU
-- 🎛️ **No API keys, no server** — inference runs entirely on your GPU; nothing ever leaves your machine
+- **A WebGPU-capable browser** — Chrome or Edge 113+ recommended (Firefox/Safari support still experimental)
+- **A GPU with ~3.4GB of available memory** — the model runs entirely on your GPU
+- **No API keys, no server** — inference runs entirely on your GPU; nothing ever leaves your machine
 
 #### AI Features
 
-- ✨ **Diagram Generation** - Create diagrams from natural language prompts
-- 🔧 **AI Fix Diagram** - Automatically detect and repair syntax errors, semantic issues, and style problems with a single click
-- 💡 **Diagram Enhancement** - Refine your diagrams with suggestions and improvements
-- 🧠 **Reasoning Model Support** - Compatible with thinking/reasoning models (filters `<thinking>` blocks automatically)
-- 📊 **Download Progress** - Real-time model download percentage for WebGPU models
+- **Diagram Generation** - Create diagrams from natural language prompts
+- **AI Fix Diagram** - Automatically detect and repair syntax errors, semantic issues, and style problems with a single click
+- **Diagram Enhancement** - Refine your diagrams with suggestions and improvements
+- **Reasoning Model Support** - Compatible with thinking/reasoning models (filters `<thinking>` blocks automatically)
+- **Download Progress** - Real-time model download percentage for WebGPU models
 
-### 📄 Data Management
+### Data Management
 
-- 💾 **Local Storage** — Persistent in-browser IndexedDB storage with zero backend (legacy localStorage data migrates automatically)
-- 🗂️ **Folders & Drag-and-Drop** — Organize diagrams into folders and subfolders; drag and drop single or multi-selected diagrams into folders or back to root on desktop
-- 🏷️ **Tag System & Search** — Categorize with color tags and search across both diagram titles and Mermaid source
-- 📜 **Version History** — Track up to 50 snapshots per diagram with optional auto-checkpoints and diff comparison
-- 📤 **Backup & Export** — Full JSON backup/import; export SVG, PNG or ASCII text (transparent background & step-number options), or copy Markdown, CDN embed code, and share links
+- **Local Storage** — Persistent in-browser IndexedDB storage with zero backend (legacy localStorage data migrates automatically)
+- **Folders & Drag-and-Drop** — Organize diagrams into folders and subfolders; drag and drop single or multi-selected diagrams into folders or back to root on desktop
+- **Tag System & Search** — Categorize with color tags and search across both diagram titles and Mermaid source
+- **Version History** — Track up to 50 snapshots per diagram with optional auto-checkpoints and diff comparison
+- **Backup & Export** — Full JSON backup/import; export SVG, PNG or ASCII text (transparent background & step-number options), or copy Markdown, CDN embed code, and share links
 
-### 🚀 Productivity Features
+### Productivity Features
 
-- 🎯 **Template Library & Official Examples** — Built-in templates, official Mermaid examples (`@mermaid-js/examples`), and user-saved custom templates
-- ⌨️ **Command Palette & Focus Mode** — Fast keyboard navigation (`Ctrl+K`), keyboard shortcuts, and distraction-free focus mode
-- 📝 **Explicit Naming Dialog** — Name new diagrams at creation time with a one-click default title
-- 🌐 **Internationalization** — Full English and French (`en` / `fr`) interface
+- **Template Library & Official Examples** — Built-in templates, official Mermaid examples (`@mermaid-js/examples`), and user-saved custom templates
+- **Command Palette & Focus Mode** — Fast keyboard navigation (`Ctrl+K`), keyboard shortcuts, and distraction-free focus mode
+- **Explicit Naming Dialog** — Name new diagrams at creation time with a one-click default title
+- **Internationalization** — Full English and French (`en` / `fr`) interface
 
-## 🚀 Quick Start
+## Quick Start
 
 ### Option 1: pnpm / npm (Recommended for Development)
 
@@ -142,7 +142,7 @@ Application will be available at **http://localhost:3000**
 
 ---
 
-## 📦 Installation
+## Installation
 
 ### Prerequisites
 
@@ -193,7 +193,7 @@ docker build -f docker/Dockerfile -t mermaid-studio:prod .
 
 ---
 
-## 🌐 Browser support
+## Browser support
 
 MermaidStudio targets **evergreen browsers that ship ES2024** — the practical floor for the Mermaid 13 bundle:
 
@@ -212,11 +212,11 @@ Developers: see [docs/developer-guide/browser-support.md](./docs/developer-guide
 
 ---
 
-## 🤖 AI Configuration
+## AI Configuration
 
 AI runs entirely in your browser via WebGPU — there is no server and no API key to configure.
 
-1. Open the AI panel (⚡ button in the toolbar)
+1. Open the AI panel (the **AI** button in the toolbar)
 2. Send a message — the first request downloads the model (`gemma-4-E2B-it-q4f16_1-MLC`, ~2.7GB, once)
 3. Generate, fix, and refine diagrams — works offline afterwards
 
@@ -224,7 +224,7 @@ AI runs entirely in your browser via WebGPU — there is no server and no API ke
 
 ---
 
-## 🎯 Usage Examples
+## Usage Examples
 
 ### Creating a Flowchart
 
@@ -239,7 +239,7 @@ flowchart TD
 
 ### AI Generation
 
-Click the AI (⚡) button in the toolbar and type:
+Click the **AI** button in the toolbar and type:
 
 ```
 Create a flowchart for a user registration process with email verification
@@ -249,7 +249,7 @@ The AI will automatically generate the corresponding Mermaid diagram.
 
 ---
 
-## 🐳 Docker
+## Docker
 
 ### Ports
 
@@ -282,7 +282,7 @@ docker rm mermaid-studio
 
 ---
 
-## 🛠️ Development
+## Development
 
 ### Project Structure
 
@@ -353,7 +353,7 @@ pnpm run test:e2e       # Playwright E2E tests
 
 ---
 
-## 🔌 Configuration
+## Configuration
 
 No environment variables are required: the app is fully client-side, and the only AI provider is in-browser WebGPU/MLC, so there are no API keys to set.
 
@@ -368,7 +368,7 @@ No environment variables are required: the app is fully client-side, and the onl
 
 ---
 
-## 📚 Documentation
+## Documentation
 
 - [Tech Stack](./docs/TECH_STACK.md) - Dependency details
 - [User Guide](./docs/user-guide/README.md) - Complete documentation
@@ -378,9 +378,9 @@ No environment variables are required: the app is fully client-side, and the onl
 
 ---
 
-## 🤝 Contributing
+## Contributing
 
-**🙌 We warmly welcome your contributions!**
+**We warmly welcome your contributions!**
 
 MermaidStudio is an active open-source project. Whether you're a developer, designer, or just passionate, your help is valuable!
 
@@ -411,16 +411,16 @@ MermaidStudio is an active open-source project. Whether you're a developer, desi
    # Open a PR on GitHub
    ```
 
-### 🌟 Areas where we need help
+### Areas where we need help
 
-- 🐛 **Bug reports** - Report issues you encounter
-- 💡 **New features** - Propose ideas or implement them
-- 📝 **Documentation** - Improve guides and tutorials
-- 🎨 **Design/UI** - Contribute to a better interface
-- 🧪 **Tests** - Add tests to improve stability
-- 🌍 **Translations** - Help internationalize the application
+- **Bug reports** - Report issues you encounter
+- **New features** - Propose ideas or implement them
+- **Documentation** - Improve guides and tutorials
+- **Design/UI** - Contribute to a better interface
+- **Tests** - Add tests to improve stability
+- **Translations** - Help internationalize the application
 
-### ⚡ Quick Wins (Simple PR ideas)
+### Quick Wins (Simple PR ideas)
 
 - Fix typos in documentation
 - Improve error messages
@@ -432,7 +432,7 @@ MermaidStudio is an active open-source project. Whether you're a developer, desi
 
 ---
 
-## 🧪 Tests
+## Tests
 
 ```bash
 # Unit tests (Vitest)
@@ -447,7 +447,7 @@ pnpm run test:coverage
 
 ---
 
-## 🚀 Deployment
+## Deployment
 
 ### Vercel (Recommended)
 
@@ -462,14 +462,14 @@ pnpm run test:coverage
 
 ---
 
-## 📊 Performance
+## Performance
 
 - **Initial load**: ~215 kB gzipped (the JS and CSS referenced by `index.html`)
 - **On demand**: the Mermaid engine, ELK and other layouts, plugins, icon packs, editor features and the AI runtime are separate chunks, loaded only when first needed
 
 ---
 
-## 🔒 Security
+## Security
 
 - **XSS protection**: Mermaid runs at `securityLevel: 'strict'`, and all SVG output is sanitized with DOMPurify (Mermaid 13's SMIL edge animation is allowlisted attribute by attribute)
 - **Validation**: Content validated before processing
@@ -478,7 +478,7 @@ pnpm run test:coverage
 
 ---
 
-## 🐛 Troubleshooting
+## Troubleshooting
 
 ### Port already in use
 
@@ -496,7 +496,7 @@ lsof -i :3000                 # macOS/Linux
 
 ### AI features not working
 
-- ⚠️ **AI is experimental** - May not work as expected
+- **AI is experimental** - May not work as expected
 - Check that your browser supports WebGPU (see `chrome://gpu` in Chrome/Edge)
 - The first model download is large (~2.7GB) — check your connection and free disk space
 - Serve the app over HTTPS or localhost — WebGPU and SharedArrayBuffer require a secure context
@@ -509,13 +509,13 @@ lsof -i :3000                 # macOS/Linux
 
 ---
 
-## 📝 License
+## License
 
 This project is licensed under MIT - see the [LICENSE](LICENSE) file for details.
 
 ---
 
-## 🙏 Acknowledgments
+## Acknowledgments
 
 - [Mermaid](https://mermaid.js.org/) - Diagram library
 - [CodeMirror](https://codemirror.net/) - Code editor
@@ -527,8 +527,4 @@ This project is licensed under MIT - see the [LICENSE](LICENSE) file for details
 
 ---
 
-Created with ❤️ by [Jérémie Dufault](https://jeremiedufault.ca)
-
-📧 [Email](mailto:rlc9rl0ut@mozmail.com)
-🌐 [Website](https://jeremiedufault.ca)
-💜 [Donate on Liberapay](https://liberapay.com/Jeremie/)
+Created by [Jérémie Dufault](https://jeremiedufault.ca) · [Email](mailto:rlc9rl0ut@mozmail.com) · [Donate on Liberapay](https://liberapay.com/Jeremie/)

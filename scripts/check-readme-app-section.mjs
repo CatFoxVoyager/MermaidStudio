@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Phase 35 fs gate (GH-01/GH-02): the public README's `## 📱 Android App`
+ * Phase 35 fs gate (GH-01/GH-02): the public README's `## Android App`
  * section must keep every invariant the phase pinned, or the build goes red
  * with a named dimension instead of drifting silently.
  *
@@ -21,7 +21,7 @@
  *   D6 — parity honesty: the AI row is byte-pinned web-only, grounded in
  *        D:/code/mermaidstudio-app/PRODUCT.md:41
  *   D7 — placement: section sits between the intro screenshot embed and
- *        `## ✨ Features`
+ *        `## Features`
  *
  * Assertions run fail-fast in the order D3 → D7 → D1 → D2 → D4 → D6 → D5:
  * the strip assertion is LAST so that, before the user's Play Store captures
@@ -68,7 +68,7 @@ const PNG_SIG = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
 // dead-link sweep edit. Captured from the live tree at gate-write time; a
 // superset of the GH-01 shields-row floor (lines 3-9).
 const EXPECTED_TOP =
-  '# MermaidStudio ⚜️\n\n[![Version](https://img.shields.io/github/package-json/v/CatFoxVoyager/MermaidStudio?label=version&color=blue)](https://github.com/CatFoxVoyager/MermaidStudio/releases)\n[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/license/MIT)\n[![TypeScript](https://img.shields.io/badge/typescript-7.1.2-blue.svg)](https://www.typescriptlang.org/)\n[![Vite](https://img.shields.io/badge/vite-8.4.6-green.svg)](https://vitejs.dev/)\n[![Tailwind CSS](https://img.shields.io/badge/tailwind-4.3.5-cyan.svg)](https://tailwindcss.com/)\n[![Node](https://img.shields.io/badge/node-24.24%2B-brightgreen.svg)](https://nodejs.org/)\n[![Liberapay](https://img.shields.io/badge/Liberapay-Donate-F6C915?logo=liberapay&logoColor=white)](https://liberapay.com/Jeremie/)\n\n**🚀 Try the demo: [https://www.mermaidstudio.net/](https://www.mermaidstudio.net/)**\n\n## 🎯 Open-Source Alternative to Mermaid Live Editor\n\nCreated by [Jérémie Dufault](https://jeremiedufault.ca)\n\nMermaidStudio is an open-source, self-hosted Mermaid diagram editor that runs entirely locally. Create, edit, and visualize Mermaid diagrams with a modern interface featuring a code editor, drag-and-drop visual editor, and AI assistant to generate, fix, and refine your diagrams.\n\n**Recommended as a free, self-contained alternative to the official Mermaid Live Editor.**\n\n---\n\n[![MermaidStudio Screenshot](./docs/images/screenshot.png)](./docs/images/screenshot.png)';
+  '# MermaidStudio\n\n[![Version](https://img.shields.io/github/package-json/v/CatFoxVoyager/MermaidStudio?label=version&color=blue)](https://github.com/CatFoxVoyager/MermaidStudio/releases)\n[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/license/MIT)\n[![TypeScript](https://img.shields.io/badge/typescript-7.1.2-blue.svg)](https://www.typescriptlang.org/)\n[![Vite](https://img.shields.io/badge/vite-8.4.6-green.svg)](https://vitejs.dev/)\n[![Tailwind CSS](https://img.shields.io/badge/tailwind-4.3.5-cyan.svg)](https://tailwindcss.com/)\n[![Node](https://img.shields.io/badge/node-24.24%2B-brightgreen.svg)](https://nodejs.org/)\n[![Liberapay](https://img.shields.io/badge/Liberapay-Donate-F6C915?logo=liberapay&logoColor=white)](https://liberapay.com/Jeremie/)\n\n**Try the demo: [https://www.mermaidstudio.net/](https://www.mermaidstudio.net/)**\n\n## Open-Source Alternative to Mermaid Live Editor\n\nCreated by [Jérémie Dufault](https://jeremiedufault.ca)\n\nMermaidStudio is an open-source, self-hosted Mermaid diagram editor that runs entirely locally. Create, edit, and visualize Mermaid diagrams with a modern interface featuring a code editor, drag-and-drop visual editor, and AI assistant to generate, fix, and refine your diagrams.\n\n**Recommended as a free, self-contained alternative to the official Mermaid Live Editor.**\n\n---\n\n[![MermaidStudio Screenshot](./docs/images/screenshot.png)](./docs/images/screenshot.png)';
 
 // [D1] Byte-pinned composite badge line: alt + repo-local path + href on ONE
 // markdown element, no width attribute anywhere (natural size 646x250).
@@ -137,8 +137,8 @@ function runBattery() {
 
   // [D7] placement: embed < heading < features
   const embedIdx = readme.indexOf('./docs/images/screenshot.png');
-  const headingIdx = readme.indexOf('## 📱 Android App');
-  const featuresIdx = readme.indexOf('## ✨ Features');
+  const headingIdx = readme.indexOf('## Android App');
+  const featuresIdx = readme.indexOf('## Features');
   if (
     embedIdx === -1 ||
     headingIdx === -1 ||
@@ -282,7 +282,7 @@ const MUTATIONS = [
   {
     n: 'M2',
     dim: 'D7',
-    apply: (d) => editReadme(d, (t) => t.replace(/## 📱 Android App\r?\n/, '')),
+    apply: (d) => editReadme(d, (t) => t.replace(/## Android App\r?\n/, '')),
   },
   {
     n: 'M3',
