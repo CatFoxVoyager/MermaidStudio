@@ -245,8 +245,7 @@ Available shapes:
 
 1. Click the **"AI Generate"** button (lightning icon)
 2. Type a description of what you want
-3. Select an AI provider (OpenAI, Anthropic, etc.)
-4. Click **"Generate"**
+3. Click **"Generate"**
 
 #### Example Prompts
 
@@ -474,17 +473,16 @@ These stay active while you type in the editor.
 1. Check for missing keywords (`graph`, `sequenceDiagram`, etc.)
 2. Ensure proper indentation
 3. Close all brackets and quotes
-4. Use the **"Check Syntax"** button
 
 #### AI Not Working
 
 **Problem**: AI features not responding
 
 **Solutions**:
-1. Check internet connection
-2. Verify API key is set
-3. Try different AI provider
-4. Check provider status
+1. Check that your browser supports WebGPU (recent Chrome or Edge)
+2. Wait for the first-use model download (about 2.8 GB) to finish
+3. Make sure about 3.4 GB of GPU memory and enough storage are free
+4. Reload the page and try again
 
 #### Slow Performance
 
@@ -506,19 +504,18 @@ These stay active while you type in the editor.
 #### "Storage quota exceeded"
 
 - Cause: Browser storage full
-- Solution: Delete old diagrams or upgrade plan
+- Solution: Delete old diagrams (export a backup first) to free space
 
-#### "AI service unavailable"
+#### "AI model failed to load"
 
-- Cause: API provider down
-- Solution: Try different provider or wait
+- Cause: WebGPU is unavailable or there is not enough free GPU memory
+- Solution: Use a recent Chrome or Edge, close other GPU-heavy tabs, then reload
 
 ### Getting Help
 
 1. **Help Menu**: Access help documentation
-2. **Community**: Join our Discord community
-3. **GitHub**: Report issues on GitHub
-4. **Feedback**: Send feedback through the app
+2. **GitHub**: Report issues on GitHub
+3. **Release Notes**: See what changed in each version
 
 ### Best Practices
 
@@ -539,8 +536,7 @@ These stay active while you type in the editor.
 ## Next Steps
 
 - Explore advanced Mermaid features
-- Join our community for tips and tricks
 - Contribute to the project on GitHub
-- Check out our tutorial videos
+- Read the release notes to follow what is new
 
-Happy diagramming! 🎨
+Happy diagramming!

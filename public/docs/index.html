@@ -269,7 +269,6 @@ devices.</li>
 <ol>
 <li>Click the <strong>&quot;AI Generate&quot;</strong> button (lightning icon)</li>
 <li>Type a description of what you want</li>
-<li>Select an AI provider (OpenAI, Anthropic, etc.)</li>
 <li>Click <strong>&quot;Generate&quot;</strong></li>
 </ol>
 <h4 id="example-prompts">Example Prompts</h4>
@@ -469,16 +468,15 @@ diagram, and scroll zooms without modifiers.</p>
 <li>Check for missing keywords (<code>graph</code>, <code>sequenceDiagram</code>, etc.)</li>
 <li>Ensure proper indentation</li>
 <li>Close all brackets and quotes</li>
-<li>Use the <strong>&quot;Check Syntax&quot;</strong> button</li>
 </ol>
 <h4 id="ai-not-working">AI Not Working</h4>
 <p><strong>Problem</strong>: AI features not responding</p>
 <p><strong>Solutions</strong>:</p>
 <ol>
-<li>Check internet connection</li>
-<li>Verify API key is set</li>
-<li>Try different AI provider</li>
-<li>Check provider status</li>
+<li>Check that your browser supports WebGPU (recent Chrome or Edge)</li>
+<li>Wait for the first-use model download (about 2.8 GB) to finish</li>
+<li>Make sure about 3.4 GB of GPU memory and enough storage are free</li>
+<li>Reload the page and try again</li>
 </ol>
 <h4 id="slow-performance">Slow Performance</h4>
 <p><strong>Problem</strong>: Editor is laggy</p>
@@ -498,19 +496,18 @@ diagram, and scroll zooms without modifiers.</p>
 <h4 id="storage-quota-exceeded">&quot;Storage quota exceeded&quot;</h4>
 <ul>
 <li>Cause: Browser storage full</li>
-<li>Solution: Delete old diagrams or upgrade plan</li>
+<li>Solution: Delete old diagrams (export a backup first) to free space</li>
 </ul>
-<h4 id="ai-service-unavailable">&quot;AI service unavailable&quot;</h4>
+<h4 id="ai-model-failed-to-load">&quot;AI model failed to load&quot;</h4>
 <ul>
-<li>Cause: API provider down</li>
-<li>Solution: Try different provider or wait</li>
+<li>Cause: WebGPU is unavailable or there is not enough free GPU memory</li>
+<li>Solution: Use a recent Chrome or Edge, close other GPU-heavy tabs, then reload</li>
 </ul>
 <h3 id="getting-help">Getting Help</h3>
 <ol>
 <li><strong>Help Menu</strong>: Access help documentation</li>
-<li><strong>Community</strong>: Join our Discord community</li>
 <li><strong>GitHub</strong>: Report issues on GitHub</li>
-<li><strong>Feedback</strong>: Send feedback through the app</li>
+<li><strong>Release Notes</strong>: See what changed in each version</li>
 </ol>
 <h3 id="best-practices">Best Practices</h3>
 <ol>
@@ -531,11 +528,10 @@ diagram, and scroll zooms without modifiers.</p>
 <h2 id="next-steps">Next Steps</h2>
 <ul>
 <li>Explore advanced Mermaid features</li>
-<li>Join our community for tips and tricks</li>
 <li>Contribute to the project on GitHub</li>
-<li>Check out our tutorial videos</li>
+<li>Read the release notes to follow what is new</li>
 </ul>
-<p>Happy diagramming! 🎨</p>
+<p>Happy diagramming!</p>
 <h2>Documentation pages</h2>
 <ul>
   <li><a href="/docs/quick-start">Quick Start Guide</a></li>

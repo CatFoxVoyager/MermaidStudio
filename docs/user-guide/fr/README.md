@@ -246,8 +246,7 @@ Formes disponibles :
 
 1. Cliquez sur le bouton **« Générer avec l'IA »** (icône éclair)
 2. Saisissez une description de ce que vous souhaitez
-3. Sélectionnez un fournisseur d'IA (OpenAI, Anthropic, etc.)
-4. Cliquez sur **« Générer »**
+3. Cliquez sur **« Générer »**
 
 #### Exemples d'invites
 
@@ -475,17 +474,16 @@ Ces raccourcis restent actifs pendant la saisie dans l'éditeur.
 1. Vérifiez les mots-clés manquants (`graph`, `sequenceDiagram`, etc.)
 2. Assurez une indentation correcte
 3. Fermez toutes les accolades et les guillemets
-4. Utilisez le bouton **« Vérifier la syntaxe »**
 
 #### L'IA ne fonctionne pas
 
 **Problème** : les fonctions IA ne répondent pas
 
 **Solutions** :
-1. Vérifiez la connexion Internet
-2. Vérifiez qu'une clé API est définie
-3. Essayez un autre fournisseur d'IA
-4. Vérifiez l'état du fournisseur
+1. Vérifiez que votre navigateur prend en charge WebGPU (Chrome ou Edge récent)
+2. Attendez la fin du téléchargement du modèle à la première utilisation (environ 2,8 Go)
+3. Assurez-vous qu'environ 3,4 Go de mémoire GPU et assez de stockage sont libres
+4. Rechargez la page et réessayez
 
 #### Performances lentes
 
@@ -507,19 +505,18 @@ Ces raccourcis restent actifs pendant la saisie dans l'éditeur.
 #### « Quota de stockage dépassé »
 
 - Cause : stockage du navigateur plein
-- Solution : supprimez les anciens diagrammes ou passez à une offre supérieure
+- Solution : supprimez les anciens diagrammes (exportez d'abord une sauvegarde) pour libérer de l'espace
 
-#### « Service IA indisponible »
+#### « Échec du chargement du modèle IA »
 
-- Cause : fournisseur d'API hors service
-- Solution : essayez un autre fournisseur ou patientez
+- Cause : WebGPU est indisponible ou la mémoire GPU libre est insuffisante
+- Solution : utilisez une version récente de Chrome ou d'Edge, fermez les autres onglets gourmands en GPU, puis rechargez la page
 
 ### Obtenir de l'aide
 
 1. **Menu Aide** : accédez à la documentation d'aide
-2. **Communauté** : rejoignez notre communauté Discord
-3. **GitHub** : signalez des problèmes sur GitHub
-4. **Vos retours** : envoyez vos retours depuis l'application
+2. **GitHub** : signalez des problèmes sur GitHub
+3. **Notes de version** : consultez les changements de chaque version
 
 ### Bonnes pratiques
 
@@ -540,8 +537,7 @@ Ces raccourcis restent actifs pendant la saisie dans l'éditeur.
 ## Étapes suivantes
 
 - Explorez les fonctionnalités avancées de Mermaid
-- Rejoignez notre communauté pour des astuces et des conseils
 - Contribuez au projet sur GitHub
-- Découvrez nos tutoriels vidéo
+- Consultez les notes de version pour suivre les nouveautés
 
 Bonne création de diagrammes !

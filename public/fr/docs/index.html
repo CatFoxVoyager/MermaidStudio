@@ -270,7 +270,6 @@ les appareils.</li>
 <ol>
 <li>Cliquez sur le bouton <strong>« Générer avec l&#x27;IA »</strong> (icône éclair)</li>
 <li>Saisissez une description de ce que vous souhaitez</li>
-<li>Sélectionnez un fournisseur d&#x27;IA (OpenAI, Anthropic, etc.)</li>
 <li>Cliquez sur <strong>« Générer »</strong></li>
 </ol>
 <h4 id="exemples-dinvites">Exemples d&#x27;invites</h4>
@@ -470,16 +469,15 @@ diagramme et la molette zoome sans modificateur.</p>
 <li>Vérifiez les mots-clés manquants (<code>graph</code>, <code>sequenceDiagram</code>, etc.)</li>
 <li>Assurez une indentation correcte</li>
 <li>Fermez toutes les accolades et les guillemets</li>
-<li>Utilisez le bouton <strong>« Vérifier la syntaxe »</strong></li>
 </ol>
 <h4 id="lia-ne-fonctionne-pas">L&#x27;IA ne fonctionne pas</h4>
 <p><strong>Problème</strong> : les fonctions IA ne répondent pas</p>
 <p><strong>Solutions</strong> :</p>
 <ol>
-<li>Vérifiez la connexion Internet</li>
-<li>Vérifiez qu&#x27;une clé API est définie</li>
-<li>Essayez un autre fournisseur d&#x27;IA</li>
-<li>Vérifiez l&#x27;état du fournisseur</li>
+<li>Vérifiez que votre navigateur prend en charge WebGPU (Chrome ou Edge récent)</li>
+<li>Attendez la fin du téléchargement du modèle à la première utilisation (environ 2,8 Go)</li>
+<li>Assurez-vous qu&#x27;environ 3,4 Go de mémoire GPU et assez de stockage sont libres</li>
+<li>Rechargez la page et réessayez</li>
 </ol>
 <h4 id="performances-lentes">Performances lentes</h4>
 <p><strong>Problème</strong> : l&#x27;éditeur est lent</p>
@@ -499,19 +497,18 @@ diagramme et la molette zoome sans modificateur.</p>
 <h4 id="-quota-de-stockage-dépassé-">« Quota de stockage dépassé »</h4>
 <ul>
 <li>Cause : stockage du navigateur plein</li>
-<li>Solution : supprimez les anciens diagrammes ou passez à une offre supérieure</li>
+<li>Solution : supprimez les anciens diagrammes (exportez d&#x27;abord une sauvegarde) pour libérer de l&#x27;espace</li>
 </ul>
-<h4 id="-service-ia-indisponible-">« Service IA indisponible »</h4>
+<h4 id="-échec-du-chargement-du-modèle-ia-">« Échec du chargement du modèle IA »</h4>
 <ul>
-<li>Cause : fournisseur d&#x27;API hors service</li>
-<li>Solution : essayez un autre fournisseur ou patientez</li>
+<li>Cause : WebGPU est indisponible ou la mémoire GPU libre est insuffisante</li>
+<li>Solution : utilisez une version récente de Chrome ou d&#x27;Edge, fermez les autres onglets gourmands en GPU, puis rechargez la page</li>
 </ul>
 <h3 id="obtenir-de-laide">Obtenir de l&#x27;aide</h3>
 <ol>
 <li><strong>Menu Aide</strong> : accédez à la documentation d&#x27;aide</li>
-<li><strong>Communauté</strong> : rejoignez notre communauté Discord</li>
 <li><strong>GitHub</strong> : signalez des problèmes sur GitHub</li>
-<li><strong>Vos retours</strong> : envoyez vos retours depuis l&#x27;application</li>
+<li><strong>Notes de version</strong> : consultez les changements de chaque version</li>
 </ol>
 <h3 id="bonnes-pratiques">Bonnes pratiques</h3>
 <ol>
@@ -532,9 +529,8 @@ diagramme et la molette zoome sans modificateur.</p>
 <h2 id="étapes-suivantes">Étapes suivantes</h2>
 <ul>
 <li>Explorez les fonctionnalités avancées de Mermaid</li>
-<li>Rejoignez notre communauté pour des astuces et des conseils</li>
 <li>Contribuez au projet sur GitHub</li>
-<li>Découvrez nos tutoriels vidéo</li>
+<li>Consultez les notes de version pour suivre les nouveautés</li>
 </ul>
 <p>Bonne création de diagrammes !</p>
 <h2>Pages de la documentation</h2>
