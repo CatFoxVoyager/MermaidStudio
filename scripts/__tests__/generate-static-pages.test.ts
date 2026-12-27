@@ -135,6 +135,14 @@ describe('generate-static-pages (fixture repo)', () => {
     expect(res.stdout + res.stderr).toContain('docs/quick-start.html');
   });
 
+  it('treats a CRLF checkout of an unchanged page as up to date', () => {
+    const root = fixture();
+    run(root);
+    const file = join(root, 'public', 'docs', 'quick-start.html');
+    writeFileSync(file, readFileSync(file, 'utf8').replace(/\n/g, '\r\n'));
+    expect(run(root, '--check').status).toBe(0);
+  });
+
   it('--check fails on an orphan page and a normal run removes it', () => {
     const root = fixture();
     run(root);

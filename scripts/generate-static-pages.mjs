@@ -139,7 +139,8 @@ function renderDocsPage(page, date) {
   });
 }
 
-const normalize = (s) => s.replace(DATE_FIELD, '"dateModified": ""');
+// Line endings are not content: a Windows checkout (core.autocrlf) holds CRLF.
+const normalize = (s) => s.replace(/\r\n/g, '\n').replace(DATE_FIELD, '"dateModified": ""');
 const stale = [];
 
 for (const page of docs) {
