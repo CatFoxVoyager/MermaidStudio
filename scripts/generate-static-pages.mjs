@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /**
  * Generates the zero-JS static pages served from public/:
- *   /docs/**   from docs/user-guide/*.md (Markdown stays the single source)
+ *   /docs/**                 from docs/user-guide/*.md (Markdown stays the single source)
+ *   /about, /fr/a-propos     from the HTML partials in scripts/static-pages/about/
  *
  * Output is committed. `--check` regenerates in memory and exits 1 when a
  * committed page is stale or orphaned (a vitest test runs it, so CI catches a
@@ -14,6 +15,7 @@
  */
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, posix, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { buildManifest, GUIDE_DIR, REPO_ROOT, splitTutorials } from './static-pages/manifest.mjs';
 import { renderMarkdown } from './static-pages/markdown.mjs';
 import { DEV_DOCS_BASE, renderStaticPage, SITE_BASE } from './static-pages/template.mjs';
@@ -143,10 +145,51 @@ function renderDocsPage(page, date) {
 const normalize = (s) => s.replace(/\r\n/g, '\n').replace(DATE_FIELD, '"dateModified": ""');
 const stale = [];
 
-for (const page of docs) {
+const ABOUT_DIR = join(dirname(fileURLToPath(import.meta.url)), 'static-pages', 'about');
+const ABOUT_ALTERNATES = [
+  { hreflang: 'en', path: '/about' },
+  { hreflang: 'fr', path: '/fr/a-propos' },
+  { hreflang: 'x-default', path: '/about' },
+];
+
+function renderAboutPage(page, date) {
+  const home = page.lang === 'fr' ? 'Accueil' : 'Home';
+  const name = page.title.split(' — ')[0];
+  return renderStaticPage({
+    lang: page.lang,
+    path: page.path,
+    title: page.title,
+    description: page.description,
+    alternates: ABOUT_ALTERNATES,
+    dateModified: date,
+    jsonLd: [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'AboutPage',
+        name,
+        url: SITE_BASE + page.path,
+        inLanguage: page.lang,
+        description: page.description,
+        isPartOf: { '@id': `${SITE_BASE}/#website` },
+        mainEntity: { '@type': 'WebApplication', name: 'MermaidStudio', url: `${SITE_BASE}/` },
+      },
+      {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: home, item: `${SITE_BASE}${page.lang === 'fr' ? '/fr/' : '/'}` },
+          { '@type': 'ListItem', position: 2, name, item: SITE_BASE + page.path },
+        ],
+      },
+    ],
+    bodyHtml: readFileSync(join(ABOUT_DIR, `${page.source.partial}.html`), 'utf8').trim(),
+  });
+}
+
+for (const page of pages) {
   const file = join(PUBLIC, page.file);
   const existing = existsSync(file) ? readFileSync(file, 'utf8') : null;
-  const fresh = renderDocsPage(page, TODAY);
+  const fresh = page.kind === 'about' ? renderAboutPage(page, TODAY) : renderDocsPage(page, TODAY);
   if (existing !== null && normalize(existing) === normalize(fresh)) continue;
   stale.push(page.file);
   if (!CHECK) {
@@ -175,7 +218,7 @@ if (CHECK) {
     console.error(`generate-static-pages: stale (run \`pnpm run pages\`):\n  ${stale.join('\n  ')}`);
     process.exit(1);
   }
-  console.log(`generate-static-pages: ${docs.length} pages up to date`);
+  console.log(`generate-static-pages: ${pages.length} pages up to date`);
 } else {
-  console.log(`generate-static-pages: ${docs.length} pages, ${stale.length} written or removed`);
+  console.log(`generate-static-pages: ${pages.length} pages, ${stale.length} written or removed`);
 }

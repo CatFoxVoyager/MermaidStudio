@@ -1,0 +1,43 @@
+<h1>About MermaidStudio</h1>
+<p>MermaidStudio is a free, open-source editor for <a href="https://mermaid.js.org/">Mermaid</a> diagrams. It runs in your web browser: you write Mermaid code or draw on a visual canvas, and the diagram updates as you type. There is no account to create, and your diagrams are stored on your own device.</p>
+<p><a href="/">Open the editor</a> · <a href="/docs/">Read the documentation</a></p>
+
+<h2>What you can do with it</h2>
+<ul>
+  <li><strong>Write Mermaid code</strong> in a code editor with syntax highlighting, autocomplete, diagnostics, a diff view and a live preview.</li>
+  <li><strong>Edit flowcharts visually</strong>: drag nodes, connect them, style nodes and edges, group them in subgraphs. The code follows every change.</li>
+  <li><strong>Use the Mermaid 13 engine</strong>: 53 node shapes, 23 themes, 10 layout options (Dagre, ELK, Tidy Tree, Grid), JSON and YAML diagrams (beta), embedded diagrams, and click-to-source, which selects the code of any node you click in the preview.</li>
+  <li><strong>Export</strong> to SVG, PNG or plain-text ASCII, or copy the ASCII rendering for terminals and docs.</li>
+  <li><strong>Keep a library</strong> of diagrams with folders, tags, templates and version history, so you can compare and restore earlier versions.</li>
+  <li><strong>Ask a local AI</strong> to generate, fix or improve a diagram. The model runs on your own GPU through WebGPU.</li>
+</ul>
+
+<h2>How it differs from Mermaid Live Editor</h2>
+<p>The official <a href="https://mermaid.live/">Mermaid Live Editor</a> is a fast way to render a diagram from code. MermaidStudio is built for people who come back to their diagrams: it adds a visual editor on top of the code, a local library with folders and version history, an AI assistant that runs in the browser, and an installable app that keeps working offline once loaded.</p>
+
+<h2>Privacy</h2>
+<p>Diagrams, folders, versions, tags and settings are stored locally, in your browser's IndexedDB storage. They are never uploaded to us: MermaidStudio has no account system and no sync service. Prompts given to the AI assistant are processed on your device as well.</p>
+<p>The public website measures aggregate, anonymous usage with Vercel Analytics and Google Analytics 4 in consent-denied mode, both cookieless. The <a href="/privacy">privacy policy</a> describes exactly what is measured.</p>
+
+<h2>Open source</h2>
+<p>MermaidStudio is published under the MIT license. The source code, issue tracker and release notes are on <a href="https://github.com/CatFoxVoyager/MermaidStudio">GitHub</a>. It is created and maintained by <a href="https://jeremiedufault.ca">Jérémie Dufault</a>. If the project is useful to you, you can support it on <a href="https://liberapay.com/Jeremie/">Liberapay</a>.</p>
+
+<h2>Frequently asked questions</h2>
+
+<h3>Is MermaidStudio free?</h3>
+<p>Yes. The web editor is free, has no paid tier and needs no account. The code is open source under the MIT license.</p>
+
+<h3>Do my diagrams leave my device?</h3>
+<p>No. Your diagrams are saved in your browser's local storage and are not uploaded to us. Exports are generated on your device and saved where you choose.</p>
+
+<h3>Does the AI send my data to a server?</h3>
+<p>No. The AI assistant runs in your browser with WebGPU. The first request downloads the model (about 2.8 GB, once); after that, prompts and diagrams are processed locally on your GPU. It needs a WebGPU-capable browser, such as Chrome or Edge 113 or later, and about 3.4 GB of available GPU memory. The AI assistant is still experimental.</p>
+
+<h3>Which diagram types are supported?</h3>
+<p>Every diagram family that Mermaid 13 renders: flowcharts, sequence, class, state, entity-relationship and Gantt diagrams, mind maps, timelines and more, plus JSON and YAML documents (beta). The visual drag-and-drop editor works on flowcharts; the other families are edited as code with a live preview.</p>
+
+<h3>Can I use it offline?</h3>
+<p>Yes. MermaidStudio is an installable web app: once it has loaded, the editor keeps working without a connection. The AI assistant also works offline after its model has been downloaded.</p>
+
+<h3>Is there an Android app?</h3>
+<p>Yes. <a href="https://play.google.com/store/apps/details?id=com.mermaidstudio.net">MermaidStudio is available on Google Play</a>, with the same editor and an on-device library, and no account. The AI assistant is available on the web only, and the Android app shows ads.</p>

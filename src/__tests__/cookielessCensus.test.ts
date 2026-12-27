@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 // Bare 'fs'/'path' + __dirname: the repo's ambient node shims — same
 // convention as trustCopy.test.ts (import.meta.url/URL tricks broke under
 // this vitest transform on Windows, obs 5816).
-import { readFileSync } from 'fs';
+import { readFileSync, readdirSync } from 'fs';
 import { resolve } from 'path';
 
 /**
@@ -28,7 +28,19 @@ import { resolve } from 'path';
  * - Wiring: the loader is invoked post-mount from App.tsx, never orphaned.
  */
 const ROOT = resolve(__dirname, '../..');
-const ZERO_JS_SURFACES = ['index.html', 'public/fr/index.html', 'public/privacy.html'];
+// The generated static pages (scripts/generate-static-pages.mjs) are trust
+// surfaces too: the About pair and every /docs/ page.
+const DOCS_PAGES = (readdirSync(resolve(ROOT, 'public/docs'), { recursive: true }) as string[])
+  .filter(f => f.endsWith('.html'))
+  .map(f => `public/docs/${f.replace(/\\/g, '/')}`);
+const ZERO_JS_SURFACES = [
+  'index.html',
+  'public/fr/index.html',
+  'public/privacy.html',
+  'public/about.html',
+  'public/fr/a-propos.html',
+  ...DOCS_PAGES,
+];
 const TRACKER_LITERALS = ['googletagmanager', 'google-analytics'];
 
 function read(repoPath: string): string {

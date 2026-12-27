@@ -118,6 +118,26 @@ export function buildManifest(root) {
       description: firstParagraph(s.body.replace(/^## .+$/m, '')),
       source: { type: 'tutorial', index: i },
     })),
+    {
+      path: '/about',
+      file: 'about.html',
+      lang: 'en',
+      kind: 'about',
+      title: 'About MermaidStudio — free, open-source Mermaid editor',
+      description:
+        'What MermaidStudio is: a free, open-source Mermaid diagram editor in your browser, with visual editing, version history and a local AI. Privacy, FAQ.',
+      source: { type: 'about', partial: 'en' },
+    },
+    {
+      path: '/fr/a-propos',
+      file: 'fr/a-propos.html',
+      lang: 'fr',
+      kind: 'about',
+      title: 'À propos de MermaidStudio — éditeur Mermaid gratuit',
+      description:
+        "MermaidStudio, éditeur de diagrammes Mermaid gratuit et open source dans le navigateur : édition visuelle, historique des versions, IA locale. FAQ.",
+      source: { type: 'about', partial: 'fr' },
+    },
   ];
   return pages;
 }

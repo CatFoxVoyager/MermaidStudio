@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 // Bare 'fs'/'path' + __dirname: the repo's ambient node shims
 // (src/types/node-builtin-shims.d.ts) — same convention as buildTarget.test.ts.
-import { readFileSync, existsSync } from 'fs';
+import { readFileSync, existsSync, readdirSync } from 'fs';
 import { resolve } from 'path';
 
 /**
@@ -383,4 +383,43 @@ describe('vercel.json routing config', () => {
       'T-28-02: the /assets immutable cache header must remain'
     ).toBe('public, max-age=31536000, immutable');
   });
+});
+
+// --- Generated static pages (/about, /fr/a-propos, /docs/**) ----------------
+// scripts/generate-static-pages.mjs emits them through one template; they obey
+// the same zero-JS, zero-external, trust-line and claim-class rules as
+// public/privacy.html and the FR shell.
+const PUBLIC_DIR = resolve(__dirname, '../../public');
+const walkHtml = (dir: string, rel: string): string[] =>
+  existsSync(dir)
+    ? (readdirSync(dir, { withFileTypes: true }) as { name: string; isDirectory(): boolean }[]).flatMap(
+        e => (e.isDirectory() ? walkHtml(resolve(dir, e.name), `${rel}${e.name}/`) : e.name.endsWith('.html') ? [`${rel}${e.name}`] : [])
+      )
+    : [];
+const GENERATED_PAGES = ['about.html', 'fr/a-propos.html', ...walkHtml(resolve(PUBLIC_DIR, 'docs'), 'docs/')];
+
+describe('generated static pages contract (about + docs)', () => {
+  it('ships the About page in both languages and the docs index', () => {
+    for (const f of ['about.html', 'fr/a-propos.html', 'docs/index.html']) {
+      expect(existsSync(resolve(PUBLIC_DIR, f)), `missing public/${f}`).toBe(true);
+    }
+  });
+
+  for (const file of GENERATED_PAGES) {
+    it(`public/${file} stays zero-JS, zero-external, carries the trust line and no absolute claims`, () => {
+      const page = readFileSync(resolve(PUBLIC_DIR, file), 'utf8');
+      for (const s of page.match(/<script\b[^>]*>/g) ?? []) {
+        expect(s, `${file}: only ld+json scripts are allowed`).toBe('<script type="application/ld+json">');
+      }
+      expect(page.includes('@import'), `${file}: no @import`).toBe(false);
+      expect(page.includes('url(http'), `${file}: no external url(...)`).toBe(false);
+      for (const link of page.match(/<link\b[^>]*>/g) ?? []) {
+        expect(/rel="(canonical|alternate)"/.test(link), `${file}: unexpected ${link}`).toBe(true);
+      }
+      expect(page, `${file}: trust line missing`).toContain('<p class="trust">');
+      for (const phrase of BANNED_PHRASES) {
+        expect(page.split(phrase).length - 1, `${file}: banned claim "${phrase}"`).toBe(0);
+      }
+    });
+  }
 });

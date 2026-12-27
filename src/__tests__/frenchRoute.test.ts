@@ -372,3 +372,58 @@ describe('FR typography hygiene (Pitfall 9)', () => {
     ).toBe(false);
   });
 });
+
+// --- FR About page (/fr/a-propos) --------------------------------------------
+const frAbout = readIf(resolve(ROOT, 'public', 'fr', 'a-propos.html'));
+const enAbout = readIf(resolve(ROOT, 'public', 'about.html'));
+
+describe('FR About page (/fr/a-propos)', () => {
+  it('exists, declares lang="fr" and carries no U+2019 or U+00A0', () => {
+    expect(frAbout, 'public/fr/a-propos.html must exist').not.toBe('');
+    expect(frAbout).toContain('<html lang="fr">');
+    expect(/[\u2019\u00a0]/.test(frAbout), 'FR typography hygiene: no U+2019 / U+00A0').toBe(false);
+  });
+
+  it('carries the reciprocal hreflang pair with x-default on /about', () => {
+    const expected: Array<[string, string]> = [
+      ['en', `${ORIGIN}/about`],
+      ['fr', `${ORIGIN}/fr/a-propos`],
+      ['x-default', `${ORIGIN}/about`],
+    ];
+    expect(hreflangSet(frAbout)).toEqual(expected);
+    expect(hreflangSet(enAbout)).toEqual(expected);
+  });
+
+  it('carries the six FAQ questions in both languages', () => {
+    const enQ = [
+      'Is MermaidStudio free?',
+      'Do my diagrams leave my device?',
+      'Does the AI send my data to a server?',
+      'Which diagram types are supported?',
+      'Can I use it offline?',
+      'Is there an Android app?',
+    ];
+    const frQ = [
+      'MermaidStudio est-il gratuit ?',
+      'Mes diagrammes quittent-ils mon appareil ?',
+      "L'IA envoie-t-elle mes données à un serveur ?",
+      'Quels types de diagrammes sont pris en charge ?',
+      "Puis-je l'utiliser hors ligne ?",
+      'Existe-t-il une application Android ?',
+    ];
+    for (const q of enQ) expect(enAbout, q).toContain(`<h3>${q}</h3>`);
+    for (const q of frQ) expect(frAbout, q).toContain(`<h3>${q}</h3>`);
+  });
+
+  it('declares AboutPage + BreadcrumbList with the WebApplication as main entity', () => {
+    for (const page of [enAbout, frAbout]) {
+      const blocks = [...page.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(
+        m => JSON.parse(m[1]) as Record<string, any>
+      );
+      expect(blocks.map(b => b['@type']).sort()).toEqual(['AboutPage', 'BreadcrumbList']);
+      const about = blocks.find(b => b['@type'] === 'AboutPage')!;
+      expect(about.mainEntity['@type']).toBe('WebApplication');
+      expect(about.mainEntity.url).toBe(`${ORIGIN}/`);
+    }
+  });
+});

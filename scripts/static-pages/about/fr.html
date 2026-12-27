@@ -1,0 +1,43 @@
+<h1>À propos de MermaidStudio</h1>
+<p>MermaidStudio est un éditeur gratuit et open source de diagrammes <a href="https://mermaid.js.org/">Mermaid</a>. Il fonctionne dans votre navigateur : vous écrivez du code Mermaid ou vous dessinez sur un canevas visuel, et le diagramme se met à jour pendant la saisie. Il n'y a aucun compte à créer, et vos diagrammes sont enregistrés sur votre propre appareil.</p>
+<p><a href="/">Ouvrir l'application</a> · <a href="/docs/">Lire la documentation (en anglais)</a></p>
+
+<h2>Ce que vous pouvez faire</h2>
+<ul>
+  <li><strong>Écrire du code Mermaid</strong> dans un éditeur avec coloration syntaxique, autocomplétion, diagnostics, vue des différences et aperçu en direct.</li>
+  <li><strong>Modifier les logigrammes visuellement</strong> : déplacer les nœuds, les relier, styliser nœuds et liens, les regrouper en sous-graphes. Le code suit chaque modification.</li>
+  <li><strong>Profiter du moteur Mermaid 13</strong> : 53 formes de nœuds, 23 thèmes, 10 dispositions (Dagre, ELK, Tidy Tree, grille), diagrammes JSON et YAML (bêta), diagrammes imbriqués, et le clic vers le code, qui sélectionne le code de tout nœud cliqué dans l'aperçu.</li>
+  <li><strong>Exporter</strong> en SVG, en PNG ou en texte ASCII, ou copier le rendu ASCII pour un terminal ou une documentation.</li>
+  <li><strong>Garder une bibliothèque</strong> de diagrammes avec dossiers, étiquettes, modèles et historique des versions, pour comparer et restaurer les versions précédentes.</li>
+  <li><strong>Demander à une IA locale</strong> de générer, corriger ou améliorer un diagramme. Le modèle tourne sur votre propre carte graphique grâce à WebGPU.</li>
+</ul>
+
+<h2>La différence avec Mermaid Live Editor</h2>
+<p>L'éditeur officiel <a href="https://mermaid.live/">Mermaid Live Editor</a> permet d'afficher rapidement un diagramme à partir de code. MermaidStudio s'adresse à celles et ceux qui reviennent à leurs diagrammes : il ajoute un éditeur visuel par-dessus le code, une bibliothèque locale avec dossiers et historique des versions, un assistant IA qui tourne dans le navigateur, et une application installable qui continue de fonctionner hors ligne une fois chargée.</p>
+
+<h2>Confidentialité</h2>
+<p>Les diagrammes, dossiers, versions, étiquettes et paramètres sont enregistrés localement, dans le stockage IndexedDB de votre navigateur. Ils ne nous sont jamais envoyés : MermaidStudio n'a ni système de comptes ni service de synchronisation. Les demandes faites à l'assistant IA sont elles aussi traitées sur votre appareil.</p>
+<p>Le site public mesure une audience agrégée et anonyme avec Vercel Analytics et Google Analytics 4 en mode consentement refusé, tous deux sans cookies. La <a href="/privacy">politique de confidentialité</a> (en anglais) décrit précisément ce qui est mesuré.</p>
+
+<h2>Open source</h2>
+<p>MermaidStudio est publié sous licence MIT. Le code source, le suivi des problèmes et les notes de version sont sur <a href="https://github.com/CatFoxVoyager/MermaidStudio">GitHub</a>. Il est créé et maintenu par <a href="https://jeremiedufault.ca">Jérémie Dufault</a>. Si le projet vous est utile, vous pouvez le soutenir sur <a href="https://liberapay.com/Jeremie/">Liberapay</a>.</p>
+
+<h2>Questions fréquentes</h2>
+
+<h3>MermaidStudio est-il gratuit ?</h3>
+<p>Oui. L'éditeur web est gratuit, sans formule payante ni compte. Le code est open source sous licence MIT.</p>
+
+<h3>Mes diagrammes quittent-ils mon appareil ?</h3>
+<p>Non. Vos diagrammes sont enregistrés dans le stockage local de votre navigateur et ne nous sont pas envoyés. Les exports sont générés sur votre appareil et enregistrés là où vous le choisissez.</p>
+
+<h3>L'IA envoie-t-elle mes données à un serveur ?</h3>
+<p>Non. L'assistant IA tourne dans votre navigateur grâce à WebGPU. La première demande télécharge le modèle (environ 2,8 Go, une seule fois) ; ensuite, les demandes et les diagrammes sont traités localement par votre carte graphique. Il faut un navigateur compatible WebGPU, comme Chrome ou Edge 113 ou plus récent, et environ 3,4 Go de mémoire graphique disponible. L'assistant IA est encore expérimental.</p>
+
+<h3>Quels types de diagrammes sont pris en charge ?</h3>
+<p>Toutes les familles de diagrammes que Mermaid 13 sait afficher : logigrammes, diagrammes de séquence, de classes, d'états, entité-association et de Gantt, cartes mentales, chronologies et d'autres encore, plus les documents JSON et YAML (bêta). L'éditeur visuel par glisser-déposer fonctionne sur les logigrammes ; les autres familles se modifient en code avec aperçu en direct.</p>
+
+<h3>Puis-je l'utiliser hors ligne ?</h3>
+<p>Oui. MermaidStudio est une application web installable : une fois chargé, l'éditeur continue de fonctionner sans connexion. L'assistant IA fonctionne aussi hors ligne une fois son modèle téléchargé.</p>
+
+<h3>Existe-t-il une application Android ?</h3>
+<p>Oui. <a href="https://play.google.com/store/apps/details?id=com.mermaidstudio.net">MermaidStudio est disponible sur Google Play</a>, avec le même éditeur, une bibliothèque sur l'appareil et sans compte. L'assistant IA n'est disponible que sur le web, et l'application Android affiche des publicités.</p>
