@@ -1,5 +1,23 @@
 # Changelog
 
+## [4.3.0](https://github.com/CatFoxVoyager/MermaidStudio/compare/mermaid-studio-v4.2.0...mermaid-studio-v4.3.0) (2026-12-27)
+
+
+### Features
+
+* **docs:** publish the user guide at /docs/ from docs/user-guide ([dd0e6b3](https://github.com/CatFoxVoyager/MermaidStudio/commit/dd0e6b3300277351f8a8d96774c0f84069c9c6f0))
+* **site:** about page in English and French ([edb303b](https://github.com/CatFoxVoyager/MermaidStudio/commit/edb303b978abc751b61718675c110e70adbfaae4))
+* **site:** link about and docs from sitemap, llms.txt, shells and app ([b5a2cf5](https://github.com/CatFoxVoyager/MermaidStudio/commit/b5a2cf5412449cb4c315cdc4a0262f90cacd88f7))
+* **site:** publish the user guide in french under /fr/docs/ ([475bdfc](https://github.com/CatFoxVoyager/MermaidStudio/commit/475bdfc68c7f34eb5d8223c70c8b286beb670dc2))
+* **site:** shared static-page template and markdown renderer ([fbac3f6](https://github.com/CatFoxVoyager/MermaidStudio/commit/fbac3f638fa118b070b2c540052a5136ed0b11af))
+
+
+### Bug Fixes
+
+* **docs:** escape reused headings and track fences by CommonMark ([532ab8e](https://github.com/CatFoxVoyager/MermaidStudio/commit/532ab8eb502303e5e6cff7423a8402f5daa77fde))
+* **docs:** ignore line endings when checking generated pages ([3379f78](https://github.com/CatFoxVoyager/MermaidStudio/commit/3379f7852951a83f5be7d9b5bf3e74054532018d))
+* **i18n:** drop the english-only note from the french docs caption ([5607a48](https://github.com/CatFoxVoyager/MermaidStudio/commit/5607a4846101942995f75a3183aaef8a5e054826))
+
 ## [4.2.0](https://github.com/CatFoxVoyager/MermaidStudio/compare/mermaid-studio-v4.1.0...mermaid-studio-v4.2.0) (2026-12-26)
 
 
