@@ -27,14 +27,16 @@
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { STATIC_PAGES } from './static-pages/manifest.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const PUBLIC_DIR = join(ROOT, 'public');
 
 
 // Extensible top-of-file URL list: one entry per indexable route. /privacy is
-// live and indexable since phase 28; add future routes here.
-const URLS = ['/', '/privacy', '/fr/'];
+// live and indexable since phase 28; the generated static pages (/about,
+// /fr/a-propos, /docs/**) come from the shared manifest so the two cannot drift.
+const URLS = ['/', '/privacy', '/fr/', ...STATIC_PAGES.map((p) => p.path)];
 
 const TODAY = new Date().toISOString().slice(0, 10);
 
@@ -126,11 +128,13 @@ const llmsTxt = [
   `- [MermaidStudio editor (English)](${SITE_BASE}/): the app itself; no account, diagrams stay on the device`,
   `- [MermaidStudio (français)](${SITE_BASE}/fr/): French landing page`,
   `- [Privacy policy](${SITE_BASE}/privacy): what is stored locally and which cookieless analytics run`,
+  `- [About MermaidStudio](${SITE_BASE}/about): what it is, how it differs from Mermaid Live Editor, FAQ ([français](${SITE_BASE}/fr/a-propos))`,
+  `- [User guide](${SITE_BASE}/docs/): getting started, the code and visual editors, AI assistance, export and step-by-step tutorials`,
   '',
   '## Project',
   '',
   `- [Source code and README](${repoUrl}): MIT-licensed React + TypeScript app`,
-  `- [Documentation](${docsUrl}): user and developer docs`,
+  `- [Developer documentation](${docsUrl}): architecture, API and contributor docs`,
   '',
   '## Optional',
   '',

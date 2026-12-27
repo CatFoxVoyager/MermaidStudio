@@ -417,9 +417,9 @@ describe('FR About page (/fr/a-propos)', () => {
 
   it('declares AboutPage + BreadcrumbList with the WebApplication as main entity', () => {
     for (const page of [enAbout, frAbout]) {
-      const blocks = [...page.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(
-        m => JSON.parse(m[1]) as Record<string, any>
-      );
+      const blocks = [
+        ...page.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g),
+      ].map(m => JSON.parse(m[1]) as Record<string, any>);
       expect(blocks.map(b => b['@type']).sort()).toEqual(['AboutPage', 'BreadcrumbList']);
       const about = blocks.find(b => b['@type'] === 'AboutPage')!;
       expect(about.mainEntity['@type']).toBe('WebApplication');

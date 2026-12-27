@@ -96,4 +96,24 @@ describe('AboutModal', () => {
     render(<AboutModal onClose={onClose} onShowReleaseNotes={onShowReleaseNotes} />);
     expect(screen.queryByTestId('about-android-card')).not.toBeInTheDocument();
   });
+
+  it('links the website user guide and About page with absolute URLs (they must work inside the Android shell)', () => {
+    render(<AboutModal onClose={onClose} onShowReleaseNotes={onShowReleaseNotes} />);
+    const docs = screen.getByRole('link', { name: /about\.docsLink/ });
+    expect(docs).toHaveAttribute('href', 'https://www.mermaidstudio.net/docs/');
+    expect(docs).toHaveAttribute('target', '_blank');
+    expect(docs).toHaveAttribute('rel', 'noopener noreferrer');
+    const site = screen.getByRole('link', { name: /about\.siteLink/ });
+    expect(site).toHaveAttribute('href', 'https://www.mermaidstudio.net/about');
+    expect(site).toHaveAttribute('target', '_blank');
+  });
+
+  it('points the website About link to the French page when language is fr', () => {
+    mockLanguage = 'fr-CA';
+    render(<AboutModal onClose={onClose} onShowReleaseNotes={onShowReleaseNotes} />);
+    expect(screen.getByRole('link', { name: /about\.siteLink/ })).toHaveAttribute(
+      'href',
+      'https://www.mermaidstudio.net/fr/a-propos'
+    );
+  });
 });

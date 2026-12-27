@@ -450,7 +450,8 @@
     "editedAutosave": "Edited · autosaved",
     "editedAutosaveHint": "Ctrl+S saves a version (checkpoint)",
     "openSource": "MermaidStudio is open source",
-    "privacy": "Privacy"
+    "privacy": "Privacy",
+    "docs": "Docs"
   },
   "sidebar": {
     "explorer": "Explorer",
@@ -996,7 +997,10 @@
     "releaseNotesButton": "What's new in this version",
     "github": "View on GitHub",
     "githubCaption": "Open source — star the project and report issues",
-    "license": "MIT License — © 2026 MermaidStudio"
+    "license": "MIT License — © 2026 MermaidStudio",
+    "docsLink": "User guide",
+    "docsCaption": "Getting started, tutorials and every feature, on mermaidstudio.net",
+    "siteLink": "About MermaidStudio on the website"
   },
   "newDiagramDialog": {
     "title": "New Diagram",

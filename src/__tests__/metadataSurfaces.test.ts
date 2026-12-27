@@ -110,17 +110,31 @@ describe('committed public sitemap (META-04)', () => {
     expect(xmlnsOf(liveSitemap)).toBe(xmlnsOf(baselineSitemap));
   });
 
-  it('carries exactly two more urls than the audited baseline (adds /privacy and /fr/)', () => {
-    expect(urlCount(liveSitemap)).toBe(urlCount(baselineSitemap) + 2);
+  // The generated static pages (scripts/generate-static-pages.mjs) are listed
+  // after the three hand-kept routes; derived from public/, never transcribed.
+  const generatedLocs = [
+    'about.html',
+    'fr/a-propos.html',
+    ...(readdirSync(resolve(ROOT, 'public/docs'), { recursive: true }) as string[])
+      .filter(f => f.endsWith('.html'))
+      .map(f => `docs/${f.replace(/\\/g, '/')}`),
+  ]
+    .map(f => siteBase + '/' + f.replace(/index\.html$/, '').replace(/\.html$/, ''))
+    .sort();
+
+  it('carries the baseline urls, /privacy and /fr/, plus one url per generated static page', () => {
+    expect(generatedLocs.length).toBeGreaterThanOrEqual(3);
+    expect(urlCount(liveSitemap)).toBe(urlCount(baselineSitemap) + 2 + generatedLocs.length);
   });
 
-  it('keeps the baseline root loc (which must equal the canonical link) and adds /privacy then /fr/', () => {
+  it('keeps the baseline root loc (which must equal the canonical link), adds /privacy then /fr/, then the generated pages', () => {
     const baseLocs = locs(baselineSitemap);
     const liveLocs = locs(liveSitemap);
     // Cross-anchor: the audited root loc must be the canonical the site serves.
     expect(baseLocs[0]?.replace(/\/$/, '')).toBe(canonical.replace(/\/$/, ''));
-    // Order follows the generator's URLS array (phase 31 appends /fr/ last).
-    expect(liveLocs).toEqual([...baseLocs, siteBase + '/privacy', siteBase + '/fr/']);
+    const head = [...baseLocs, siteBase + '/privacy', siteBase + '/fr/'];
+    expect(liveLocs.slice(0, head.length)).toEqual(head);
+    expect(liveLocs.slice(head.length).sort()).toEqual(generatedLocs);
   });
 
   it('every url carries an ISO lastmod, regenerated — never the stale baseline value', () => {
@@ -184,6 +198,12 @@ describe('committed public/llms.txt (META-03)', () => {
     for (const url of [canonical, readmeUrl, docsUrl, `${siteBase}/privacy`, licenseUrl]) {
       expect(url, 'anchor derivation failed — the JSON-LD/canonical surface changed').not.toBe('');
       expect(llmsTxt).toContain(url);
+    }
+  });
+
+  it('links the on-site user guide and the About pages as Markdown links', () => {
+    for (const url of [`${siteBase}/docs/`, `${siteBase}/about`, `${siteBase}/fr/a-propos`]) {
+      expect(llmsTxt, `llms.txt must link ${url}`).toContain(`](${url})`);
     }
   });
 

@@ -29,7 +29,7 @@ function fixture(): string {
   );
   writeFileSync(
     join(guide, 'tutorials.md'),
-    '# Tutorials\n\nIntro paragraph for all tutorials.\n\n## Tutorial 1: A things\n\nFirst body.\n\n### Step one\n\nDo it.\n\n## Tutorial 2: B things\n\nSecond body.\n\n```mermaid\nA[<b>x</b>]\n```\n\n## Conclusion\n\nClosing words.\n'
+    '# Tutorials\n\nIntro paragraph for all tutorials.\n\n## Tutorial 1: A things\n\n### Goal: Build the A diagram\n\n---\n\nFirst body.\n\n### Step one\n\nDo it.\n\n## Tutorial 2: B things\n\n---\n\nSecond body.\n\n```mermaid\nA[<b>x</b>]\n```\n\n## Conclusion\n\nClosing words.\n'
   );
   return root;
 }
@@ -152,6 +152,21 @@ describe('generate-static-pages (fixture repo)', () => {
     expect(readdirSync(join(root, 'public', 'docs', 'tutorials'))).not.toContain('old-slug.html');
   });
 
+  it('describes a tutorial by its Goal line, else by its first prose paragraph (never a rule or code)', () => {
+    const root = fixture();
+    run(root);
+    const desc = (rel: string) =>
+      read(root, rel).match(/<meta name="description" content="([^"]*)">/)?.[1] ?? '';
+    expect(desc('docs/tutorials/tutorial-1-a-things.html')).toContain('Build the A diagram');
+    expect(desc('docs/tutorials/tutorial-2-b-things.html')).toBe('Second body.');
+  });
+
+  it('lists every tutorial with its description on the tutorials index', () => {
+    const root = fixture();
+    run(root);
+    expect(read(root, 'docs/tutorials/index.html')).toContain('Build the A diagram');
+  });
+
   it('emits TechArticle + BreadcrumbList JSON-LD and stays zero-JS', () => {
     const root = fixture();
     run(root);
@@ -167,5 +182,17 @@ describe('committed /docs/ output', () => {
   it('is up to date with docs/user-guide (run `pnpm run pages` after editing the guide)', () => {
     const res = spawnSync(process.execPath, [SCRIPT, '--check'], { encoding: 'utf8', cwd: ROOT });
     expect(res.status, res.stdout + res.stderr).toBe(0);
+  });
+
+  it('keeps every generated <title> within 60 characters (search results truncate longer ones)', () => {
+    const walk = (dir: string): string[] =>
+      (readdirSync(dir, { withFileTypes: true }) as { name: string; isDirectory(): boolean }[]).flatMap(e =>
+        e.isDirectory() ? walk(join(dir, e.name)) : e.name.endsWith('.html') ? [join(dir, e.name)] : []
+      );
+    const files = [...walk(join(ROOT, 'public', 'docs')), join(ROOT, 'public', 'about.html'), join(ROOT, 'public', 'fr', 'a-propos.html')];
+    for (const f of files) {
+      const title = readFileSync(f, 'utf8').match(/<title>([^<]*)<\/title>/)?.[1] ?? '';
+      expect(title.length, `${f}: "${title}"`).toBeLessThanOrEqual(60);
+    }
   });
 });

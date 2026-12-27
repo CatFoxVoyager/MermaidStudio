@@ -54,6 +54,11 @@ export function firstParagraph(md) {
       if (para.length) break;
       continue;
     }
+    // Indented code and thematic breaks (---, ***, ___) are never prose.
+    if (/^( {4}|\t)/.test(line) || /^\s*([-*_])\s*\1\s*\1[\s\-*_]*$/.test(line)) {
+      if (para.length) break;
+      continue;
+    }
     if (/^\s*(#|>|[-*+] |\d+\. |!\[|<|\|)/.test(line)) {
       if (para.length) break;
       continue;
@@ -71,6 +76,15 @@ export function firstParagraph(md) {
 
 const read = (root, name) => readFileSync(join(root, GUIDE_DIR, name), 'utf8');
 const h1Of = (md) => md.match(/^# (.+)$/m)?.[1].trim() ?? '';
+
+/** A tutorial's "### Goal: …" line, else its first prose paragraph. */
+export function tutorialDescription(body) {
+  const goal = body.match(/^### Goal:\s*(.+)$/m)?.[1].trim();
+  if (!goal) return firstParagraph(body.replace(/^## .+$/m, ''));
+  const text = `${goal}. A step-by-step MermaidStudio tutorial with Mermaid code to follow along.`;
+  if (text.length <= 155) return text;
+  return goal.length < 155 ? `${goal}.` : `${goal.slice(0, 152)}…`;
+}
 
 /**
  * @param {string} root repository root
@@ -97,7 +111,8 @@ export function buildManifest(root) {
       lang: 'en',
       kind: 'docs',
       title: `${h1Of(quick) || 'Quick Start'} — MermaidStudio docs`,
-      description: firstParagraph(quick.replace(/^# .+$/m, '')),
+      description:
+        'Get started with MermaidStudio in minutes: open the editor, create your first Mermaid diagram, edit it visually, save it and export it.',
       source: { type: 'quick-start' },
     },
     {
@@ -114,8 +129,9 @@ export function buildManifest(root) {
       file: `docs/tutorials/${s.slug}.html`,
       lang: 'en',
       kind: 'docs',
-      title: `${s.title} — MermaidStudio tutorial`,
-      description: firstParagraph(s.body.replace(/^## .+$/m, '')),
+      // "Tutorial N:" stays in the page h1; the <title> keeps the topic (≤ 60 chars).
+      title: `${s.title.replace(/^Tutorial \d+:\s*/, '')} — MermaidStudio`,
+      description: tutorialDescription(s.body),
       source: { type: 'tutorial', index: i },
     })),
     {

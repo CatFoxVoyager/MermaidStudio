@@ -2,6 +2,7 @@ import { useEffect, useState, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { detectDiagramType } from '@/lib/mermaid/diagramType';
 import { DIAGRAM_LABELS } from '@/constants/diagramLabels';
+import { DOCS_URL } from '@/constants/siteLinks';
 
 function GitHubIcon({ size = 12 }: { size?: number }) {
   return (
@@ -81,6 +82,14 @@ export function StatusBar({ content, lastSaved, renderTimeMs, isDirty }: Props) 
         {/* PRIV-03 (phase 28): /privacy is same-origin — no rel/target needed. */}
         <a href="/privacy" className="hover:opacity-80 transition-opacity">
           {t('status.privacy')}
+        </a>
+        <a
+          href={DOCS_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="hover:opacity-80 transition-opacity"
+        >
+          {t('status.docs')}
         </a>
         <span className="mx-1 opacity-30">|</span>
         <a

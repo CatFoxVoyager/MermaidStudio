@@ -392,3 +392,21 @@ describe('trust-line external links (DOC-01/02)', () => {
     }
   });
 });
+
+// --- Site links (About + user guide) in the static shells --------------------
+// The Android shell ships these pre-boot shells and serves / from local assets,
+// so the links to the website pages are absolute (a relative /docs/ would 404).
+describe('static shells link the website About page and user guide', () => {
+  const fr = readFileSync(resolve(__dirname, '../../public/fr/index.html'), 'utf8');
+  const site = 'https://www.mermaidstudio.net';
+
+  it('EN shell links /about and /docs/ with absolute URLs', () => {
+    expect(html).toContain(`href="${site}/about"`);
+    expect(html).toContain(`href="${site}/docs/"`);
+  });
+
+  it('FR shell links /fr/a-propos and /docs/ with absolute URLs', () => {
+    expect(fr).toContain(`href="${site}/fr/a-propos"`);
+    expect(fr).toContain(`href="${site}/docs/"`);
+  });
+});

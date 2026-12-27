@@ -392,11 +392,21 @@ describe('vercel.json routing config', () => {
 const PUBLIC_DIR = resolve(__dirname, '../../public');
 const walkHtml = (dir: string, rel: string): string[] =>
   existsSync(dir)
-    ? (readdirSync(dir, { withFileTypes: true }) as { name: string; isDirectory(): boolean }[]).flatMap(
-        e => (e.isDirectory() ? walkHtml(resolve(dir, e.name), `${rel}${e.name}/`) : e.name.endsWith('.html') ? [`${rel}${e.name}`] : [])
+    ? (
+        readdirSync(dir, { withFileTypes: true }) as { name: string; isDirectory(): boolean }[]
+      ).flatMap(e =>
+        e.isDirectory()
+          ? walkHtml(resolve(dir, e.name), `${rel}${e.name}/`)
+          : e.name.endsWith('.html')
+            ? [`${rel}${e.name}`]
+            : []
       )
     : [];
-const GENERATED_PAGES = ['about.html', 'fr/a-propos.html', ...walkHtml(resolve(PUBLIC_DIR, 'docs'), 'docs/')];
+const GENERATED_PAGES = [
+  'about.html',
+  'fr/a-propos.html',
+  ...walkHtml(resolve(PUBLIC_DIR, 'docs'), 'docs/'),
+];
 
 describe('generated static pages contract (about + docs)', () => {
   it('ships the About page in both languages and the docs index', () => {
@@ -409,7 +419,9 @@ describe('generated static pages contract (about + docs)', () => {
     it(`public/${file} stays zero-JS, zero-external, carries the trust line and no absolute claims`, () => {
       const page = readFileSync(resolve(PUBLIC_DIR, file), 'utf8');
       for (const s of page.match(/<script\b[^>]*>/g) ?? []) {
-        expect(s, `${file}: only ld+json scripts are allowed`).toBe('<script type="application/ld+json">');
+        expect(s, `${file}: only ld+json scripts are allowed`).toBe(
+          '<script type="application/ld+json">'
+        );
       }
       expect(page.includes('@import'), `${file}: no @import`).toBe(false);
       expect(page.includes('url(http'), `${file}: no external url(...)`).toBe(false);

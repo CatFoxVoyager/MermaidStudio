@@ -1,10 +1,11 @@
 import { useTranslation } from 'react-i18next';
-import { ChevronRight, ExternalLink, ScrollText, ShieldCheck } from 'lucide-react';
+import { BookOpen, ChevronRight, ExternalLink, Info, ScrollText, ShieldCheck } from 'lucide-react';
 import { Modal } from '@/components/shared/Modal';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { SupportLinks } from '@/components/shared/SupportLinks';
 import { APP_VERSION } from '@/constants/app';
 import { getPlayStoreBadge, PLAY_STORE_URL } from '@/constants/playStore';
+import { aboutUrl, DOCS_URL } from '@/constants/siteLinks';
 import { isNativeShell } from '@/utils/platform';
 import { GitHubIcon, GITHUB_URL } from './WelcomeModal';
 
@@ -132,6 +133,48 @@ export function AboutModal({ onClose, onShowReleaseNotes }: Props) {
               {t('status.privacy')}
             </span>
           </span>
+        </a>
+
+        {/* Website pages (user guide, About). Absolute URLs: inside the Android
+            shell `/` is the local asset server — see src/constants/siteLinks.ts. */}
+        <a
+          href={DOCS_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex items-center justify-between gap-3 rounded-xl border px-4 py-3 transition-colors hover:opacity-80"
+          style={{ borderColor: 'var(--border-subtle)', background: 'var(--accent-dim)' }}
+        >
+          <span className="flex items-center gap-2.5">
+            <span style={{ color: 'var(--accent)' }}>
+              <BookOpen size={18} aria-hidden="true" />
+            </span>
+            <span className="flex flex-col">
+              <span className="text-sm font-medium" style={{ color: 'var(--text-primary)' }}>
+                {t('about.docsLink')}
+              </span>
+              <span className="text-xs" style={{ color: 'var(--text-secondary)' }}>
+                {t('about.docsCaption')}
+              </span>
+            </span>
+          </span>
+          <ExternalLink size={15} style={{ color: 'var(--text-secondary)' }} aria-hidden="true" />
+        </a>
+        <a
+          href={aboutUrl(i18n?.language)}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex items-center justify-between gap-3 rounded-xl border px-4 py-3 transition-colors hover:opacity-80"
+          style={{ borderColor: 'var(--border-subtle)', background: 'var(--accent-dim)' }}
+        >
+          <span className="flex items-center gap-2.5">
+            <span style={{ color: 'var(--accent)' }}>
+              <Info size={18} aria-hidden="true" />
+            </span>
+            <span className="text-sm font-medium" style={{ color: 'var(--text-primary)' }}>
+              {t('about.siteLink')}
+            </span>
+          </span>
+          <ExternalLink size={15} style={{ color: 'var(--text-secondary)' }} aria-hidden="true" />
         </a>
 
         <SupportLinks />

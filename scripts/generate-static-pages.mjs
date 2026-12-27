@@ -71,6 +71,7 @@ function shiftHeadings(md) {
 
 const link = (p) => `<a href="${p.path}">${p.title.split(' — ')[0]}</a>`;
 const list = (ps) => `<ul>\n${ps.map((p) => `  <li>${link(p)}</li>`).join('\n')}\n</ul>`;
+const escapeHtml = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 function markdownFor(page) {
   switch (page.source.type) {
@@ -81,7 +82,12 @@ function markdownFor(page) {
     case 'quick-start':
       return { md: guide('quick-start.md') };
     case 'tutorials-index':
-      return { md: tut.intro, after: `<h2>All tutorials</h2>\n${list(tutorialPages)}` };
+      return {
+        md: tut.intro,
+        after: `<h2>All tutorials</h2>\n<ul>\n${tutorialPages
+          .map((p) => `  <li>${link(p)}: ${escapeHtml(p.description)}</li>`)
+          .join('\n')}\n</ul>`,
+      };
     case 'tutorial': {
       const s = tut.sections[page.source.index];
       const last = page.source.index === tut.sections.length - 1;

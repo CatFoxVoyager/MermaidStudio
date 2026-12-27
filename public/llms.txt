@@ -6,18 +6,20 @@
 > Renders with Mermaid 13. The public website uses cookieless analytics:
 > Vercel Analytics and Google Analytics 4 in consent-denied (cookieless) mode.
 
-Version: 4.1.0 · License: MIT
+Version: 4.2.0 · License: MIT
 
 ## Site
 
 - [MermaidStudio editor (English)](https://www.mermaidstudio.net/): the app itself; no account, diagrams stay on the device
 - [MermaidStudio (français)](https://www.mermaidstudio.net/fr/): French landing page
 - [Privacy policy](https://www.mermaidstudio.net/privacy): what is stored locally and which cookieless analytics run
+- [About MermaidStudio](https://www.mermaidstudio.net/about): what it is, how it differs from Mermaid Live Editor, FAQ ([français](https://www.mermaidstudio.net/fr/a-propos))
+- [User guide](https://www.mermaidstudio.net/docs/): getting started, the code and visual editors, AI assistance, export and step-by-step tutorials
 
 ## Project
 
 - [Source code and README](https://github.com/CatFoxVoyager/MermaidStudio): MIT-licensed React + TypeScript app
-- [Documentation](https://catfoxvoyager.github.io/MermaidStudio/): user and developer docs
+- [Developer documentation](https://catfoxvoyager.github.io/MermaidStudio/): architecture, API and contributor docs
 
 ## Optional
 
