@@ -45,6 +45,7 @@
     "docs": "node scripts/docs/generate-docs.cjs",
     "docs:check": "node scripts/docs/check-doc-quality.cjs",
     "docs:test": "node scripts/docs/test-docs.cjs",
+    "pages": "node scripts/generate-static-pages.mjs",
     "e2e:install": "npx playwright install",
     "e2e:report": "node scripts/e2e/generate-e2e-report.js"
   },

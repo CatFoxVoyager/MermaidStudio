@@ -42,6 +42,15 @@ describe('renderMarkdown', () => {
   });
 });
 
+  it('gives headings GitHub-style ids so in-page anchors resolve', () => {
+    const { html } = renderMarkdown('## Getting Started\n\n### Step 1: Do it!\n\n## Getting Started', {
+      resolveLink: keep,
+    });
+    expect(html).toContain('<h2 id="getting-started">');
+    expect(html).toContain('<h3 id="step-1-do-it">');
+    expect(html).toContain('<h2 id="getting-started-1">');
+  });
+
 const sample = {
   lang: 'en' as const,
   path: '/about',

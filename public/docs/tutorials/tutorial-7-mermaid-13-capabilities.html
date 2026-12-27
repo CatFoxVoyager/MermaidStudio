@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tutorial 7: Mermaid 13 Capabilities — MermaidStudio tutorial</title>
+    <meta name="description" content="---">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://www.mermaidstudio.net/docs/tutorials/tutorial-7-mermaid-13-capabilities">
+
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://www.mermaidstudio.net/docs/tutorials/tutorial-7-mermaid-13-capabilities">
+    <meta property="og:title" content="Tutorial 7: Mermaid 13 Capabilities — MermaidStudio tutorial">
+    <meta property="og:description" content="---">
+    <meta property="og:image" content="https://www.mermaidstudio.net/og-image.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Tutorial 7: Mermaid 13 Capabilities",
+  "description": "---",
+  "inLanguage": "en",
+  "url": "https://www.mermaidstudio.net/docs/tutorials/tutorial-7-mermaid-13-capabilities",
+  "isPartOf": {
+    "@id": "https://www.mermaidstudio.net/#website"
+  },
+  "dateModified": "2026-12-27"
+}
+    </script>
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Docs",
+      "item": "https://www.mermaidstudio.net/docs/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Tutorials",
+      "item": "https://www.mermaidstudio.net/docs/tutorials/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Tutorial 7: Mermaid 13 Capabilities",
+      "item": "https://www.mermaidstudio.net/docs/tutorials/tutorial-7-mermaid-13-capabilities"
+    }
+  ]
+}
+    </script>
+    <style>
+      .shell{min-height:100vh;box-sizing:border-box;max-width:52rem;margin:0 auto;padding:2rem 1.5rem 4rem;background:#0d1117;color:#e6edf3;font-family:Inter,system-ui,-apple-system,sans-serif}
+      .shell h1{font-size:2rem;line-height:1.25;margin:0 0 1rem;font-weight:600}
+      .shell h2{font-size:1.375rem;line-height:1.3;font-weight:600;margin:2rem 0 .75rem}
+      .shell h3{font-size:1.1rem;line-height:1.35;font-weight:600;margin:1.5rem 0 .5rem}
+      .shell p{line-height:1.65;margin:0 0 1.25rem}
+      .shell ul,.shell ol{line-height:1.65;margin:0 0 1.5rem;padding-left:1.25rem}
+      .shell li{margin-bottom:.4rem}
+      .shell a{color:#58a6ff}
+      .shell pre{overflow-x:auto;padding:1rem;border-radius:8px;background:rgba(128,128,128,.12);border:1px solid rgba(128,128,128,.3);line-height:1.5}
+      .shell code{font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.9em}
+      .shell .site-nav{display:flex;flex-wrap:wrap;gap:1rem;align-items:center;margin:0 0 2.5rem;font-size:.95rem}
+      .shell .site-nav .brand{font-weight:700;color:inherit;text-decoration:none;margin-right:auto}
+      .shell .breadcrumb{font-size:.875rem;opacity:.85;margin:0 0 1rem}
+      .shell .pager{display:flex;justify-content:space-between;gap:1rem;margin:2.5rem 0 1.5rem;font-size:.95rem}
+      .shell .trust{font-size:.95rem;opacity:.85;margin-top:2.5rem}
+      @media (prefers-color-scheme:light){.shell{background:#fafaf9;color:#1f2328}.shell a{color:#0969da}}
+    </style>
+  </head>
+  <body style="margin:0">
+    <main class="shell">
+      <nav class="site-nav">
+        <a class="brand" href="/">MermaidStudio</a>
+        <a href="/">Open the editor</a>
+        <a href="/docs/">Docs</a>
+        <a href="/about">About</a>
+      </nav>
+<p class="breadcrumb"><a href="/docs/">Docs</a> › <a href="/docs/tutorials/">Tutorials</a> › Tutorial 7: Mermaid 13 Capabilities</p>
+<h1 id="tutorial-7-mermaid-13-capabilities">Tutorial 7: Mermaid 13 Capabilities</h1>
+<h2 id="goal-use-the-v13-additions--ascii-export-jsonyaml-diagrams-embedded-diagrams-click-to-source-and-the-grid-layout">Goal: Use the v13 additions — ASCII export, JSON/YAML diagrams, embedded diagrams, click-to-source and the Grid layout</h2>
+<h2 id="export-ascii-and-copy-it">Export ASCII and copy it</h2>
+<ol>
+<li>Open a flowchart and press <strong>Export</strong></li>
+<li>Choose <strong>Export ASCII</strong> — the diagram downloads as <code>diagram_title.txt</code>, drawn with text characters</li>
+<li>Open the file in a terminal or a monospace editor; the ASCII rendering is meant for logs, commit messages and docs</li>
+<li>Choose <strong>Copy ASCII</strong> instead to put the same text on the clipboard</li>
+<li>If the engine omitted details, the dialog shows a notice — SVG and PNG keep every detail</li>
+<li>Switch to a family the engine cannot render as text: both ASCII actions disappear from the dialog</li>
+</ol>
+<h2 id="draw-a-json-or-yaml-document">Draw a JSON or YAML document</h2>
+<ol>
+<li><strong>New Diagram</strong> → <strong>Templates</strong> → <strong>JSON Diagram</strong> → <strong>API Response</strong></li>
+<li>Open the <strong>Visual Editor</strong>: the canvas is read-only and the banner explains why (&quot;JSON/YAML diagrams cannot be edited visually&quot;)</li>
+<li>Stay in the code editor; change one value (for example <code>&quot;status&quot;: &quot;shipped&quot;</code>) and watch the preview redraw</li>
+<li>Repeat with <strong>YAML Diagram</strong> → <strong>Service Configuration</strong>; the same read-only rule applies</li>
+<li>Theme either diagram like any other: the v13 theme picker (Default/Dark, Classic/Classic Dark, …) works on both families</li>
+</ol>
+<h2 id="embed-a-diagram-inside-a-diagram">Embed a diagram inside a diagram</h2>
+<ol>
+<li>Open <strong>Templates</strong> → <strong>Flowchart with Embedded Diagram</strong> (or <strong>State Diagram with Embedded Chart</strong>)</li>
+<li>The host contains a block such as <code>mermaid seq[&quot;Request Flow&quot;] { sequenceDiagram … }</code> inside a flowchart</li>
+<li>The preview draws the embedded diagram as a framed sub-diagram, and the preview toolbar shows a <strong>Read-only</strong> pill because the host cannot be edited visually</li>
+<li>Add a fifth nesting level to see the failure mode: the preview shows an error card naming the nesting limit and the line</li>
+<li>Remove the extra level; four levels deep render normally</li>
+</ol>
+<h2 id="click-to-source">Click-to-source</h2>
+<ol>
+<li>Render a flowchart with several nodes</li>
+<li>Click a node in the preview: the editor selects its source range, scrolls it into view and flashes a highlight for about two seconds</li>
+<li>Click an edge: the same happens for the edge&#x27;s source line</li>
+<li>Click the empty canvas: the preview selection clears</li>
+</ol>
+<h2 id="lay-nodes-out-on-a-grid">Lay nodes out on a Grid</h2>
+<ol>
+<li>Open <strong>Advanced Styling</strong> (the Advanced Style toggle in the preview toolbar)</li>
+<li>Set <strong>Layout Engine</strong> to <strong>Grid</strong> — available for flowcharts, class, state, ER, requirement, usecase, agentflow, architecture, mindmap, JSON and YAML diagrams</li>
+<li>The Grid options appear: columns (auto or a number), row gap, column gap, cell gap, horizontal alignment and vertical alignment</li>
+<li>Set 3 columns and a row/column gap, then switch Grid off to compare against Dagre</li>
+</ol>
+<h2 id="keep-a-hand-drawn-look-stable">Keep a hand-drawn look stable</h2>
+<ol>
+<li>Turn on the <strong>Hand-Drawn</strong> toggle in the visual editor styling options</li>
+<li>Set a numeric <strong>seed</strong>; the sketch strokes stay identical between renders and exports</li>
+<li>Clear the seed to let the renderer pick new strokes each time</li>
+</ol>
+<hr/>
+<h2 id="conclusion">Conclusion</h2>
+<p>These tutorials cover the most common use cases for MermaidStudio. Practice with different diagram types and explore the AI features to create professional diagrams quickly. Remember to save your work regularly and use version history for important diagrams.</p>
+<p><em>Updated: 2026-12-25</em></p>
+<nav class="pager"><a href="/docs/tutorials/tutorial-6-setting-up-and-exporting" rel="prev">← Tutorial 6: Setting Up and Exporting</a></nav>
+      <p class="trust">Free &amp; open source (MIT) · Runs entirely in your browser — even the AI · <a href="https://github.com/CatFoxVoyager/MermaidStudio">★ GitHub</a> · <a href="/docs/">Docs</a> · <a href="https://github.com/CatFoxVoyager/MermaidStudio/releases">Changelog</a> · <a href="https://liberapay.com/Jeremie/">Liberapay</a> · <a href="/privacy">Privacy</a></p>
+    </main>
+  </body>
+</html>

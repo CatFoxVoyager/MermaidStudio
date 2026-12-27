@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tutorial 6: Setting Up and Exporting — MermaidStudio tutorial</title>
+    <meta name="description" content="flowchart TD A[Start] --&gt; B[Process] B --&gt; C[End]">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://www.mermaidstudio.net/docs/tutorials/tutorial-6-setting-up-and-exporting">
+
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://www.mermaidstudio.net/docs/tutorials/tutorial-6-setting-up-and-exporting">
+    <meta property="og:title" content="Tutorial 6: Setting Up and Exporting — MermaidStudio tutorial">
+    <meta property="og:description" content="flowchart TD A[Start] --&gt; B[Process] B --&gt; C[End]">
+    <meta property="og:image" content="https://www.mermaidstudio.net/og-image.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Tutorial 6: Setting Up and Exporting",
+  "description": "flowchart TD A[Start] --> B[Process] B --> C[End]",
+  "inLanguage": "en",
+  "url": "https://www.mermaidstudio.net/docs/tutorials/tutorial-6-setting-up-and-exporting",
+  "isPartOf": {
+    "@id": "https://www.mermaidstudio.net/#website"
+  },
+  "dateModified": "2026-12-27"
+}
+    </script>
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Docs",
+      "item": "https://www.mermaidstudio.net/docs/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Tutorials",
+      "item": "https://www.mermaidstudio.net/docs/tutorials/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Tutorial 6: Setting Up and Exporting",
+      "item": "https://www.mermaidstudio.net/docs/tutorials/tutorial-6-setting-up-and-exporting"
+    }
+  ]
+}
+    </script>
+    <style>
+      .shell{min-height:100vh;box-sizing:border-box;max-width:52rem;margin:0 auto;padding:2rem 1.5rem 4rem;background:#0d1117;color:#e6edf3;font-family:Inter,system-ui,-apple-system,sans-serif}
+      .shell h1{font-size:2rem;line-height:1.25;margin:0 0 1rem;font-weight:600}
+      .shell h2{font-size:1.375rem;line-height:1.3;font-weight:600;margin:2rem 0 .75rem}
+      .shell h3{font-size:1.1rem;line-height:1.35;font-weight:600;margin:1.5rem 0 .5rem}
+      .shell p{line-height:1.65;margin:0 0 1.25rem}
+      .shell ul,.shell ol{line-height:1.65;margin:0 0 1.5rem;padding-left:1.25rem}
+      .shell li{margin-bottom:.4rem}
+      .shell a{color:#58a6ff}
+      .shell pre{overflow-x:auto;padding:1rem;border-radius:8px;background:rgba(128,128,128,.12);border:1px solid rgba(128,128,128,.3);line-height:1.5}
+      .shell code{font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.9em}
+      .shell .site-nav{display:flex;flex-wrap:wrap;gap:1rem;align-items:center;margin:0 0 2.5rem;font-size:.95rem}
+      .shell .site-nav .brand{font-weight:700;color:inherit;text-decoration:none;margin-right:auto}
+      .shell .breadcrumb{font-size:.875rem;opacity:.85;margin:0 0 1rem}
+      .shell .pager{display:flex;justify-content:space-between;gap:1rem;margin:2.5rem 0 1.5rem;font-size:.95rem}
+      .shell .trust{font-size:.95rem;opacity:.85;margin-top:2.5rem}
+      @media (prefers-color-scheme:light){.shell{background:#fafaf9;color:#1f2328}.shell a{color:#0969da}}
+    </style>
+  </head>
+  <body style="margin:0">
+    <main class="shell">
+      <nav class="site-nav">
+        <a class="brand" href="/">MermaidStudio</a>
+        <a href="/">Open the editor</a>
+        <a href="/docs/">Docs</a>
+        <a href="/about">About</a>
+      </nav>
+<p class="breadcrumb"><a href="/docs/">Docs</a> › <a href="/docs/tutorials/">Tutorials</a> › Tutorial 6: Setting Up and Exporting</p>
+<h1 id="tutorial-6-setting-up-and-exporting">Tutorial 6: Setting Up and Exporting</h1>
+<h2 id="goal-learn-to-set-up-preferences-and-export-diagrams">Goal: Learn to set up preferences and export diagrams</h2>
+<h2 id="customizing-the-interface">Customizing the Interface</h2>
+<ol>
+<li>
+<p><strong>Theme Settings</strong></p>
+<ul>
+<li>Toggle between dark/light mode</li>
+<li>Customize colors in advanced settings</li>
+</ul>
+</li>
+<li>
+<p><strong>Editor Preferences</strong></p>
+<ul>
+<li>Set tab size</li>
+<li>Configure auto-indent</li>
+<li>Enable line numbers</li>
+</ul>
+</li>
+<li>
+<p><strong>AI Settings</strong></p>
+<ul>
+<li>Choose machine size (&quot;low&quot; or &quot;high&quot;) — the model runs locally via WebGPU, no API keys</li>
+<li>Load or unload the model from memory</li>
+</ul>
+</li>
+</ol>
+<h2 id="exporting-diagrams">Exporting Diagrams</h2>
+<h3 id="exporting-images">Exporting Images</h3>
+<ol>
+<li>Click &quot;Export&quot; button (or <code>Ctrl/Cmd + E</code>)</li>
+<li>Select format:
+<ul>
+<li>PNG for documents</li>
+<li>SVG for scalability</li>
+<li>Copy as Markdown, embed code (with pinned mermaid version + SRI), or share link</li>
+</ul>
+</li>
+</ol>
+<h3 id="sharing-diagrams">Sharing Diagrams</h3>
+<ol>
+<li>Click &quot;Share&quot; button</li>
+<li>The diagram is encoded into a URL (nothing is uploaded to a server)</li>
+<li>Copy the link and share</li>
+</ol>
+<h2 id="embedding-in-documentation">Embedding in Documentation</h2>
+<h3 id="markdown">Markdown</h3>
+<pre><code class="language-markdown">### My Diagram
+
+```mermaid
+flowchart TD
+    A[Start] --&gt; B[Process]
+    B --&gt; C[End]
+</code></pre>
+<pre><code>
+### HTML
+```html
+&lt;div class=&quot;mermaid&quot;&gt;
+  flowchart TD
+    A[Start] --&gt; B[Process]
+    B --&gt; C[End]
+&lt;/div&gt;
+
+&lt;script src=&quot;https://cdn.jsdelivr.net/npm/mermaid@13.0.0/dist/mermaid.min.js&quot; integrity=&quot;sha384-TxQHtmX41zT7+Usuq2Lc2q3Scx8O5jnvSSzQp9Gc4i6ikEsihcZ8gi3eLehP3b5F&quot; crossorigin=&quot;anonymous&quot;&gt;&lt;/script&gt;
+&lt;script&gt;
+  mermaid.initialize({ startOnLoad: true });
+&lt;/script&gt;
+</code></pre>
+<blockquote>
+<p><strong>Note:</strong> The CDN build is core-only and does not include Mermaid plugins or optional layouts (HTML labels, math, icons, hand-drawn look, interactions, ELK, grid, tidy-tree). Pasted embeds render with SVG text labels and default layouts.</p>
+</blockquote>
+<h2 id="saving-as-templates">Saving as Templates</h2>
+<ol>
+<li>Create a reusable diagram</li>
+<li>Click &quot;Save as Template&quot;</li>
+<li>Add name and description</li>
+<li>Tags for organization</li>
+<li>Access from template library</li>
+</ol>
+<h2 id="batch-operations">Batch Operations</h2>
+<h3 id="copy-between-projects">Copy Between Projects</h3>
+<ol>
+<li>Open source diagram</li>
+<li>Click &quot;Copy to Clipboard&quot;</li>
+<li>Paste into target project</li>
+<li>Adjust as needed</li>
+</ol>
+<hr/>
+<nav class="pager"><a href="/docs/tutorials/tutorial-5-using-ai-to-generate-diagrams" rel="prev">← Tutorial 5: Using AI to Generate Diagrams</a><a href="/docs/tutorials/tutorial-7-mermaid-13-capabilities" rel="next">Tutorial 7: Mermaid 13 Capabilities →</a></nav>
+      <p class="trust">Free &amp; open source (MIT) · Runs entirely in your browser — even the AI · <a href="https://github.com/CatFoxVoyager/MermaidStudio">★ GitHub</a> · <a href="/docs/">Docs</a> · <a href="https://github.com/CatFoxVoyager/MermaidStudio/releases">Changelog</a> · <a href="https://liberapay.com/Jeremie/">Liberapay</a> · <a href="/privacy">Privacy</a></p>
+    </main>
+  </body>
+</html>

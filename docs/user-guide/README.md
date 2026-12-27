@@ -1,3 +1,7 @@
+<!-- site-pointer -->
+> This guide is also published at [www.mermaidstudio.net/docs](https://www.mermaidstudio.net/docs/).
+<!-- /site-pointer -->
+
 # MermaidStudio User Guide
 
 Welcome to MermaidStudio! This guide will help you get started with creating, editing, and managing Mermaid diagrams using our modern web-based editor.
@@ -38,7 +42,7 @@ MermaidStudio is a modern web-based editor for creating and editing Mermaid diag
 
 ### Accessing MermaidStudio
 
-1. Navigate to [app.mermaidstudio.com](https://app.mermaidstudio.com)
+1. Navigate to [www.mermaidstudio.net](https://www.mermaidstudio.net/)
 2. The application will load directly in your browser
 3. No sign-up required - start creating immediately!
 

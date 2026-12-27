@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tutorial 2: Building an E-commerce Sequence Diagram — MermaidStudio tutorial</title>
+    <meta name="description" content="---">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://www.mermaidstudio.net/docs/tutorials/tutorial-2-building-an-e-commerce-sequence-diagram">
+
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://www.mermaidstudio.net/docs/tutorials/tutorial-2-building-an-e-commerce-sequence-diagram">
+    <meta property="og:title" content="Tutorial 2: Building an E-commerce Sequence Diagram — MermaidStudio tutorial">
+    <meta property="og:description" content="---">
+    <meta property="og:image" content="https://www.mermaidstudio.net/og-image.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Tutorial 2: Building an E-commerce Sequence Diagram",
+  "description": "---",
+  "inLanguage": "en",
+  "url": "https://www.mermaidstudio.net/docs/tutorials/tutorial-2-building-an-e-commerce-sequence-diagram",
+  "isPartOf": {
+    "@id": "https://www.mermaidstudio.net/#website"
+  },
+  "dateModified": "2026-12-27"
+}
+    </script>
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Docs",
+      "item": "https://www.mermaidstudio.net/docs/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Tutorials",
+      "item": "https://www.mermaidstudio.net/docs/tutorials/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Tutorial 2: Building an E-commerce Sequence Diagram",
+      "item": "https://www.mermaidstudio.net/docs/tutorials/tutorial-2-building-an-e-commerce-sequence-diagram"
+    }
+  ]
+}
+    </script>
+    <style>
+      .shell{min-height:100vh;box-sizing:border-box;max-width:52rem;margin:0 auto;padding:2rem 1.5rem 4rem;background:#0d1117;color:#e6edf3;font-family:Inter,system-ui,-apple-system,sans-serif}
+      .shell h1{font-size:2rem;line-height:1.25;margin:0 0 1rem;font-weight:600}
+      .shell h2{font-size:1.375rem;line-height:1.3;font-weight:600;margin:2rem 0 .75rem}
+      .shell h3{font-size:1.1rem;line-height:1.35;font-weight:600;margin:1.5rem 0 .5rem}
+      .shell p{line-height:1.65;margin:0 0 1.25rem}
+      .shell ul,.shell ol{line-height:1.65;margin:0 0 1.5rem;padding-left:1.25rem}
+      .shell li{margin-bottom:.4rem}
+      .shell a{color:#58a6ff}
+      .shell pre{overflow-x:auto;padding:1rem;border-radius:8px;background:rgba(128,128,128,.12);border:1px solid rgba(128,128,128,.3);line-height:1.5}
+      .shell code{font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.9em}
+      .shell .site-nav{display:flex;flex-wrap:wrap;gap:1rem;align-items:center;margin:0 0 2.5rem;font-size:.95rem}
+      .shell .site-nav .brand{font-weight:700;color:inherit;text-decoration:none;margin-right:auto}
+      .shell .breadcrumb{font-size:.875rem;opacity:.85;margin:0 0 1rem}
+      .shell .pager{display:flex;justify-content:space-between;gap:1rem;margin:2.5rem 0 1.5rem;font-size:.95rem}
+      .shell .trust{font-size:.95rem;opacity:.85;margin-top:2.5rem}
+      @media (prefers-color-scheme:light){.shell{background:#fafaf9;color:#1f2328}.shell a{color:#0969da}}
+    </style>
+  </head>
+  <body style="margin:0">
+    <main class="shell">
+      <nav class="site-nav">
+        <a class="brand" href="/">MermaidStudio</a>
+        <a href="/">Open the editor</a>
+        <a href="/docs/">Docs</a>
+        <a href="/about">About</a>
+      </nav>
+<p class="breadcrumb"><a href="/docs/">Docs</a> › <a href="/docs/tutorials/">Tutorials</a> › Tutorial 2: Building an E-commerce Sequence Diagram</p>
+<h1 id="tutorial-2-building-an-e-commerce-sequence-diagram">Tutorial 2: Building an E-commerce Sequence Diagram</h1>
+<h2 id="goal-model-the-checkout-process-in-an-e-commerce-application">Goal: Model the checkout process in an e-commerce application</h2>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant User
+    participant Cart
+    participant Payment
+    participant Inventory
+    participant Order
+
+    User-&gt;&gt;Cart: Add to Cart
+    Cart--&gt;&gt;User: Cart Updated
+
+    User-&gt;&gt;Cart: View Cart
+    Cart--&gt;&gt;User: Display Items
+
+    User-&gt;&gt;Payment: Checkout
+    Payment-&gt;&gt;Inventory: Check Stock
+    Inventory--&gt;&gt;Payment: Stock Available
+
+    Payment-&gt;&gt;User: Payment Form
+    User-&gt;&gt;Payment: Enter Details
+    Payment-&gt;&gt;Payment: Process Payment
+    Payment--&gt;&gt;User: Payment Success
+
+    Payment-&gt;&gt;Order: Create Order
+    Order--&gt;&gt;User: Order Confirmed
+
+    Order-&gt;&gt;Inventory: Reserve Items
+    Inventory--&gt;&gt;Order: Items Reserved
+</code></pre>
+<h2 id="step-by-step-implementation">Step-by-Step Implementation</h2>
+<h3 id="1-create-the-basic-structure">1. Create the Basic Structure</h3>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant User
+    participant Cart
+    participant Payment
+    participant Order
+
+    User-&gt;&gt;Cart: Add to Cart
+    Cart--&gt;&gt;User: Cart Updated
+
+    User-&gt;&gt;Cart: View Cart
+    Cart--&gt;&gt;User: Display Items
+</code></pre>
+<ul>
+<li>Define all participants first</li>
+<li>Add initial cart interactions</li>
+</ul>
+<h3 id="2-add-checkout-process">2. Add Checkout Process</h3>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant User
+    participant Cart
+    participant Payment
+    participant Order
+
+    User-&gt;&gt;Cart: Add to Cart
+    Cart--&gt;&gt;User: Cart Updated
+
+    User-&gt;&gt;Cart: View Cart
+    Cart--&gt;&gt;User: Display Items
+
+    User-&gt;&gt;Payment: Checkout
+    Payment-&gt;&gt;Order: Create Order
+    Order--&gt;&gt;User: Order Confirmed
+</code></pre>
+<ul>
+<li>Add the checkout initiation</li>
+<li>Connect to order creation</li>
+</ul>
+<h3 id="3-add-payment-flow">3. Add Payment Flow</h3>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant User
+    participant Cart
+    participant Payment
+    participant Order
+
+    User-&gt;&gt;Cart: Add to Cart
+    Cart--&gt;&gt;User: Cart Updated
+
+    User-&gt;&gt;Cart: View Cart
+    Cart--&gt;&gt;User: Display Items
+
+    User-&gt;&gt;Payment: Checkout
+    Payment-&gt;&gt;User: Payment Form
+    User-&gt;&gt;Payment: Enter Details
+    Payment-&gt;&gt;Payment: Process Payment
+    Payment--&gt;&gt;User: Payment Success
+
+    Payment-&gt;&gt;Order: Create Order
+    Order--&gt;&gt;User: Order Confirmed
+</code></pre>
+<ul>
+<li>Add payment form interaction</li>
+<li>Include payment processing steps</li>
+</ul>
+<h3 id="4-add-inventory-check">4. Add Inventory Check</h3>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant User
+    participant Cart
+    participant Payment
+    participant Inventory
+    participant Order
+
+    User-&gt;&gt;Cart: Add to Cart
+    Cart--&gt;&gt;User: Cart Updated
+
+    User-&gt;&gt;Cart: View Cart
+    Cart--&gt;&gt;User: Display Items
+
+    User-&gt;&gt;Payment: Checkout
+    Payment-&gt;&gt;Inventory: Check Stock
+    Inventory--&gt;&gt;Payment: Stock Available
+
+    Payment-&gt;&gt;User: Payment Form
+    User-&gt;&gt;Payment: Enter Details
+    Payment-&gt;&gt;Payment: Process Payment
+    Payment--&gt;&gt;User: Payment Success
+
+    Payment-&gt;&gt;Order: Create Order
+    Order--&gt;&gt;User: Order Confirmed
+</code></pre>
+<ul>
+<li>Add inventory service participant</li>
+<li>Include stock validation</li>
+</ul>
+<h3 id="5-add-order-processing">5. Add Order Processing</h3>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant User
+    participant Cart
+    participant Payment
+    participant Inventory
+    participant Order
+
+    User-&gt;&gt;Cart: Add to Cart
+    Cart--&gt;&gt;User: Cart Updated
+
+    User-&gt;&gt;Cart: View Cart
+    Cart--&gt;&gt;User: Display Items
+
+    User-&gt;&gt;Payment: Checkout
+    Payment-&gt;&gt;Inventory: Check Stock
+    Inventory--&gt;&gt;Payment: Stock Available
+
+    Payment-&gt;&gt;User: Payment Form
+    User-&gt;&gt;Payment: Enter Details
+    Payment-&gt;&gt;Payment: Process Payment
+    Payment--&gt;&gt;User: Payment Success
+
+    Payment-&gt;&gt;Order: Create Order
+    Order--&gt;&gt;User: Order Confirmed
+
+    Order-&gt;&gt;Inventory: Reserve Items
+    Inventory--&gt;&gt;Order: Items Reserved
+</code></pre>
+<ul>
+<li>Complete the order flow</li>
+<li>Add inventory reservation</li>
+</ul>
+<h2 id="complete-implementation">Complete Implementation</h2>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant User as Customer
+    participant Cart as Shopping Cart
+    participant Payment as Payment Service
+    participant Inventory as Inventory System
+    participant Order as Order Service
+    participant Email as Email Service
+
+    User-&gt;&gt;Cart: Browse Products
+    Cart--&gt;&gt;User: Display Products
+
+    User-&gt;&gt;Cart: Add to Cart
+    Cart--&gt;&gt;User: Item Added
+
+    User-&gt;&gt;Cart: View Cart
+    Cart--&gt;&gt;User: Show Cart Contents
+
+    User-&gt;&gt;Payment: Initiate Checkout
+    Payment-&gt;&gt;Cart: Get Cart Details
+    Cart--&gt;&gt;Payment: Return Items
+
+    Payment-&gt;&gt;Inventory: Check Inventory
+    Inventory--&gt;&gt;Payment: Stock Available
+
+    Payment-&gt;&gt;User: Show Payment Form
+    User-&gt;&gt;Payment: Enter Payment Info
+
+    Payment-&gt;&gt;Payment: Process Payment
+    alt Successful Payment
+        Payment--&gt;&gt;User: Payment Confirmed
+        Payment-&gt;&gt;Order: Create Order
+        Order--&gt;&gt;Order: Generate Order ID
+        Order-&gt;&gt;Inventory: Reserve Items
+        Inventory--&gt;&gt;Order: Items Reserved
+        Order-&gt;&gt;User: Order Confirmation
+        Order-&gt;&gt;Email: Send Confirmation
+        Email--&gt;&gt;User: Email Sent
+    else Payment Failed
+        Payment--&gt;&gt;User: Payment Failed
+        Payment-&gt;&gt;User: Show Error
+    end
+</code></pre>
+<hr/>
+<nav class="pager"><a href="/docs/tutorials/tutorial-1-creating-a-user-registration-flow" rel="prev">← Tutorial 1: Creating a User Registration Flow</a><a href="/docs/tutorials/tutorial-3-designing-a-class-diagram-for-a-blog-system" rel="next">Tutorial 3: Designing a Class Diagram for a Blog System →</a></nav>
+      <p class="trust">Free &amp; open source (MIT) · Runs entirely in your browser — even the AI · <a href="https://github.com/CatFoxVoyager/MermaidStudio">★ GitHub</a> · <a href="/docs/">Docs</a> · <a href="https://github.com/CatFoxVoyager/MermaidStudio/releases">Changelog</a> · <a href="https://liberapay.com/Jeremie/">Liberapay</a> · <a href="/privacy">Privacy</a></p>
+    </main>
+  </body>
+</html>

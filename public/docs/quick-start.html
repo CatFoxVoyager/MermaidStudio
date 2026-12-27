@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Quick Start Guide — MermaidStudio docs</title>
+    <meta name="description" content="Get up and running with MermaidStudio in minutes!">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://www.mermaidstudio.net/docs/quick-start">
+
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://www.mermaidstudio.net/docs/quick-start">
+    <meta property="og:title" content="Quick Start Guide — MermaidStudio docs">
+    <meta property="og:description" content="Get up and running with MermaidStudio in minutes!">
+    <meta property="og:image" content="https://www.mermaidstudio.net/og-image.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Quick Start Guide",
+  "description": "Get up and running with MermaidStudio in minutes!",
+  "inLanguage": "en",
+  "url": "https://www.mermaidstudio.net/docs/quick-start",
+  "isPartOf": {
+    "@id": "https://www.mermaidstudio.net/#website"
+  },
+  "dateModified": "2026-12-27"
+}
+    </script>
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Docs",
+      "item": "https://www.mermaidstudio.net/docs/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Quick Start Guide",
+      "item": "https://www.mermaidstudio.net/docs/quick-start"
+    }
+  ]
+}
+    </script>
+    <style>
+      .shell{min-height:100vh;box-sizing:border-box;max-width:52rem;margin:0 auto;padding:2rem 1.5rem 4rem;background:#0d1117;color:#e6edf3;font-family:Inter,system-ui,-apple-system,sans-serif}
+      .shell h1{font-size:2rem;line-height:1.25;margin:0 0 1rem;font-weight:600}
+      .shell h2{font-size:1.375rem;line-height:1.3;font-weight:600;margin:2rem 0 .75rem}
+      .shell h3{font-size:1.1rem;line-height:1.35;font-weight:600;margin:1.5rem 0 .5rem}
+      .shell p{line-height:1.65;margin:0 0 1.25rem}
+      .shell ul,.shell ol{line-height:1.65;margin:0 0 1.5rem;padding-left:1.25rem}
+      .shell li{margin-bottom:.4rem}
+      .shell a{color:#58a6ff}
+      .shell pre{overflow-x:auto;padding:1rem;border-radius:8px;background:rgba(128,128,128,.12);border:1px solid rgba(128,128,128,.3);line-height:1.5}
+      .shell code{font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.9em}
+      .shell .site-nav{display:flex;flex-wrap:wrap;gap:1rem;align-items:center;margin:0 0 2.5rem;font-size:.95rem}
+      .shell .site-nav .brand{font-weight:700;color:inherit;text-decoration:none;margin-right:auto}
+      .shell .breadcrumb{font-size:.875rem;opacity:.85;margin:0 0 1rem}
+      .shell .pager{display:flex;justify-content:space-between;gap:1rem;margin:2.5rem 0 1.5rem;font-size:.95rem}
+      .shell .trust{font-size:.95rem;opacity:.85;margin-top:2.5rem}
+      @media (prefers-color-scheme:light){.shell{background:#fafaf9;color:#1f2328}.shell a{color:#0969da}}
+    </style>
+  </head>
+  <body style="margin:0">
+    <main class="shell">
+      <nav class="site-nav">
+        <a class="brand" href="/">MermaidStudio</a>
+        <a href="/">Open the editor</a>
+        <a href="/docs/">Docs</a>
+        <a href="/about">About</a>
+      </nav>
+<p class="breadcrumb"><a href="/docs/">Docs</a> › Quick Start Guide</p>
+<h1 id="quick-start-guide">Quick Start Guide</h1>
+<p>Get up and running with MermaidStudio in minutes!</p>
+<h2 id="1-first-time-setup">1. First Time Setup</h2>
+<h3 id="open-mermaidstudio">Open MermaidStudio</h3>
+<ol>
+<li>Navigate to <a href="https://www.mermaidstudio.net">www.mermaidstudio.net</a></li>
+<li>The app loads directly in your browser</li>
+<li>No sign-up required — everything is stored locally on your device (IndexedDB)</li>
+</ol>
+<h3 id="familiarize-yourself">Familiarize Yourself</h3>
+<ul>
+<li><strong>Sidebar</strong>: Your files and folders</li>
+<li><strong>Workspace</strong>: Editor tabs (Code + live Preview side by side, or the drag-and-drop <strong>Visual</strong> editor)</li>
+<li><strong>Status Bar</strong>: Current status and info</li>
+</ul>
+<blockquote>
+<p><strong>What&#x27;s new</strong>: <strong>interface scale</strong> menu with auto-fit and 10–200% presets (v3.2/v3.3), a <strong>naming dialog</strong> when creating a diagram (v3.2), preview <strong>zoom controls</strong> (v1.7), and <strong>French UI</strong> (switch EN/FR in the menu, v1.6).</p>
+</blockquote>
+<h2 id="2-create-your-first-diagram">2. Create Your First Diagram</h2>
+<h3 id="option-a-from-scratch">Option A: From Scratch</h3>
+<ol>
+<li>Click <strong>&quot;New Diagram&quot;</strong> in the toolbar</li>
+<li>Name the diagram in the dialog and confirm (a default name is pre-filled)</li>
+<li>Type your Mermaid code in the editor</li>
+<li>See live preview update automatically</li>
+</ol>
+<pre><code class="language-mermaid">flowchart TD
+    A[Start] --&gt; B[Hello World!]
+    B --&gt; C[End]
+</code></pre>
+<h3 id="option-b-use-a-template">Option B: Use a Template</h3>
+<ol>
+<li>Click <strong>&quot;Templates&quot;</strong> button</li>
+<li>Choose from categories (Flowcharts, Sequences, etc.)</li>
+<li>Click &quot;Use Template&quot;</li>
+</ol>
+<h3 id="option-c-generate-with-ai">Option C: Generate with AI</h3>
+<ol>
+<li>Click lightning bolt icon (<strong>&quot;AI Generate&quot;</strong>)</li>
+<li>Type: &quot;Create a simple flowchart&quot;</li>
+<li>Generate — the AI runs <strong>in-browser on your GPU</strong> (WebGPU), no account or API key needed</li>
+</ol>
+<h2 id="3-basic-editing">3. Basic Editing</h2>
+<h3 id="simple-flowchart">Simple Flowchart</h3>
+<pre><code class="language-mermaid">flowchart LR
+    Start --&gt; Process --&gt; End
+</code></pre>
+<ul>
+<li><strong>Type directly</strong> in the editor</li>
+<li><strong>Preview updates</strong> as you type</li>
+<li><strong>Errors</strong> show in red text</li>
+</ul>
+<h3 id="common-elements">Common Elements</h3>
+<pre><code class="language-mermaid">flowchart TD
+    A[(Start)] --&gt; B[Process]
+    B --&gt; C{Decision}
+    C --&gt;|Yes| D[Action 1]
+    C --&gt;|No| E[Action 2]
+    D --&gt; F[(End)]
+    E --&gt; F
+</code></pre>
+<h3 id="keyboard-shortcuts">Keyboard Shortcuts</h3>
+<ul>
+<li><code>Ctrl/Cmd + S</code> - Save</li>
+<li><code>Ctrl/Cmd + N</code> - New</li>
+<li><code>Ctrl/Cmd + K</code> - Command palette</li>
+<li><code>Ctrl/Cmd + /</code> - Toggle AI panel</li>
+<li><code>F11</code> - Fullscreen preview</li>
+</ul>
+<h2 id="4-save-and-organize">4. Save and Organize</h2>
+<h3 id="saving-diagrams">Saving Diagrams</h3>
+<ol>
+<li><strong>Auto-save</strong> happens as you type</li>
+<li><strong>Manual save</strong> with <code>Ctrl + S</code></li>
+<li><strong>Save As</strong> to create a copy</li>
+</ol>
+<h3 id="creating-folders">Creating Folders</h3>
+<ol>
+<li>Click <strong>&quot;+&quot;</strong> in sidebar</li>
+<li>Enter folder name</li>
+<li>Drag diagrams into folders</li>
+</ol>
+<h3 id="adding-tags">Adding Tags</h3>
+<p>When saving:</p>
+<ol>
+<li>Enter tags separated by commas</li>
+<li>Example: <code>flowchart, user, onboarding</code></li>
+</ol>
+<h2 id="5-export-your-work">5. Export Your Work</h2>
+<h3 id="quick-export">Quick Export</h3>
+<ol>
+<li>Click <strong>&quot;Export&quot;</strong> button (or <code>Ctrl/Cmd + E</code>)</li>
+<li>Choose format:
+<ul>
+<li>PNG (for documents)</li>
+<li>SVG (scalable)</li>
+<li>Copy as Markdown, embed code, or share link</li>
+</ul>
+</li>
+</ol>
+<h3 id="share-online">Share Online</h3>
+<ol>
+<li>Click <strong>&quot;Share&quot;</strong></li>
+<li>Copy the link — the diagram is encoded in the URL itself</li>
+<li>Anyone opening the link sees the diagram in their browser; nothing is uploaded to a server</li>
+</ol>
+<h2 id="6-advanced-features">6. Advanced Features</h2>
+<h3 id="ai-assistance">AI Assistance</h3>
+<ul>
+<li><strong>Generate</strong>: &quot;Create user login flow&quot;</li>
+<li><strong>Fix</strong>: Select error + &quot;Fix with AI&quot;</li>
+<li><strong>Improve</strong>: Select text + &quot;Improve with AI&quot;</li>
+</ul>
+<h3 id="version-history">Version History</h3>
+<ol>
+<li>Click <strong>&quot;History&quot;</strong> (in the workspace &quot;More&quot; menu)</li>
+<li>See the last 50 versions</li>
+<li>Restore any version with one click</li>
+</ol>
+<h3 id="visual-editor">Visual Editor</h3>
+<ol>
+<li>Click <strong>&quot;Visual Editor&quot;</strong></li>
+<li>Drag shapes onto canvas</li>
+<li>Connect nodes automatically</li>
+<li>Style with colors and fonts</li>
+</ol>
+<h2 id="7-common-tasks">7. Common Tasks</h2>
+<h3 id="creating-a-flowchart">Creating a Flowchart</h3>
+<pre><code class="language-mermaid">flowchart TD
+    Start --&gt; Input
+    Input --&gt; Validate
+    Validate --&gt;|Valid| Process
+    Validate --&gt;|Invalid| Error
+    Process --&gt; End
+    Error --&gt; Input
+</code></pre>
+<h3 id="creating-a-sequence-diagram">Creating a Sequence Diagram</h3>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant User
+    participant System
+
+    User-&gt;&gt;System: Login
+    System-&gt;&gt;System: Verify credentials
+    System--&gt;&gt;User: Login success
+</code></pre>
+<h3 id="creating-a-class-diagram">Creating a Class Diagram</h3>
+<pre><code class="language-mermaid">classDiagram
+    class User {
+        +string name
+        +string email
+        +login()
+        +logout()
+    }
+
+    class Order {
+        +string id
+        +Date date
+        +addItem()
+    }
+
+    User &quot;1&quot; -- &quot;0..*&quot; Order : places
+</code></pre>
+<h2 id="8-troubleshooting">8. Troubleshooting</h2>
+<h3 id="preview-not-working">Preview Not Working?</h3>
+<ul>
+<li>Check for syntax errors — the preview shows the mermaid error message</li>
+<li>Ensure brackets are closed</li>
+<li>Use <strong>Fix with AI</strong> from the AI panel</li>
+</ul>
+<h3 id="ai-not-responding">AI Not Responding?</h3>
+<ul>
+<li>The AI runs locally on your GPU via <strong>WebGPU</strong> — no API key or internet model download mid-session</li>
+<li>Use a WebGPU-capable browser (Chrome or Edge; Safari support varies)</li>
+<li>Pick a smaller machine size (&quot;low&quot;) in the AI settings if loading fails</li>
+</ul>
+<h3 id="slow-performance">Slow Performance?</h3>
+<ul>
+<li>Close unused tabs</li>
+<li>Clear browser cache</li>
+<li>Use incognito mode</li>
+</ul>
+<h2 id="9-tips--tricks">9. Tips &amp; Tricks</h2>
+<h3 id="productivity-tips">Productivity Tips</h3>
+<ol>
+<li><strong>Use templates</strong> for common diagrams</li>
+<li><strong>Keyboard shortcuts</strong> save time</li>
+<li><strong>AI assistance</strong> speeds up creation</li>
+<li><strong>Version history</strong> prevents data loss</li>
+</ol>
+<h3 id="best-practices">Best Practices</h3>
+<ol>
+<li><strong>Start simple</strong>, then add complexity</li>
+<li><strong>Use comments</strong> (<code>%% This is a note</code>)</li>
+<li><strong>Organize</strong> with folders and tags</li>
+<li><strong>Export important</strong> diagrams regularly</li>
+</ol>
+<h2 id="need-help">Need Help?</h2>
+<ul>
+<li><strong>Help Menu</strong>: Click Help in the app</li>
+<li><strong>Keyboard Shortcuts</strong>: See full list in Help</li>
+<li><strong>Report Issues</strong>: <a href="https://github.com/CatFoxVoyager/MermaidStudio/issues">GitHub repository</a></li>
+</ul>
+<hr/>
+<p><strong>Next Steps</strong>:</p>
+<ul>
+<li>Try the <a href="https://www.mermaidstudio.net/docs/tutorials/">full tutorials</a></li>
+<li>Check out the <a href="https://catfoxvoyager.github.io/MermaidStudio/api/README.md">API documentation</a></li>
+</ul>
+<p>Happy diagramming! 🎨</p>
+<p><em>Updated: 2026-12-07</em></p>
+<nav class="pager"><a href="/docs/" rel="prev">← MermaidStudio documentation</a><a href="/docs/tutorials/" rel="next">MermaidStudio tutorials →</a></nav>
+      <p class="trust">Free &amp; open source (MIT) · Runs entirely in your browser — even the AI · <a href="https://github.com/CatFoxVoyager/MermaidStudio">★ GitHub</a> · <a href="/docs/">Docs</a> · <a href="https://github.com/CatFoxVoyager/MermaidStudio/releases">Changelog</a> · <a href="https://liberapay.com/Jeremie/">Liberapay</a> · <a href="/privacy">Privacy</a></p>
+    </main>
+  </body>
+</html>

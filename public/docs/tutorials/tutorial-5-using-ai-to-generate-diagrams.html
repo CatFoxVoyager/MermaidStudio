@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tutorial 5: Using AI to Generate Diagrams — MermaidStudio tutorial</title>
+    <meta name="description" content="---">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://www.mermaidstudio.net/docs/tutorials/tutorial-5-using-ai-to-generate-diagrams">
+
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://www.mermaidstudio.net/docs/tutorials/tutorial-5-using-ai-to-generate-diagrams">
+    <meta property="og:title" content="Tutorial 5: Using AI to Generate Diagrams — MermaidStudio tutorial">
+    <meta property="og:description" content="---">
+    <meta property="og:image" content="https://www.mermaidstudio.net/og-image.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Tutorial 5: Using AI to Generate Diagrams",
+  "description": "---",
+  "inLanguage": "en",
+  "url": "https://www.mermaidstudio.net/docs/tutorials/tutorial-5-using-ai-to-generate-diagrams",
+  "isPartOf": {
+    "@id": "https://www.mermaidstudio.net/#website"
+  },
+  "dateModified": "2026-12-27"
+}
+    </script>
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Docs",
+      "item": "https://www.mermaidstudio.net/docs/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Tutorials",
+      "item": "https://www.mermaidstudio.net/docs/tutorials/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Tutorial 5: Using AI to Generate Diagrams",
+      "item": "https://www.mermaidstudio.net/docs/tutorials/tutorial-5-using-ai-to-generate-diagrams"
+    }
+  ]
+}
+    </script>
+    <style>
+      .shell{min-height:100vh;box-sizing:border-box;max-width:52rem;margin:0 auto;padding:2rem 1.5rem 4rem;background:#0d1117;color:#e6edf3;font-family:Inter,system-ui,-apple-system,sans-serif}
+      .shell h1{font-size:2rem;line-height:1.25;margin:0 0 1rem;font-weight:600}
+      .shell h2{font-size:1.375rem;line-height:1.3;font-weight:600;margin:2rem 0 .75rem}
+      .shell h3{font-size:1.1rem;line-height:1.35;font-weight:600;margin:1.5rem 0 .5rem}
+      .shell p{line-height:1.65;margin:0 0 1.25rem}
+      .shell ul,.shell ol{line-height:1.65;margin:0 0 1.5rem;padding-left:1.25rem}
+      .shell li{margin-bottom:.4rem}
+      .shell a{color:#58a6ff}
+      .shell pre{overflow-x:auto;padding:1rem;border-radius:8px;background:rgba(128,128,128,.12);border:1px solid rgba(128,128,128,.3);line-height:1.5}
+      .shell code{font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.9em}
+      .shell .site-nav{display:flex;flex-wrap:wrap;gap:1rem;align-items:center;margin:0 0 2.5rem;font-size:.95rem}
+      .shell .site-nav .brand{font-weight:700;color:inherit;text-decoration:none;margin-right:auto}
+      .shell .breadcrumb{font-size:.875rem;opacity:.85;margin:0 0 1rem}
+      .shell .pager{display:flex;justify-content:space-between;gap:1rem;margin:2.5rem 0 1.5rem;font-size:.95rem}
+      .shell .trust{font-size:.95rem;opacity:.85;margin-top:2.5rem}
+      @media (prefers-color-scheme:light){.shell{background:#fafaf9;color:#1f2328}.shell a{color:#0969da}}
+    </style>
+  </head>
+  <body style="margin:0">
+    <main class="shell">
+      <nav class="site-nav">
+        <a class="brand" href="/">MermaidStudio</a>
+        <a href="/">Open the editor</a>
+        <a href="/docs/">Docs</a>
+        <a href="/about">About</a>
+      </nav>
+<p class="breadcrumb"><a href="/docs/">Docs</a> › <a href="/docs/tutorials/">Tutorials</a> › Tutorial 5: Using AI to Generate Diagrams</p>
+<h1 id="tutorial-5-using-ai-to-generate-diagrams">Tutorial 5: Using AI to Generate Diagrams</h1>
+<h2 id="goal-use-ai-to-create-and-improve-diagrams">Goal: Use AI to create and improve diagrams</h2>
+<h2 id="generating-a-diagram-with-ai">Generating a Diagram with AI</h2>
+<ol>
+<li>
+<p><strong>Open AI Panel</strong></p>
+<ul>
+<li>Click the lightning bolt icon</li>
+<li>No API key needed — the AI runs in-browser on your GPU (WebGPU)</li>
+<li>Pick a machine size (&quot;low&quot; or &quot;high&quot;) in the AI settings if you haven&#x27;t already</li>
+</ul>
+</li>
+<li>
+<p><strong>Write a Clear Prompt</strong></p>
+<pre><code>&quot;Create a sequence diagram showing the user registration flow with email verification&quot;
+</code></pre>
+</li>
+<li>
+<p><strong>Review and Edit</strong></p>
+<ul>
+<li>AI will generate the diagram</li>
+<li>Review the code</li>
+<li>Make manual adjustments if needed</li>
+</ul>
+</li>
+</ol>
+<h2 id="common-ai-prompts">Common AI Prompts</h2>
+<h3 id="for-flowcharts">For Flowcharts</h3>
+<pre><code>&quot;Create a flowchart for an order processing system with these steps:
+- User places order
+- Check inventory
+- Process payment
+- Ship items
+- Send confirmation email&quot;
+</code></pre>
+<h3 id="for-sequence-diagrams">For Sequence Diagrams</h3>
+<pre><code>&quot;Create a sequence diagram for a REST API authentication flow:
+1. Client sends login request
+2. Server validates credentials
+3. Server generates JWT
+4. Client stores JWT
+5. Client includes JWT in subsequent requests&quot;
+</code></pre>
+<h3 id="for-class-diagrams">For Class Diagrams</h3>
+<pre><code>&quot;Design a class diagram for a simple blog system with:
+- User class with login/register
+- Post class with title/content
+- Comment class
+- Tag class
+- Show relationships between them&quot;
+</code></pre>
+<h2 id="improving-existing-diagrams">Improving Existing Diagrams</h2>
+<h3 id="fixing-errors">Fixing Errors</h3>
+<ol>
+<li>Select the error in the editor</li>
+<li>Click &quot;Fix with AI&quot;</li>
+<li>AI will suggest corrections</li>
+</ol>
+<h3 id="adding-details">Adding Details</h3>
+<ol>
+<li>Select part of the diagram</li>
+<li>Click &quot;Improve with AI&quot;</li>
+<li>Add instructions like:
+<ul>
+<li>&quot;Add error handling branches&quot;</li>
+<li>&quot;Include more detailed steps&quot;</li>
+<li>&quot;Add authentication checks&quot;</li>
+</ul>
+</li>
+</ol>
+<h2 id="best-practices-for-ai">Best Practices for AI</h2>
+<ol>
+<li><strong>Be Specific</strong>: Include all requirements in the prompt</li>
+<li><strong>Use Examples</strong>: Show similar diagrams if possible</li>
+<li><strong>Iterate</strong>: Generate multiple versions and combine</li>
+<li><strong>Review</strong>: Always verify AI output</li>
+<li><strong>Edit</strong>: Manual editing is often needed</li>
+</ol>
+<hr/>
+<nav class="pager"><a href="/docs/tutorials/tutorial-4-building-an-architecture-diagram" rel="prev">← Tutorial 4: Building an Architecture Diagram</a><a href="/docs/tutorials/tutorial-6-setting-up-and-exporting" rel="next">Tutorial 6: Setting Up and Exporting →</a></nav>
+      <p class="trust">Free &amp; open source (MIT) · Runs entirely in your browser — even the AI · <a href="https://github.com/CatFoxVoyager/MermaidStudio">★ GitHub</a> · <a href="/docs/">Docs</a> · <a href="https://github.com/CatFoxVoyager/MermaidStudio/releases">Changelog</a> · <a href="https://liberapay.com/Jeremie/">Liberapay</a> · <a href="/privacy">Privacy</a></p>
+    </main>
+  </body>
+</html>
