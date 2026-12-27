@@ -16,7 +16,7 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, posix, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildManifest, GUIDE_DIR, REPO_ROOT, splitTutorials } from './static-pages/manifest.mjs';
+import { buildManifest, createFenceTracker, GUIDE_DIR, REPO_ROOT, splitTutorials } from './static-pages/manifest.mjs';
 import { renderMarkdown } from './static-pages/markdown.mjs';
 import { DEV_DOCS_BASE, renderStaticPage, SITE_BASE } from './static-pages/template.mjs';
 
@@ -59,25 +59,24 @@ function resolveLink(href) {
 
 /** Promote a "## Tutorial N" section: ## → #, ### → ##, … (outside code fences). */
 function shiftHeadings(md) {
-  let fence = false;
+  const inFence = createFenceTracker();
   return md
     .split('\n')
-    .map((line) => {
-      if (/^\s*(```|~~~)/.test(line)) fence = !fence;
-      return !fence && /^#{2,6} /.test(line) ? line.slice(1) : line;
-    })
+    .map((line) => (!inFence(line) && /^#{2,6} /.test(line) ? line.slice(1) : line))
     .join('\n');
 }
 
-const link = (p) => `<a href="${p.path}">${p.title.split(' — ')[0]}</a>`;
-const list = (ps) => `<ul>\n${ps.map((p) => `  <li>${link(p)}</li>`).join('\n')}\n</ul>`;
+// Titles come from Markdown headings: escape them wherever they are reused as HTML.
 const escapeHtml = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const label = (p) => escapeHtml(p.title.split(' — ')[0]);
+const link = (p) => `<a href="${p.path}">${label(p)}</a>`;
+const list = (ps) => `<ul>\n${ps.map((p) => `  <li>${link(p)}</li>`).join('\n')}\n</ul>`;
 
 function markdownFor(page) {
   switch (page.source.type) {
     case 'readme': {
       const all = docs.filter((p) => p !== page);
-      return { md: guide('README.md').replace(POINTER, ''), before: `<h2>Documentation pages</h2>\n${list(all)}` };
+      return { md: guide('README.md').replace(POINTER, ''), after: `<h2>Documentation pages</h2>\n${list(all)}` };
     }
     case 'quick-start':
       return { md: guide('quick-start.md') };
@@ -113,9 +112,9 @@ function renderDocsPage(page, date) {
   const prev = docs[i - 1];
   const next = docs[i + 1];
   const breadcrumb = `<p class="breadcrumb">${trail
-    .map((c, k) => (k === trail.length - 1 ? c.name : `<a href="${c.path}">${c.name}</a>`))
+    .map((c, k) => (k === trail.length - 1 ? escapeHtml(c.name) : `<a href="${c.path}">${escapeHtml(c.name)}</a>`))
     .join(' › ')}</p>`;
-  const pager = `<nav class="pager">${prev ? `<a href="${prev.path}" rel="prev">← ${prev.title.split(' — ')[0]}</a>` : '<span></span>'}${next ? `<a href="${next.path}" rel="next">${next.title.split(' — ')[0]} →</a>` : ''}</nav>`;
+  const pager = `<nav class="pager">${prev ? `<a href="${prev.path}" rel="prev">← ${label(prev)}</a>` : '<span></span>'}${next ? `<a href="${next.path}" rel="next">${label(next)} →</a>` : ''}</nav>`;
   return renderStaticPage({
     lang: 'en',
     path: page.path,
@@ -132,16 +131,21 @@ function renderDocsPage(page, date) {
         url: SITE_BASE + page.path,
         isPartOf: { '@id': `${SITE_BASE}/#website` },
       },
-      {
-        '@context': 'https://schema.org',
-        '@type': 'BreadcrumbList',
-        itemListElement: trail.map((c, k) => ({
-          '@type': 'ListItem',
-          position: k + 1,
-          name: c.name,
-          item: SITE_BASE + c.path,
-        })),
-      },
+      // Google requires at least two ListItems; /docs/ is the trail's root.
+      ...(trail.length >= 2
+        ? [
+            {
+              '@context': 'https://schema.org',
+              '@type': 'BreadcrumbList',
+              itemListElement: trail.map((c, k) => ({
+                '@type': 'ListItem',
+                position: k + 1,
+                name: c.name,
+                item: SITE_BASE + c.path,
+              })),
+            },
+          ]
+        : []),
     ],
     bodyHtml: [breadcrumb, before, html, after, pager].filter(Boolean).join('\n'),
   });

@@ -176,6 +176,60 @@ describe('generate-static-pages (fixture repo)', () => {
     const scripts = page.match(/<script[^>]*>/g) ?? [];
     for (const s of scripts) expect(s).toBe('<script type="application/ld+json">');
   });
+
+  it('escapes headings and Goal lines everywhere they are reused (lists, breadcrumb, pager, JSON-LD)', () => {
+    const root = fixture();
+    writeFileSync(
+      join(root, 'docs', 'user-guide', 'tutorials.md'),
+      '# Tutorials\n\nIntro.\n\n## Tutorial 1: Q&A <img src=x onerror=alert(1)>\n\n### Goal: x </script><script>alert(1)</script>\n\nBody.\n\n## Tutorial 2: B\n\nMore.\n'
+    );
+    expect(run(root).status).toBe(0);
+    const pages = [
+      'docs/index.html',
+      'docs/tutorials/index.html',
+      'docs/tutorials/tutorial-2-b.html',
+      ...readdirSync(join(root, 'public', 'docs', 'tutorials')).map(f => `docs/tutorials/${f}`),
+    ];
+    for (const rel of pages) {
+      const page = read(root, rel);
+      expect(page, rel).not.toContain('<img src=x');
+      expect(page, rel).not.toContain('<script>alert');
+      const scripts = page.match(/<script\b[^>]*>/g) ?? [];
+      for (const s of scripts) expect(s, rel).toBe('<script type="application/ld+json">');
+      for (const m of page.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
+        expect(() => JSON.parse(m[1]), rel).not.toThrow();
+      }
+    }
+  });
+
+  it('puts the /docs/ page list after the guide title, not above the h1', () => {
+    const root = fixture();
+    run(root);
+    const index = read(root, 'docs/index.html');
+    expect(index.indexOf('<h1')).toBeGreaterThan(-1);
+    expect(index.indexOf('<h1')).toBeLessThan(index.indexOf('Documentation pages'));
+  });
+
+  it('only emits a BreadcrumbList with at least two items', () => {
+    const root = fixture();
+    run(root);
+    for (const rel of ['docs/index.html', 'docs/quick-start.html', 'docs/tutorials/tutorial-1-a-things.html']) {
+      for (const m of read(root, rel).matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
+        const block = JSON.parse(m[1]);
+        if (block['@type'] === 'BreadcrumbList') expect(block.itemListElement.length, rel).toBeGreaterThanOrEqual(2);
+      }
+    }
+  });
+
+  it('tracks code fences by CommonMark rules (a longer outer fence holds a shorter inner one)', () => {
+    const root = fixture();
+    writeFileSync(
+      join(root, 'docs', 'user-guide', 'tutorials.md'),
+      '# Tutorials\n\nIntro.\n\n## Tutorial 1: Fences\n\nBody.\n\n````md\n```mermaid\nA\n````\n\n### After the fence\n\nText.\n'
+    );
+    run(root);
+    expect(read(root, 'docs/tutorials/tutorial-1-fences.html')).toMatch(/<h2 id="after-the-fence">After the fence<\/h2>/);
+  });
 });
 
 describe('committed /docs/ output', () => {

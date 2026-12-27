@@ -1036,7 +1036,7 @@ graph TB
 ### Embedding in Documentation
 
 #### Markdown
-```markdown
+````markdown
 ### My Diagram
 
 ```mermaid
@@ -1044,7 +1044,7 @@ flowchart TD
     A[Start] --> B[Process]
     B --> C[End]
 ```
-```
+````
 
 #### HTML
 ```html

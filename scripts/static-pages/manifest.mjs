@@ -13,6 +13,28 @@ export const GUIDE_DIR = join('docs', 'user-guide');
 const TUTORIAL_HEADING = /^## (Tutorial \d+:.*)$/;
 const CONCLUSION_HEADING = /^## Conclusion\s*$/;
 
+/**
+ * CommonMark fenced-code tracker. Returns a function that, fed lines in order,
+ * tells whether each line belongs to a fence (delimiters included). A fence
+ * closes only on the same character, at least as long, with no info string,
+ * so a ```` block can hold ``` lines.
+ */
+export function createFenceTracker() {
+  let open = null;
+  return (line) => {
+    const m = line.match(/^ {0,3}(`{3,}|~{3,})(.*)$/);
+    if (!open) {
+      if (m && !(m[1][0] === '`' && m[2].includes('`'))) {
+        open = { ch: m[1][0], len: m[1].length };
+        return true;
+      }
+      return false;
+    }
+    if (m && m[1][0] === open.ch && m[1].length >= open.len && !m[2].trim()) open = null;
+    return true;
+  };
+}
+
 /** Split tutorials.md into intro, one section per tutorial, and the conclusion. */
 export function splitTutorials(md) {
   const lines = md.split(/\r?\n/);
@@ -20,9 +42,9 @@ export function splitTutorials(md) {
   const sections = [];
   const conclusion = [];
   let target = intro;
-  let fence = false;
+  const inFence = createFenceTracker();
   for (const line of lines) {
-    if (/^\s*(```|~~~)/.test(line)) fence = !fence;
+    const fence = inFence(line);
     const t = !fence && line.match(TUTORIAL_HEADING);
     if (t) {
       const title = t[1].trim();
@@ -42,14 +64,13 @@ export function splitTutorials(md) {
 
 /** First prose paragraph of a Markdown chunk, as plain text, ≤ 155 chars. */
 export function firstParagraph(md) {
-  let fence = false;
+  const inFence = createFenceTracker();
   const para = [];
   for (const line of md.split(/\r?\n/)) {
-    if (/^\s*(```|~~~)/.test(line)) {
-      fence = !fence;
+    if (inFence(line)) {
+      if (para.length) break;
       continue;
     }
-    if (fence) continue;
     if (!line.trim()) {
       if (para.length) break;
       continue;

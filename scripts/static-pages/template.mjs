@@ -100,7 +100,10 @@ ${alternates.map((a) => `    <link rel="alternate" hreflang="${a.hreflang}" href
     <meta property="og:description" content="${esc(description)}">
     <meta property="og:image" content="${SITE_BASE}/og-image.png">
     <meta name="twitter:card" content="summary_large_image">
-${ld.map((block) => `    <script type="application/ld+json">\n${JSON.stringify(block, null, 2)}\n    </script>`).join('\n')}
+${ld
+  // "<" is escaped so text such as "</script>" in a description cannot end the block.
+  .map((block) => `    <script type="application/ld+json">\n${JSON.stringify(block, null, 2).replace(/</g, '\\u003c')}\n    </script>`)
+  .join('\n')}
     <style>${CSS}    </style>
   </head>
   <body>
