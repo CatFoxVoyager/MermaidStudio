@@ -1,16 +1,64 @@
 // Single list of the generated static pages. generate-static-pages.mjs renders
 // from it and generate-sitemap.mjs lists it, so the two cannot drift.
-// Docs pages are derived from docs/user-guide/*.md: one page per
-// "## Tutorial N: …" section of tutorials.md.
-import { readFileSync } from 'node:fs';
+// Docs pages are derived from the user guide of each language in DOC_LANGS
+// (docs/user-guide/*.md, docs/user-guide/fr/*.md): one page per
+// "## Tutorial N: …" / "## Tutoriel N : …" section of tutorials.md.
+import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { slugify } from './markdown.mjs';
+import { slugify, urlSlug } from './markdown.mjs';
 
 export const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
-export const GUIDE_DIR = join('docs', 'user-guide');
 
-const TUTORIAL_HEADING = /^## (Tutorial \d+:.*)$/;
+/**
+ * Per-language guide: where its Markdown lives, where it is published, and
+ * the localized strings the generated pages need. A language is published
+ * when its folder holds a README.md; every language mirrors the English pages
+ * (same roles, same tutorials in the same order) so hreflang can pair them.
+ */
+export const DOC_LANGS = {
+  en: {
+    dir: 'docs/user-guide',
+    base: '/docs',
+    quickStart: 'quick-start',
+    tutorials: 'tutorials',
+    tutorialHeading: /^## (Tutorial \d+:.*)$/,
+    tutorialPrefix: /^Tutorial \d+:\s*/,
+    goal: /^### Goal:\s*(.+)$/m,
+    goalSuffix: 'A step-by-step MermaidStudio tutorial with Mermaid code to follow along.',
+    docsTitle: 'MermaidStudio documentation — user guide',
+    docsDescription:
+      'User guide for MermaidStudio, the free open-source Mermaid diagram editor: getting started, code and visual editing, AI assistance, export and tutorials.',
+    quickStartTitle: (h1) => `${h1 || 'Quick Start'} — MermaidStudio docs`,
+    quickStartDescription:
+      'Get started with MermaidStudio in minutes: open the editor, create your first Mermaid diagram, edit it visually, save it and export it.',
+    tutorialsTitle: 'MermaidStudio tutorials — step-by-step Mermaid diagrams',
+    labels: { docs: 'Docs', tutorials: 'Tutorials', pages: 'Documentation pages', allTutorials: 'All tutorials' },
+  },
+  fr: {
+    dir: 'docs/user-guide/fr',
+    base: '/fr/docs',
+    quickStart: 'demarrage-rapide',
+    tutorials: 'tutoriels',
+    tutorialHeading: /^## (Tutoriel \d+\s*:.*)$/,
+    tutorialPrefix: /^Tutoriel \d+\s*:\s*/,
+    goal: /^### Objectif\s*:\s*(.+)$/m,
+    goalSuffix: 'Un tutoriel MermaidStudio pas à pas, avec le code Mermaid à suivre.',
+    docsTitle: "Documentation de MermaidStudio — guide d'utilisation",
+    docsDescription:
+      "Guide d'utilisation de MermaidStudio, éditeur de diagrammes Mermaid gratuit et open source : prise en main, code, édition visuelle, IA, export et tutoriels.",
+    quickStartTitle: (h1) => `${h1 || 'Démarrage rapide'} — MermaidStudio`,
+    quickStartDescription:
+      'Prenez MermaidStudio en main en quelques minutes : créez votre premier diagramme Mermaid, modifiez-le visuellement, enregistrez-le et exportez-le.',
+    tutorialsTitle: 'Tutoriels MermaidStudio — diagrammes Mermaid pas à pas',
+    labels: { docs: 'Documentation', tutorials: 'Tutoriels', pages: 'Pages de la documentation', allTutorials: 'Tous les tutoriels' },
+  },
+};
+
+/** Languages whose guide exists under `root`, in DOC_LANGS order (English first). */
+export const publishedDocLangs = (root) =>
+  Object.keys(DOC_LANGS).filter((l) => existsSync(join(root, DOC_LANGS[l].dir, 'README.md')));
+
 const CONCLUSION_HEADING = /^## Conclusion\s*$/;
 
 /**
@@ -35,8 +83,12 @@ export function createFenceTracker() {
   };
 }
 
-/** Split tutorials.md into intro, one section per tutorial, and the conclusion. */
-export function splitTutorials(md) {
+/**
+ * Split tutorials.md into intro, one section per tutorial, and the conclusion.
+ * Each section keeps its GitHub heading anchor (what guide links point at) and
+ * an accent-free URL slug (its page path).
+ */
+export function splitTutorials(md, heading = DOC_LANGS.en.tutorialHeading) {
   const lines = md.split(/\r?\n/);
   const intro = [];
   const sections = [];
@@ -45,10 +97,10 @@ export function splitTutorials(md) {
   const inFence = createFenceTracker();
   for (const line of lines) {
     const fence = inFence(line);
-    const t = !fence && line.match(TUTORIAL_HEADING);
+    const t = !fence && line.match(heading);
     if (t) {
       const title = t[1].trim();
-      sections.push({ title, slug: slugify(title), lines: [line] });
+      sections.push({ title, anchor: slugify(title), slug: urlSlug(title), lines: [line] });
       target = sections[sections.length - 1].lines;
       continue;
     }
@@ -57,7 +109,12 @@ export function splitTutorials(md) {
   }
   return {
     intro: intro.join('\n').trim(),
-    sections: sections.map((s) => ({ title: s.title, slug: s.slug, body: s.lines.join('\n').trim() })),
+    sections: sections.map((s) => ({
+      title: s.title,
+      anchor: s.anchor,
+      slug: s.slug,
+      body: s.lines.join('\n').trim(),
+    })),
     conclusion: conclusion.join('\n').trim(),
   };
 }
@@ -95,16 +152,50 @@ export function firstParagraph(md) {
   return cut.slice(0, cut.lastIndexOf(' ')) + '…';
 }
 
-const read = (root, name) => readFileSync(join(root, GUIDE_DIR, name), 'utf8');
+const read = (root, lang, name) => readFileSync(join(root, DOC_LANGS[lang].dir, name), 'utf8');
 const h1Of = (md) => md.match(/^# (.+)$/m)?.[1].trim() ?? '';
 
-/** A tutorial's "### Goal: …" line, else its first prose paragraph. */
-export function tutorialDescription(body) {
-  const goal = body.match(/^### Goal:\s*(.+)$/m)?.[1].trim();
+/** A tutorial's Goal / Objectif line, else its first prose paragraph. */
+export function tutorialDescription(body, lang = 'en') {
+  const L = DOC_LANGS[lang];
+  const goal = body.match(L.goal)?.[1].trim();
   if (!goal) return firstParagraph(body.replace(/^## .+$/m, ''));
-  const text = `${goal}. A step-by-step MermaidStudio tutorial with Mermaid code to follow along.`;
+  const text = `${goal}. ${L.goalSuffix}`;
   if (text.length <= 155) return text;
   return goal.length < 155 ? `${goal}.` : `${goal.slice(0, 152)}…`;
+}
+
+/** The docs pages of one language: guide index, quick start, tutorials index, one page per tutorial. */
+function docsPages(root, lang) {
+  const L = DOC_LANGS[lang];
+  const tut = splitTutorials(read(root, lang, 'tutorials.md'), L.tutorialHeading);
+  const page = (path, file, rest) => ({ path, file, lang, kind: 'docs', ...rest });
+  const base = L.base.slice(1);
+  return [
+    page(`${L.base}/`, `${base}/index.html`, {
+      title: L.docsTitle,
+      description: L.docsDescription,
+      source: { type: 'readme' },
+    }),
+    page(`${L.base}/${L.quickStart}`, `${base}/${L.quickStart}.html`, {
+      title: L.quickStartTitle(h1Of(read(root, lang, 'quick-start.md'))),
+      description: L.quickStartDescription,
+      source: { type: 'quick-start' },
+    }),
+    page(`${L.base}/${L.tutorials}/`, `${base}/${L.tutorials}/index.html`, {
+      title: L.tutorialsTitle,
+      description: firstParagraph(tut.intro.replace(/^# .+$/m, '')),
+      source: { type: 'tutorials-index' },
+    }),
+    ...tut.sections.map((s, i) =>
+      page(`${L.base}/${L.tutorials}/${s.slug}`, `${base}/${L.tutorials}/${s.slug}.html`, {
+        // "Tutorial N:" stays in the page h1; the <title> keeps the topic (≤ 60 chars).
+        title: `${s.title.replace(L.tutorialPrefix, '')} — MermaidStudio`,
+        description: tutorialDescription(s.body, lang),
+        source: { type: 'tutorial', index: i, anchor: s.anchor },
+      })
+    ),
+  ];
 }
 
 /**
@@ -113,48 +204,9 @@ export function tutorialDescription(body) {
  *   title: string, description: string, source?: object }[]}
  */
 export function buildManifest(root) {
-  const quick = read(root, 'quick-start.md');
-  const tut = splitTutorials(read(root, 'tutorials.md'));
+  const [first, ...others] = publishedDocLangs(root);
   const pages = [
-    {
-      path: '/docs/',
-      file: 'docs/index.html',
-      lang: 'en',
-      kind: 'docs',
-      title: 'MermaidStudio documentation — user guide',
-      description:
-        'User guide for MermaidStudio, the free open-source Mermaid diagram editor: getting started, code and visual editing, AI assistance, export and tutorials.',
-      source: { type: 'readme' },
-    },
-    {
-      path: '/docs/quick-start',
-      file: 'docs/quick-start.html',
-      lang: 'en',
-      kind: 'docs',
-      title: `${h1Of(quick) || 'Quick Start'} — MermaidStudio docs`,
-      description:
-        'Get started with MermaidStudio in minutes: open the editor, create your first Mermaid diagram, edit it visually, save it and export it.',
-      source: { type: 'quick-start' },
-    },
-    {
-      path: '/docs/tutorials/',
-      file: 'docs/tutorials/index.html',
-      lang: 'en',
-      kind: 'docs',
-      title: 'MermaidStudio tutorials — step-by-step Mermaid diagrams',
-      description: firstParagraph(tut.intro.replace(/^# .+$/m, '')),
-      source: { type: 'tutorials-index' },
-    },
-    ...tut.sections.map((s, i) => ({
-      path: `/docs/tutorials/${s.slug}`,
-      file: `docs/tutorials/${s.slug}.html`,
-      lang: 'en',
-      kind: 'docs',
-      // "Tutorial N:" stays in the page h1; the <title> keeps the topic (≤ 60 chars).
-      title: `${s.title.replace(/^Tutorial \d+:\s*/, '')} — MermaidStudio`,
-      description: tutorialDescription(s.body),
-      source: { type: 'tutorial', index: i },
-    })),
+    ...docsPages(root, first),
     {
       path: '/about',
       file: 'about.html',
@@ -175,6 +227,7 @@ export function buildManifest(root) {
         "MermaidStudio, éditeur de diagrammes Mermaid gratuit et open source dans le navigateur : édition visuelle, historique des versions, IA locale. FAQ.",
       source: { type: 'about', partial: 'fr' },
     },
+    ...others.flatMap((lang) => docsPages(root, lang)),
   ];
   return pages;
 }

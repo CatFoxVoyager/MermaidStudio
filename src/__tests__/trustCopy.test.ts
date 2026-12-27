@@ -406,11 +406,12 @@ const GENERATED_PAGES = [
   'about.html',
   'fr/a-propos.html',
   ...walkHtml(resolve(PUBLIC_DIR, 'docs'), 'docs/'),
+  ...walkHtml(resolve(PUBLIC_DIR, 'fr', 'docs'), 'fr/docs/'),
 ];
 
 describe('generated static pages contract (about + docs)', () => {
   it('ships the About page in both languages and the docs index', () => {
-    for (const f of ['about.html', 'fr/a-propos.html', 'docs/index.html']) {
+    for (const f of ['about.html', 'fr/a-propos.html', 'docs/index.html', 'fr/docs/index.html']) {
       expect(existsSync(resolve(PUBLIC_DIR, f)), `missing public/${f}`).toBe(true);
     }
   });

@@ -5,7 +5,7 @@ import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { SupportLinks } from '@/components/shared/SupportLinks';
 import { APP_VERSION } from '@/constants/app';
 import { getPlayStoreBadge, PLAY_STORE_URL } from '@/constants/playStore';
-import { aboutUrl, DOCS_URL } from '@/constants/siteLinks';
+import { aboutUrl, docsUrl } from '@/constants/siteLinks';
 import { isNativeShell } from '@/utils/platform';
 import { GitHubIcon, GITHUB_URL } from './WelcomeModal';
 
@@ -138,7 +138,7 @@ export function AboutModal({ onClose, onShowReleaseNotes }: Props) {
         {/* Website pages (user guide, About). Absolute URLs: inside the Android
             shell `/` is the local asset server — see src/constants/siteLinks.ts. */}
         <a
-          href={DOCS_URL}
+          href={docsUrl(i18n?.language)}
           target="_blank"
           rel="noopener noreferrer"
           className="flex items-center justify-between gap-3 rounded-xl border px-4 py-3 transition-colors hover:opacity-80"

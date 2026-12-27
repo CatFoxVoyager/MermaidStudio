@@ -108,12 +108,16 @@ describe('AboutModal', () => {
     expect(site).toHaveAttribute('target', '_blank');
   });
 
-  it('points the website About link to the French page when language is fr', () => {
+  it('points the website About and user-guide links to the French pages when language is fr', () => {
     mockLanguage = 'fr-CA';
     render(<AboutModal onClose={onClose} onShowReleaseNotes={onShowReleaseNotes} />);
     expect(screen.getByRole('link', { name: /about\.siteLink/ })).toHaveAttribute(
       'href',
       'https://www.mermaidstudio.net/fr/a-propos'
+    );
+    expect(screen.getByRole('link', { name: /about\.docsLink/ })).toHaveAttribute(
+      'href',
+      'https://www.mermaidstudio.net/fr/docs/'
     );
   });
 });

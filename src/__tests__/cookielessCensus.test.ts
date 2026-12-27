@@ -29,10 +29,12 @@ import { resolve } from 'path';
  */
 const ROOT = resolve(__dirname, '../..');
 // The generated static pages (scripts/generate-static-pages.mjs) are trust
-// surfaces too: the About pair and every /docs/ page.
-const DOCS_PAGES = (readdirSync(resolve(ROOT, 'public/docs'), { recursive: true }) as string[])
-  .filter(f => f.endsWith('.html'))
-  .map(f => `public/docs/${f.replace(/\\/g, '/')}`);
+// surfaces too: the About pair and every /docs/ and /fr/docs/ page.
+const DOCS_PAGES = ['public/docs', 'public/fr/docs'].flatMap(dir =>
+  (readdirSync(resolve(ROOT, dir), { recursive: true }) as string[])
+    .filter(f => f.endsWith('.html'))
+    .map(f => `${dir}/${f.replace(/\\/g, '/')}`)
+);
 const ZERO_JS_SURFACES = [
   'index.html',
   'public/fr/index.html',

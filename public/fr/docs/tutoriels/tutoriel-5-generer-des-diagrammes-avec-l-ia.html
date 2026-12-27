@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Générer des diagrammes avec l'IA — MermaidStudio</title>
+    <meta name="description" content="Utiliser l'IA pour créer et améliorer des diagrammes. Un tutoriel MermaidStudio pas à pas, avec le code Mermaid à suivre.">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://www.mermaidstudio.net/fr/docs/tutoriels/tutoriel-5-generer-des-diagrammes-avec-l-ia">
+    <link rel="alternate" hreflang="en" href="https://www.mermaidstudio.net/docs/tutorials/tutorial-5-using-ai-to-generate-diagrams">
+    <link rel="alternate" hreflang="fr" href="https://www.mermaidstudio.net/fr/docs/tutoriels/tutoriel-5-generer-des-diagrammes-avec-l-ia">
+    <link rel="alternate" hreflang="x-default" href="https://www.mermaidstudio.net/docs/tutorials/tutorial-5-using-ai-to-generate-diagrams">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://www.mermaidstudio.net/fr/docs/tutoriels/tutoriel-5-generer-des-diagrammes-avec-l-ia">
+    <meta property="og:title" content="Générer des diagrammes avec l'IA — MermaidStudio">
+    <meta property="og:description" content="Utiliser l'IA pour créer et améliorer des diagrammes. Un tutoriel MermaidStudio pas à pas, avec le code Mermaid à suivre.">
+    <meta property="og:image" content="https://www.mermaidstudio.net/og-image.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Générer des diagrammes avec l'IA",
+  "description": "Utiliser l'IA pour créer et améliorer des diagrammes. Un tutoriel MermaidStudio pas à pas, avec le code Mermaid à suivre.",
+  "inLanguage": "fr",
+  "url": "https://www.mermaidstudio.net/fr/docs/tutoriels/tutoriel-5-generer-des-diagrammes-avec-l-ia",
+  "isPartOf": {
+    "@id": "https://www.mermaidstudio.net/#website"
+  },
+  "dateModified": "2026-12-27"
+}
+    </script>
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Documentation",
+      "item": "https://www.mermaidstudio.net/fr/docs/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Tutoriels",
+      "item": "https://www.mermaidstudio.net/fr/docs/tutoriels/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Générer des diagrammes avec l'IA",
+      "item": "https://www.mermaidstudio.net/fr/docs/tutoriels/tutoriel-5-generer-des-diagrammes-avec-l-ia"
+    }
+  ]
+}
+    </script>
+    <style>
+      body{margin:0;background:#0d1117}
+      .shell{min-height:100vh;box-sizing:border-box;max-width:52rem;margin:0 auto;padding:2rem 1.5rem 4rem;background:#0d1117;color:#e6edf3;font-family:Inter,system-ui,-apple-system,sans-serif}
+      .shell h1{font-size:2rem;line-height:1.25;margin:0 0 1rem;font-weight:600}
+      .shell h2{font-size:1.375rem;line-height:1.3;font-weight:600;margin:2rem 0 .75rem}
+      .shell h3{font-size:1.1rem;line-height:1.35;font-weight:600;margin:1.5rem 0 .5rem}
+      .shell p{line-height:1.65;margin:0 0 1.25rem}
+      .shell ul,.shell ol{line-height:1.65;margin:0 0 1.5rem;padding-left:1.25rem}
+      .shell li{margin-bottom:.4rem}
+      .shell a{color:#58a6ff}
+      .shell pre{overflow-x:auto;padding:1rem;border-radius:8px;background:rgba(128,128,128,.12);border:1px solid rgba(128,128,128,.3);line-height:1.5}
+      .shell code{font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.9em}
+      .shell .site-nav{display:flex;flex-wrap:wrap;gap:1rem;align-items:center;margin:0 0 2.5rem;font-size:.95rem}
+      .shell .site-nav .brand{font-weight:700;color:inherit;text-decoration:none;margin-right:auto}
+      .shell .breadcrumb{font-size:.875rem;opacity:.85;margin:0 0 1rem}
+      .shell .pager{display:flex;justify-content:space-between;gap:1rem;margin:2.5rem 0 1.5rem;font-size:.95rem}
+      .shell .trust{font-size:.95rem;opacity:.85;margin-top:2.5rem}
+      @media (prefers-color-scheme:light){body,.shell{background:#fafaf9}.shell{color:#1f2328}.shell a{color:#0969da}}
+    </style>
+  </head>
+  <body>
+    <main class="shell">
+      <nav class="site-nav">
+        <a class="brand" href="/">MermaidStudio</a>
+        <a href="/">Ouvrir l'application</a>
+        <a href="/fr/docs/">Documentation</a>
+        <a href="/fr/a-propos">À propos</a>
+        <a href="/docs/tutorials/tutorial-5-using-ai-to-generate-diagrams" hreflang="en" lang="en">English</a>
+      </nav>
+<p class="breadcrumb"><a href="/fr/docs/">Documentation</a> › <a href="/fr/docs/tutoriels/">Tutoriels</a> › Générer des diagrammes avec l'IA</p>
+<h1 id="tutoriel-5--générer-des-diagrammes-avec-lia">Tutoriel 5 : Générer des diagrammes avec l&#x27;IA</h1>
+<h2 id="objectif--utiliser-lia-pour-créer-et-améliorer-des-diagrammes">Objectif : Utiliser l&#x27;IA pour créer et améliorer des diagrammes</h2>
+<h2 id="générer-un-diagramme-avec-lia">Générer un diagramme avec l&#x27;IA</h2>
+<ol>
+<li>
+<p><strong>Ouvrir le panneau IA</strong></p>
+<ul>
+<li>Cliquez sur l&#x27;icône en forme d&#x27;éclair</li>
+<li>Aucune clé API n&#x27;est nécessaire — l&#x27;IA s&#x27;exécute dans le navigateur, sur votre GPU (WebGPU)</li>
+<li>Choisissez une taille de machine (« low » ou « high ») dans les paramètres de l&#x27;IA si ce n&#x27;est pas déjà fait</li>
+</ul>
+</li>
+<li>
+<p><strong>Rédiger une consigne claire</strong></p>
+<pre><code>&quot;Create a sequence diagram showing the user registration flow with email verification&quot;
+</code></pre>
+</li>
+<li>
+<p><strong>Vérifier et modifier</strong></p>
+<ul>
+<li>L&#x27;IA génère le diagramme</li>
+<li>Relisez le code</li>
+<li>Effectuez des ajustements manuels si nécessaire</li>
+</ul>
+</li>
+</ol>
+<h2 id="consignes-courantes-pour-lia">Consignes courantes pour l&#x27;IA</h2>
+<h3 id="pour-les-logigrammes">Pour les logigrammes</h3>
+<pre><code>&quot;Create a flowchart for an order processing system with these steps:
+- User places order
+- Check inventory
+- Process payment
+- Ship items
+- Send confirmation email&quot;
+</code></pre>
+<h3 id="pour-les-diagrammes-de-séquence">Pour les diagrammes de séquence</h3>
+<pre><code>&quot;Create a sequence diagram for a REST API authentication flow:
+1. Client sends login request
+2. Server validates credentials
+3. Server generates JWT
+4. Client stores JWT
+5. Client includes JWT in subsequent requests&quot;
+</code></pre>
+<h3 id="pour-les-diagrammes-de-classes">Pour les diagrammes de classes</h3>
+<pre><code>&quot;Design a class diagram for a simple blog system with:
+- User class with login/register
+- Post class with title/content
+- Comment class
+- Tag class
+- Show relationships between them&quot;
+</code></pre>
+<h2 id="améliorer-des-diagrammes-existants">Améliorer des diagrammes existants</h2>
+<h3 id="corriger-les-erreurs">Corriger les erreurs</h3>
+<ol>
+<li>Sélectionnez l&#x27;erreur dans l&#x27;éditeur</li>
+<li>Cliquez sur « Réparer avec IA »</li>
+<li>L&#x27;IA proposera des corrections</li>
+</ol>
+<h3 id="ajouter-des-détails">Ajouter des détails</h3>
+<ol>
+<li>Sélectionnez une partie du diagramme</li>
+<li>Cliquez sur « Améliorer avec IA »</li>
+<li>Ajoutez des instructions comme :
+<ul>
+<li>« Ajouter des branches de gestion d&#x27;erreurs »</li>
+<li>« Inclure des étapes plus détaillées »</li>
+<li>« Ajouter des contrôles d&#x27;authentification »</li>
+</ul>
+</li>
+</ol>
+<h2 id="bonnes-pratiques-pour-lia">Bonnes pratiques pour l&#x27;IA</h2>
+<ol>
+<li><strong>Soyez précis</strong> : incluez toutes les exigences dans la consigne</li>
+<li><strong>Utilisez des exemples</strong> : montrez des diagrammes similaires si possible</li>
+<li><strong>Itérez</strong> : générez plusieurs versions et combinez-les</li>
+<li><strong>Relisez</strong> : vérifiez toujours le résultat de l&#x27;IA</li>
+<li><strong>Modifiez</strong> : une retouche manuelle est souvent nécessaire</li>
+</ol>
+<hr/>
+<nav class="pager"><a href="/fr/docs/tutoriels/tutoriel-4-creer-un-diagramme-d-architecture" rel="prev">← Créer un diagramme d'architecture</a><a href="/fr/docs/tutoriels/tutoriel-6-configurer-et-exporter" rel="next">Configurer et exporter →</a></nav>
+      <p class="trust">Gratuit &amp; open source (MIT) · Fonctionne entièrement dans votre navigateur — même l'IA · <a href="https://github.com/CatFoxVoyager/MermaidStudio">★ GitHub</a> · <a href="/fr/docs/">Documentation</a> · <a href="https://github.com/CatFoxVoyager/MermaidStudio/releases">Changelog</a> · <a href="https://liberapay.com/Jeremie/">Liberapay</a> · <a href="/privacy">Confidentialité</a></p>
+    </main>
+  </body>
+</html>

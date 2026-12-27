@@ -115,9 +115,11 @@ describe('committed public sitemap (META-04)', () => {
   const generatedLocs = [
     'about.html',
     'fr/a-propos.html',
-    ...(readdirSync(resolve(ROOT, 'public/docs'), { recursive: true }) as string[])
-      .filter(f => f.endsWith('.html'))
-      .map(f => `docs/${f.replace(/\\/g, '/')}`),
+    ...['docs', 'fr/docs'].flatMap(dir =>
+      (readdirSync(resolve(ROOT, 'public', dir), { recursive: true }) as string[])
+        .filter(f => f.endsWith('.html'))
+        .map(f => `${dir}/${f.replace(/\\/g, '/')}`)
+    ),
   ]
     .map(f => siteBase + '/' + f.replace(/index\.html$/, '').replace(/\.html$/, ''))
     .sort();
@@ -201,8 +203,13 @@ describe('committed public/llms.txt (META-03)', () => {
     }
   });
 
-  it('links the on-site user guide and the About pages as Markdown links', () => {
-    for (const url of [`${siteBase}/docs/`, `${siteBase}/about`, `${siteBase}/fr/a-propos`]) {
+  it('links the on-site user guide and the About pages, in both languages, as Markdown links', () => {
+    for (const url of [
+      `${siteBase}/docs/`,
+      `${siteBase}/fr/docs/`,
+      `${siteBase}/about`,
+      `${siteBase}/fr/a-propos`,
+    ]) {
       expect(llmsTxt, `llms.txt must link ${url}`).toContain(`](${url})`);
     }
   });

@@ -2,7 +2,7 @@ import { useEffect, useState, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { detectDiagramType } from '@/lib/mermaid/diagramType';
 import { DIAGRAM_LABELS } from '@/constants/diagramLabels';
-import { DOCS_URL } from '@/constants/siteLinks';
+import { docsUrl } from '@/constants/siteLinks';
 
 function GitHubIcon({ size = 12 }: { size?: number }) {
   return (
@@ -20,7 +20,7 @@ interface Props {
 }
 
 export function StatusBar({ content, lastSaved, renderTimeMs, isDirty }: Props) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [now, setNow] = useState(() => Date.now());
   const timerRef = useRef<number>(0);
 
@@ -84,7 +84,7 @@ export function StatusBar({ content, lastSaved, renderTimeMs, isDirty }: Props) 
           {t('status.privacy')}
         </a>
         <a
-          href={DOCS_URL}
+          href={docsUrl(i18n?.language)}
           target="_blank"
           rel="noopener noreferrer"
           className="hover:opacity-80 transition-opacity"

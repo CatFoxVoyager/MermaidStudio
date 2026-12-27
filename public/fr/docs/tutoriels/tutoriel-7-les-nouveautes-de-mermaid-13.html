@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Les nouveautés de Mermaid 13 — MermaidStudio</title>
+    <meta name="description" content="Utiliser les ajouts de la v13 — export ASCII, diagrammes JSON/YAML, diagrammes imbriqués, clic vers la source et mise en page Grille.">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://www.mermaidstudio.net/fr/docs/tutoriels/tutoriel-7-les-nouveautes-de-mermaid-13">
+    <link rel="alternate" hreflang="en" href="https://www.mermaidstudio.net/docs/tutorials/tutorial-7-mermaid-13-capabilities">
+    <link rel="alternate" hreflang="fr" href="https://www.mermaidstudio.net/fr/docs/tutoriels/tutoriel-7-les-nouveautes-de-mermaid-13">
+    <link rel="alternate" hreflang="x-default" href="https://www.mermaidstudio.net/docs/tutorials/tutorial-7-mermaid-13-capabilities">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://www.mermaidstudio.net/fr/docs/tutoriels/tutoriel-7-les-nouveautes-de-mermaid-13">
+    <meta property="og:title" content="Les nouveautés de Mermaid 13 — MermaidStudio">
+    <meta property="og:description" content="Utiliser les ajouts de la v13 — export ASCII, diagrammes JSON/YAML, diagrammes imbriqués, clic vers la source et mise en page Grille.">
+    <meta property="og:image" content="https://www.mermaidstudio.net/og-image.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Les nouveautés de Mermaid 13",
+  "description": "Utiliser les ajouts de la v13 — export ASCII, diagrammes JSON/YAML, diagrammes imbriqués, clic vers la source et mise en page Grille.",
+  "inLanguage": "fr",
+  "url": "https://www.mermaidstudio.net/fr/docs/tutoriels/tutoriel-7-les-nouveautes-de-mermaid-13",
+  "isPartOf": {
+    "@id": "https://www.mermaidstudio.net/#website"
+  },
+  "dateModified": "2026-12-27"
+}
+    </script>
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Documentation",
+      "item": "https://www.mermaidstudio.net/fr/docs/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Tutoriels",
+      "item": "https://www.mermaidstudio.net/fr/docs/tutoriels/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Les nouveautés de Mermaid 13",
+      "item": "https://www.mermaidstudio.net/fr/docs/tutoriels/tutoriel-7-les-nouveautes-de-mermaid-13"
+    }
+  ]
+}
+    </script>
+    <style>
+      body{margin:0;background:#0d1117}
+      .shell{min-height:100vh;box-sizing:border-box;max-width:52rem;margin:0 auto;padding:2rem 1.5rem 4rem;background:#0d1117;color:#e6edf3;font-family:Inter,system-ui,-apple-system,sans-serif}
+      .shell h1{font-size:2rem;line-height:1.25;margin:0 0 1rem;font-weight:600}
+      .shell h2{font-size:1.375rem;line-height:1.3;font-weight:600;margin:2rem 0 .75rem}
+      .shell h3{font-size:1.1rem;line-height:1.35;font-weight:600;margin:1.5rem 0 .5rem}
+      .shell p{line-height:1.65;margin:0 0 1.25rem}
+      .shell ul,.shell ol{line-height:1.65;margin:0 0 1.5rem;padding-left:1.25rem}
+      .shell li{margin-bottom:.4rem}
+      .shell a{color:#58a6ff}
+      .shell pre{overflow-x:auto;padding:1rem;border-radius:8px;background:rgba(128,128,128,.12);border:1px solid rgba(128,128,128,.3);line-height:1.5}
+      .shell code{font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.9em}
+      .shell .site-nav{display:flex;flex-wrap:wrap;gap:1rem;align-items:center;margin:0 0 2.5rem;font-size:.95rem}
+      .shell .site-nav .brand{font-weight:700;color:inherit;text-decoration:none;margin-right:auto}
+      .shell .breadcrumb{font-size:.875rem;opacity:.85;margin:0 0 1rem}
+      .shell .pager{display:flex;justify-content:space-between;gap:1rem;margin:2.5rem 0 1.5rem;font-size:.95rem}
+      .shell .trust{font-size:.95rem;opacity:.85;margin-top:2.5rem}
+      @media (prefers-color-scheme:light){body,.shell{background:#fafaf9}.shell{color:#1f2328}.shell a{color:#0969da}}
+    </style>
+  </head>
+  <body>
+    <main class="shell">
+      <nav class="site-nav">
+        <a class="brand" href="/">MermaidStudio</a>
+        <a href="/">Ouvrir l'application</a>
+        <a href="/fr/docs/">Documentation</a>
+        <a href="/fr/a-propos">À propos</a>
+        <a href="/docs/tutorials/tutorial-7-mermaid-13-capabilities" hreflang="en" lang="en">English</a>
+      </nav>
+<p class="breadcrumb"><a href="/fr/docs/">Documentation</a> › <a href="/fr/docs/tutoriels/">Tutoriels</a> › Les nouveautés de Mermaid 13</p>
+<h1 id="tutoriel-7--les-nouveautés-de-mermaid-13">Tutoriel 7 : Les nouveautés de Mermaid 13</h1>
+<h2 id="objectif--utiliser-les-ajouts-de-la-v13--export-ascii-diagrammes-jsonyaml-diagrammes-imbriqués-clic-vers-la-source-et-mise-en-page-grille">Objectif : Utiliser les ajouts de la v13 — export ASCII, diagrammes JSON/YAML, diagrammes imbriqués, clic vers la source et mise en page Grille</h2>
+<h2 id="exporter-en-ascii-et-copier-le-résultat">Exporter en ASCII et copier le résultat</h2>
+<ol>
+<li>Ouvrez un logigramme et appuyez sur <strong>Exporter</strong></li>
+<li>Choisissez <strong>Exporter en ASCII</strong> — le diagramme est téléchargé sous le nom <code>diagram_title.txt</code>, dessiné avec des caractères texte</li>
+<li>Ouvrez le fichier dans un terminal ou un éditeur à chasse fixe ; le rendu ASCII est destiné aux journaux, aux messages de commit et à la documentation</li>
+<li>Choisissez plutôt <strong>Copier en ASCII</strong> pour placer le même texte dans le presse-papiers</li>
+<li>Si le moteur a omis des détails, la boîte de dialogue affiche un avertissement — les exports SVG et PNG conservent chaque détail</li>
+<li>Passez à une famille de diagrammes que le moteur ne sait pas rendre en texte : les deux actions ASCII disparaissent de la boîte de dialogue</li>
+</ol>
+<h2 id="dessiner-un-document-json-ou-yaml">Dessiner un document JSON ou YAML</h2>
+<ol>
+<li><strong>Nouveau diagramme</strong> → <strong>Modèles</strong> → <strong>JSON Diagram</strong> → <strong>API Response</strong></li>
+<li>Ouvrez l&#x27;<strong>Éditeur visuel</strong> : le canevas est en lecture seule et le bandeau en explique la raison (« Lecture seule — les diagrammes JSON/YAML ne peuvent pas être modifiés visuellement »)</li>
+<li>Restez dans l&#x27;éditeur de code ; modifiez une valeur (par exemple <code>&quot;status&quot;: &quot;shipped&quot;</code>) et regardez l&#x27;aperçu se redessiner</li>
+<li>Répétez avec <strong>YAML Diagram</strong> → <strong>Service Configuration</strong> ; la même règle de lecture seule s&#x27;applique</li>
+<li>Appliquez un thème à l&#x27;un ou l&#x27;autre comme à n&#x27;importe quel diagramme : le sélecteur de thème v13 (Default/Dark, Classic/Classic Dark, …) fonctionne sur les deux familles</li>
+</ol>
+<h2 id="imbriquer-un-diagramme-dans-un-diagramme">Imbriquer un diagramme dans un diagramme</h2>
+<ol>
+<li>Ouvrez <strong>Modèles</strong> → <strong>Flowchart with Embedded Diagram</strong> (ou <strong>State Diagram with Embedded Chart</strong>)</li>
+<li>L&#x27;hôte contient un bloc tel que <code>mermaid seq[&quot;Request Flow&quot;] { sequenceDiagram … }</code> à l&#x27;intérieur d&#x27;un logigramme</li>
+<li>L&#x27;aperçu dessine le diagramme imbriqué comme un sous-diagramme encadré, et la barre d&#x27;outils de l&#x27;aperçu affiche une pastille <strong>Lecture seule</strong> car l&#x27;hôte ne peut pas être modifié visuellement</li>
+<li>Ajoutez un cinquième niveau d&#x27;imbrication pour observer le mode d&#x27;échec : l&#x27;aperçu affiche une carte d&#x27;erreur indiquant la limite d&#x27;imbrication et la ligne</li>
+<li>Supprimez le niveau supplémentaire ; à quatre niveaux, le rendu est normal</li>
+</ol>
+<h2 id="clic-vers-la-source">Clic vers la source</h2>
+<ol>
+<li>Affichez un logigramme comportant plusieurs nœuds</li>
+<li>Cliquez sur un nœud dans l&#x27;aperçu : l&#x27;éditeur sélectionne sa plage source, la fait défiler jusqu&#x27;à elle et fait clignoter un surlignage pendant environ deux secondes</li>
+<li>Cliquez sur une arête : la même chose se produit pour la ligne source de l&#x27;arête</li>
+<li>Cliquez sur le canevas vide : la sélection de l&#x27;aperçu est effacée</li>
+</ol>
+<h2 id="disposer-les-nœuds-sur-une-grille">Disposer les nœuds sur une grille</h2>
+<ol>
+<li>Ouvrez <strong>Style avancé</strong> (la bascule du même nom dans la barre d&#x27;outils de l&#x27;aperçu)</li>
+<li>Réglez <strong>Moteur de mise en page</strong> sur <strong>Grille</strong> — disponible pour les logigrammes, les diagrammes de classes, d&#x27;états, ER, d&#x27;exigences, de cas d&#x27;utilisation, agentflow, d&#x27;architecture, mindmap, JSON et YAML</li>
+<li>Les options de grille apparaissent : colonnes (auto ou un nombre), écart entre lignes, écart entre colonnes, écart dans une cellule, alignement horizontal et alignement vertical</li>
+<li>Réglez 3 colonnes et un écart de lignes/colonnes, puis désactivez la grille pour comparer avec Dagre</li>
+</ol>
+<h2 id="stabiliser-un-rendu-dessiné-à-la-main">Stabiliser un rendu dessiné à la main</h2>
+<ol>
+<li>Activez la bascule <strong>Dessiné à la main</strong> dans les options de style de l&#x27;éditeur visuel</li>
+<li>Définissez une <strong>graine</strong> numérique ; les traits du croquis restent identiques d&#x27;un rendu et d&#x27;un export à l&#x27;autre</li>
+<li>Effacez la graine pour laisser le moteur choisir de nouveaux traits à chaque fois</li>
+</ol>
+<hr/>
+<h2 id="conclusion">Conclusion</h2>
+<p>Ces tutoriels couvrent les cas d&#x27;usage les plus courants de MermaidStudio. Entraînez-vous avec différents types de diagrammes et explorez les fonctionnalités d&#x27;IA pour créer rapidement des diagrammes professionnels. Pensez à enregistrer régulièrement votre travail et à utiliser l&#x27;historique des versions pour les diagrammes importants.</p>
+<p><em>Mis à jour : 2026-12-25</em></p>
+<nav class="pager"><a href="/fr/docs/tutoriels/tutoriel-6-configurer-et-exporter" rel="prev">← Configurer et exporter</a></nav>
+      <p class="trust">Gratuit &amp; open source (MIT) · Fonctionne entièrement dans votre navigateur — même l'IA · <a href="https://github.com/CatFoxVoyager/MermaidStudio">★ GitHub</a> · <a href="/fr/docs/">Documentation</a> · <a href="https://github.com/CatFoxVoyager/MermaidStudio/releases">Changelog</a> · <a href="https://liberapay.com/Jeremie/">Liberapay</a> · <a href="/privacy">Confidentialité</a></p>
+    </main>
+  </body>
+</html>

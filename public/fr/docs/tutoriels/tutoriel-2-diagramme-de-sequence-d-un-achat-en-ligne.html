@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Diagramme de séquence d'un achat en ligne — MermaidStudio</title>
+    <meta name="description" content="Modéliser le processus de validation de commande dans une application e-commerce. Un tutoriel MermaidStudio pas à pas, avec le code Mermaid à suivre.">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://www.mermaidstudio.net/fr/docs/tutoriels/tutoriel-2-diagramme-de-sequence-d-un-achat-en-ligne">
+    <link rel="alternate" hreflang="en" href="https://www.mermaidstudio.net/docs/tutorials/tutorial-2-building-an-e-commerce-sequence-diagram">
+    <link rel="alternate" hreflang="fr" href="https://www.mermaidstudio.net/fr/docs/tutoriels/tutoriel-2-diagramme-de-sequence-d-un-achat-en-ligne">
+    <link rel="alternate" hreflang="x-default" href="https://www.mermaidstudio.net/docs/tutorials/tutorial-2-building-an-e-commerce-sequence-diagram">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://www.mermaidstudio.net/fr/docs/tutoriels/tutoriel-2-diagramme-de-sequence-d-un-achat-en-ligne">
+    <meta property="og:title" content="Diagramme de séquence d'un achat en ligne — MermaidStudio">
+    <meta property="og:description" content="Modéliser le processus de validation de commande dans une application e-commerce. Un tutoriel MermaidStudio pas à pas, avec le code Mermaid à suivre.">
+    <meta property="og:image" content="https://www.mermaidstudio.net/og-image.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Diagramme de séquence d'un achat en ligne",
+  "description": "Modéliser le processus de validation de commande dans une application e-commerce. Un tutoriel MermaidStudio pas à pas, avec le code Mermaid à suivre.",
+  "inLanguage": "fr",
+  "url": "https://www.mermaidstudio.net/fr/docs/tutoriels/tutoriel-2-diagramme-de-sequence-d-un-achat-en-ligne",
+  "isPartOf": {
+    "@id": "https://www.mermaidstudio.net/#website"
+  },
+  "dateModified": "2026-12-27"
+}
+    </script>
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Documentation",
+      "item": "https://www.mermaidstudio.net/fr/docs/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Tutoriels",
+      "item": "https://www.mermaidstudio.net/fr/docs/tutoriels/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Diagramme de séquence d'un achat en ligne",
+      "item": "https://www.mermaidstudio.net/fr/docs/tutoriels/tutoriel-2-diagramme-de-sequence-d-un-achat-en-ligne"
+    }
+  ]
+}
+    </script>
+    <style>
+      body{margin:0;background:#0d1117}
+      .shell{min-height:100vh;box-sizing:border-box;max-width:52rem;margin:0 auto;padding:2rem 1.5rem 4rem;background:#0d1117;color:#e6edf3;font-family:Inter,system-ui,-apple-system,sans-serif}
+      .shell h1{font-size:2rem;line-height:1.25;margin:0 0 1rem;font-weight:600}
+      .shell h2{font-size:1.375rem;line-height:1.3;font-weight:600;margin:2rem 0 .75rem}
+      .shell h3{font-size:1.1rem;line-height:1.35;font-weight:600;margin:1.5rem 0 .5rem}
+      .shell p{line-height:1.65;margin:0 0 1.25rem}
+      .shell ul,.shell ol{line-height:1.65;margin:0 0 1.5rem;padding-left:1.25rem}
+      .shell li{margin-bottom:.4rem}
+      .shell a{color:#58a6ff}
+      .shell pre{overflow-x:auto;padding:1rem;border-radius:8px;background:rgba(128,128,128,.12);border:1px solid rgba(128,128,128,.3);line-height:1.5}
+      .shell code{font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.9em}
+      .shell .site-nav{display:flex;flex-wrap:wrap;gap:1rem;align-items:center;margin:0 0 2.5rem;font-size:.95rem}
+      .shell .site-nav .brand{font-weight:700;color:inherit;text-decoration:none;margin-right:auto}
+      .shell .breadcrumb{font-size:.875rem;opacity:.85;margin:0 0 1rem}
+      .shell .pager{display:flex;justify-content:space-between;gap:1rem;margin:2.5rem 0 1.5rem;font-size:.95rem}
+      .shell .trust{font-size:.95rem;opacity:.85;margin-top:2.5rem}
+      @media (prefers-color-scheme:light){body,.shell{background:#fafaf9}.shell{color:#1f2328}.shell a{color:#0969da}}
+    </style>
+  </head>
+  <body>
+    <main class="shell">
+      <nav class="site-nav">
+        <a class="brand" href="/">MermaidStudio</a>
+        <a href="/">Ouvrir l'application</a>
+        <a href="/fr/docs/">Documentation</a>
+        <a href="/fr/a-propos">À propos</a>
+        <a href="/docs/tutorials/tutorial-2-building-an-e-commerce-sequence-diagram" hreflang="en" lang="en">English</a>
+      </nav>
+<p class="breadcrumb"><a href="/fr/docs/">Documentation</a> › <a href="/fr/docs/tutoriels/">Tutoriels</a> › Diagramme de séquence d'un achat en ligne</p>
+<h1 id="tutoriel-2--diagramme-de-séquence-dun-achat-en-ligne">Tutoriel 2 : Diagramme de séquence d&#x27;un achat en ligne</h1>
+<h2 id="objectif--modéliser-le-processus-de-validation-de-commande-dans-une-application-e-commerce">Objectif : Modéliser le processus de validation de commande dans une application e-commerce</h2>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant User
+    participant Cart
+    participant Payment
+    participant Inventory
+    participant Order
+
+    User-&gt;&gt;Cart: Add to Cart
+    Cart--&gt;&gt;User: Cart Updated
+
+    User-&gt;&gt;Cart: View Cart
+    Cart--&gt;&gt;User: Display Items
+
+    User-&gt;&gt;Payment: Checkout
+    Payment-&gt;&gt;Inventory: Check Stock
+    Inventory--&gt;&gt;Payment: Stock Available
+
+    Payment-&gt;&gt;User: Payment Form
+    User-&gt;&gt;Payment: Enter Details
+    Payment-&gt;&gt;Payment: Process Payment
+    Payment--&gt;&gt;User: Payment Success
+
+    Payment-&gt;&gt;Order: Create Order
+    Order--&gt;&gt;User: Order Confirmed
+
+    Order-&gt;&gt;Inventory: Reserve Items
+    Inventory--&gt;&gt;Order: Items Reserved
+</code></pre>
+<h2 id="mise-en-œuvre-pas-à-pas">Mise en œuvre pas à pas</h2>
+<h3 id="1-créer-la-structure-de-base">1. Créer la structure de base</h3>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant User
+    participant Cart
+    participant Payment
+    participant Order
+
+    User-&gt;&gt;Cart: Add to Cart
+    Cart--&gt;&gt;User: Cart Updated
+
+    User-&gt;&gt;Cart: View Cart
+    Cart--&gt;&gt;User: Display Items
+</code></pre>
+<ul>
+<li>Définissez d&#x27;abord tous les participants</li>
+<li>Ajoutez les premières interactions avec le panier</li>
+</ul>
+<h3 id="2-ajouter-le-processus-de-validation-de-commande">2. Ajouter le processus de validation de commande</h3>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant User
+    participant Cart
+    participant Payment
+    participant Order
+
+    User-&gt;&gt;Cart: Add to Cart
+    Cart--&gt;&gt;User: Cart Updated
+
+    User-&gt;&gt;Cart: View Cart
+    Cart--&gt;&gt;User: Display Items
+
+    User-&gt;&gt;Payment: Checkout
+    Payment-&gt;&gt;Order: Create Order
+    Order--&gt;&gt;User: Order Confirmed
+</code></pre>
+<ul>
+<li>Ajoutez le déclenchement de la validation de commande</li>
+<li>Reliez-le à la création de la commande</li>
+</ul>
+<h3 id="3-ajouter-le-flux-de-paiement">3. Ajouter le flux de paiement</h3>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant User
+    participant Cart
+    participant Payment
+    participant Order
+
+    User-&gt;&gt;Cart: Add to Cart
+    Cart--&gt;&gt;User: Cart Updated
+
+    User-&gt;&gt;Cart: View Cart
+    Cart--&gt;&gt;User: Display Items
+
+    User-&gt;&gt;Payment: Checkout
+    Payment-&gt;&gt;User: Payment Form
+    User-&gt;&gt;Payment: Enter Details
+    Payment-&gt;&gt;Payment: Process Payment
+    Payment--&gt;&gt;User: Payment Success
+
+    Payment-&gt;&gt;Order: Create Order
+    Order--&gt;&gt;User: Order Confirmed
+</code></pre>
+<ul>
+<li>Ajoutez l&#x27;interaction avec le formulaire de paiement</li>
+<li>Incluez les étapes de traitement du paiement</li>
+</ul>
+<h3 id="4-ajouter-la-vérification-du-stock">4. Ajouter la vérification du stock</h3>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant User
+    participant Cart
+    participant Payment
+    participant Inventory
+    participant Order
+
+    User-&gt;&gt;Cart: Add to Cart
+    Cart--&gt;&gt;User: Cart Updated
+
+    User-&gt;&gt;Cart: View Cart
+    Cart--&gt;&gt;User: Display Items
+
+    User-&gt;&gt;Payment: Checkout
+    Payment-&gt;&gt;Inventory: Check Stock
+    Inventory--&gt;&gt;Payment: Stock Available
+
+    Payment-&gt;&gt;User: Payment Form
+    User-&gt;&gt;Payment: Enter Details
+    Payment-&gt;&gt;Payment: Process Payment
+    Payment--&gt;&gt;User: Payment Success
+
+    Payment-&gt;&gt;Order: Create Order
+    Order--&gt;&gt;User: Order Confirmed
+</code></pre>
+<ul>
+<li>Ajoutez le participant du service d&#x27;inventaire</li>
+<li>Incluez la validation du stock</li>
+</ul>
+<h3 id="5-ajouter-le-traitement-de-la-commande">5. Ajouter le traitement de la commande</h3>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant User
+    participant Cart
+    participant Payment
+    participant Inventory
+    participant Order
+
+    User-&gt;&gt;Cart: Add to Cart
+    Cart--&gt;&gt;User: Cart Updated
+
+    User-&gt;&gt;Cart: View Cart
+    Cart--&gt;&gt;User: Display Items
+
+    User-&gt;&gt;Payment: Checkout
+    Payment-&gt;&gt;Inventory: Check Stock
+    Inventory--&gt;&gt;Payment: Stock Available
+
+    Payment-&gt;&gt;User: Payment Form
+    User-&gt;&gt;Payment: Enter Details
+    Payment-&gt;&gt;Payment: Process Payment
+    Payment--&gt;&gt;User: Payment Success
+
+    Payment-&gt;&gt;Order: Create Order
+    Order--&gt;&gt;User: Order Confirmed
+
+    Order-&gt;&gt;Inventory: Reserve Items
+    Inventory--&gt;&gt;Order: Items Reserved
+</code></pre>
+<ul>
+<li>Complétez le flux de commande</li>
+<li>Ajoutez la réservation de l&#x27;inventaire</li>
+</ul>
+<h2 id="mise-en-œuvre-complète">Mise en œuvre complète</h2>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant User as Customer
+    participant Cart as Shopping Cart
+    participant Payment as Payment Service
+    participant Inventory as Inventory System
+    participant Order as Order Service
+    participant Email as Email Service
+
+    User-&gt;&gt;Cart: Browse Products
+    Cart--&gt;&gt;User: Display Products
+
+    User-&gt;&gt;Cart: Add to Cart
+    Cart--&gt;&gt;User: Item Added
+
+    User-&gt;&gt;Cart: View Cart
+    Cart--&gt;&gt;User: Show Cart Contents
+
+    User-&gt;&gt;Payment: Initiate Checkout
+    Payment-&gt;&gt;Cart: Get Cart Details
+    Cart--&gt;&gt;Payment: Return Items
+
+    Payment-&gt;&gt;Inventory: Check Inventory
+    Inventory--&gt;&gt;Payment: Stock Available
+
+    Payment-&gt;&gt;User: Show Payment Form
+    User-&gt;&gt;Payment: Enter Payment Info
+
+    Payment-&gt;&gt;Payment: Process Payment
+    alt Successful Payment
+        Payment--&gt;&gt;User: Payment Confirmed
+        Payment-&gt;&gt;Order: Create Order
+        Order--&gt;&gt;Order: Generate Order ID
+        Order-&gt;&gt;Inventory: Reserve Items
+        Inventory--&gt;&gt;Order: Items Reserved
+        Order-&gt;&gt;User: Order Confirmation
+        Order-&gt;&gt;Email: Send Confirmation
+        Email--&gt;&gt;User: Email Sent
+    else Payment Failed
+        Payment--&gt;&gt;User: Payment Failed
+        Payment-&gt;&gt;User: Show Error
+    end
+</code></pre>
+<hr/>
+<nav class="pager"><a href="/fr/docs/tutoriels/tutoriel-1-creer-un-parcours-d-inscription" rel="prev">← Créer un parcours d'inscription</a><a href="/fr/docs/tutoriels/tutoriel-3-concevoir-le-diagramme-de-classes-d-un-blog" rel="next">Concevoir le diagramme de classes d'un blog →</a></nav>
+      <p class="trust">Gratuit &amp; open source (MIT) · Fonctionne entièrement dans votre navigateur — même l'IA · <a href="https://github.com/CatFoxVoyager/MermaidStudio">★ GitHub</a> · <a href="/fr/docs/">Documentation</a> · <a href="https://github.com/CatFoxVoyager/MermaidStudio/releases">Changelog</a> · <a href="https://liberapay.com/Jeremie/">Liberapay</a> · <a href="/privacy">Confidentialité</a></p>
+    </main>
+  </body>
+</html>

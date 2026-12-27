@@ -13,7 +13,7 @@ const NAV = {
   ],
   fr: [
     ['/', "Ouvrir l'application"],
-    ['/docs/', 'Documentation'],
+    ['/fr/docs/', 'Documentation'],
     ['/fr/a-propos', 'À propos'],
   ],
 };
@@ -31,7 +31,7 @@ export const TRUST_LINE = {
   fr:
     "Gratuit &amp; open source (MIT) · Fonctionne entièrement dans votre navigateur — même l'IA · " +
     '<a href="https://github.com/CatFoxVoyager/MermaidStudio">★ GitHub</a> · ' +
-    '<a href="/docs/">Documentation</a> · ' +
+    '<a href="/fr/docs/">Documentation</a> · ' +
     '<a href="https://github.com/CatFoxVoyager/MermaidStudio/releases">Changelog</a> · ' +
     '<a href="https://liberapay.com/Jeremie/">Liberapay</a> · ' +
     '<a href="/privacy">Confidentialité</a>',

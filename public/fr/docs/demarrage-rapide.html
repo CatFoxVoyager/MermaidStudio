@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Guide de démarrage rapide — MermaidStudio</title>
+    <meta name="description" content="Prenez MermaidStudio en main en quelques minutes : créez votre premier diagramme Mermaid, modifiez-le visuellement, enregistrez-le et exportez-le.">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://www.mermaidstudio.net/fr/docs/demarrage-rapide">
+    <link rel="alternate" hreflang="en" href="https://www.mermaidstudio.net/docs/quick-start">
+    <link rel="alternate" hreflang="fr" href="https://www.mermaidstudio.net/fr/docs/demarrage-rapide">
+    <link rel="alternate" hreflang="x-default" href="https://www.mermaidstudio.net/docs/quick-start">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://www.mermaidstudio.net/fr/docs/demarrage-rapide">
+    <meta property="og:title" content="Guide de démarrage rapide — MermaidStudio">
+    <meta property="og:description" content="Prenez MermaidStudio en main en quelques minutes : créez votre premier diagramme Mermaid, modifiez-le visuellement, enregistrez-le et exportez-le.">
+    <meta property="og:image" content="https://www.mermaidstudio.net/og-image.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Guide de démarrage rapide",
+  "description": "Prenez MermaidStudio en main en quelques minutes : créez votre premier diagramme Mermaid, modifiez-le visuellement, enregistrez-le et exportez-le.",
+  "inLanguage": "fr",
+  "url": "https://www.mermaidstudio.net/fr/docs/demarrage-rapide",
+  "isPartOf": {
+    "@id": "https://www.mermaidstudio.net/#website"
+  },
+  "dateModified": "2026-12-27"
+}
+    </script>
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Documentation",
+      "item": "https://www.mermaidstudio.net/fr/docs/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Guide de démarrage rapide",
+      "item": "https://www.mermaidstudio.net/fr/docs/demarrage-rapide"
+    }
+  ]
+}
+    </script>
+    <style>
+      body{margin:0;background:#0d1117}
+      .shell{min-height:100vh;box-sizing:border-box;max-width:52rem;margin:0 auto;padding:2rem 1.5rem 4rem;background:#0d1117;color:#e6edf3;font-family:Inter,system-ui,-apple-system,sans-serif}
+      .shell h1{font-size:2rem;line-height:1.25;margin:0 0 1rem;font-weight:600}
+      .shell h2{font-size:1.375rem;line-height:1.3;font-weight:600;margin:2rem 0 .75rem}
+      .shell h3{font-size:1.1rem;line-height:1.35;font-weight:600;margin:1.5rem 0 .5rem}
+      .shell p{line-height:1.65;margin:0 0 1.25rem}
+      .shell ul,.shell ol{line-height:1.65;margin:0 0 1.5rem;padding-left:1.25rem}
+      .shell li{margin-bottom:.4rem}
+      .shell a{color:#58a6ff}
+      .shell pre{overflow-x:auto;padding:1rem;border-radius:8px;background:rgba(128,128,128,.12);border:1px solid rgba(128,128,128,.3);line-height:1.5}
+      .shell code{font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.9em}
+      .shell .site-nav{display:flex;flex-wrap:wrap;gap:1rem;align-items:center;margin:0 0 2.5rem;font-size:.95rem}
+      .shell .site-nav .brand{font-weight:700;color:inherit;text-decoration:none;margin-right:auto}
+      .shell .breadcrumb{font-size:.875rem;opacity:.85;margin:0 0 1rem}
+      .shell .pager{display:flex;justify-content:space-between;gap:1rem;margin:2.5rem 0 1.5rem;font-size:.95rem}
+      .shell .trust{font-size:.95rem;opacity:.85;margin-top:2.5rem}
+      @media (prefers-color-scheme:light){body,.shell{background:#fafaf9}.shell{color:#1f2328}.shell a{color:#0969da}}
+    </style>
+  </head>
+  <body>
+    <main class="shell">
+      <nav class="site-nav">
+        <a class="brand" href="/">MermaidStudio</a>
+        <a href="/">Ouvrir l'application</a>
+        <a href="/fr/docs/">Documentation</a>
+        <a href="/fr/a-propos">À propos</a>
+        <a href="/docs/quick-start" hreflang="en" lang="en">English</a>
+      </nav>
+<p class="breadcrumb"><a href="/fr/docs/">Documentation</a> › Guide de démarrage rapide</p>
+<h1 id="guide-de-démarrage-rapide">Guide de démarrage rapide</h1>
+<p>Prenez en main MermaidStudio en quelques minutes !</p>
+<h2 id="1-configuration-initiale">1. Configuration initiale</h2>
+<h3 id="ouvrir-mermaidstudio">Ouvrir MermaidStudio</h3>
+<ol>
+<li>Rendez-vous sur <a href="https://www.mermaidstudio.net">www.mermaidstudio.net</a></li>
+<li>L&#x27;application se charge directement dans votre navigateur</li>
+<li>Aucune inscription requise — tout est stocké localement sur votre appareil (IndexedDB)</li>
+</ol>
+<h3 id="familiarisez-vous">Familiarisez-vous</h3>
+<ul>
+<li><strong>Barre latérale</strong> : vos fichiers et dossiers</li>
+<li><strong>Espace de travail</strong> : onglets d&#x27;éditeur (Code + Aperçu en direct côte à côte, ou l&#x27;éditeur <strong>Visuel</strong> par glisser-déposer)</li>
+<li><strong>Barre d&#x27;état</strong> : statut actuel et informations</li>
+</ul>
+<blockquote>
+<p><strong>Nouveautés</strong> : le menu <strong>Échelle de l&#x27;interface</strong> avec ajustement automatique et préréglages de 10 à 200 % (v3.2/v3.3), une <strong>boîte de dialogue de nommage</strong> lors de la création d&#x27;un diagramme (v3.2), des <strong>commandes de zoom</strong> dans l&#x27;aperçu (v1.7) et une <strong>interface en français</strong> (basculez entre EN/FR dans le menu, v1.6).</p>
+</blockquote>
+<h2 id="2-créer-votre-premier-diagramme">2. Créer votre premier diagramme</h2>
+<h3 id="option-a--partir-de-zéro">Option A : Partir de zéro</h3>
+<ol>
+<li>Cliquez sur <strong>« Nouveau diagramme »</strong> dans la barre d&#x27;outils</li>
+<li>Nommez le diagramme dans la boîte de dialogue et confirmez (un nom par défaut est pré-rempli)</li>
+<li>Saisissez votre code Mermaid dans l&#x27;éditeur</li>
+<li>L&#x27;aperçu en direct se met à jour automatiquement</li>
+</ol>
+<pre><code class="language-mermaid">flowchart TD
+    A[Start] --&gt; B[Hello World!]
+    B --&gt; C[End]
+</code></pre>
+<h3 id="option-b--utiliser-un-modèle">Option B : Utiliser un modèle</h3>
+<ol>
+<li>Cliquez sur le bouton <strong>« Modèles »</strong></li>
+<li>Choisissez une catégorie (logigrammes, séquences, etc.)</li>
+<li>Cliquez sur « Utiliser le modèle »</li>
+</ol>
+<h3 id="option-c--générer-avec-lia">Option C : Générer avec l&#x27;IA</h3>
+<ol>
+<li>Cliquez sur l&#x27;icône d&#x27;éclair (<strong>« Générer avec IA »</strong>)</li>
+<li>Saisissez : « Créer un logigramme simple »</li>
+<li>Générez — l&#x27;IA s&#x27;exécute <strong>dans le navigateur, sur votre GPU</strong> (WebGPU), sans compte ni clé API</li>
+</ol>
+<h2 id="3-édition-de-base">3. Édition de base</h2>
+<h3 id="logigramme-simple">Logigramme simple</h3>
+<pre><code class="language-mermaid">flowchart LR
+    Start --&gt; Process --&gt; End
+</code></pre>
+<ul>
+<li><strong>Saisissez directement</strong> dans l&#x27;éditeur</li>
+<li><strong>L&#x27;aperçu se met à jour</strong> au fil de la frappe</li>
+<li><strong>Les erreurs</strong> s&#x27;affichent en texte rouge</li>
+</ul>
+<h3 id="éléments-courants">Éléments courants</h3>
+<pre><code class="language-mermaid">flowchart TD
+    A[(Start)] --&gt; B[Process]
+    B --&gt; C{Decision}
+    C --&gt;|Yes| D[Action 1]
+    C --&gt;|No| E[Action 2]
+    D --&gt; F[(End)]
+    E --&gt; F
+</code></pre>
+<h3 id="raccourcis-clavier">Raccourcis clavier</h3>
+<ul>
+<li><code>Ctrl/Cmd + S</code> : Enregistrer</li>
+<li><code>Ctrl/Cmd + N</code> : Nouveau</li>
+<li><code>Ctrl/Cmd + K</code> : Palette de commandes</li>
+<li><code>Ctrl/Cmd + /</code> : Basculer l&#x27;assistant IA</li>
+<li><code>F11</code> : Aperçu en plein écran</li>
+</ul>
+<h2 id="4-enregistrer-et-organiser">4. Enregistrer et organiser</h2>
+<h3 id="enregistrer-les-diagrammes">Enregistrer les diagrammes</h3>
+<ol>
+<li><strong>L&#x27;enregistrement automatique</strong> se fait au fil de la frappe</li>
+<li><strong>L&#x27;enregistrement manuel</strong> avec <code>Ctrl + S</code></li>
+<li><strong>Enregistrer sous</strong> pour créer une copie</li>
+</ol>
+<h3 id="créer-des-dossiers">Créer des dossiers</h3>
+<ol>
+<li>Cliquez sur <strong>« + »</strong> dans la barre latérale</li>
+<li>Saisissez le nom du dossier</li>
+<li>Faites glisser les diagrammes dans les dossiers</li>
+</ol>
+<h3 id="ajouter-des-étiquettes">Ajouter des étiquettes</h3>
+<p>Lors de l&#x27;enregistrement :</p>
+<ol>
+<li>Saisissez les étiquettes séparées par des virgules</li>
+<li>Exemple : <code>flowchart, user, onboarding</code></li>
+</ol>
+<h2 id="5-exporter-votre-travail">5. Exporter votre travail</h2>
+<h3 id="export-rapide">Export rapide</h3>
+<ol>
+<li>Cliquez sur le bouton <strong>« Exporter »</strong> (ou <code>Ctrl/Cmd + E</code>)</li>
+<li>Choisissez un format :
+<ul>
+<li>PNG (pour les documents)</li>
+<li>SVG (vectoriel, redimensionnable)</li>
+<li>Copier en Markdown, le code d&#x27;intégration ou le lien de partage</li>
+</ul>
+</li>
+</ol>
+<h3 id="partager-en-ligne">Partager en ligne</h3>
+<ol>
+<li>Cliquez sur <strong>« Partager »</strong></li>
+<li>Copiez le lien — le diagramme est encodé dans l&#x27;URL elle-même</li>
+<li>Toute personne qui ouvre le lien voit le diagramme dans son navigateur ; rien n&#x27;est envoyé à un serveur</li>
+</ol>
+<h2 id="6-fonctionnalités-avancées">6. Fonctionnalités avancées</h2>
+<h3 id="assistance-par-ia">Assistance par IA</h3>
+<ul>
+<li><strong>Générer</strong> : « Créer un parcours de connexion utilisateur »</li>
+<li><strong>Réparer</strong> : sélectionnez l&#x27;erreur + « Réparer avec IA »</li>
+<li><strong>Améliorer</strong> : sélectionnez le texte + « Améliorer avec IA »</li>
+</ul>
+<h3 id="historique-des-versions">Historique des versions</h3>
+<ol>
+<li>Cliquez sur <strong>« Historique des versions »</strong> (dans le menu « Plus d&#x27;actions » de l&#x27;espace de travail)</li>
+<li>Consultez les 50 dernières versions</li>
+<li>Restaurez n&#x27;importe quelle version en un clic</li>
+</ol>
+<h3 id="éditeur-visuel">Éditeur visuel</h3>
+<ol>
+<li>Cliquez sur <strong>« Éditeur visuel »</strong></li>
+<li>Faites glisser des formes sur le canevas</li>
+<li>Connectez les nœuds automatiquement</li>
+<li>Appliquez des couleurs et des polices</li>
+</ol>
+<h2 id="7-tâches-courantes">7. Tâches courantes</h2>
+<h3 id="créer-un-logigramme">Créer un logigramme</h3>
+<pre><code class="language-mermaid">flowchart TD
+    Start --&gt; Input
+    Input --&gt; Validate
+    Validate --&gt;|Valid| Process
+    Validate --&gt;|Invalid| Error
+    Process --&gt; End
+    Error --&gt; Input
+</code></pre>
+<h3 id="créer-un-diagramme-de-séquence">Créer un diagramme de séquence</h3>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant User
+    participant System
+
+    User-&gt;&gt;System: Login
+    System-&gt;&gt;System: Verify credentials
+    System--&gt;&gt;User: Login success
+</code></pre>
+<h3 id="créer-un-diagramme-de-classes">Créer un diagramme de classes</h3>
+<pre><code class="language-mermaid">classDiagram
+    class User {
+        +string name
+        +string email
+        +login()
+        +logout()
+    }
+
+    class Order {
+        +string id
+        +Date date
+        +addItem()
+    }
+
+    User &quot;1&quot; -- &quot;0..*&quot; Order : places
+</code></pre>
+<h2 id="8-dépannage">8. Dépannage</h2>
+<h3 id="laperçu-ne-fonctionne-pas-">L&#x27;aperçu ne fonctionne pas ?</h3>
+<ul>
+<li>Vérifiez les erreurs de syntaxe — l&#x27;aperçu affiche le message d&#x27;erreur de Mermaid</li>
+<li>Assurez-vous que les crochets et accolades sont fermés</li>
+<li>Utilisez <strong>Réparer avec IA</strong> depuis l&#x27;assistant IA</li>
+</ul>
+<h3 id="lia-ne-répond-pas-">L&#x27;IA ne répond pas ?</h3>
+<ul>
+<li>L&#x27;IA s&#x27;exécute localement sur votre GPU via <strong>WebGPU</strong> — pas de clé API ni de téléchargement de modèle en cours de session</li>
+<li>Utilisez un navigateur compatible WebGPU (Chrome ou Edge ; la prise en charge par Safari varie)</li>
+<li>Choisissez une taille de machine plus petite (« low ») dans les paramètres de l&#x27;IA si le chargement échoue</li>
+</ul>
+<h3 id="performances-lentes-">Performances lentes ?</h3>
+<ul>
+<li>Fermez les onglets inutilisés</li>
+<li>Videz le cache du navigateur</li>
+<li>Utilisez le mode navigation privée</li>
+</ul>
+<h2 id="9-astuces-et-conseils">9. Astuces et conseils</h2>
+<h3 id="conseils-de-productivité">Conseils de productivité</h3>
+<ol>
+<li><strong>Utilisez des modèles</strong> pour les diagrammes courants</li>
+<li><strong>Les raccourcis clavier</strong> font gagner du temps</li>
+<li><strong>L&#x27;assistance par IA</strong> accélère la création</li>
+<li><strong>L&#x27;historique des versions</strong> évite la perte de données</li>
+</ol>
+<h3 id="bonnes-pratiques">Bonnes pratiques</h3>
+<ol>
+<li><strong>Commencez simple</strong>, puis ajoutez de la complexité</li>
+<li><strong>Utilisez des commentaires</strong> (<code>%% This is a note</code>)</li>
+<li><strong>Organisez</strong> avec des dossiers et des étiquettes</li>
+<li><strong>Exportez régulièrement</strong> vos diagrammes importants</li>
+</ol>
+<h2 id="besoin-daide-">Besoin d&#x27;aide ?</h2>
+<ul>
+<li><strong>Menu d&#x27;aide</strong> : cliquez sur Aide dans l&#x27;application</li>
+<li><strong>Raccourcis clavier</strong> : consultez la liste complète dans Aide</li>
+<li><strong>Signaler des problèmes</strong> : <a href="https://github.com/CatFoxVoyager/MermaidStudio/issues">dépôt GitHub</a></li>
+</ul>
+<hr/>
+<p><strong>Étapes suivantes</strong> :</p>
+<ul>
+<li>Essayez les <a href="https://www.mermaidstudio.net/fr/docs/tutoriels/">tutoriels complets</a></li>
+<li>Consultez la <a href="https://catfoxvoyager.github.io/MermaidStudio/api/README.md">documentation de l&#x27;API</a></li>
+</ul>
+<p>Bonne création de diagrammes !</p>
+<p><em>Mis à jour : 2026-12-07</em></p>
+<nav class="pager"><a href="/fr/docs/" rel="prev">← Documentation de MermaidStudio</a><a href="/fr/docs/tutoriels/" rel="next">Tutoriels MermaidStudio →</a></nav>
+      <p class="trust">Gratuit &amp; open source (MIT) · Fonctionne entièrement dans votre navigateur — même l'IA · <a href="https://github.com/CatFoxVoyager/MermaidStudio">★ GitHub</a> · <a href="/fr/docs/">Documentation</a> · <a href="https://github.com/CatFoxVoyager/MermaidStudio/releases">Changelog</a> · <a href="https://liberapay.com/Jeremie/">Liberapay</a> · <a href="/privacy">Confidentialité</a></p>
+    </main>
+  </body>
+</html>

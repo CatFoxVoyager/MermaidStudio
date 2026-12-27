@@ -14,7 +14,7 @@ Version: 4.2.0 · License: MIT
 - [MermaidStudio (français)](https://www.mermaidstudio.net/fr/): French landing page
 - [Privacy policy](https://www.mermaidstudio.net/privacy): what is stored locally and which cookieless analytics run
 - [About MermaidStudio](https://www.mermaidstudio.net/about): what it is, how it differs from Mermaid Live Editor, FAQ ([français](https://www.mermaidstudio.net/fr/a-propos))
-- [User guide](https://www.mermaidstudio.net/docs/): getting started, the code and visual editors, AI assistance, export and step-by-step tutorials
+- [User guide](https://www.mermaidstudio.net/docs/): getting started, the code and visual editors, AI assistance, export and step-by-step tutorials ([français](https://www.mermaidstudio.net/fr/docs/))
 
 ## Project
 

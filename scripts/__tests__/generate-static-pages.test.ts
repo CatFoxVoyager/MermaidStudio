@@ -232,6 +232,111 @@ describe('generate-static-pages (fixture repo)', () => {
   });
 });
 
+/** French guide next to the English one (docs/user-guide/fr/). */
+function frFixture(): string {
+  const root = fixture();
+  const fr = join(root, 'docs', 'user-guide', 'fr');
+  mkdirSync(fr, { recursive: true });
+  writeFileSync(
+    join(fr, 'README.md'),
+    "<!-- site-pointer -->\nCe guide est aussi publié sur https://www.mermaidstudio.net/fr/docs/\n<!-- /site-pointer -->\n\n# Guide\n\n## Premiers pas\n\nVoir le [démarrage rapide](./quick-start.md) et le [tutoriel 2](./tutorials.md#tutoriel-2--les-choses-b).\n"
+  );
+  writeFileSync(join(fr, 'quick-start.md'), '# Démarrage rapide\n\nCommencez ici. Lisez la [doc API](../../api/README.md).\n');
+  writeFileSync(
+    join(fr, 'tutorials.md'),
+    "# Tutoriels\n\nIntroduction de tous les tutoriels.\n\n## Tutoriel 1 : Les choses A\n\n### Objectif : Créer le diagramme A\n\nPremier corps.\n\n## Tutoriel 2 : Les choses B\n\nDeuxième corps.\n\n## Conclusion\n\nMots de la fin.\n"
+  );
+  return root;
+}
+
+describe('generate-static-pages: French guide', () => {
+  const alternates = (page: string) =>
+    [...page.matchAll(/<link rel="alternate" hreflang="([^"]+)" href="([^"]+)">/g)].map(m => [m[1], m[2]]);
+
+  it('publishes the French guide under /fr/docs/ with French, accent-free slugs', () => {
+    const root = frFixture();
+    const res = run(root);
+    expect(res.status, res.stderr).toBe(0);
+    const expected: [string, string][] = [
+      ['fr/docs/index.html', '/fr/docs/'],
+      ['fr/docs/demarrage-rapide.html', '/fr/docs/demarrage-rapide'],
+      ['fr/docs/tutoriels/index.html', '/fr/docs/tutoriels/'],
+      ['fr/docs/tutoriels/tutoriel-1-les-choses-a.html', '/fr/docs/tutoriels/tutoriel-1-les-choses-a'],
+      ['fr/docs/tutoriels/tutoriel-2-les-choses-b.html', '/fr/docs/tutoriels/tutoriel-2-les-choses-b'],
+    ];
+    for (const [file, path] of expected) {
+      expect(existsSync(join(root, 'public', file)), file).toBe(true);
+      const page = read(root, file);
+      expect(page).toContain('<html lang="fr"');
+      expect(page).toContain(`<link rel="canonical" href="https://www.mermaidstudio.net${path}">`);
+    }
+  });
+
+  it('pairs every English docs page with its French counterpart through hreflang', () => {
+    const root = frFixture();
+    run(root);
+    const pairs: [string, string, string, string][] = [
+      ['docs/index.html', 'fr/docs/index.html', '/docs/', '/fr/docs/'],
+      ['docs/quick-start.html', 'fr/docs/demarrage-rapide.html', '/docs/quick-start', '/fr/docs/demarrage-rapide'],
+      ['docs/tutorials/index.html', 'fr/docs/tutoriels/index.html', '/docs/tutorials/', '/fr/docs/tutoriels/'],
+      [
+        'docs/tutorials/tutorial-2-b-things.html',
+        'fr/docs/tutoriels/tutoriel-2-les-choses-b.html',
+        '/docs/tutorials/tutorial-2-b-things',
+        '/fr/docs/tutoriels/tutoriel-2-les-choses-b',
+      ],
+    ];
+    const site = 'https://www.mermaidstudio.net';
+    for (const [enFile, frFile, enPath, frPath] of pairs) {
+      const want = [
+        ['en', site + enPath],
+        ['fr', site + frPath],
+        ['x-default', site + enPath],
+      ];
+      expect(alternates(read(root, enFile)), enFile).toEqual(want);
+      expect(alternates(read(root, frFile)), frFile).toEqual(want);
+      expect(read(root, enFile)).toContain(`<a href="${frPath}" hreflang="fr" lang="fr">Français</a>`);
+      expect(read(root, frFile)).toContain(`<a href="${enPath}" hreflang="en" lang="en">English</a>`);
+    }
+  });
+
+  it('resolves French guide links to French pages, French anchors included', () => {
+    const root = frFixture();
+    run(root);
+    const index = read(root, 'fr/docs/index.html');
+    expect(index).toContain('href="https://www.mermaidstudio.net/fr/docs/demarrage-rapide"');
+    expect(index).toContain('href="https://www.mermaidstudio.net/fr/docs/tutoriels/tutoriel-2-les-choses-b"');
+    expect(index).not.toContain('aussi publié sur');
+    expect(read(root, 'fr/docs/demarrage-rapide.html')).toContain(
+      'href="https://catfoxvoyager.github.io/MermaidStudio/api/README.md"'
+    );
+  });
+
+  it('localizes navigation, breadcrumbs, lists and descriptions', () => {
+    const root = frFixture();
+    run(root);
+    const tut = read(root, 'fr/docs/tutoriels/tutoriel-1-les-choses-a.html');
+    expect(tut).toMatch(/<h1[^>]*>Tutoriel 1 : Les choses A<\/h1>/);
+    expect(tut).toContain('<a href="/fr/docs/">Documentation</a> › <a href="/fr/docs/tutoriels/">Tutoriels</a>');
+    expect(tut).toContain('<a href="/fr/docs/">Documentation</a>\n');
+    expect(tut).toMatch(/<meta name="description" content="Créer le diagramme A\. [^"]+">/);
+    expect(tut).toContain('"inLanguage": "fr"');
+    expect(tut).not.toContain('Mots de la fin.');
+    expect(read(root, 'fr/docs/tutoriels/tutoriel-2-les-choses-b.html')).toContain('Mots de la fin.');
+    expect(read(root, 'fr/docs/tutoriels/index.html')).toContain('Tous les tutoriels');
+    expect(read(root, 'fr/docs/index.html')).toContain('Pages de la documentation');
+  });
+
+  it('--check fails on an orphan French page and a normal run removes it', () => {
+    const root = frFixture();
+    run(root);
+    writeFileSync(join(root, 'public', 'fr', 'docs', 'tutoriels', 'ancien.html'), 'stale');
+    expect(run(root, '--check').status).toBe(1);
+    run(root);
+    expect(readdirSync(join(root, 'public', 'fr', 'docs', 'tutoriels'))).not.toContain('ancien.html');
+  });
+});
+
 describe('committed /docs/ output', () => {
   it('is up to date with docs/user-guide (run `pnpm run pages` after editing the guide)', () => {
     const res = spawnSync(process.execPath, [SCRIPT, '--check'], { encoding: 'utf8', cwd: ROOT });
@@ -243,10 +348,41 @@ describe('committed /docs/ output', () => {
       (readdirSync(dir, { withFileTypes: true }) as { name: string; isDirectory(): boolean }[]).flatMap(e =>
         e.isDirectory() ? walk(join(dir, e.name)) : e.name.endsWith('.html') ? [join(dir, e.name)] : []
       );
-    const files = [...walk(join(ROOT, 'public', 'docs')), join(ROOT, 'public', 'about.html'), join(ROOT, 'public', 'fr', 'a-propos.html')];
+    const files = [
+      ...walk(join(ROOT, 'public', 'docs')),
+      ...walk(join(ROOT, 'public', 'fr', 'docs')),
+      join(ROOT, 'public', 'about.html'),
+      join(ROOT, 'public', 'fr', 'a-propos.html'),
+    ];
     for (const f of files) {
       const title = readFileSync(f, 'utf8').match(/<title>([^<]*)<\/title>/)?.[1] ?? '';
       expect(title.length, `${f}: "${title}"`).toBeLessThanOrEqual(60);
     }
+  });
+
+  it('ships the French guide with one page per English page (same tutorials, same order)', () => {
+    const count = (dir: string) => readdirSync(join(ROOT, 'public', ...dir.split('/'))).filter(f => f.endsWith('.html')).length;
+    expect(count('fr/docs/tutoriels')).toBe(count('docs/tutorials'));
+    expect(count('fr/docs')).toBe(count('docs'));
+  });
+
+  it('has no broken in-page anchor or internal page link (translated anchors included)', () => {
+    const walk = (dir: string): string[] =>
+      (readdirSync(dir, { withFileTypes: true }) as { name: string; isDirectory(): boolean }[]).flatMap(e =>
+        e.isDirectory() ? walk(join(dir, e.name)) : e.name.endsWith('.html') ? [join(dir, e.name)] : []
+      );
+    const broken: string[] = [];
+    for (const f of [...walk(join(ROOT, 'public', 'docs')), ...walk(join(ROOT, 'public', 'fr', 'docs'))]) {
+      const html = readFileSync(f, 'utf8');
+      const ids = new Set([...html.matchAll(/ id="([^"]+)"/g)].map(m => m[1]));
+      for (const m of html.matchAll(/href="#([^"]+)"/g)) {
+        if (!ids.has(decodeURIComponent(m[1]))) broken.push(`${f} #${m[1]}`);
+      }
+      for (const m of html.matchAll(/href="(?:https:\/\/www\.mermaidstudio\.net)?(\/(?:fr\/)?docs\/[^"#]*)/g)) {
+        const file = m[1].endsWith('/') ? `${m[1]}index.html` : `${m[1]}.html`;
+        if (!existsSync(join(ROOT, 'public', file))) broken.push(`${f} ${m[1]}`);
+      }
+    }
+    expect(broken).toEqual([]);
   });
 });

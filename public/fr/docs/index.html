@@ -1,0 +1,556 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Documentation de MermaidStudio — guide d'utilisation</title>
+    <meta name="description" content="Guide d'utilisation de MermaidStudio, éditeur de diagrammes Mermaid gratuit et open source : prise en main, code, édition visuelle, IA, export et tutoriels.">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://www.mermaidstudio.net/fr/docs/">
+    <link rel="alternate" hreflang="en" href="https://www.mermaidstudio.net/docs/">
+    <link rel="alternate" hreflang="fr" href="https://www.mermaidstudio.net/fr/docs/">
+    <link rel="alternate" hreflang="x-default" href="https://www.mermaidstudio.net/docs/">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://www.mermaidstudio.net/fr/docs/">
+    <meta property="og:title" content="Documentation de MermaidStudio — guide d'utilisation">
+    <meta property="og:description" content="Guide d'utilisation de MermaidStudio, éditeur de diagrammes Mermaid gratuit et open source : prise en main, code, édition visuelle, IA, export et tutoriels.">
+    <meta property="og:image" content="https://www.mermaidstudio.net/og-image.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Documentation de MermaidStudio",
+  "description": "Guide d'utilisation de MermaidStudio, éditeur de diagrammes Mermaid gratuit et open source : prise en main, code, édition visuelle, IA, export et tutoriels.",
+  "inLanguage": "fr",
+  "url": "https://www.mermaidstudio.net/fr/docs/",
+  "isPartOf": {
+    "@id": "https://www.mermaidstudio.net/#website"
+  },
+  "dateModified": "2026-12-27"
+}
+    </script>
+    <style>
+      body{margin:0;background:#0d1117}
+      .shell{min-height:100vh;box-sizing:border-box;max-width:52rem;margin:0 auto;padding:2rem 1.5rem 4rem;background:#0d1117;color:#e6edf3;font-family:Inter,system-ui,-apple-system,sans-serif}
+      .shell h1{font-size:2rem;line-height:1.25;margin:0 0 1rem;font-weight:600}
+      .shell h2{font-size:1.375rem;line-height:1.3;font-weight:600;margin:2rem 0 .75rem}
+      .shell h3{font-size:1.1rem;line-height:1.35;font-weight:600;margin:1.5rem 0 .5rem}
+      .shell p{line-height:1.65;margin:0 0 1.25rem}
+      .shell ul,.shell ol{line-height:1.65;margin:0 0 1.5rem;padding-left:1.25rem}
+      .shell li{margin-bottom:.4rem}
+      .shell a{color:#58a6ff}
+      .shell pre{overflow-x:auto;padding:1rem;border-radius:8px;background:rgba(128,128,128,.12);border:1px solid rgba(128,128,128,.3);line-height:1.5}
+      .shell code{font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.9em}
+      .shell .site-nav{display:flex;flex-wrap:wrap;gap:1rem;align-items:center;margin:0 0 2.5rem;font-size:.95rem}
+      .shell .site-nav .brand{font-weight:700;color:inherit;text-decoration:none;margin-right:auto}
+      .shell .breadcrumb{font-size:.875rem;opacity:.85;margin:0 0 1rem}
+      .shell .pager{display:flex;justify-content:space-between;gap:1rem;margin:2.5rem 0 1.5rem;font-size:.95rem}
+      .shell .trust{font-size:.95rem;opacity:.85;margin-top:2.5rem}
+      @media (prefers-color-scheme:light){body,.shell{background:#fafaf9}.shell{color:#1f2328}.shell a{color:#0969da}}
+    </style>
+  </head>
+  <body>
+    <main class="shell">
+      <nav class="site-nav">
+        <a class="brand" href="/">MermaidStudio</a>
+        <a href="/">Ouvrir l'application</a>
+        <a href="/fr/docs/">Documentation</a>
+        <a href="/fr/a-propos">À propos</a>
+        <a href="/docs/" hreflang="en" lang="en">English</a>
+      </nav>
+<p class="breadcrumb">Documentation</p>
+<h1 id="guide-dutilisation-de-mermaidstudio">Guide d&#x27;utilisation de MermaidStudio</h1>
+<p>Bienvenue dans MermaidStudio ! Ce guide vous aide à démarrer avec la création, la modification et la gestion de diagrammes Mermaid à l&#x27;aide de notre éditeur web moderne.</p>
+<h2 id="table-des-matières">Table des matières</h2>
+<ol>
+<li><a href="#premiers-pas">Premiers pas</a></li>
+<li><a href="#cr%C3%A9er-votre-premier-diagramme">Créer votre premier diagramme</a></li>
+<li><a href="#utiliser-l%C3%A9diteur">Utiliser l&#x27;éditeur</a></li>
+<li><a href="#%C3%A9chelle-de-linterface">Échelle de l&#x27;interface</a></li>
+<li><a href="#utiliser-l%C3%A9diteur-visuel">Utiliser l&#x27;éditeur visuel</a></li>
+<li><a href="#assistance-ia">Assistance IA</a></li>
+<li><a href="#g%C3%A9rer-vos-diagrammes">Gérer vos diagrammes</a></li>
+<li><a href="#mod%C3%A8les-et-biblioth%C3%A8ques">Modèles et bibliothèques</a></li>
+<li><a href="#exporter-et-partager">Exporter et partager</a></li>
+<li><a href="#raccourcis-clavier">Raccourcis clavier</a></li>
+<li><a href="#r%C3%A9solution-des-probl%C3%A8mes">Résolution des problèmes</a></li>
+</ol>
+<h2 id="premiers-pas">Premiers pas</h2>
+<h3 id="quest-ce-que-mermaidstudio-">Qu&#x27;est-ce que MermaidStudio ?</h3>
+<p>MermaidStudio est un éditeur web moderne pour créer et modifier des diagrammes Mermaid. Il offre :</p>
+<ul>
+<li><strong>Éditeur de code</strong> : éditeur de code avec coloration syntaxique et aperçu en direct</li>
+<li><strong>Éditeur visuel</strong> : interface glisser-déposer pour créer des diagrammes visuellement</li>
+<li><strong>Intégration IA</strong> : génération et assistance de diagrammes par IA</li>
+<li><strong>Prise en charge de plusieurs onglets</strong> : travaillez sur plusieurs diagrammes simultanément</li>
+<li><strong>Historique des versions</strong> : suivez les modifications et revenez aux versions précédentes</li>
+<li><strong>Bibliothèque de modèles</strong> : modèles prêts à l&#x27;emploi pour les diagrammes courants</li>
+<li><strong>Options d&#x27;export</strong> : SVG, PNG, texte ASCII, Markdown, code d&#x27;intégration CDN, ou partage par lien</li>
+</ul>
+<h3 id="configuration-requise">Configuration requise</h3>
+<ul>
+<li>Navigateur web moderne (Chrome, Firefox, Safari, Edge)</li>
+<li>Connexion Internet pour les fonctions IA (facultative pour une utilisation hors ligne)</li>
+<li>Aucune installation requise — fonctionne directement dans votre navigateur</li>
+</ul>
+<h3 id="accéder-à-mermaidstudio">Accéder à MermaidStudio</h3>
+<ol>
+<li>Rendez-vous sur <a href="https://www.mermaidstudio.net/">www.mermaidstudio.net</a></li>
+<li>L&#x27;application se charge directement dans votre navigateur</li>
+<li>Aucune inscription requise : commencez immédiatement !</li>
+</ol>
+<h2 id="créer-votre-premier-diagramme">Créer votre premier diagramme</h2>
+<h3 id="démarrer-un-nouveau-diagramme">Démarrer un nouveau diagramme</h3>
+<ol>
+<li>Cliquez sur le bouton <strong>« Nouveau diagramme »</strong> dans la barre d&#x27;outils supérieure</li>
+<li>Une boîte de dialogue demande le nom du diagramme (un nom par défaut est pré-rempli) — confirmez pour
+le créer, annulez pour abandonner (ajouté en v3.2)</li>
+<li>Un nouvel onglet s&#x27;ouvre avec un diagramme vide</li>
+<li>Vous pouvez maintenant commencer à saisir votre syntaxe Mermaid</li>
+</ol>
+<h3 id="choisir-un-type-de-diagramme">Choisir un type de diagramme</h3>
+<p>Mermaid prend en charge différents types de diagrammes. Voici les plus courants :</p>
+<pre><code class="language-mermaid">flowchart TD
+    A[Start] --&gt; B{Choose Type}
+    B --&gt; C[Flowchart]
+    B --&gt; D[Sequence Diagram]
+    B --&gt; E[Class Diagram]
+    B --&gt; F[State Diagram]
+    C --&gt; G[Process Flow]
+    D --&gt; H[Interactions]
+    E --&gt; I[Objects/Classes]
+    F --&gt; J[State Changes]
+</code></pre>
+<h3 id="syntaxe-mermaid-de-base">Syntaxe Mermaid de base</h3>
+<h4 id="logigramme">Logigramme</h4>
+<pre><code class="language-mermaid">flowchart LR
+    Start --&gt; Process --&gt; Decision --&gt; End
+    Decision --&gt;|Yes| Process
+    Decision --&gt;|No| End
+</code></pre>
+<h4 id="diagramme-de-séquence">Diagramme de séquence</h4>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant User
+    participant System
+    participant Database
+
+    User-&gt;&gt;System: Login Request
+    System-&gt;&gt;Database: Check Credentials
+    Database--&gt;&gt;System: Return Result
+    System--&gt;&gt;User: Login Response
+</code></pre>
+<h4 id="diagramme-de-classes">Diagramme de classes</h4>
+<pre><code class="language-mermaid">classDiagram
+    class User {
+        +string name
+        +string email
+        +login()
+        +logout()
+    }
+    class Order {
+        +string orderId
+        +Date date
+        +addItem()
+        +removeItem()
+    }
+    User &quot;1&quot; -- &quot;0..*&quot; Order : places
+</code></pre>
+<h3 id="documents-de-données-et-diagrammes-imbriqués-mermaid-13-bêta">Documents de données et diagrammes imbriqués (Mermaid 13, bêta)</h3>
+<p>Deux familles s&#x27;ajoutent aux diagrammes classiques :</p>
+<ul>
+<li><strong>Documents JSON et YAML</strong> — commencez le corps par <code>json</code> ou <code>yaml</code>, puis collez le document. Les modèles <strong>JSON Diagram</strong> et <strong>YAML Diagram</strong> de la bibliothèque de modèles sont des exemples fonctionnels. L&#x27;éditeur visuel est en lecture seule pour ces familles : leur corps contient des chaînes arbitraires que l&#x27;analyseur ligne par ligne de l&#x27;éditeur visuel ne peut pas réécrire de façon sûre, le canevas affiche donc une bannière <strong>Lecture seule</strong> à la place. L&#x27;éditeur de code et l&#x27;aperçu fonctionnent normalement.</li>
+<li><strong>Diagrammes imbriqués</strong> — un logigramme ou un diagramme d&#x27;états peut héberger un autre diagramme dans un bloc <code>mermaid &lt;id&gt; { … }</code>, comme le montrent les modèles <strong>Flowchart with Embedded Diagram</strong> et <strong>State Diagram with Embedded Chart</strong>. Les diagrammes hôtes sont eux aussi en lecture seule dans l&#x27;éditeur visuel, et l&#x27;imbrication est limitée à quatre niveaux : un bloc plus profond fait échouer le rendu avec une carte d&#x27;erreur indiquant la limite d&#x27;imbrication et la ligne.</li>
+</ul>
+<h2 id="utiliser-léditeur">Utiliser l&#x27;éditeur</h2>
+<h3 id="linterface-principale">L&#x27;interface principale</h3>
+<p></p>
+<p>L&#x27;interface se compose de :</p>
+<ol>
+<li><strong>Barre d&#x27;outils supérieure</strong> : actions et outils principaux</li>
+<li><strong>Barre latérale</strong> : navigation dans les fichiers/dossiers et accès rapide</li>
+<li><strong>Espace de travail</strong> : panneaux d&#x27;éditeur et d&#x27;aperçu</li>
+<li><strong>Barre d&#x27;état</strong> : état actuel et informations</li>
+</ol>
+<h3 id="fonctionnalités-de-léditeur-de-code">Fonctionnalités de l&#x27;éditeur de code</h3>
+<ol>
+<li><strong>Coloration syntaxique</strong> : la syntaxe Mermaid est colorée pour une meilleure lisibilité</li>
+<li><strong>Aperçu en direct</strong> : mise à jour pendant la saisie avec un délai de 300 ms</li>
+<li><strong>Affichage des erreurs</strong> : les erreurs de syntaxe s&#x27;affichent en temps réel</li>
+<li><strong>Autocomplétion</strong> : propose des suggestions pour les mots-clés Mermaid</li>
+</ol>
+<h4 id="utiliser-léditeur-1">Utiliser l&#x27;éditeur</h4>
+<pre><code class="language-typescript">// Start typing your diagram code
+const diagramCode = `flowchart TD
+    A[Start] --&gt; B{Condition}
+    B --&gt;|Yes| C[Action 1]
+    B --&gt;|No| D[Action 2]
+`;
+
+// The preview updates automatically
+renderDiagram(diagramCode, &#x27;my-diagram&#x27;);
+</code></pre>
+<h3 id="du-clic-à-la-source">Du clic à la source</h3>
+<p>Cliquez sur un nœud ou un lien dans l&#x27;aperçu : l&#x27;éditeur sélectionne la plage de source correspondante et la fait défiler dans la vue. La plage clignote brièvement pendant environ deux secondes, puis le surlignage disparaît et la sélection reste en place pour que vous puissiez modifier immédiatement. Un clic sur un canevas vide efface en revanche la sélection de l&#x27;aperçu.</p>
+<p>La fonction clic-vers-source s&#x27;appuie sur les plages d&#x27;AST de Mermaid pour le rendu courant. Lorsque le diagramme comporte une erreur de syntaxe, il n&#x27;existe pas de carte d&#x27;AST : le clic revient alors à la recherche de nœud ligne par ligne, ou ne fait rien.</p>
+<h3 id="vue-fractionnée">Vue fractionnée</h3>
+<p>Utilisez la vue fractionnée pour voir à la fois le code et l&#x27;aperçu :</p>
+<ul>
+<li><strong>Faites glisser le séparateur</strong> pour redimensionner les panneaux</li>
+<li><strong>Cliquez sur l&#x27;icône plein écran</strong> pour l&#x27;aperçu plein écran</li>
+<li><strong>Affichez ou masquez le panneau IA</strong> à droite pour l&#x27;assistance</li>
+</ul>
+<h3 id="étiquettes-html-et-étiquettes-dimage">Étiquettes HTML et étiquettes d&#x27;image</h3>
+<p>Le comportement des étiquettes de Mermaid 13 dépend de l&#x27;activation du plugin html-labels :</p>
+<ul>
+<li><strong>Dans le navigateur :</strong> le plugin html-labels affiche le HTML des étiquettes (<code>&lt;b&gt;</code>, <code>&lt;span&gt;</code>, <code>&lt;br&gt;</code>, …) sous forme de HTML assaini à l&#x27;intérieur de l&#x27;étiquette montée, et Mermaid n&#x27;émet aucun avertissement <code>HTML_NOT_RENDERED</code>. MermaidStudio exécute de nouveau son propre assainisseur SVG après le montage, avant que le diagramme n&#x27;atteigne l&#x27;aperçu, l&#x27;éditeur visuel ou l&#x27;export. Lorsque le plugin n&#x27;est pas actif (tests jsdom, ou intégration CDN limitée au cœur), les balises telles que <code>&lt;span&gt;</code> ne sont pas rendues en HTML : elles apparaissent comme du texte échappé dans l&#x27;étiquette et Mermaid émet un avertissement <code>HTML_NOT_RENDERED</code>. Une balise <code>&lt;br&gt;</code> scinde l&#x27;étiquette en lignes distinctes dans les deux cas.</li>
+<li><strong>Étiquettes d&#x27;image (<code>imageLabels</code>) :</strong> les étiquettes d&#x27;image sont désactivées par défaut. Les images Markdown telles que <code>![alt](https://...)</code> dans une étiquette ne se chargent pas et ne créent aucun élément image ; le texte reste littéral. Les étiquettes HTML <code>&lt;img&gt;</code> sont refusées par la politique d&#x27;images html-labels, jamais préchargées, et retombent sur du texte SVG échappé au lieu d&#x27;une image HTML. Un nœud de forme <code>img</code> (<code>A@{ img: &quot;data:image/png;...&quot; }</code>) n&#x27;est pas concerné et affiche toujours sa propre image à partir de l&#x27;URI de données explicite. Seules les URL d&#x27;image <code>https</code> et les URI raster <code>data:image/...</code> sont conservées ; <code>data:image/svg+xml</code> et les sources d&#x27;image relatives sont supprimées par l&#x27;assainisseur.</li>
+</ul>
+<h2 id="échelle-de-linterface">Échelle de l&#x27;interface</h2>
+<p>L&#x27;échelle de l&#x27;interface contrôle la taille de rendu de toute l&#x27;application — éditeur,
+aperçu, menus et boîtes de dialogue ensemble (ajoutée en v3.2, affinée en v3.3). Ouvrez
+<strong>Échelle de l&#x27;interface…</strong> depuis la barre supérieure, ou recherchez « scale » dans la palette
+de commandes (<code>Ctrl/Cmd + K</code>).</p>
+<ul>
+<li><strong>Auto (par défaut)</strong> : avant que vous ne choisissiez une valeur, l&#x27;application choisit une
+échelle adaptée à votre écran — les affichages d&#x27;une largeur comprise entre 768 et 1440 px
+reçoivent une échelle ajustée (jusqu&#x27;à 67 %) ; tout ce qui est plus large ou plus étroit reste
+à 100 %. Une notification unique annonce l&#x27;échelle appliquée, avec une action <strong>Modifier</strong> pour
+l&#x27;ajuster.</li>
+<li><strong>Préréglages</strong> : une grille de 12 préréglages de 10 % à 200 % (10, 25, 50, 67, 75,
+80, 90, 100, 110, 125, 150, 200).</li>
+<li><strong>Raccourcis</strong> (<code>Alt</code> sous Windows/Linux, <code>Ctrl</code> sous macOS) : <code>+</code> pour agrandir,
+<code>−</code> pour réduire, <code>0</code> pour revenir à 100 %. Ils restent actifs pendant la saisie dans
+l&#x27;éditeur et remplacent les touches de zoom natives du navigateur.</li>
+<li>Votre choix est conservé par navigateur (localStorage) ; il n&#x27;est pas synchronisé entre
+les appareils.</li>
+</ul>
+<h2 id="utiliser-léditeur-visuel">Utiliser l&#x27;éditeur visuel</h2>
+<h3 id="accéder-au-mode-visuel">Accéder au mode visuel</h3>
+<ol>
+<li>Cliquez sur le bouton <strong>« Éditeur visuel »</strong> dans la barre d&#x27;outils</li>
+<li>Passez de la vue code à l&#x27;interface glisser-déposer</li>
+</ol>
+<h3 id="diagrammes-en-lecture-seule">Diagrammes en lecture seule</h3>
+<p>Certains contenus s&#x27;ouvrent en lecture seule dans l&#x27;éditeur visuel : une bannière sur le canevas en explique la raison, et les nœuds ne peuvent être ni déplacés, ni ajoutés, ni restylés.</p>
+<ul>
+<li><strong>Diagrammes JSON/YAML</strong> — « Lecture seule — les diagrammes JSON/YAML ne peuvent pas être modifiés visuellement »</li>
+<li><strong>Diagrammes imbriqués</strong> — « Lecture seule — les diagrammes avec blocs imbriqués ne peuvent pas être modifiés visuellement » ; tout l&#x27;hôte est verrouillé, pas seulement le bloc imbriqué. La barre d&#x27;outils de l&#x27;aperçu affiche aussi une pastille <strong>Lecture seule</strong> pour ces diagrammes.</li>
+<li><strong>Métadonnées du corps</strong> — contenu utilisant des directives <code>@{…}</code> que l&#x27;analyseur ligne par ligne ne peut pas traiter entièrement</li>
+</ul>
+<p>Passez à l&#x27;éditeur de code pour ces diagrammes ; l&#x27;aperçu et tous les exports fonctionnent toujours.</p>
+<h3 id="créer-un-diagramme-visuellement">Créer un diagramme visuellement</h3>
+<ol>
+<li><strong>Faites glisser des formes</strong> depuis la barre d&#x27;outils</li>
+<li><strong>Reliez les nœuds</strong> en faisant glisser depuis les points de connexion</li>
+<li><strong>Modifiez le texte</strong> en double-cliquant sur les formes</li>
+<li><strong>Stylez les éléments</strong> à l&#x27;aide du panneau des propriétés</li>
+</ol>
+<h3 id="barre-doutils-des-formes">Barre d&#x27;outils des formes</h3>
+<p>Formes disponibles :</p>
+<ul>
+<li>Rectangle (processus)</li>
+<li>Cercle (début/fin)</li>
+<li>Losange (décision)</li>
+<li>Parallélogramme (entrée/sortie)</li>
+<li>Cylindre (base de données)</li>
+</ul>
+<h3 id="options-de-style">Options de style</h3>
+<ul>
+<li><strong>Thèmes</strong> : 23 thèmes intégrés — les 13 variantes officielles de Mermaid 13 (Default, Dark, Redux, Redux Color, Redux Dark, Redux Dark Color, Classic, Classic Dark, Forest, Neutral, Base, Neo, Neo Dark) et 10 palettes personnalisées. <strong>Classic</strong> / <strong>Classic Dark</strong> conservent l&#x27;ancien aspect lavande, de sorte que les choix default/dark enregistrés en v12 migrent vers cette paire.</li>
+<li><strong>Dessin à la main</strong> : active ou désactive le moteur de rendu à main levée (rough) de la v13 ; une <strong>graine</strong> numérique maintient les traits d&#x27;esquisse stables d&#x27;un rendu à l&#x27;autre.</li>
+<li><strong>Couleurs</strong> : couleurs de remplissage et de contour</li>
+<li><strong>Polices</strong> : taille, graisse et famille</li>
+<li><strong>Disposition</strong> : Dagre (par défaut), sept algorithmes ELK, Tidy Tree (cartes mentales) et Grid</li>
+<li><strong>Options de grille</strong> (affichées tant que Grid est actif) : colonnes (auto ou un nombre), espacement des lignes, espacement des colonnes, espacement des cellules, alignement horizontal (gauche/centre/droite) et alignement vertical (haut/centre/bas)</li>
+<li><strong>Grille</strong> : aimantation à la grille pour un alignement précis</li>
+</ul>
+<h2 id="assistance-ia">Assistance IA</h2>
+<h3 id="générer-des-diagrammes-avec-lia">Générer des diagrammes avec l&#x27;IA</h3>
+<ol>
+<li>Cliquez sur le bouton <strong>« Générer avec l&#x27;IA »</strong> (icône éclair)</li>
+<li>Saisissez une description de ce que vous souhaitez</li>
+<li>Sélectionnez un fournisseur d&#x27;IA (OpenAI, Anthropic, etc.)</li>
+<li>Cliquez sur <strong>« Générer »</strong></li>
+</ol>
+<h4 id="exemples-dinvites">Exemples d&#x27;invites</h4>
+<pre><code>&quot;Create a flowchart for user registration process&quot;
+&quot;Design a sequence diagram for e-commerce checkout&quot;
+&quot;Generate a class diagram for a blog system&quot;
+</code></pre>
+<h3 id="réparer-des-diagrammes-avec-lia">Réparer des diagrammes avec l&#x27;IA</h3>
+<p>Lorsque vous rencontrez des erreurs :</p>
+<ol>
+<li>Sélectionnez l&#x27;erreur dans l&#x27;éditeur</li>
+<li>Cliquez sur <strong>« Réparer avec IA »</strong></li>
+<li>L&#x27;IA proposera des corrections</li>
+<li>Acceptez ou modifiez la suggestion</li>
+</ol>
+<h3 id="améliorer-des-diagrammes">Améliorer des diagrammes</h3>
+<p>Utilisez l&#x27;IA pour enrichir des diagrammes existants :</p>
+<ol>
+<li>Sélectionnez du texte ou le diagramme entier</li>
+<li>Cliquez sur <strong>« Améliorer avec l&#x27;IA »</strong></li>
+<li>Ajoutez des instructions telles que :
+<ul>
+<li>« Rendez-le plus détaillé »</li>
+<li>« Ajoutez la gestion des erreurs »</li>
+<li>« Incluez des nœuds supplémentaires »</li>
+</ul>
+</li>
+</ol>
+<h2 id="gérer-vos-diagrammes">Gérer vos diagrammes</h2>
+<h3 id="enregistrer-et-charger">Enregistrer et charger</h3>
+<ul>
+<li><strong>Enregistrement automatique</strong> : les diagrammes s&#x27;enregistrent automatiquement pendant la saisie</li>
+<li><strong>Enregistrement manuel</strong> : appuyez sur <code>Ctrl+S</code> (<code>Cmd+S</code> sur Mac)</li>
+<li><strong>Enregistrer sous</strong> : cliquez sur « Enregistrer sous » pour créer une copie</li>
+</ul>
+<h3 id="dossiers-et-organisation">Dossiers et organisation</h3>
+<ol>
+<li>Utilisez la barre latérale pour créer des dossiers</li>
+<li>Faites glisser des diagrammes d&#x27;un dossier à l&#x27;autre</li>
+<li>Organisez par projet ou par type de diagramme</li>
+</ol>
+<h3 id="historique-des-versions">Historique des versions</h3>
+<p>Suivez les modifications de vos diagrammes :</p>
+<ol>
+<li>Cliquez sur <strong>« Afficher l&#x27;historique »</strong></li>
+<li>Consultez les versions précédentes</li>
+<li>Restaurez n&#x27;importe quelle version d&#x27;un clic</li>
+</ol>
+<h4 id="fonctionnalités">Fonctionnalités</h4>
+<ul>
+<li><strong>50 versions conservées</strong> par diagramme</li>
+<li><strong>Comparer les versions</strong> côte à côte</li>
+<li><strong>Restaurer d&#x27;un clic</strong></li>
+<li><strong>Horodatages</strong> pour chaque version</li>
+</ul>
+<h3 id="étiquettes-et-recherche">Étiquettes et recherche</h3>
+<p>Ajoutez des étiquettes pour organiser vos diagrammes :</p>
+<pre><code class="language-typescript">// Add tags when saving
+const diagram = {
+  id: &#x27;diagram-123&#x27;,
+  title: &#x27;User Registration&#x27;,
+  tags: [&#x27;authentication&#x27;, &#x27;flowchart&#x27;, &#x27;web&#x27;]
+};
+
+// Search by tag or content
+const results = searchDiagrams(&#x27;registration&#x27;);
+</code></pre>
+<h2 id="modèles-et-bibliothèques">Modèles et bibliothèques</h2>
+<h3 id="utiliser-des-modèles">Utiliser des modèles</h3>
+<ol>
+<li>Cliquez sur <strong>« Modèles »</strong> dans la barre d&#x27;outils</li>
+<li>Parcourez les catégories :
+<ul>
+<li>Logigrammes (y compris les hôtes avec diagrammes imbriqués)</li>
+<li>Diagrammes de séquence</li>
+<li>Diagrammes de classes</li>
+<li>Maquettes d&#x27;interface</li>
+<li>Diagrammes d&#x27;architecture</li>
+<li>JSON Diagram / YAML Diagram (bêta)</li>
+</ul>
+</li>
+<li>Cliquez sur « Utiliser le modèle » pour commencer</li>
+</ol>
+<h3 id="modèles-personnalisés">Modèles personnalisés</h3>
+<p>Enregistrez vos propres diagrammes comme modèles :</p>
+<ol>
+<li>Créez un diagramme que vous souhaitez réutiliser</li>
+<li>Cliquez sur <strong>« Enregistrer comme modèle »</strong></li>
+<li>Ajoutez un nom et une description</li>
+<li>Accédez-y depuis la bibliothèque de modèles</li>
+</ol>
+<h3 id="catégories-de-la-bibliothèque-de-modèles">Catégories de la bibliothèque de modèles</h3>
+<p>| Catégorie | Description | Exemples |
+|----------|-------------|----------|
+| Logigrammes | Flux de processus et workflows | Inscription, paiement, validation |
+| Séquence | Interactions entre objets | Appels d&#x27;API, parcours utilisateur |
+| Classes | Conception orientée objet | Modèles d&#x27;entités, modèles de domaine |
+| UI/UX | Conception d&#x27;interfaces | Wireframes, maquettes |
+| Architecture | Conception de systèmes | Microservices, infrastructure |
+| JSON Diagram | Documents JSON dessinés sous forme de boîtes (bêta, éditeur visuel en lecture seule) | Réponse d&#x27;API, arborescence de configuration |
+| YAML Diagram | Documents YAML dessinés sous forme de boîtes (bêta, éditeur visuel en lecture seule) | Configuration de service |</p>
+<h2 id="exporter-et-partager">Exporter et partager</h2>
+<h3 id="options-dexport">Options d&#x27;export</h3>
+<ol>
+<li>Cliquez sur le bouton <strong>« Exporter »</strong></li>
+<li>Choisissez une action :
+<ul>
+<li><strong>SVG</strong> : graphique vectoriel évolutif</li>
+<li><strong>PNG</strong> : idéal pour les documents et les diapositives (les options PNG exposent l&#x27;échelle de résolution)</li>
+<li><strong>Exporter en ASCII</strong> : télécharge le diagramme en texte brut (<code>diagram_title.txt</code>)</li>
+<li><strong>Copier en ASCII</strong> : copie le même texte brut pour les terminaux ou la documentation</li>
+<li><strong>Copier en Markdown</strong> : un bloc de code Mermaid pour la documentation</li>
+<li><strong>Copier le code d&#x27;intégration</strong> : HTML prêt à coller avec le script CDN épinglé</li>
+<li><strong>Copier le lien de partage</strong> : un lien vers le diagramme encodé en URL</li>
+</ul>
+</li>
+<li>Téléchargez ou copiez dans le presse-papiers</li>
+</ol>
+<p><strong>Exporter en ASCII / Copier en ASCII</strong> ne sont proposés que pour les familles de diagrammes que le moteur Mermaid peut rendre sous forme de texte ; pour les autres familles, les deux actions sont masquées. La sortie ASCII est une approximation textuelle — les nœuds et les liens sont dessinés avec des caractères, si bien que les étiquettes sont abrégées et que certains styles sont perdus. Lorsque le moteur signale des omissions, la boîte de dialogue affiche un avertissement ; SVG et PNG conservent tous les détails.</p>
+<h3 id="partager-des-liens">Partager des liens</h3>
+<ol>
+<li>Ouvrez <strong>Exporter</strong> et choisissez <strong>Copier le lien de partage</strong></li>
+<li>Le diagramme est encodé dans une URL — rien n&#x27;est envoyé à un serveur, il n&#x27;y a donc ni compte, ni autorisation, ni mot de passe</li>
+<li>Copiez le lien et partagez-le ; toute personne qui l&#x27;ouvre voit la même source de diagramme</li>
+</ol>
+<h3 id="intégrer-des-diagrammes">Intégrer des diagrammes</h3>
+<p>Intégrez des diagrammes dans d&#x27;autres sites web :</p>
+<pre><code class="language-html">&lt;!-- HTML Embed --&gt;
+&lt;div class=&quot;mermaid-diagram&quot;&gt;
+  flowchart TD
+    A[Start] --&gt; B[Process] --&gt; C[End]
+&lt;/div&gt;
+
+&lt;script src=&quot;https://cdn.jsdelivr.net/npm/mermaid@13.0.0/dist/mermaid.min.js&quot; integrity=&quot;sha384-TxQHtmX41zT7+Usuq2Lc2q3Scx8O5jnvSSzQp9Gc4i6ikEsihcZ8gi3eLehP3b5F&quot; crossorigin=&quot;anonymous&quot;&gt;&lt;/script&gt;
+&lt;script&gt;
+  mermaid.initialize({ startOnLoad: true });
+&lt;/script&gt;
+</code></pre>
+<blockquote>
+<p><strong>Remarque :</strong> la version CDN est limitée au cœur et n&#x27;inclut ni les plugins Mermaid ni les dispositions facultatives (étiquettes HTML, mathématiques, icônes, aspect dessin à la main, interactions, ELK, grid, tidy-tree). Les intégrations collées s&#x27;affichent avec des étiquettes texte SVG et les dispositions par défaut.</p>
+</blockquote>
+<h2 id="raccourcis-clavier">Raccourcis clavier</h2>
+<h3 id="raccourcis-de-léditeur">Raccourcis de l&#x27;éditeur</h3>
+<p>| Raccourci | Action |
+|----------|--------|
+| <code>Ctrl/Cmd + S</code> | Enregistrer le diagramme |
+| <code>Ctrl/Cmd + N</code> | Nouveau diagramme |
+| <code>Ctrl/Cmd + O</code> | Ouvrir un diagramme |
+| <code>Ctrl/Cmd + F</code> | Rechercher dans l&#x27;éditeur |
+| <code>Ctrl/Cmd + /</code> | Commenter/décommenter |
+| <code>Ctrl/Cmd + D</code> | Dupliquer la ligne |
+| <code>Alt + ↑/↓</code> | Déplacer la ligne vers le haut/bas |
+| <code>Ctrl/Cmd + Z</code> | Annuler |
+| <code>Ctrl/Cmd + Y</code> | Refaire |</p>
+<h3 id="raccourcis-de-navigation">Raccourcis de navigation</h3>
+<p>| Raccourci | Action |
+|----------|--------|
+| <code>Ctrl/Cmd + T</code> | Nouvel onglet |
+| <code>Ctrl/Cmd + W</code> | Fermer l&#x27;onglet |
+| <code>Ctrl/Cmd + 1-9</code> | Basculer vers l&#x27;onglet |
+| <code>Ctrl/Cmd + Tab</code> | Onglet suivant |
+| <code>Ctrl/Cmd + Shift + Tab</code> | Onglet précédent |</p>
+<h3 id="raccourcis-ia">Raccourcis IA</h3>
+<p>| Raccourci | Action |
+|----------|--------|
+| <code>Ctrl/Cmd + Shift + G</code> | Générer avec l&#x27;IA |
+| <code>Ctrl/Cmd + Shift + F</code> | Réparer avec l&#x27;IA |
+| <code>Ctrl/Cmd + Shift + I</code> | Améliorer avec l&#x27;IA |</p>
+<h3 id="raccourcis-de-zoom-de-laperçu">Raccourcis de zoom de l&#x27;aperçu</h3>
+<p>| Raccourci | Action |
+|----------|--------|
+| <code>Ctrl/Cmd + Scroll</code> | Zoomer/dézoomer le panneau d&#x27;aperçu |
+| <code>Ctrl/Cmd + +</code> / <code>Ctrl/Cmd + -</code> | Zoomer/dézoomer l&#x27;aperçu (et l&#x27;aperçu plein écran) |
+| <code>Ctrl/Cmd + 0</code> | Réinitialiser le zoom (réinitialise le panoramique en plein écran) |</p>
+<p>Dans l&#x27;aperçu plein écran, les touches <code>+</code> / <code>-</code> / <code>0</code> simples fonctionnent aussi, le glisser déplace le
+diagramme et la molette zoome sans modificateur.</p>
+<h3 id="raccourcis-de-léchelle-de-linterface">Raccourcis de l&#x27;échelle de l&#x27;interface</h3>
+<p>| Raccourci | Action |
+|----------|--------|
+| <code>Alt + +</code> / <code>Alt + −</code> (Ctrl sous macOS) | Augmenter / réduire l&#x27;échelle de l&#x27;interface |
+| <code>Alt + 0</code> (Ctrl sous macOS) | Réinitialiser l&#x27;échelle de l&#x27;interface (100 %) |</p>
+<p>Ces raccourcis restent actifs pendant la saisie dans l&#x27;éditeur.</p>
+<h3 id="raccourcis-de-linterface">Raccourcis de l&#x27;interface</h3>
+<p>| Raccourci | Action |
+|----------|--------|
+| <code>F11</code> | Basculer en plein écran |
+| <code>Ctrl/Cmd + B</code> | Afficher/masquer la barre latérale |
+| <code>Ctrl/Cmd + K</code> | Palette de commandes |
+| <code>Ctrl/Cmd + ,</code> | Paramètres |
+| <code>Ctrl/Cmd + H</code> | Aide |</p>
+<h2 id="résolution-des-problèmes">Résolution des problèmes</h2>
+<h3 id="problèmes-courants">Problèmes courants</h3>
+<h4 id="le-diagramme-ne-saffiche-pas">Le diagramme ne s&#x27;affiche pas</h4>
+<p><strong>Problème</strong> : l&#x27;aperçu affiche « Erreur d&#x27;analyse » ou rien</p>
+<p><strong>Solutions</strong> :</p>
+<ol>
+<li>Vérifiez les mots-clés manquants (<code>graph</code>, <code>sequenceDiagram</code>, etc.)</li>
+<li>Assurez une indentation correcte</li>
+<li>Fermez toutes les accolades et les guillemets</li>
+<li>Utilisez le bouton <strong>« Vérifier la syntaxe »</strong></li>
+</ol>
+<h4 id="lia-ne-fonctionne-pas">L&#x27;IA ne fonctionne pas</h4>
+<p><strong>Problème</strong> : les fonctions IA ne répondent pas</p>
+<p><strong>Solutions</strong> :</p>
+<ol>
+<li>Vérifiez la connexion Internet</li>
+<li>Vérifiez qu&#x27;une clé API est définie</li>
+<li>Essayez un autre fournisseur d&#x27;IA</li>
+<li>Vérifiez l&#x27;état du fournisseur</li>
+</ol>
+<h4 id="performances-lentes">Performances lentes</h4>
+<p><strong>Problème</strong> : l&#x27;éditeur est lent</p>
+<p><strong>Solutions</strong> :</p>
+<ol>
+<li>Fermez les onglets inutilisés</li>
+<li>Videz le cache du navigateur</li>
+<li>Désactivez les autres extensions</li>
+<li>Utilisez le mode navigation privée</li>
+</ol>
+<h3 id="messages-derreur">Messages d&#x27;erreur</h3>
+<h4 id="-contenu-de-diagramme-invalide-">« Contenu de diagramme invalide »</h4>
+<ul>
+<li>Cause : syntaxe Mermaid mal formée</li>
+<li>Solution : vérifiez la syntaxe et l&#x27;indentation</li>
+</ul>
+<h4 id="-quota-de-stockage-dépassé-">« Quota de stockage dépassé »</h4>
+<ul>
+<li>Cause : stockage du navigateur plein</li>
+<li>Solution : supprimez les anciens diagrammes ou passez à une offre supérieure</li>
+</ul>
+<h4 id="-service-ia-indisponible-">« Service IA indisponible »</h4>
+<ul>
+<li>Cause : fournisseur d&#x27;API hors service</li>
+<li>Solution : essayez un autre fournisseur ou patientez</li>
+</ul>
+<h3 id="obtenir-de-laide">Obtenir de l&#x27;aide</h3>
+<ol>
+<li><strong>Menu Aide</strong> : accédez à la documentation d&#x27;aide</li>
+<li><strong>Communauté</strong> : rejoignez notre communauté Discord</li>
+<li><strong>GitHub</strong> : signalez des problèmes sur GitHub</li>
+<li><strong>Vos retours</strong> : envoyez vos retours depuis l&#x27;application</li>
+</ol>
+<h3 id="bonnes-pratiques">Bonnes pratiques</h3>
+<ol>
+<li><strong>Commencez simplement</strong> : commencez par des diagrammes de base avant les plus complexes</li>
+<li><strong>Utilisez les commentaires</strong> : ajoutez des <code>%% comments</code> pour expliquer les parties complexes</li>
+<li><strong>Contrôle de version</strong> : enregistrez fréquemment pour éviter toute perte de données</li>
+<li><strong>Organisez-vous</strong> : utilisez des dossiers et des étiquettes pour garder vos diagrammes organisés</li>
+<li><strong>Sauvegardez</strong> : exportez régulièrement vos diagrammes importants</li>
+</ol>
+<h3 id="astuces-et-conseils">Astuces et conseils</h3>
+<ol>
+<li><strong>Copier-coller</strong> : le code du diagramme est du texte brut, facile à copier</li>
+<li><strong>Aperçu d&#x27;abord</strong> : utilisez la vue fractionnée pour voir les modifications en direct</li>
+<li><strong>Raccourcis clavier</strong> : apprenez les raccourcis pour éditer plus vite</li>
+<li><strong>Bibliothèque de modèles</strong> : gagnez du temps grâce aux modèles prêts à l&#x27;emploi</li>
+<li><strong>Invites IA</strong> : soyez précis avec l&#x27;IA pour de meilleurs résultats</li>
+</ol>
+<h2 id="étapes-suivantes">Étapes suivantes</h2>
+<ul>
+<li>Explorez les fonctionnalités avancées de Mermaid</li>
+<li>Rejoignez notre communauté pour des astuces et des conseils</li>
+<li>Contribuez au projet sur GitHub</li>
+<li>Découvrez nos tutoriels vidéo</li>
+</ul>
+<p>Bonne création de diagrammes !</p>
+<h2>Pages de la documentation</h2>
+<ul>
+  <li><a href="/fr/docs/demarrage-rapide">Guide de démarrage rapide</a></li>
+  <li><a href="/fr/docs/tutoriels/">Tutoriels MermaidStudio</a></li>
+  <li><a href="/fr/docs/tutoriels/tutoriel-1-creer-un-parcours-d-inscription">Créer un parcours d'inscription</a></li>
+  <li><a href="/fr/docs/tutoriels/tutoriel-2-diagramme-de-sequence-d-un-achat-en-ligne">Diagramme de séquence d'un achat en ligne</a></li>
+  <li><a href="/fr/docs/tutoriels/tutoriel-3-concevoir-le-diagramme-de-classes-d-un-blog">Concevoir le diagramme de classes d'un blog</a></li>
+  <li><a href="/fr/docs/tutoriels/tutoriel-4-creer-un-diagramme-d-architecture">Créer un diagramme d'architecture</a></li>
+  <li><a href="/fr/docs/tutoriels/tutoriel-5-generer-des-diagrammes-avec-l-ia">Générer des diagrammes avec l'IA</a></li>
+  <li><a href="/fr/docs/tutoriels/tutoriel-6-configurer-et-exporter">Configurer et exporter</a></li>
+  <li><a href="/fr/docs/tutoriels/tutoriel-7-les-nouveautes-de-mermaid-13">Les nouveautés de Mermaid 13</a></li>
+</ul>
+<nav class="pager"><span></span><a href="/fr/docs/demarrage-rapide" rel="next">Guide de démarrage rapide →</a></nav>
+      <p class="trust">Gratuit &amp; open source (MIT) · Fonctionne entièrement dans votre navigateur — même l'IA · <a href="https://github.com/CatFoxVoyager/MermaidStudio">★ GitHub</a> · <a href="/fr/docs/">Documentation</a> · <a href="https://github.com/CatFoxVoyager/MermaidStudio/releases">Changelog</a> · <a href="https://liberapay.com/Jeremie/">Liberapay</a> · <a href="/privacy">Confidentialité</a></p>
+    </main>
+  </body>
+</html>

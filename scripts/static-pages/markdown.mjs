@@ -17,6 +17,16 @@ export function slugify(text) {
     .replace(/\s/g, '-');
 }
 
+/** URL path segment: accents folded, every other non-alphanumeric run → one '-'. */
+export function urlSlug(text) {
+  return text
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
 const textOf = (node) =>
   node.type === 'text' ? node.value : (node.children ?? []).map(textOf).join('');
 

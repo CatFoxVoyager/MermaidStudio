@@ -405,8 +405,8 @@ describe('static shells link the website About page and user guide', () => {
     expect(html).toContain(`href="${site}/docs/"`);
   });
 
-  it('FR shell links /fr/a-propos and /docs/ with absolute URLs', () => {
+  it('FR shell links /fr/a-propos and the French user guide /fr/docs/ with absolute URLs', () => {
     expect(fr).toContain(`href="${site}/fr/a-propos"`);
-    expect(fr).toContain(`href="${site}/docs/"`);
+    expect(fr).toContain(`href="${site}/fr/docs/"`);
   });
 });

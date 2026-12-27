@@ -129,7 +129,7 @@ const llmsTxt = [
   `- [MermaidStudio (français)](${SITE_BASE}/fr/): French landing page`,
   `- [Privacy policy](${SITE_BASE}/privacy): what is stored locally and which cookieless analytics run`,
   `- [About MermaidStudio](${SITE_BASE}/about): what it is, how it differs from Mermaid Live Editor, FAQ ([français](${SITE_BASE}/fr/a-propos))`,
-  `- [User guide](${SITE_BASE}/docs/): getting started, the code and visual editors, AI assistance, export and step-by-step tutorials`,
+  `- [User guide](${SITE_BASE}/docs/): getting started, the code and visual editors, AI assistance, export and step-by-step tutorials ([français](${SITE_BASE}/fr/docs/))`,
   '',
   '## Project',
   '',

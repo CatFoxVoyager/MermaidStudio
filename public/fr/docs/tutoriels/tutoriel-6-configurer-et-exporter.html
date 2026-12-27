@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Configurer et exporter — MermaidStudio</title>
+    <meta name="description" content="Apprendre à configurer les préférences et à exporter des diagrammes. Un tutoriel MermaidStudio pas à pas, avec le code Mermaid à suivre.">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://www.mermaidstudio.net/fr/docs/tutoriels/tutoriel-6-configurer-et-exporter">
+    <link rel="alternate" hreflang="en" href="https://www.mermaidstudio.net/docs/tutorials/tutorial-6-setting-up-and-exporting">
+    <link rel="alternate" hreflang="fr" href="https://www.mermaidstudio.net/fr/docs/tutoriels/tutoriel-6-configurer-et-exporter">
+    <link rel="alternate" hreflang="x-default" href="https://www.mermaidstudio.net/docs/tutorials/tutorial-6-setting-up-and-exporting">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://www.mermaidstudio.net/fr/docs/tutoriels/tutoriel-6-configurer-et-exporter">
+    <meta property="og:title" content="Configurer et exporter — MermaidStudio">
+    <meta property="og:description" content="Apprendre à configurer les préférences et à exporter des diagrammes. Un tutoriel MermaidStudio pas à pas, avec le code Mermaid à suivre.">
+    <meta property="og:image" content="https://www.mermaidstudio.net/og-image.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Configurer et exporter",
+  "description": "Apprendre à configurer les préférences et à exporter des diagrammes. Un tutoriel MermaidStudio pas à pas, avec le code Mermaid à suivre.",
+  "inLanguage": "fr",
+  "url": "https://www.mermaidstudio.net/fr/docs/tutoriels/tutoriel-6-configurer-et-exporter",
+  "isPartOf": {
+    "@id": "https://www.mermaidstudio.net/#website"
+  },
+  "dateModified": "2026-12-27"
+}
+    </script>
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Documentation",
+      "item": "https://www.mermaidstudio.net/fr/docs/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Tutoriels",
+      "item": "https://www.mermaidstudio.net/fr/docs/tutoriels/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Configurer et exporter",
+      "item": "https://www.mermaidstudio.net/fr/docs/tutoriels/tutoriel-6-configurer-et-exporter"
+    }
+  ]
+}
+    </script>
+    <style>
+      body{margin:0;background:#0d1117}
+      .shell{min-height:100vh;box-sizing:border-box;max-width:52rem;margin:0 auto;padding:2rem 1.5rem 4rem;background:#0d1117;color:#e6edf3;font-family:Inter,system-ui,-apple-system,sans-serif}
+      .shell h1{font-size:2rem;line-height:1.25;margin:0 0 1rem;font-weight:600}
+      .shell h2{font-size:1.375rem;line-height:1.3;font-weight:600;margin:2rem 0 .75rem}
+      .shell h3{font-size:1.1rem;line-height:1.35;font-weight:600;margin:1.5rem 0 .5rem}
+      .shell p{line-height:1.65;margin:0 0 1.25rem}
+      .shell ul,.shell ol{line-height:1.65;margin:0 0 1.5rem;padding-left:1.25rem}
+      .shell li{margin-bottom:.4rem}
+      .shell a{color:#58a6ff}
+      .shell pre{overflow-x:auto;padding:1rem;border-radius:8px;background:rgba(128,128,128,.12);border:1px solid rgba(128,128,128,.3);line-height:1.5}
+      .shell code{font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.9em}
+      .shell .site-nav{display:flex;flex-wrap:wrap;gap:1rem;align-items:center;margin:0 0 2.5rem;font-size:.95rem}
+      .shell .site-nav .brand{font-weight:700;color:inherit;text-decoration:none;margin-right:auto}
+      .shell .breadcrumb{font-size:.875rem;opacity:.85;margin:0 0 1rem}
+      .shell .pager{display:flex;justify-content:space-between;gap:1rem;margin:2.5rem 0 1.5rem;font-size:.95rem}
+      .shell .trust{font-size:.95rem;opacity:.85;margin-top:2.5rem}
+      @media (prefers-color-scheme:light){body,.shell{background:#fafaf9}.shell{color:#1f2328}.shell a{color:#0969da}}
+    </style>
+  </head>
+  <body>
+    <main class="shell">
+      <nav class="site-nav">
+        <a class="brand" href="/">MermaidStudio</a>
+        <a href="/">Ouvrir l'application</a>
+        <a href="/fr/docs/">Documentation</a>
+        <a href="/fr/a-propos">À propos</a>
+        <a href="/docs/tutorials/tutorial-6-setting-up-and-exporting" hreflang="en" lang="en">English</a>
+      </nav>
+<p class="breadcrumb"><a href="/fr/docs/">Documentation</a> › <a href="/fr/docs/tutoriels/">Tutoriels</a> › Configurer et exporter</p>
+<h1 id="tutoriel-6--configurer-et-exporter">Tutoriel 6 : Configurer et exporter</h1>
+<h2 id="objectif--apprendre-à-configurer-les-préférences-et-à-exporter-des-diagrammes">Objectif : Apprendre à configurer les préférences et à exporter des diagrammes</h2>
+<h2 id="personnaliser-linterface">Personnaliser l&#x27;interface</h2>
+<ol>
+<li>
+<p><strong>Paramètres du thème</strong></p>
+<ul>
+<li>Basculez entre le mode sombre et le mode clair</li>
+<li>Personnalisez les couleurs dans les paramètres avancés</li>
+</ul>
+</li>
+<li>
+<p><strong>Préférences de l&#x27;éditeur</strong></p>
+<ul>
+<li>Définissez la taille des tabulations</li>
+<li>Configurez l&#x27;indentation automatique</li>
+<li>Activez les numéros de ligne</li>
+</ul>
+</li>
+<li>
+<p><strong>Paramètres de l&#x27;IA</strong></p>
+<ul>
+<li>Choisissez une taille de machine (« low » ou « high ») — le modèle s&#x27;exécute localement via WebGPU, sans clé API</li>
+<li>Chargez le modèle en mémoire ou déchargez-le</li>
+</ul>
+</li>
+</ol>
+<h2 id="exporter-des-diagrammes">Exporter des diagrammes</h2>
+<h3 id="exporter-des-images">Exporter des images</h3>
+<ol>
+<li>Cliquez sur le bouton « Exporter » (ou <code>Ctrl/Cmd + E</code>)</li>
+<li>Sélectionnez le format :
+<ul>
+<li>PNG pour les documents</li>
+<li>SVG pour la mise à l&#x27;échelle sans perte</li>
+<li>Copier en Markdown, code d&#x27;intégration (avec la version de Mermaid épinglée + SRI) ou lien de partage</li>
+</ul>
+</li>
+</ol>
+<h3 id="partager-des-diagrammes">Partager des diagrammes</h3>
+<ol>
+<li>Cliquez sur le bouton « Partager »</li>
+<li>Le diagramme est encodé dans une URL (rien n&#x27;est envoyé à un serveur)</li>
+<li>Copiez le lien et partagez-le</li>
+</ol>
+<h2 id="intégrer-dans-une-documentation">Intégrer dans une documentation</h2>
+<h3 id="markdown">Markdown</h3>
+<pre><code class="language-markdown">### My Diagram
+
+```mermaid
+flowchart TD
+    A[Start] --&gt; B[Process]
+    B --&gt; C[End]
+```
+</code></pre>
+<h3 id="html">HTML</h3>
+<pre><code class="language-html">&lt;div class=&quot;mermaid&quot;&gt;
+  flowchart TD
+    A[Start] --&gt; B[Process]
+    B --&gt; C[End]
+&lt;/div&gt;
+
+&lt;script src=&quot;https://cdn.jsdelivr.net/npm/mermaid@13.0.0/dist/mermaid.min.js&quot; integrity=&quot;sha384-TxQHtmX41zT7+Usuq2Lc2q3Scx8O5jnvSSzQp9Gc4i6ikEsihcZ8gi3eLehP3b5F&quot; crossorigin=&quot;anonymous&quot;&gt;&lt;/script&gt;
+&lt;script&gt;
+  mermaid.initialize({ startOnLoad: true });
+&lt;/script&gt;
+</code></pre>
+<blockquote>
+<p><strong>Remarque :</strong> La version CDN ne contient que le cœur et n&#x27;inclut ni les plugins Mermaid ni les mises en page optionnelles (étiquettes HTML, mathématiques, icônes, rendu dessiné à la main, interactions, ELK, grille, Tidy Tree). Les intégrations collées s&#x27;affichent avec des étiquettes texte SVG et les mises en page par défaut.</p>
+</blockquote>
+<h2 id="enregistrer-comme-modèle">Enregistrer comme modèle</h2>
+<ol>
+<li>Créez un diagramme réutilisable</li>
+<li>Cliquez sur « Enregistrer comme modèle »</li>
+<li>Ajoutez un nom et une description</li>
+<li>Ajoutez des étiquettes pour l&#x27;organisation</li>
+<li>Accédez-y depuis la bibliothèque de modèles</li>
+</ol>
+<h2 id="opérations-par-lots">Opérations par lots</h2>
+<h3 id="copier-entre-projets">Copier entre projets</h3>
+<ol>
+<li>Ouvrez le diagramme source</li>
+<li>Cliquez sur « Copier dans le presse-papiers »</li>
+<li>Collez-le dans le projet cible</li>
+<li>Ajustez au besoin</li>
+</ol>
+<hr/>
+<nav class="pager"><a href="/fr/docs/tutoriels/tutoriel-5-generer-des-diagrammes-avec-l-ia" rel="prev">← Générer des diagrammes avec l'IA</a><a href="/fr/docs/tutoriels/tutoriel-7-les-nouveautes-de-mermaid-13" rel="next">Les nouveautés de Mermaid 13 →</a></nav>
+      <p class="trust">Gratuit &amp; open source (MIT) · Fonctionne entièrement dans votre navigateur — même l'IA · <a href="https://github.com/CatFoxVoyager/MermaidStudio">★ GitHub</a> · <a href="/fr/docs/">Documentation</a> · <a href="https://github.com/CatFoxVoyager/MermaidStudio/releases">Changelog</a> · <a href="https://liberapay.com/Jeremie/">Liberapay</a> · <a href="/privacy">Confidentialité</a></p>
+    </main>
+  </body>
+</html>
