@@ -1,5 +1,13 @@
 # Changelog
 
+## [4.3.1](https://github.com/CatFoxVoyager/MermaidStudio/compare/mermaid-studio-v4.3.0...mermaid-studio-v4.3.1) (2026-12-28)
+
+
+### Bug Fixes
+
+* **deps:** update chore(deps): non-major updates ([063f379](https://github.com/CatFoxVoyager/MermaidStudio/commit/063f3790e0a87eb7f2237c7ba42670bcf3ec832c))
+* **deps:** update chore(deps): non-major updates ([ff8d9b8](https://github.com/CatFoxVoyager/MermaidStudio/commit/ff8d9b865345e3430c1fa647c4f28f6c3cd52bde))
+
 ## [4.3.0](https://github.com/CatFoxVoyager/MermaidStudio/compare/mermaid-studio-v4.2.0...mermaid-studio-v4.3.0) (2026-12-27)
 
 
