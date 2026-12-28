@@ -32,7 +32,7 @@ jobs:
       update-type: ${{ steps.check.outputs.update-type }}
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Check if documentation needs updates
         id: check
@@ -75,7 +75,7 @@ jobs:
     needs: check-freshness
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Generate documentation report
         run: |
@@ -153,7 +153,7 @@ jobs:
           echo "Documentation report generated successfully"
 
       - name: Upload report artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: docs-report
           path: docs/reports/
@@ -170,7 +170,7 @@ jobs:
       issues: write
     steps:
       - name: Create issue (no duplicate)
-        uses: actions/github-script@v6
+        uses: actions/github-script@v9
         with:
           script: |
             // Garde anti-doublon : une issue de maintenance ouverte suffit.
