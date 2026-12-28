@@ -500,7 +500,7 @@ Ces raccourcis restent actifs pendant la saisie dans l'éditeur.
 #### « Contenu de diagramme invalide »
 
 - Cause : syntaxe Mermaid mal formée
-- Solution : vérifiez la syntaxe et l'indentation
+- Solution : l'éditeur indique la position de l'erreur — corrigez la syntaxe ou l'indentation
 
 #### « Quota de stockage dépassé »
 

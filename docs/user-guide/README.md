@@ -499,7 +499,7 @@ These stay active while you type in the editor.
 #### "Invalid diagram content"
 
 - Cause: Malformed Mermaid syntax
-- Solution: Check syntax and indentation
+- Solution: The editor reports the error position — fix the syntax or the indentation
 
 #### "Storage quota exceeded"
 
