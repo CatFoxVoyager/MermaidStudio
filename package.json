@@ -83,13 +83,13 @@
     "dayjs": "^1.11.23",
     "dompurify": "^3.5.2",
     "html2canvas": "^1.4.1",
-    "i18next": "^27.2.16",
+    "i18next": "^27.2.17",
     "khroma": "^2.1.0",
     "lucide-react": "^1.96.0",
     "mermaid": "13.0.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "react-i18next": "^18.0.4",
+    "react-i18next": "^18.0.5",
     "react-markdown": "^10.1.0"
   },
   "devDependencies": {
